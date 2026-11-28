@@ -1333,7 +1333,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '2b1417de';
+var APP_V = 'aea45c97';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -9580,6 +9580,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (game === 'wizard' || game === 'skullking') u += '<button class="btn" data-act="bidSlTog">Tipp abgeben: ' + (bidSlider() ? 'Schieberegler mit − und + (wechseln)' : 'Zahlenknöpfe (wechseln)') + '</button>';
     u += '<div class="animctl"><b>Meine Kartenreihenfolge</b>' + Object.keys(HAND_MODES).map(k => '<button class="btn small' + (handMode() === k ? ' on' : '') + '" data-act="hsortSet" data-v="' + k + '">' + HAND_MODES[k] + '</button>').join('') + '<button class="btn small' + (LS.get('wiz.hrev') === '1' ? ' on' : '') + '" data-act="hrevTog">⇄ umgedreht</button></div>';
     u += '<button class="btn" data-act="modal" data-m="keys">Tastenkürzel anzeigen</button>';
+    u += '<p class="fine">Version dieser Seite: <b>' + esc(APP_V) + '</b> – auf allen Geräten muss dieselbe stehen.</p>';
     if (!isApp()) u += '<button class="btn" data-act="modal" data-m="install">📲 Zum Home-Bildschirm hinzufügen</button>';
     u += '<button class="btn" data-act="specMsgTog">Nachrichten von Zuschauern: ' + (specMsgOn() ? 'an (ausblenden)' : 'aus (einblenden)') + '</button>';
     u += '<div class="animctl"><b>Nachrichten von anderen</b>' + [['', 'Alles'], ['qm', 'Nur Emojis'], ['all', 'Nichts']].map(x => '<button class="btn small' + (emoMute() === x[0] ? ' on' : '') + '" data-act="emoMuteSet" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
