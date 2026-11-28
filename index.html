@@ -1336,7 +1336,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '15a240fa';
+var APP_V = '1056a487';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -3257,6 +3257,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return { ok, get: k => tx('readonly', st => st.get(k)), set: (k, v) => tx('readwrite', st => st.put(v, k)) };
   })();
 
+  // Öffentlicher Umleitungsserver (Open Relay, „static auth“): Benutzername = Ablaufzeit, Passwort = HMAC-SHA1 mit dem veröffentlichten Schlüssel
+  let TURN_PUB = null;
+  (function turnPub() {
+    try {
+      const C = typeof crypto !== 'undefined' && crypto.subtle; if (!C || typeof TextEncoder !== 'function') return;
+      const user = Math.floor(Date.now() / 1000 + 2 * 86400) + ':rund3', te = new TextEncoder(), H = 'staticauth.openrelay.metered.ca';
+      C.importKey('raw', te.encode('openrelayprojectsecret'), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign'])
+        .then(k => C.sign('HMAC', k, te.encode(user)))
+        .then(sig => { const u = new Uint8Array(sig); let b = ''; for (let i = 0; i < u.length; i++) b += String.fromCharCode(u[i]); TURN_PUB = { urls: ['turn:' + H + ':80', 'turn:' + H + ':443', 'turn:' + H + ':443?transport=tcp', 'turns:' + H + ':443?transport=tcp'], username: user, credential: btoa(b) }; })
+        .catch(() => { });
+    } catch (e) { }
+  })();
   function makePeerBackend(hooks) {
     const mem = new MemStore();
     let role = null, peer = null, code = null, myPid = null;
@@ -3267,7 +3279,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const TAKE_MS = 60000;
     
     const peerOpts = () => {
-      const ice = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:global.stun.twilio.com:3478' }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }];
+      // Die früheren Umleitungsserver von PeerJS (turn.peerjs.com) und Twilio sind nicht mehr erreichbar (Fehler 701).
+      // Ersatz: kostenloser öffentlicher Umleitungsserver „Open Relay“ (Metered) mit zeitlich begrenzten Zugangsdaten.
+      const ice = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }];
+      if (TURN_PUB) ice.push(TURN_PUB);
       try { const t = JSON.parse(localStorage.getItem('wiz.turn') || 'null'); if (t && t.urls) ice.push({ urls: String(t.urls).split(/[\s,]+/).filter(Boolean), username: t.username || '', credential: t.credential || '' }); } catch (e) { if (typeof __kw === 'function') __kw(e); }
       return { debug: 1, config: { iceServers: ice, sdpSemantics: 'unified-plan' } };
     };
@@ -10718,10 +10733,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       return { n: cards.length, rank: nat.length ? rk(nat[0]) : 1 };
     };
     const isBomb = v => v.n === 4;
-    // Schlägt v die Auslage t? Gleiche Anzahl mit höherem Wert – oder derselbe Wert mit mehr Karten – oder eine Bombe
+    // Schlägt v die Auslage t? Gleiche Anzahl mit höherem Wert – oder derselbe Wert mit mehr Karten – oder eine Bombe.
+    // Liegt schon eine Bombe, schlägt sie nur eine höhere Bombe (normale Regel: vier Gleiche mit höherem Wert).
     function beats(s, v, t) {
       if (!t) return true;
-      if (isBomb(v) && (s.bombAce ? t.rank === 14 : s.bomb)) return true;
+      if (isBomb(v) && !isBomb(t) && (s.bombAce ? t.rank === 14 : s.bomb)) return true;
       if (v.n === t.n && better(s, v.rank, t.rank)) return true;
       return !!s.more && v.rank === t.rank && v.n > t.n;
     }
@@ -10802,12 +10818,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     // Zugrecht im Uhrzeigersinn: Jeder muss höher legen oder passen – auch wer vorher gepasst hat, darf später wieder legen.
     // Der Stich endet, wenn nach dem letzten Ausspielen alle anderen (mit Karten) gepasst haben.
+    // Mit „Passen gilt bis Stichende“ (s.pout) dürfen alle, die gepasst haben, erst im nächsten Stich wieder legen (wie beim Großen Dalmuti).
     function advance(s) {
-      const P = s.order.length, others = s.order.filter(q => q !== s.table.by && s.hands[q].length).length;
-      if (s.passes < others) for (let k = 1; k <= P; k++) {
+      const P = s.order.length, pout = !!s.pout, elig = q => q !== s.table.by && s.hands[q].length && !(pout && s.passed && s.passed[q]);
+      const others = s.order.filter(q => q !== s.table.by && s.hands[q].length).length;
+      if (s.passes < 99 && (pout ? s.order.some(elig) : s.passes < others)) for (let k = 1; k <= P; k++) {
         const i = (s.turn + k) % P, q = s.order[i];
         if (q === s.table.by) break;
-        if (s.hands[q].length) { s.turn = i; return; }
+        if (pout ? elig(q) : s.hands[q].length) { s.turn = i; return; }
       }
       const bi = s.order.indexOf(s.table.by);
       s.clr = { id: 'c' + (s.g || 0) + ':' + s.round + ':' + (s.seq || 0), p: s.table.by };
@@ -10821,7 +10839,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (s0.table && !beats(s0, v, s0.table)) return null;
       const s = xClone(s0), h = s.hands[p];
       for (const c of cards) { const k = h.indexOf(c); if (k < 0) return null; h.splice(k, 1); }
-      s.table = { cards: cards.slice(), n: v.n, rank: v.rank, by: p }; s.passes = 0; s.passed = {}; s.seq = (s.seq || 0) + 1; s.played = (s.played || []).concat(cards);
+      s.table = { cards: cards.slice(), n: v.n, rank: v.rank, by: p }; s.passes = 0; if (!s.pout) s.passed = {}; s.seq = (s.seq || 0) + 1; s.played = (s.played || []).concat(cards);
       if (s.recv && s.recv[p] && s.recv[p].length) s.recv[p] = [];
       if (s.revoOn && v.n === 4) { s.revo = !s.revo; xLog(s, pname(p) + ' ruft die Revolution aus: ' + (s.revo ? 'Jetzt ist die niedrigste Karte die höchste!' : 'Die Reihenfolge gilt wieder normal.')); }
       xLog(s, xc(pname(p) + ' legt ' + (v.n > 1 ? v.n + '× ' : '') + rnm(v.rank) + '.', cards));
@@ -10830,8 +10848,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else { s.fin.push(p); xLog(s, pname(p) + ' ist fertig (Platz ' + s.fin.length + ').'); }
       }
       if (live(s).length <= 1) { endRound(s); return s; }
-      // Bombe gewinnt den Stich sofort
-      if (isBomb(v) && (s.bomb || s.bombAce) && s0.table) { xLog(s, pname(p) + ' zündet eine Bombe und gewinnt den Stich.'); s.passes = 99; }
+      // Bombe: Ab jetzt kann nur noch eine höhere Bombe stechen
+      if (isBomb(v) && (s.bomb || s.bombAce) && s0.table) xLog(s, pname(p) + ' zündet eine Bombe' + (isBomb(s0.table) ? ' und überbietet die Bombe' : '') + '. Nur eine höhere Bombe kann sie noch schlagen.');
       advance(s);
       return s;
     }
@@ -10874,23 +10892,24 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       name: 'Arschloch', text: 'Für 3 bis 8: Karten loswerden, König werden – und bloß nicht das Arschloch.', min: 3, max: 16, rec: '3 bis 8, mit doppeltem Blatt bis 16', pre: 'ar',
       cols: [['Kreuz', '#22202e', '♣'], ['Pik', '#3a3f4f', '♠'], ['Herz', '#c8402f', '♥'], ['Karo', '#d9682b', '♦']],
       cards: ALL.concat(['j1']), sample: ['c14', 'b13', 'a10', 'd7', 'c2'], colOf: colOf, label: (id, D) => isJ(id) ? 'Joker' : ((D && D.games && D.games[K] && D.games[K].cols[colOf(id)] || {}).name || '') + ' ' + rnm(rk(id)), card: card,
-      def: { arRounds: 10, arSkat: false, arRevo: false, arDbl: false, arGuess: false, arJoker: false, arJN: 2, arKeepAce: false, arStart: true, arBomb: false, arBombAce: false, arAceLast: true, arAces: false, arMore: false, arViceB: false }, nums: ['arRounds', 'arJN'], togs: ['arSkat', 'arRevo', 'arDbl', 'arGuess', 'arJoker', 'arKeepAce', 'arStart', 'arBomb', 'arBombAce', 'arAceLast', 'arAces', 'arMore', 'arViceB'],
+      def: { arRounds: 10, arSkat: false, arRevo: false, arDbl: false, arGuess: false, arJoker: false, arJN: 2, arKeepAce: false, arStart: true, arPassOut: true, arBomb: false, arBombAce: false, arAceLast: true, arAces: false, arMore: false, arViceB: false }, nums: ['arRounds', 'arJN'], togs: ['arPassOut', 'arSkat', 'arRevo', 'arDbl', 'arGuess', 'arJoker', 'arKeepAce', 'arStart', 'arBomb', 'arBombAce', 'arAceLast', 'arAces', 'arMore', 'arViceB'],
       delay: s => s.phase === 'tax' && (s.tax || []).every(t => (s.taxSub || {})[s.order[t.from]]) ? 2000 : 900,
       lobby: (st, h) => '<h3>Rundenzahl</h3>' + h.stepper('Runden', 'arRounds', Math.max(1, Math.min(30, st.arRounds || 10)), 1, 1, 30) +
         '<h3>Karten</h3>' + h.toggle('Skatblatt (32 Karten)', st.arSkat ? 'An: nur 7 bis Ass – kürzere Runden.' : 'Aus: Pokerblatt mit 52 Karten (2 bis Ass).', 'arSkat', !!st.arSkat) +
         h.toggle('Doppeltes Blatt', 'Jede Karte gibt es zweimal – für mehr Personen. Ab 9 Personen wird automatisch doppelt gespielt (bis 16).', 'arDbl', !!st.arDbl) +
+        h.toggle('Passen gilt bis Stichende', 'Wer passt, darf erst im nächsten Stich wieder legen (wie beim Großen Dalmuti). Aus: Wer gepasst hat, darf später im selben Stich wieder legen.', 'arPassOut', st.arPassOut !== false) +
         h.toggle('Joker', 'Allein ist ein Joker schlechter als jede andere Karte; zusammen mit anderen Karten nimmt er deren Wert an.', 'arJoker', !!st.arJoker) + (st.arJoker ? h.stepper('Joker je Blatt', 'arJN', Math.max(1, Math.min(6, st.arJN || 2)), 1, 1, 6) : '') +
         '<h3>Beginn</h3>' + h.toggle('Arschloch beginnt', st.arStart !== false ? 'An: Der letzte Platz (ab Runde 2 das Arschloch) spielt den ersten Stich aus.' : 'Aus: Der erste Platz (ab Runde 2 der König) spielt den ersten Stich aus.', 'arStart', st.arStart !== false) +
         '<h3>Drücken</h3>' + h.toggle('Karten erraten', 'Der König bekommt die Karten des Arschlochs nicht automatisch, sondern rät Werte: Hat das Arschloch den Wert, bekommt er eine solche Karte. Der König darf bis zu dreimal raten (höchstens 2 Karten), der Vizekönig bis zu zweimal (höchstens 1 Karte). Zurückgegeben werden so viele Karten, wie man bekommen hat.', 'arGuess', !!st.arGuess) +
         h.toggle('Arschloch behält Asse', 'Das Arschloch muss keine Asse an den König abgeben (es gibt dann die höchsten Karten ohne Asse).', 'arKeepAce', !!st.arKeepAce) +
         h.toggle('Bauer und Vize-Bauer (ab 6)', 'Ab 6 Personen tauschen auch der Dritte von oben (Bauer) und der Dritte von unten (Vize-Bauer): 1 Karte, wie bei Vizekönig und Vize-Arschloch.', 'arViceB', !!st.arViceB) +
         '<h3>Sonderregeln</h3>' + h.toggle('Mit mehr Karten erhöhen', 'Man darf auch mit mehr Karten desselben Werts erhöhen – auf eine 4 also zwei 4er.', 'arMore', !!st.arMore) +
-        h.toggle('Bombe', 'Vier Karten mit demselben Wert gewinnen jeden Stich sofort – egal, wie viele Karten vorher gelegt wurden.', 'arBomb', !!st.arBomb) +
-        h.toggle('Bombe nur auf Asse', 'Eine Bombe (vier Gleiche) darf nur Asse überbieten – dann gewinnt sie den Stich sofort, egal wie viele Asse liegen.', 'arBombAce', !!st.arBombAce) +
+        h.toggle('Bombe', 'Vier Karten mit demselben Wert schlagen jede Auslage – egal, wie viele Karten vorher gelegt wurden. Eine Bombe kann nur von einer höheren Bombe geschlagen werden.', 'arBomb', !!st.arBomb) +
+        h.toggle('Bombe nur auf Asse', 'Eine Bombe (vier Gleiche) darf nur Asse überbieten – egal wie viele Asse liegen. Danach kann nur eine höhere Bombe sie noch schlagen.', 'arBombAce', !!st.arBombAce) +
         h.toggle('Ass zuletzt = Arschloch', st.arAceLast !== false ? 'An: Wer als letzte Karte ein Ass ablegt, wird automatisch zum Arschloch.' : 'Aus: Mit einem Ass fertig zu werden ist erlaubt.', 'arAceLast', st.arAceLast !== false) +
         h.toggle('Drei Asse ansagen, vier offen', 'Wer mit drei Assen startet, muss es ansagen (steht im Verlauf); wer mit vier Assen startet, spielt mit offenen Karten.', 'arAces', !!st.arAces) +
         h.toggle('Revolution bei vier Gleichen', 'Wer vier Karten mit demselben Wert legt, dreht die Reihenfolge bis zum Rundenende um: Dann ist die niedrigste Karte die höchste.', 'arRevo', !!st.arRevo),
-      create(seats, st) { const s = { order: xShuffle(seats), round: 1, rounds: Math.max(1, Math.min(30, st.arRounds || 10)), skat: !!st.arSkat, dbl: !!st.arDbl || seats.length > 8, guess: !!st.arGuess, revoOn: !!st.arRevo, joker: !!st.arJoker, jn: Math.max(1, Math.min(6, st.arJN || 2)), keepAce: !!st.arKeepAce, arsStart: st.arStart !== false, bomb: !!st.arBomb, bombAce: !!st.arBombAce, aceLast: st.arAceLast !== false, aceRule: !!st.arAces, more: !!st.arMore, viceB: !!st.arViceB, ranked: false, scores: {}, winner: null, log: [], seq: 0 }; seats.forEach(p => { s.scores[p] = 0; }); deal(s); return s; },
+      create(seats, st) { const s = { order: xShuffle(seats), round: 1, rounds: Math.max(1, Math.min(30, st.arRounds || 10)), skat: !!st.arSkat, dbl: !!st.arDbl || seats.length > 8, guess: !!st.arGuess, revoOn: !!st.arRevo, joker: !!st.arJoker, jn: Math.max(1, Math.min(6, st.arJN || 2)), keepAce: !!st.arKeepAce, arsStart: st.arStart !== false, pout: st.arPassOut !== false, bomb: !!st.arBomb, bombAce: !!st.arBombAce, aceLast: st.arAceLast !== false, aceRule: !!st.arAces, more: !!st.arMore, viceB: !!st.arViceB, ranked: false, scores: {}, winner: null, log: [], seq: 0 }; seats.forEach(p => { s.scores[p] = 0; }); deal(s); return s; },
       act(a, d, s, me) {
         const U = UI.x, hand = s.hands[me] || [], sel = (U.sel || []).filter(i => Number.isInteger(i) && i >= 0 && i < hand.length);
         if (a === 'next') { if (!canDeal('x' + s.round) || !s.over || s.winner) return; const n = xClone(s); n.order = s.over.order.slice(); n.round++; n.ranked = true; deal(n); n.seq++; return n; }
@@ -10954,10 +10973,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       },
       rules: '<h3>Ziel</h3><p>Werde deine Karten möglichst schnell los. Wer zuerst fertig ist, wird König, wer als Letzter übrig bleibt, ist das Arschloch. Nach der eingestellten Rundenzahl gewinnt, wer die meisten Punkte hat (je Runde ein Punkt für jede Person, die nach dir fertig wird).</p>' +
         '<h3>Karten</h3><p>Pokerblatt mit 52 Karten (2 bis Ass) oder auf Wunsch Skatblatt mit 32 Karten (7 bis Ass). Die Farbe spielt keine Rolle, nur der Wert: 2 ist am niedrigsten, Ass am höchsten. Alle Karten werden möglichst gleichmäßig verteilt.</p>' +
-        '<h3>Ausspielen</h3><p>Wer herauskommt, legt eine Karte oder mehrere mit demselben Wert. Reihum im Uhrzeigersinn muss der Nächste genauso viele Karten mit einem höheren Wert legen oder passen (mit der Einstellung „Mit mehr Karten erhöhen“ auch mehr Karten desselben Werts, auf eine 4 also zwei 4er). Wer gepasst hat, darf in derselben Runde später wieder legen, wenn er erneut dran ist. Haben alle anderen gepasst, gewinnt der Höchste den Stich und kommt neu heraus. Wer mit seinen letzten Karten den Stich holt, gibt das Ausspielen an den Nächsten weiter. Wer nicht legen kann, wird nach ein paar Sekunden automatisch übersprungen.</p>' +
+        '<h3>Ausspielen</h3><p>Wer herauskommt, legt eine Karte oder mehrere mit demselben Wert. Reihum im Uhrzeigersinn muss der Nächste genauso viele Karten mit einem höheren Wert legen oder passen (mit der Einstellung „Mit mehr Karten erhöhen“ auch mehr Karten desselben Werts, auf eine 4 also zwei 4er). Wer gepasst hat, darf erst im nächsten Stich wieder legen (Einstellung „Passen gilt bis Stichende“, standardmäßig an). Ist sie aus, darf er im selben Stich später wieder legen, wenn er erneut dran ist. Haben alle anderen gepasst, gewinnt der Höchste den Stich und kommt neu heraus. Wer mit seinen letzten Karten den Stich holt, gibt das Ausspielen an den Nächsten weiter. Wer nicht legen kann, wird nach ein paar Sekunden automatisch übersprungen.</p>' +
         '<h3>Ämter</h3><p>Die Reihenfolge, in der ihr fertig werdet, bestimmt die Ämter der nächsten Runde: König, Vizekönig, Bürger, Vize-Arschloch, Arschloch (bei 3 Personen nur König, Bürger, Arschloch). Ihr sitzt in dieser Reihenfolge.</p>' +
         '<h3>Drücken</h3><p>Ab der zweiten Runde gibt das Arschloch seine zwei höchsten Karten an den König, das Vize-Arschloch seine höchste an den Vizekönig (bei 3 Personen: nur eine Karte zwischen Arschloch und König). Dafür sucht sich der König zwei, der Vizekönig eine Karte aus, die sie zurückgeben. Das Arschloch beginnt die Runde.</p>' +
-        '<h3>Karten erraten (optional)</h3><p>Statt automatisch zu bekommen, rät der König bis zu dreimal einen Wert (höchstens 2 Karten), der Vizekönig bis zu zweimal (1 Karte). Für jeden Treffer gibt es eine solche Karte; zurückgegeben werden genauso viele.</p><h3>Doppeltes Blatt (optional)</h3><p>Jede Karte gibt es zweimal – so können bis zu 16 Personen mitspielen (ab 9 Personen automatisch).</p><h3>Joker (optional)</h3><p>Allein ist ein Joker die niedrigste Karte; zusammen mit anderen Karten nimmt er deren Wert an.</p><h3>Weitere Varianten (optional)</h3><p>Mit mehr Karten erhöhen · Bauer und Vize-Bauer tauschen ab 6 Personen 1 Karte · Arschloch behält Asse · Arschloch oder König beginnt · Bombe (vier Gleiche gewinnen jeden Stich sofort) · Bombe nur auf Asse · Wer mit einem Ass als letzter Karte fertig wird, wird Arschloch · Drei Asse ansagen, mit vier Assen offen spielen.</p><h3>Revolution (optional)</h3><p>Wer vier Karten mit demselben Wert legt, dreht die Reihenfolge bis zum Rundenende um: Dann ist die niedrigste Karte die höchste. Noch einmal vier Gleiche drehen es zurück.</p>'
+        '<h3>Karten erraten (optional)</h3><p>Statt automatisch zu bekommen, rät der König bis zu dreimal einen Wert (höchstens 2 Karten), der Vizekönig bis zu zweimal (1 Karte). Für jeden Treffer gibt es eine solche Karte; zurückgegeben werden genauso viele.</p><h3>Doppeltes Blatt (optional)</h3><p>Jede Karte gibt es zweimal – so können bis zu 16 Personen mitspielen (ab 9 Personen automatisch).</p><h3>Joker (optional)</h3><p>Allein ist ein Joker die niedrigste Karte; zusammen mit anderen Karten nimmt er deren Wert an.</p><h3>Weitere Varianten (optional)</h3><p>Mit mehr Karten erhöhen · Bauer und Vize-Bauer tauschen ab 6 Personen 1 Karte · Arschloch behält Asse · Arschloch oder König beginnt · Bombe (vier Gleiche schlagen jede Auslage, nur eine höhere Bombe schlägt sie) · Bombe nur auf Asse · Wer mit einem Ass als letzter Karte fertig wird, wird Arschloch · Drei Asse ansagen, mit vier Assen offen spielen.</p><h3>Revolution (optional)</h3><p>Wer vier Karten mit demselben Wert legt, dreht die Reihenfolge bis zum Rundenende um: Dann ist die niedrigste Karte die höchste. Noch einmal vier Gleiche drehen es zurück.</p>'
     });
   })();
 
