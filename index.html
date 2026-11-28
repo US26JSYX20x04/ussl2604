@@ -1294,6 +1294,28 @@ table,.pts,.ss,.chip,.tag,.ptfly,.score,.lb{font-variant-numeric:lining-nums tab
 .sbmine > .sbcol:first-child { margin-right: clamp(18px, 6vw, 64px); }
 /* UNO!-Knopf: ausgegraut, solange man mehr als 2 Karten hat (Drücken = 1 Strafkarte) */
 .btn.unocall.early { background: color-mix(in srgb, var(--ink, #ccc) 18%, transparent) !important; color: color-mix(in srgb, currentColor 55%, transparent) !important; border-color: transparent !important; box-shadow: none !important; filter: grayscale(1); opacity: .6; }
+/* Dran-Rand: Pulsieren nur noch über die Deckkraft einer zweiten Ebene (läuft auf der Grafikkarte, kein Neuzeichnen des ganzen Bildschirms pro Bild) */
+body.myedge #turnedge { box-shadow: inset 0 0 0 2px rgba(232,180,60,.6), inset 0 0 18px rgba(232,180,60,.25); animation: none; }
+#turnedge::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px rgba(232,180,60,1), inset 0 0 40px rgba(232,180,60,.55); opacity: 0; will-change: opacity; }
+body.myedge #turnedge::after { animation: edgepulse2 1.6s ease-in-out infinite alternate; }
+@keyframes edgepulse2 { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { body.myedge #turnedge::after { animation: none; opacity: .5; } }
+/* Kompakte Plätze: Kartenstapel im Platzfenster senkrecht mittig lassen (vorher rutschte er nach unten aus dem Fenster) */
+body.compact main.game .seats .seat > .st > .minis { transform: translateY(-50%) scale(.75); }
+body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.game.gm-passt .seats .seat > .st > .minis { transform: scale(.75); }
+/* Beschriftung unter Stapeln: auf schmalen Bildschirmen etwas kleiner und breiter statt abgeschnitten */
+@media (max-width: 560px) { .bp .who, .sbcol .who, .sbcenter .who { font-size: .7rem; max-width: calc(var(--cw, 60px) + 30px); } }
+/* Handy quer (wenig Höhe): eigene Leiste mit Handkarten bleibt unten im Bild, die Mitte lässt sich darüber hochscrollen */
+@media (max-height: 500px) and (orientation: landscape) {
+  main.game section.mine { position: sticky; bottom: 0; z-index: 6; background: linear-gradient(to bottom, transparent, var(--bg, #121027) 22px); padding-top: 18px; }
+  main.game section.mine .mebar { margin-top: 0; }
+}
+/* Beschriftung unter Stapeln überall etwas breiter als die Karte, damit „Nachziehen · 42“ oder „Dein Stapel“ ganz lesbar ist */
+.bp .who, .sbcol .who, .sbcenter .who { max-width: calc(var(--cw, 60px) + 44px); }
+/* Name im Platzfenster nie bis auf einen Buchstaben kürzen: lieber das Abzeichen (z. B. „Startsp.“) schmaler machen */
+.seat > .st > .nm { min-width: 3.4em; flex-shrink: 0; }
+.seat > .st > .tag { min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn.bidmode { min-height: 28px; min-width: 32px; }
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1311,7 +1333,7 @@ table,.pts,.ss,.chip,.tag,.ptfly,.score,.lb{font-variant-numeric:lining-nums tab
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'f1528d3a';
+var APP_V = '2b1417de';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -1861,6 +1883,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const maxStock = (P, hand) => Math.max(5, Math.min(50, Math.floor((162 - Math.max(3, Math.min(10, hand || 5)) * P - 12) / P)));
 
   
+  // Kann irgendwer noch irgendeine Karte (Hand, oberste Ablage, oberste Vorratskarte) auf einen Baustapel legen?
+  function anyPlay(st) {
+    const need = PILES.map(i => st.build[i].length + 1), fits = c => c === 0 || need.indexOf(c) >= 0;
+    return st.order.some(q => (st.hands[q] || []).some(fits) || PILES.some(i => { const d = st.disc[q][i]; return d.length && fits(d[d.length - 1]); }) || ((st.stock[q] || []).length && fits(st.stock[q][st.stock[q].length - 1])));
+  }
   function refill(st, p, rnd) {
     const hand = st.hands[p], size = st.hand || 5;
     let n = 0;
@@ -1868,6 +1895,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!st.draw.length) {
         // Kein fertiger Bauplatz zum Mischen: die verdeckten Karten der Ablagestapel (alles außer der obersten Karte) neu mischen
         if (!st.done.length) st.order.forEach(q => PILES.forEach(i => { const a = st.disc[q][i]; if (a.length > 1) st.done = st.done.concat(a.splice(0, a.length - 1)); }));
+        // Ganz festgefahren (niemand kann noch irgendetwas anlegen): angefangene Baustapel neu mischen
+        if (!st.done.length && !anyPlay(st)) PILES.forEach(i => { if (st.build[i].length) { st.done = st.done.concat(st.build[i]); st.build[i] = []; } });
         if (!st.done.length) break;
         st.draw = shuffle(st.done, rnd); st.done = [];
       }
@@ -2134,14 +2163,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return a;
   }
   // Fertige Spieler (Plätze ausspielen) werden übersprungen
+  // Nur Uno-Plätze zählen als „fertig“ (Zahl); Phase 10 nutzt st.done für erledigte Phasen (Listen) – die dürfen nicht übersprungen werden
+  const isFin = v => typeof v === 'number' || v === true;
   const seatAt = (st, from, step) => {
     const P = st.order.length, dn = st.done || {};
-    if (!Object.keys(dn).length) return ((from + step) % P + P) % P;
+    if (!st.order.some(q => isFin(dn[q]))) return ((from + step) % P + P) % P;
     const dir = step < 0 ? -1 : 1; let i = from, k = Math.abs(step), g = 0;
-    while (k > 0 && g++ < 6 * P) { i = ((i + dir) % P + P) % P; if (!dn[st.order[i]]) k--; }
+    while (k > 0 && g++ < 6 * P) { i = ((i + dir) % P + P) % P; if (!isFin(dn[st.order[i]])) k--; }
     return i;
   };
-  const activeN = st => st.order.filter(q => !(st.done && st.done[q])).length;
+  const activeN = st => st.order.filter(q => !(st.done && isFin(st.done[q]))).length;
   function removeCards(hand, cards) {
     const h = hand.slice();
     for (const c of cards) { const i = h.indexOf(c); if (i < 0) return null; h.splice(i, 1); }
@@ -2630,7 +2661,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   };
   function tDeal(st, rnd) {
     const d = shuffle(T.deck(), rnd);
-    st.hands = {}; st.laid = {}; st.skipped = {};
+    st.hands = {}; st.laid = {}; st.skipped = {}; st.rsh = 0; st.np = 0;
     const hs = Math.max(5, Math.min(st.hsize || 10, Math.floor(96 / st.order.length)));
     st.order.forEach(p => { st.hands[p] = d.splice(0, hs); st.laid[p] = null; if (st.free) st.phase[p] = 0; });
     let i = d.findIndex(c => c !== 'S');
@@ -2643,7 +2674,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   T.create = function (order, opts, rnd, g) {
     opts = opts || {};
     const plist = T.cleanList(opts.list);
-    const st = { kind: 'phase10', g: g, order: order.slice(), dealer: Math.floor(rnd() * order.length), plist: plist, goal: plist.length, nopts: !!opts.nopts, free: !!opts.free, hitNext: opts.hitNext !== false, hsize: Math.max(5, Math.min(18, opts.hand || 10)), done: {}, round: 1, phase: {}, scores: {}, firsts: {}, winner: null, seq: 0, log: null, at: Date.now() };
+    const st = { kind: 'phase10', g: g, order: order.slice(), dealer: Math.floor(rnd() * order.length), plist: plist, goal: plist.length, nopts: !!opts.nopts, free: !!opts.free, hitNext: opts.hitNext !== false, hsize: Math.max(5, Math.min(18, Math.max(opts.hand || 10, Math.max.apply(null, plist.map(T.need).concat([0])) - 1))), done: {}, round: 1, phase: {}, scores: {}, firsts: {}, winner: null, seq: 0, log: null, at: Date.now() };
     order.forEach(p => { st.phase[p] = 1; st.scores[p] = 0; st.firsts[p] = 0; st.done[p] = []; });
     tDeal(st, rnd);
     return st;
@@ -2700,7 +2731,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let card;
     if (from === 'pile') { card = st.pile.pop(); st.want = st.want || {}; st.want[p] = ((st.want[p] || []).concat([card])).slice(-4); }
     else {
-      if (!st.draw.length && st.pile.length > 1) { const t = st.pile.pop(); st.draw = shuffle(st.pile, rnd); st.pile = [t]; }
+      if (!st.draw.length && st.pile.length > 1) { const t = st.pile.pop(); st.draw = shuffle(st.pile, rnd); st.pile = [t]; st.rsh = (st.rsh || 0) + 1; }
+      // Festgefahren: Stapel mehrmals durchgemischt, ohne dass jemand ausgelegt oder angelegt hat → Runde endet unentschieden
+      if (st.rsh >= 4 || (!st.draw.length && (st.rsh = (st.rsh || 0) + 1) >= 4)) { tEndRound(st, null); st.over.patt = true; st.seq = (st.seq || 0) + 1; st.log = { p: p, a: 'patt' }; return st; }
       if (!st.draw.length) {
         
         st.drawn = true; st.got = null; st.seq = (st.seq || 0) + 1; st.log = { p: p, a: 'nodraw' };
@@ -2720,7 +2753,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!sol) return null;
     const st = clone(st0);
     st.hands[p] = removeCards(st.hands[p], sol.used);
-    st.laid[p] = sol.groups; st.laidNow = p;
+    st.laid[p] = sol.groups; st.laidNow = p; st.rsh = 0; st.np = 0;
     if (!st.first) st.first = p;
     st.seq = (st.seq || 0) + 1; st.log = { p: p, a: 'lay', n: st.phase[p] };
     tCheckEnd(st, p);
@@ -2744,7 +2777,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       else { g.lo -= stp; g.cards.unshift(card); if (g.t === 'arun') { const sw = g.ca; g.ca = g.cb; g.cb = sw; } }
       if (g.t === 'rdc' && card !== 'W') g.cols.push(card[0]);
     }
-    st.seq = (st.seq || 0) + 1; st.log = { p: p, a: 'hit' };
+    st.seq = (st.seq || 0) + 1; st.log = { p: p, a: 'hit' }; st.rsh = 0; st.np = 0;
     tCheckEnd(st, p);
     return st;
   };
@@ -2759,6 +2792,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     st.seq = (st.seq || 0) + 1; st.log = { p: p, a: 'discard', c: card };
     if (st.got && st.got.p === p) st.got = null;
     if (!st.hands[p].length) { tEndRound(st, p); return st; }
+    // Festgefahren: 40 volle Runden ohne Auslegen oder Anlegen → Runde endet unentschieden
+    st.np = (st.np || 0) + 1;
+    if (st.np >= 40 * st.order.length) { tEndRound(st, null); st.over.patt = true; st.log = { p: p, a: 'patt' }; return st; }
     // Aussetzen trifft den gewählten Gegner (ohne Wahl: den Nächsten)
     if (card === 'S') { const t = tgt !== undefined ? tgt : st.order[seatAt(st, st.turn, 1)]; st.skipped[t] = true; st.log.t = t; }
     st.laidNow = null;
@@ -5241,7 +5277,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!lg || typeof lg !== 'object' || !lg.p) return '';
     const n = lg.p === S.pid ? 'Du' : pname(lg.p), du = lg.p === S.pid;
     if (g === 'uno') return n + (lg.a === 'draw' ? (du ? ' ziehst ' : ' zieht ') + (lg.n > 1 ? lg.n + ' Karten' : 'eine Karte') : lg.a === 'penalty' ? (du ? ' musst ' : ' muss ') + lg.n + ' Karten ziehen' : lg.a === 'pass' ? (du ? ' gibst' : ' gibt') + ' weiter' : lg.a === 'play' ? hc((lg.jump ? (du ? ' wirfst rein: ' : ' wirft rein: ') : du ? ' legst ' : ' legt ') + (lg.two ? 'zweimal ' : '') + unoName(lg.c, X.D), 'u', lg.c) : lg.a === 'caught' ? (du ? ' hast' : ' hat') + ' nicht UNO gerufen und ' + (du ? 'ziehst ' : 'zieht ') + lg.n + ' Karten' : lg.a === 'falseUno' ? (du ? ' hast' : ' hat') + ' zu früh UNO gerufen und ' + (du ? 'ziehst' : 'zieht') + ' 1 Strafkarte' : lg.a === 'voteGo' ? (du ? ' bist' : ' ist') + ' fertig – weiter um die Plätze' : lg.a === 'voteEnd' ? (du ? ' gewinnst' : ' gewinnt') + ' – Abstimmung: nicht weiterspielen' : lg.a === 'chal' ? (lg.ok ? ' hat die +4 unerlaubt gelegt und zieht ' + lg.n + ' Karten' : ' hat die +4 zu Unrecht angezweifelt und zieht ' + lg.n + ' Karten') : '');
-    if (g === 'phase10') return n + (lg.a === 'take' ? hc((du ? ' nimmst ' : ' nimmt ') + p10Name(lg.c, X.D) + ' von der Ablage', 'p', lg.c) : lg.a === 'draw' ? (du ? ' ziehst' : ' zieht') + ' vom Stapel' : lg.a === 'lay' ? (du ? ' legst' : ' legt') + ' Phase ' + lg.n + ' aus' : lg.a === 'hit' ? (du ? ' legst' : ' legt') + ' an' : lg.a === 'discard' ? hc((du ? ' wirfst ' : ' wirft ') + p10Name(lg.c, X.D) + ' ab' + (lg.t ? ' – ' + pname(lg.t) + ' setzt aus' : ''), 'p', lg.c) : lg.a === 'nodraw' ? (du ? ' ziehst' : ' zieht') + ' nicht' : '');
+    if (g === 'phase10') return n + (lg.a === 'take' ? hc((du ? ' nimmst ' : ' nimmt ') + p10Name(lg.c, X.D) + ' von der Ablage', 'p', lg.c) : lg.a === 'draw' ? (du ? ' ziehst' : ' zieht') + ' vom Stapel' : lg.a === 'lay' ? (du ? ' legst' : ' legt') + ' Phase ' + lg.n + ' aus' : lg.a === 'hit' ? (du ? ' legst' : ' legt') + ' an' : lg.a === 'discard' ? hc((du ? ' wirfst ' : ' wirft ') + p10Name(lg.c, X.D) + ' ab' + (lg.t ? ' – ' + pname(lg.t) + ' setzt aus' : ''), 'p', lg.c) : lg.a === 'nodraw' ? (du ? ' ziehst' : ' zieht') + ' nicht' : lg.a === 'patt' ? ': Runde festgefahren, sie endet ohne Gewinner' : '');
     if (g === 'skipbo') return n + (lg.a === 'play' ? hc((du ? ' legst ' : ' legt ') + (lg.wild ? 'ein ' + X.D.sb.wname + ' als ' + lg.v : 'eine ' + lg.v) + (lg.from === 'stock' ? ' vom eigenen Stapel' : ''), 's', lg.wild ? 0 : lg.v) : lg.a === 'discard' ? hc((du ? ' legst' : ' legt') + ' eine ' + lg.v + ' ab', 's', lg.v) : lg.a === 'pass' ? (du ? ' beendest' : ' beendet') + ' den Zug' : '');
     return '';
   }
@@ -7955,7 +7991,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         '<p class="fine">Gespielt werden diese ' + pl10.length + (pl10.length === 1 ? ' Phase' : ' Phasen in dieser Reihenfolge') + '. Mit den Pfeilen änderst du die Reihenfolge, mit × entfernst du eine Phase.</p>' +
         '<h3>Reihenfolge</h3>' + toggle('Freie Reihenfolge', 'Die Phasen dürfen in beliebiger Reihenfolge gespielt werden. Nach dem Austeilen wählt jeder, welche Phase er in dieser Runde versucht. Keine Phase zählt doppelt; wer zuerst alle geschafft hat, gewinnt.', 'p10Free', st.p10Free) +
         '<h3>Anlegen</h3>' + toggle('Bei anderen sofort anlegen', st.p10HitLate ? 'An: Wer seine Phase ausgelegt hat, darf im selben Zug auch bei anderen anlegen.' : 'Aus: Bei anderen anlegen darf man erst ab dem nächsten Zug nach dem Auslegen (bei sich selbst sofort).', 'p10HitLate', !!st.p10HitLate) +
-        '<h3>Karten auf der Hand</h3>' + stepper('Karten je Person', 'p10Hand', Math.max(6, Math.min(18, st.p10Hand || 10)), 1, 6, 18) + '<p class="fine">Üblich sind 10, beim Satz für zwei Personen 15. Die größte gewählte Phase braucht ' + Math.max.apply(null, pl10.map(PT.need)) + ' Karten; man hat nach dem Ziehen eine Karte mehr als ausgeteilt.</p>' +
+        '<h3>Karten auf der Hand</h3>' + stepper('Karten je Person', 'p10Hand', Math.max(6, Math.max.apply(null, pl10.map(PT.need)) - 1, Math.min(18, st.p10Hand || 10)), 1, Math.max(6, Math.max.apply(null, pl10.map(PT.need)) - 1), 18) + '<p class="fine">Üblich sind 10, beim Satz für zwei Personen 15. Die größte gewählte Phase braucht ' + Math.max.apply(null, pl10.map(PT.need)) + ' Karten; man hat nach dem Ziehen eine Karte mehr als ausgeteilt.</p>' +
         '<h3>Wertung</h3><button class="opt toggle' + (st.p10NoPts ? ' on' : '') + '" role="switch" aria-checked="' + !!st.p10NoPts + '" data-act="p10NoPts"' + hdis + '><b>Ohne Punkte spielen</b><span>Es gibt keine Strafpunkte. Eine Runde läuft, bis alle ihre Phase ausgelegt haben oder jemand keine Karten mehr hat. Wer seine Phase nicht geschafft hat, bleibt in ihr.</span></button>';
     }
     else if (game === 'witches') sbSet = '<h3>Spielende</h3>' + stepper('Feuerpunkte bis zum Ende', 'witGoal', Math.max(20, Math.min(300, st.witGoal || 70)), 10, 20, 300) + '<p class="fine">Üblich sind 70. Sobald jemand so viele Feuerpunkte hat, gewinnt, wer die wenigsten hat.</p>' +
@@ -8908,7 +8944,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const fk = P + ':' + window.innerWidth + 'x' + window.innerHeight + ':' + cwb + ':' + (m0.game || '') + ':' + (m0.g || ''), pf = UI.pileFit;
       let keep = null;
       if (pf && pf.k === fk) { G = pileGeo(P, pf.v); if (fits(pf.f, pf.cy)) keep = pf; }
-      if (!(keep && keep.f >= T - 0.001)) for (const v of (P >= 5 ? [0, 1, 2] : [0])) {
+      if (!(keep && keep.f >= T - 0.001)) for (const v of [0]) { // immer die kompakte Anordnung – breitere Varianten ließen die Karten auf breiten Bildschirmen auseinanderfallen
         G = pileGeo(P, v);
         let vb = 0, vcy = (tb + meTop) / 2;
         for (let k = 0; k <= 16; k++) {
@@ -8966,7 +9002,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const main = $('main.game');
     if (!main) return;
     const seats = Array.from(main.querySelectorAll('.seats > .seat'));
-    const on = viewRound() && seats.length && window.innerWidth >= 720;
+    const on = viewRound() && seats.length && window.innerWidth >= 720 && window.innerHeight >= 520;
     main.classList.toggle('round', !!on);
     if (!on) { UI.lrSig = ''; seats.forEach(el => { el.style.left = el.style.top = ''; }); return; }
     
@@ -9232,7 +9268,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const gotMine = s.got && s.got.p === me ? s.got : null, gotI = gotMine ? hand0.lastIndexOf(gotMine.c) : -1;
     let center, status = '';
     if (s.over && !sumWait(s)) {
-      const head = s.winner ? (s.winner === me ? 'Du gewinnst' : esc(pname(s.winner)) + ' gewinnt') : s.nopts && s.order.every(q => s.over.res[q] && s.over.res[q].done) ? 'Runde ' + s.round + ': Alle haben ihre Phase geschafft' : 'Runde ' + s.round + ' ist vorbei: ' + nm(s.over.out) + (s.over.out === me ? ' hast' : ' hat') + ' keine Karten mehr';
+      const head = s.winner ? (s.winner === me ? 'Du gewinnst' : esc(pname(s.winner)) + ' gewinnt') : s.nopts && s.order.every(q => s.over.res[q] && s.over.res[q].done) ? 'Runde ' + s.round + ': Alle haben ihre Phase geschafft' : s.over.patt ? 'Runde ' + s.round + ' ist festgefahren: Mit den übrigen Karten kommt niemand mehr weiter' : 'Runde ' + s.round + ' ist vorbei: ' + nm(s.over.out) + (s.over.out === me ? ' hast' : ' hat') + ' keine Karten mehr';
       center = '<div class="summary"><h2>' + head + '</h2>' + p10Table(s, !!s.winner) + (s.winner && !s.nopts ? ptChart(s.order, s.hist, 'Strafpunkte im Verlauf') : '') + '<div class="sumfoot">' + (s.winner ? lobbyFoot() : dealBtn('p' + s.round, '<button class="btn primary" data-act="p10Next">Nächste Runde austeilen</button>')) + '</div></div>';
       if (s.winner) center = endGate(center);
     } else if (choosing) {
@@ -11389,7 +11425,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const r = {}; s.order.forEach(q => { r[q] = roundPts(s, q); s.scores[q] += r[q].sum; });
       s.over = { by: p, r: r }; s.starter = p;
       const best = Math.max.apply(null, s.order.map(q => s.scores[q]));
-      if (best >= s.goal) { const w = s.order.filter(q => s.scores[q] === best); s.winner = w[0]; s.winners = w; }
+      // Spätestens nach 30 Runden ist Schluss (sonst kann das Spiel bei vielen Minuspunkten endlos laufen)
+      if (best >= s.goal || (s.round || 1) >= 30) { const w = s.order.filter(q => s.scores[q] === best); s.winner = w[0]; s.winners = w; }
     }
     function next(s) { s.turn = (s.turn + 1) % s.order.length; s.got = null; }
     
@@ -11479,7 +11516,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       cards: [].concat.apply([], COL.map(c => ['0', '1', '2', '3', '4', '5'].map(v => c + v))).concat(['J']), sample: ['a5', 'b2', 'c0', 'd4', 'e3', 'J'],
       colOf: id => isJ(id) ? 5 : COL.indexOf(id[0]), label: name, card: card,
       def: { pnGoal: 50 }, nums: ['pnGoal'], togs: [],
-      lobby: (st, h) => '<h3>Spielende</h3>' + h.stepper('Spielende bei Punkten', 'pnGoal', Math.max(10, Math.min(200, st.pnGoal || 50)), 5, 10, 200),
+      lobby: (st, h) => '<h3>Spielende</h3>' + h.stepper('Spielende bei Punkten', 'pnGoal', Math.max(10, Math.min(200, st.pnGoal || 50)), 5, 10, 200) + '<p class="fine">Erreicht nach 30 Runden niemand die Punkte, gewinnt, wer dann vorne liegt.</p>',
       create(seats, st) {
         const s = { order: seats.slice(), starter: seats[Math.floor(rnd() * seats.length)], hands: {}, disp: {}, pile: [], draw: [], scores: {}, round: 1, goal: Math.max(10, Math.min(200, st.pnGoal || 50)), log: [], seq: 0, winner: null };
         seats.forEach(p => { s.scores[p] = 0; });
@@ -11604,7 +11641,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const hit = q => s.bids[q] === s.won[q], row = { n: s.round, bids: xClone(s.bids), won: xClone(s.won), pts: {} };
         s.order.forEach(q => {
           const b = s.bids[q], w = s.won[q];
-          let pts = b === 0 ? (w === 0 ? 10 : -10) * s.round : b === w ? 20 * b : -10 * Math.abs(b - w);
+          let pts = b === 0 ? (w === 0 ? 10 : -10) * (s.cards || s.round) : b === w ? 20 * b : -10 * Math.abs(b - w);
           if (hit(q)) pts += s.bonus[q] + 20 * s.loot.filter(l => (l[0] === q || l[1] === q) && hit(l[0]) && hit(l[1])).length;
           row.pts[q] = pts; s.scores[q] += pts;
         });
