@@ -1316,6 +1316,9 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 .seat > .st > .nm { min-width: 3.4em; flex-shrink: 0; }
 .seat > .st > .tag { min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .btn.bidmode { min-height: 28px; min-width: 32px; }
+/* Verbindungsprotokoll */
+.diaglog { font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; max-height: 50vh; overflow: auto; background: rgba(0,0,0,.25); border-radius: 8px; padding: 10px; margin: 8px 0; }
+.dgline { margin-top: 8px; }
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1333,7 +1336,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'aea45c97';
+var APP_V = '15a240fa';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -3207,11 +3210,36 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const PEER_PREFIX = 'wizard-tisch-v1-';
   // Zuerst die eigene Kopie neben der index.html, sonst die beiden öffentlichen Quellen
   const PEER_SRC = ['peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
+  // Verbindungsdiagnose: was beim Verbinden passiert (wird bei Problemen angezeigt)
+  const DIAG = { log: [], st: '', t0: 0, ice: '', loc: {}, rem: {}, sel: '', cb: null };
+  if (typeof window !== 'undefined') window.WIZ_DIAG = DIAG;
+  function dgStart() { DIAG.log = []; DIAG.t0 = Date.now(); DIAG.st = ''; DIAG.ice = ''; DIAG.loc = {}; DIAG.rem = {}; DIAG.sel = ''; }
+  function dg(st) { if (!DIAG.t0) DIAG.t0 = Date.now(); DIAG.st = st; DIAG.log.push(((Date.now() - DIAG.t0) / 1000).toFixed(1) + ' s  ' + st); if (DIAG.log.length > 60) DIAG.log.shift(); try { console.info('[Verbindung] ' + st); } catch (e) { } if (typeof DIAG.cb === 'function') DIAG.cb(); }
+  const candKind = c => { const m = / typ (\w+)/.exec(c || ''); const t = m ? m[1] : '?'; return t === 'host' ? (/ [0-9a-f-]+\.local /i.test(c) ? 'WLAN (verschlüsselt)' : 'WLAN') : t === 'srflx' || t === 'prflx' ? 'Internet' : t === 'relay' ? 'Umleitung' : t; };
+  // Verbindung beobachten: welche Wege (WLAN direkt, Internet, Umleitungsserver) gefunden wurden und welcher am Ende genommen wird
+  function dgWatch(c, who) {
+    let n = 0;
+    const att = () => {
+      const pc = c.peerConnection;
+      if (!pc) { if (n++ < 100) setTimeout(att, 50); return; }
+      if (pc.__dg) return; pc.__dg = true;
+      pc.addEventListener('icecandidate', e => { if (e.candidate && e.candidate.candidate) { const k = candKind(e.candidate.candidate); DIAG.loc[k] = (DIAG.loc[k] || 0) + 1; } else dg(who + 'Eigene Wege gesammelt: ' + (Object.keys(DIAG.loc).join(', ') || 'keine')); });
+      const add = pc.addIceCandidate && pc.addIceCandidate.bind(pc);
+      if (add) pc.addIceCandidate = cand => { try { const k = candKind(cand && (cand.candidate || (cand.toJSON && cand.toJSON().candidate))); DIAG.rem[k] = (DIAG.rem[k] || 0) + 1; } catch (e) { } return add(cand); };
+      pc.addEventListener('iceconnectionstatechange', () => {
+        DIAG.ice = pc.iceConnectionState; dg(who + 'Verbindungsweg: ' + ({ checking: 'wird gesucht …', connected: 'gefunden', completed: 'gefunden', failed: 'KEIN Weg gefunden', disconnected: 'unterbrochen', closed: 'geschlossen', new: 'neu' }[pc.iceConnectionState] || pc.iceConnectionState));
+        if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') pc.getStats().then(st => { let pair = null; st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = st.get(r.selectedCandidatePairId); }); if (!pair) st.forEach(r => { if (r.type === 'candidate-pair' && (r.selected || r.nominated) && r.state === 'succeeded') pair = r; }); if (!pair) return; const l = st.get(pair.localCandidateId), r = st.get(pair.remoteCandidateId); const tk = x => !x ? '?' : x.candidateType === 'host' ? 'WLAN' : x.candidateType === 'relay' ? 'Umleitung' : 'Internet'; DIAG.sel = tk(l) + ' ↔ ' + tk(r); dg(who + 'Genommener Weg: ' + DIAG.sel); }).catch(() => { });
+      });
+    };
+    att();
+  }
   function loadPeerLib() {
     if (root.Peer) return Promise.resolve();
+    dg('Lade die Verbindungsbibliothek …');
     const tryOne = src => new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = src; s.onload = () => root.Peer ? res() : rej(new Error('lib')); s.onerror = () => rej(new Error('lib'));
+      const to = setTimeout(() => { dg('Bibliothek antwortet nicht: ' + src); rej(new Error('lib')); }, 12000);
+      s.src = src; s.onload = () => { clearTimeout(to); root.Peer ? res() : rej(new Error('lib')); }; s.onerror = () => { clearTimeout(to); rej(new Error('lib')); };
       document.head.appendChild(s);
     });
     return PEER_SRC.reduce((p, src) => p.catch(() => root.Peer ? undefined : tryOne(src)), Promise.reject(new Error('start')))
@@ -3380,7 +3408,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       sendTo(c, { t: 'reset' });
       if (mem.docs.has(metaPath())) sendDocTo(c, metaPath(), mem.get(metaPath()), true);
       if (!c._gated) for (const [p] of mem.docs) if (p !== metaPath() && p.indexOf('designs/') !== 0) sendDocTo(c, p, mem.get(p), true);
-      sendTo(c, { t: 'ready' });
+      sendTo(c, { t: 'ready' }); dg('Gast: angemeldet und bereit' + (c._gated ? ' (wartet auf Erlaubnis)' : ''));
       pushPresence();
       if (!c._gated) for (const p of mem.docs.keys()) if (p.indexOf('designs/') === 0 && !IMG_P.test(p) && p.indexOf('/src/') < 0) c._q.push(p);
       c._r2 = true;
@@ -3513,7 +3541,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         .then(id => id && n ? id.sign(n + '|' + pid).then(sig => ({ dev: id.dev, pk: id.pk, sig })) : {})
         .catch(() => ({}))
         .then(pr => {
-          if (pid === myPid) sendTo(c, Object.assign({ t: 'hello', pid, v: APP_V }, pr));
+          if (pid === myPid) { sendTo(c, Object.assign({ t: 'hello', pid, v: APP_V }, pr)); if (role === 'client') dg('Anmeldung gesendet' + (pr && pr.sig ? '' : ' (ohne Geräteschlüssel)')); }
           helloPend = Math.max(0, helloPend - 1);
           if (!helloPend && linkUp && conn && conn.open && queue.length) { const q = queue; queue = []; q.forEach(op => sendTo(conn, { t: 'op', op })); }
         });
@@ -3521,7 +3549,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Nur intern erzeugte Anmeldebestätigungen zählen: ein Symbol kann nicht über die Leitung kommen
     const HELLO_OK = typeof Symbol === 'function' ? Symbol('helloOk') : '__helloOk' + Math.random();
     function hostWire(c) {
+      dg('Gast: Ein Gerät möchte sich verbinden'); dgWatch(c, 'Gast: ');
       c.on('open', () => {
+        dg('Gast: Direkte Verbindung offen');
         conns.add(c);
         // Erst die Kennung des Geräts abwarten (wird erfragt), damit es von Anfang an nur seine Sicht bekommt
         c._nonce = b64e(rnd32()).slice(0, 24);
@@ -3702,8 +3732,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     function clientConnect(first) {
       if (closed) return;
+      dg('Verbinde mit dem Gerät der Spielleitung …');
       const c = peer.connect(PEER_PREFIX + code, { reliable: true });
-      conn = c;
+      conn = c; dgWatch(c, '');
       let gotReady = false, seen = null;
       let to = null;
       const arm = ms => { clearTimeout(to); to = setTimeout(() => { if (!gotReady) { try { c.close(); } catch (e) { if (typeof __kw === 'function') __kw(e); } fail(new Error('Der Raum antwortet nicht. Ist der Ersteller noch online?')); } }, ms); };
@@ -3714,13 +3745,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (first.pending) { first.pending = false; first.rej(err); return; }
         if (linkUp) { linkUp = false; hooks.onLink(false); }
         if (hoMe) { hoMe = false; lostAt = null; promote(0, true); return; }
+        dg('Verbindung fehlgeschlagen: ' + (err && err.message || ''));
         if (!lostAt) lostAt = Date.now();
         if (!takeT) takeT = setInterval(takeTick, 4000);
         clearTimeout(retryT);
         retryT = setTimeout(() => clientConnect(first), 3000);
       };
       c._fail = fail;
-      c.on('open', () => {});
+      c.on('open', () => { dg('Direkte Verbindung offen'); });
       c.on('data', raw => {
         if (!gotReady) arm(20000);
         const msg = unpack(raw); if (!msg) return;
@@ -3745,7 +3777,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         }
         else if (msg.t === 'pres') { hooks.onPresence(msg.l); if (typeof msg.ts === 'number' && typeof hooks.onClock === 'function') hooks.onClock(msg.ts - Date.now()); }
         else if (msg.t === 'clk') { if (typeof msg.ts === 'number' && typeof hooks.onClock === 'function') hooks.onClock(msg.ts - Date.now()); if (typeof hooks.onHostVer === 'function') hooks.onHostVer(typeof msg.v === 'string' ? msg.v : ''); }
-        else if (msg.t === 'who') { c._nonce = typeof msg.n === 'string' ? msg.n : ''; sayHello(c); }
+        else if (msg.t === 'who') { c._nonce = typeof msg.n === 'string' ? msg.n : ''; dg('Spielleitung fragt nach Anmeldung'); sayHello(c); }
         else if (msg.t === 'deny') { if (typeof hooks.onDeny === 'function') hooks.onDeny(msg.pid); }
         else if (msg.t === 'bks' && msg.kid && Array.isArray(msg.s)) { bkMine = { kid: msg.kid, s: msg.s.slice(0, 2).map(String), h: !!msg.h }; bkBlob = null; }
         else if (msg.t === 'bk' && msg.kid && typeof msg.iv === 'string' && typeof msg.ct === 'string') { if (bkMine && !bkMine.h && bkMine.kid === msg.kid) bkBlob = { kid: msg.kid, iv: msg.iv, ct: msg.ct }; }
@@ -3758,7 +3790,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         }
         else if (msg.t === 'ready') {
           if (seen) { [...mem.docs.keys()].forEach(p => { if (p.indexOf('designs/') !== 0 && !seen.has(p)) mem.put(p, null); }); }
-          gotReady = true; clearTimeout(to); linkUp = true; lostAt = null; hooks.onLink(true);
+          gotReady = true; clearTimeout(to); linkUp = true; lostAt = null; hooks.onLink(true); if (first.pending) dg('Fertig verbunden');
           const q = queue; queue = [];
           q.forEach(op => { mem.apply(op); sendTo(c, { t: 'op', op }); });
           if (lastWant) sendTo(c, { t: 'want', l: lastWant });
@@ -3771,12 +3803,23 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     function join(roomCode) {
       code = roomCode; role = 'client'; closed = false; mem.docs.clear(); pv.clear(); queue = [];
+      dgStart(); dg('Beitritt zu Raum ' + roomCode);
       return loadPeerLib().then(() => new Promise((res, rej) => {
         const first = { pending: true, res, rej };
         let opened = false;
+        dg('Melde mich beim Vermittlungsdienst an …');
         peer = new root.Peer(undefined, peerOpts());
-        const to = setTimeout(() => { if (!opened && first.pending) { first.pending = false; rej(new Error('Der Vermittlungsdienst antwortet nicht. Bitte später erneut versuchen.')); } }, 15000);
-        peer.on('open', () => { opened = true; clearTimeout(to); clientConnect(first); });
+        const to = setTimeout(() => { if (!opened && first.pending) { first.pending = false; dg('Vermittlungsdienst antwortet nicht'); rej(new Error('Der Vermittlungsdienst antwortet nicht. Bitte später erneut versuchen.')); } }, 15000);
+        // Sicherheitsnetz: nie endlos „Einen Moment …“ – nach 60 s abbrechen und den Stand der Diagnose melden
+        const all = setTimeout(() => {
+          if (!first.pending) return;
+          first.pending = false; dg('Abgebrochen nach 60 s');
+          const why = DIAG.ice === 'failed' || DIAG.ice === 'checking' ? 'Die Geräte finden keinen Weg zueinander (gefunden bei dir: ' + (Object.keys(DIAG.loc).join(', ') || 'nichts') + '; bei der Spielleitung: ' + (Object.keys(DIAG.rem).join(', ') || 'nichts') + ').' : 'Letzter Schritt: ' + DIAG.st + '.';
+          try { closed = true; if (conn) conn.close(); if (peer) peer.destroy(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
+          rej(new Error('Verbindung kam nicht zustande. ' + why));
+        }, 60000);
+        const res0 = first.res, rej0 = first.rej; first.res = v => { clearTimeout(all); res0(v); }; first.rej = e => { clearTimeout(all); rej0(e); };
+        peer.on('open', () => { opened = true; clearTimeout(to); dg('Beim Vermittlungsdienst angemeldet'); clientConnect(first); });
         peer.on('disconnected', () => { if (!closed) setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, 2000); });
         peer.on('error', e => {
           if (e.type === 'peer-unavailable') {
@@ -3786,8 +3829,26 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       }));
     }
 
+    // Verbindungstest ohne Raum: Welche Wege findet dieses Gerät? (WLAN direkt, Internet über STUN, Umleitungsserver über TURN)
+    function iceTest() {
+      dgStart(); dg('Verbindungstest startet …');
+      if (typeof RTCPeerConnection !== 'function') { dg('Dieser Browser kann keine direkten Verbindungen (WebRTC fehlt).'); return Promise.resolve(); }
+      const ice = peerOpts().config.iceServers, found = {}, srv = {};
+      let pc; try { pc = new RTCPeerConnection({ iceServers: ice }); } catch (e) { dg('Fehler: ' + e.message); return Promise.resolve(); }
+      pc.createDataChannel('t');
+      return new Promise(res => {
+        const end = () => { clearTimeout(t); try { pc.close(); } catch (e) { }
+          dg('Ergebnis – WLAN direkt: ' + (found['WLAN'] || found['WLAN (verschlüsselt)'] ? 'ja' : 'NEIN') + ' · Internet (STUN): ' + (found['Internet'] ? 'ja' : 'NEIN') + ' · Umleitungsserver (TURN): ' + (found['Umleitung'] ? 'ja' : 'NEIN'));
+          if (!found['Umleitung']) dg('Ohne Umleitungsserver klappt es nur, wenn sich die Geräte direkt erreichen. Ist das WLAN abgeschottet (Gastnetz, Isolierung), hilft ein eigener TURN-Server oder mobile Daten auf einem Gerät.');
+          res(); };
+        const t = setTimeout(end, 9000);
+        pc.addEventListener('icecandidate', e => { if (!e.candidate) return end(); const c = e.candidate.candidate || ''; const k = candKind(c); if (!found[k]) dg('Weg gefunden: ' + k + (e.candidate.url ? ' (über ' + String(e.candidate.url).replace(/\?.*$/, '') + ')' : '')); found[k] = (found[k] || 0) + 1; if (e.candidate.url) srv[e.candidate.url] = 1; });
+        pc.addEventListener('icecandidateerror', e => { if (e.url && !srv[e.url + '!']) { srv[e.url + '!'] = 1; dg('Server nicht erreichbar: ' + String(e.url).replace(/\?.*$/, '') + (e.errorCode ? ' (Fehler ' + e.errorCode + ')' : '')); } });
+        pc.createOffer().then(o => pc.setLocalDescription(o)).catch(e => { dg('Fehler: ' + e.message); end(); });
+      });
+    }
     return {
-      kind: 'peer', host, join,
+      kind: 'peer', host, join, iceTest,
       get: path => Promise.resolve(mem.get(path)),
       set: (p, d) => write({ k: 'set', p, d }),
       update: (p, d) => write({ k: 'upd', p, d }),
@@ -4189,6 +4250,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const CR = { on: false, drag: null };
   let DLP = null;
   let backend = null, unsubs = [], imgWatch = {};
+  const DIAG = window.WIZ_DIAG || { log: [], st: '', t0: 0 };
+  DIAG.cb = () => { if (S.busy || S.modal === 'diag') requestRender(); };
 
   const hooks = {
     onWriteError(e) {
@@ -6084,6 +6147,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         setTimeout(() => exitRoom(''), 150);
       });
     },
+    // Neueste Version holen: Offline-Speicher leeren und mit neuer Adresse laden (umgeht auch den Browser-Zwischenspeicher)
+    hardReload() {
+      toast('Lade die neueste Version …');
+      const go = () => { const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
+      const jobs = [];
+      try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(rs => Promise.all(rs.map(r => r.update().catch(() => { }))))); } catch (e) { }
+      try { if (window.caches && caches.keys) jobs.push(caches.keys().then(ks => Promise.all(ks.filter(k => /^rund3/.test(k)).map(k => caches.delete(k))))); } catch (e) { }
+      Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 2500))]).then(go, go);
+    },
+    iceTest() { if (!backend || !backend.iceTest) { toast('Der Test geht nur im Online-Modus.'); return; } S.modal = 'diag'; UI.iceBusy = true; render(); backend.iceTest().then(() => { UI.iceBusy = false; render(); }); },
+    diagCopy() { const t = 'Version ' + APP_V + ' · ' + navigator.userAgent + '\n' + DIAG.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Protokoll kopiert – du kannst es mir schicken.'), () => toast('Kopieren ging nicht. Mach bitte einen Screenshot.')); } catch (e) { toast('Kopieren ging nicht. Mach bitte einen Screenshot.'); } },
     turnSave() {
       const v = id => (($('#' + id) || {}).value || '').trim(), u = v('turn-u');
       UI.turnOpen = true;
@@ -7756,7 +7830,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (S.mode === 'boot') html = '<main class="home"><p class="wait">Lade …</p></main>';
     else if (!S.code) html = homeHTML(X);
     else if (!S.meta) html = '<main class="home"><p class="wait">Verbinde mit Raum ' + esc(S.code) + ' …</p></main>';
-    else if (gated(S.meta)) html = '<main class="home">' + banner() + '<section class="panel start"><h2>Raum ' + esc(S.code) + '</h2><p class="wait">Warte, bis die Spielleitung (' + esc(pname(S.meta.host)) + ') deinen Beitritt erlaubt …</p><p><button class="btn ghost" data-act="leaveReq">Abbrechen</button></p></section></main>';
+    else if (gated(S.meta)) html = '<main class="home">' + banner() + '<section class="panel start"><h2>Raum ' + esc(S.code) + '</h2><p class="wait">Warte, bis die Spielleitung (' + esc(pname(S.meta.host)) + ') deinen Beitritt erlaubt …</p><p class="fine">Die Spielleitung sieht oben eine Zeile „Möchte beitreten“ mit dem Knopf „Erlauben“.</p><p><button class="btn ghost" data-act="leaveReq">Abbrechen</button> <button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll</button></p></section></main>';
     else if (S.meta.status === 'playing') {
       // Rundenende: erst 3 s den Tisch mit der letzten Karte zeigen; klappt das in einem Spiel nicht, sofort die Auswertung
       const build = () => XG[S.meta.game] ? xgHTML(X) : S.meta.game === 'skipbo' ? skipboHTML(X) : S.meta.game === 'uno' ? unoHTML(X) : S.meta.game === 'phase10' ? p10HTML(X) : S.meta.game === 'witches' ? witHTML(X) : gameHTML(X);
@@ -7912,7 +7986,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     t = t || {};
     return '<details class="turnbox"' + (UI.turnOpen ? ' open' : '') + '><summary>Verbindungsprobleme (z. B. mit Handys)?</summary><p class="fine">Klappt der Beitritt nicht, blockiert meist das Netz die direkte Verbindung. Ein TURN-Server leitet die Daten dann weiter. Trage auf <b>allen</b> Geräten dieselben Zugangsdaten ein (z. B. kostenloses Konto bei metered.ca / Open Relay).' + (t.urls ? ' <b>Aktiv.</b>' : '') + '</p>' +
       '<input id="turn-u" type="text" autocomplete="off" placeholder="turn:server:80 turns:server:443" value="' + esc(t.urls || '') + '"><input id="turn-n" type="text" autocomplete="off" placeholder="Benutzername" value="' + esc(t.username || '') + '"><input id="turn-p" type="text" autocomplete="off" placeholder="Passwort" value="' + esc(t.credential || '') + '">' +
-      '<p><button class="btn small" data-act="turnSave">Speichern</button> ' + (t.urls ? '<button class="btn small ghost" data-act="turnDel">Entfernen</button>' : '') + '</p></details>';
+      '<p><button class="btn small" data-act="turnSave">Speichern</button> ' + (t.urls ? '<button class="btn small ghost" data-act="turnDel">Entfernen</button>' : '') + '</p>' +
+      '<p><button class="btn small primary" data-act="iceTest">Verbindung testen</button> <button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll</button></p></details>';
+  }
+  function diagHTML() {
+    const lines = DIAG.log.length ? DIAG.log.map(l => esc(l)).join('\n') : 'Noch nichts aufgezeichnet. Tritt einem Raum bei oder starte den Test.';
+    return '<p class="fine">Zeigt, was beim Verbinden passiert. „WLAN“ = Geräte direkt im selben Netz, „Internet“ = über die öffentliche Adresse, „Umleitung“ = über einen Umleitungsserver (TURN).</p>' +
+      '<pre class="diaglog">' + lines + '</pre>' +
+      '<p><button class="btn small primary" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button> <button class="btn small" data-act="diagCopy">Protokoll kopieren</button></p>' +
+      '<p class="fine">Version ' + esc(APP_V) + '</p>';
   }
   function homeHTML(X) {
     const fan = ['a13', 'Z1', 'c7', 'N1', 'd1'].map((c, i) => '<span class="fc" style="--i:' + (i - 2) + '">' + cardHTML(c, X) + '</span>').join('');
@@ -7926,8 +8008,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       '<section class="panel start"><label for="in-name">Dein Name und dein Bild</label><div class="namerow"><button class="avbtn" data-act="modal" data-m="avatar" aria-label="Dein Bild wählen">' + avHTML(S.av, S.name, 'me', 'me', ' big') + '</button><input id="in-name" type="text" maxlength="16" autocomplete="off" placeholder="z. B. Kai" value="' + esc(S.name) + '"><button class="btn small" data-act="modal" data-m="avatar">Bild wählen</button></div>' +
       '<div class="startrow"><button class="btn primary" data-act="create"' + dis + '>' + (S.busy ? 'Einen Moment …' : 'Neuen Raum erstellen') + '</button>' +
       '<div class="joinbox"><label class="vh" for="in-code">Raumcode</label><input id="in-code" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Raumcode" value="' + esc(S.joinCode) + '"><button class="btn" data-act="join"' + dis + '>Beitreten</button></div></div>' +
-      (S.err ? '<p class="err" role="alert">' + esc(S.err) + '</p>' : '') + '</section>' +
-      '<section class="how">' + how + (S.mode === 'peer' ? turnBox() : '') + '<p><button class="btn small" data-act="modal" data-m="theme">Farben anpassen</button> <button class="btn small" data-act="viewTog">Ansicht im Spiel: ' + (viewRound() ? 'um den Tisch' : 'alle oben') + '</button></p></section></main>';
+      (S.busy && DIAG.st ? '<p class="fine dgline">' + esc(DIAG.st) + ' (' + Math.round((Date.now() - DIAG.t0) / 1000) + ' s)</p>' : '') +
+      (S.err ? '<p class="err" role="alert">' + esc(S.err) + '</p>' + (DIAG.log.length ? '<p><button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll anzeigen</button></p>' : '') : '') + '</section>' +
+      '<section class="how">' + how + (S.mode === 'peer' ? turnBox() : '') + '<p><button class="btn small" data-act="modal" data-m="theme">Farben anpassen</button> <button class="btn small" data-act="hardReload">🔄 Neu laden (neueste Version)</button> <button class="btn small" data-act="viewTog">Ansicht im Spiel: ' + (viewRound() ? 'um den Tisch' : 'alle oben') + '</button></p></section></main>';
   }
 
   function avatar(p, extra) { const pl = S.meta && S.meta.players && S.meta.players[p]; return avHTML(pl && pl.av, pname(p), p, p, extra); }
@@ -9580,6 +9663,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (game === 'wizard' || game === 'skullking') u += '<button class="btn" data-act="bidSlTog">Tipp abgeben: ' + (bidSlider() ? 'Schieberegler mit − und + (wechseln)' : 'Zahlenknöpfe (wechseln)') + '</button>';
     u += '<div class="animctl"><b>Meine Kartenreihenfolge</b>' + Object.keys(HAND_MODES).map(k => '<button class="btn small' + (handMode() === k ? ' on' : '') + '" data-act="hsortSet" data-v="' + k + '">' + HAND_MODES[k] + '</button>').join('') + '<button class="btn small' + (LS.get('wiz.hrev') === '1' ? ' on' : '') + '" data-act="hrevTog">⇄ umgedreht</button></div>';
     u += '<button class="btn" data-act="modal" data-m="keys">Tastenkürzel anzeigen</button>';
+    u += '<button class="btn" data-act="hardReload">🔄 Seite neu laden (neueste Version holen)</button>';
+    if (S.mode === 'peer') u += '<button class="btn" data-act="modal" data-m="diag">Verbindungsprotokoll und -test</button>';
     u += '<p class="fine">Version dieser Seite: <b>' + esc(APP_V) + '</b> – auf allen Geräten muss dieselbe stehen.</p>';
     if (!isApp()) u += '<button class="btn" data-act="modal" data-m="install">📲 Zum Home-Bildschirm hinzufügen</button>';
     u += '<button class="btn" data-act="specMsgTog">Nachrichten von Zuschauern: ' + (specMsgOn() ? 'an (ausblenden)' : 'aus (einblenden)') + '</button>';
@@ -9811,6 +9896,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     else if (S.modal === 'rules') { title = 'Regeln'; body = '<div class="rules">' + (RULESET[S.meta && S.meta.status === 'playing' ? (S.meta.game || 'wizard') : settings().game] || RULES) + '</div>'; }
     else if (S.modal === 'menu') { title = 'Menü'; body = menuHTML(); cls += ' narrow'; }
     else if (S.modal === 'keys') { title = 'Tastenkürzel'; body = keysHTML(); cls += ' narrow'; }
+    else if (S.modal === 'diag') { title = 'Verbindungsprotokoll'; body = diagHTML(); cls += ' mid'; }
     else if (S.modal === 'install') { title = 'Als App auf den Home-Bildschirm'; body = installHTML(); cls += ' narrow'; }
     else if (S.modal === 'avatar') { title = 'Dein Bild'; body = avatarModalHTML(); cls += ' mid'; }
     else if (S.modal === 'rename') {
