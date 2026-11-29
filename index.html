@@ -1343,7 +1343,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '7542bb34';
+var APP_V = '0c86ae70';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -5443,6 +5443,25 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }).join('');
     const legend = order.map((p, k) => '<span><i style="background:' + CH_COL[k % CH_COL.length] + '"></i>' + esc(pname(p)) + ' <b>' + (Math.round((+rows[rows.length - 1].tot[p] || 0) * 100) / 100) + '</b></span>').join('');
     return '<figure class="ptchart"><figcaption>' + esc(title || 'Punkteverlauf') + '</figcaption><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Punkteverlauf über ' + rows.length + ' Runden">' + grid + lines + '</svg><div class="ptleg">' + legend + '</div></figure>';
+  }
+  // Platzierungsverlauf (1 = oben): eine Linie je Person über die gespielten Runden
+  function posChart(order, hist, P, title, names) {
+    hist = (hist || []).filter(r => r && r.pos); if (!hist.length || !order.length) return '';
+    const n = hist.length, W = 560, L = 92, R = 14, T = 12, B = 26, H = T + B + Math.max(4, P - 1) * 26;
+    const xs = i => n === 1 ? (L + W - R) / 2 : L + (W - L - R) * i / (n - 1), ys = v => T + (H - T - B) * (v - 1) / Math.max(1, P - 1);
+    let grid = '';
+    for (let v = 1; v <= P; v++) grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ys(v).toFixed(1) + '" y2="' + ys(v).toFixed(1) + '" class="g"/><text x="' + (L - 6) + '" y="' + (ys(v) + 4).toFixed(1) + '" text-anchor="end">' + esc(names ? names(v) : v + '.') + '</text>';
+    const every = Math.ceil(n / 12);
+    hist.forEach((r, i) => { if ((i + 1) % every === 0 || i === n - 1 || i === 0) grid += '<text x="' + xs(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + (r.n || i + 1) + '</text>'; });
+    const lines = order.map((p, k) => {
+      const pts = []; hist.forEach((r, i) => { if (r.pos[p]) pts.push([xs(i), ys(r.pos[p])]); }); if (!pts.length) return '';
+      const col = CH_COL[k % CH_COL.length];
+      return (pts.length > 1 ? '<polyline points="' + pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ') + '" style="stroke:' + col + '"' + (p === S.pid ? ' class="me"' : '') + '/>' : '') +
+        pts.map((q, i) => '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (i === pts.length - 1 ? 4.5 : 2.5) + '" style="fill:' + col + '"/>').join('');
+    }).join('');
+    const last = hist[n - 1].pos;
+    const legend = order.slice().sort((a, b) => (last[a] || 99) - (last[b] || 99)).map(p => '<span><i style="background:' + CH_COL[order.indexOf(p) % CH_COL.length] + '"></i>' + esc(pname(p)) + ' <b>' + (last[p] ? last[p] + '.' : '–') + '</b></span>').join('');
+    return '<figure class="ptchart"><figcaption>' + esc(title || 'Platzierungen je Runde') + '</figcaption><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Platzierungen über ' + n + ' Runden">' + grid + lines + '</svg><div class="ptleg">' + legend + '</div></figure>';
   }
   function xChartRows(s) {
     let acc = {};
@@ -11019,6 +11038,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // a schlägt b? Nach einer Revolution ist die Reihenfolge umgedreht
     const better = (s, a, b) => a === 1 ? false : b === 1 ? true : s.revo ? a < b : a > b; // reine Joker (Wert 1) sind immer am schwächsten
     const sortH = h => h.sort((x, y) => rk(x) - rk(y) || SU.indexOf(su(x)) - SU.indexOf(su(y)));
+    const amt = (s, i) => { const P = s.order.length; if (i === 0) return 'König'; if (i === P - 1) return 'Arschloch'; if (P >= 4 && i === 1) return 'Vizekönig'; if (P >= 4 && i === P - 2) return 'Vize-A.'; if (s.viceB && P >= 6 && i === 2) return 'Bauer'; if (s.viceB && P >= 6 && i === P - 3) return 'Vize-Bauer'; return (i + 1) + '. Bürger'; };
+    const arCh = s => posChart(Object.keys(s.scores || {}), s.hist, s.order.length, 'Platzierungen je Runde', v => amt(s, v - 1));
     const title = (s, p) => { if (!s.ranked) return 'Runde 1'; const i = s.order.indexOf(p), P = s.order.length; if (i === 0) return 'König'; if (i === P - 1) return 'Arschloch'; if (P >= 4 && i === 1) return 'Vizekönig'; if (P >= 4 && i === P - 2) return 'Vize-Arschloch'; if (s.viceB && P >= 6 && i === 2) return 'Bauer'; if (s.viceB && P >= 6 && i === P - 3) return 'Vize-Bauer'; return 'Bürger'; };
     const live = s => s.order.filter(p => s.hands[p].length);
     const setOf = cards => {
@@ -11109,6 +11130,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // Wer mit einem Ass als letzter Karte fertig wurde, landet ganz hinten
       (s.aceOut || []).forEach(q => s.fin.push(q));
       s.fin.forEach((q, i) => { s.scores[q] += P - 1 - i; });
+      { const pos = {}, pts = {}; s.fin.forEach((q, i) => { pos[q] = i + 1; pts[q] = P - 1 - i; }); (s.hist = s.hist || []).push({ n: s.round, pos: pos, pts: pts }); }
       s.over = { order: s.fin.slice() }; s.phase = 'over';
       if (s.round >= s.rounds) { const best = Math.max.apply(null, s.order.map(q => s.scores[q])); s.winner = s.over.order.find(q => s.scores[q] === best); }
     }
@@ -11278,7 +11300,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         }
         const p = s.order[s.turn]; return isB(p) ? botMove(s, p, lvl(p)) : null;
       },
-      score: s => '<p class="fine">Runde ' + s.round + ' von ' + s.rounds + '. Je Runde gibt es einen Punkt für jede Person, die nach dir fertig wird.</p>' + xTable(['Platz', 'Amt', 'Punkte'], s.order.slice().sort((a, b) => s.scores[b] - s.scores[a]).map((p, i) => ({ p: p, win: s.winner === p, cells: [(i + 1) + '. ' + esc(pname(p)), title(s, p), '<b>' + s.scores[p] + '</b>'] }))),
+      score: s => '<p class="fine">Runde ' + s.round + ' von ' + s.rounds + '. Je Runde gibt es einen Punkt für jede Person, die nach dir fertig wird.</p>' + xTable(['Platz', 'Amt', 'Punkte'], s.order.slice().sort((a, b) => s.scores[b] - s.scores[a]).map((p, i) => ({ p: p, win: s.winner === p, cells: [(i + 1) + '. ' + esc(pname(p)), title(s, p), '<b>' + s.scores[p] + '</b>'] }))) + arCh(s),
       html(X, s, me) {
         const U = UI.x, seated = s.order.indexOf(me) >= 0, hand = s.hands[me] || [], sel = (U.sel || []).filter(i => i < hand.length), cw = cardW();
         const tx = s.phase === 'tax' ? taxOf(s, me) : null, giving = !!(tx && !(s.taxSub || {})[me]);
@@ -11290,7 +11312,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const gold = p => s.ranked && s.order.indexOf(p) < (s.order.length >= 4 ? 2 : 1);
         const seats = aroundMe(s.order).map(p => xSeat(p, cur === p || taxTurn(p), '<span class="tag' + (gold(p) ? ' gold' : '') + '">' + title(s, p) + '</span>' + (s.phase === 'play' && s.table && (s.passed || {})[p] ? '<span class="tag dim">gepasst</span>' : '') + (s.hands[p].length ? (s.open && s.open[p] && s.hands[p][0] !== '?' ? '<span class="openh">' + s.hands[p].map(c => card(c, X, { cls: 'tiny' })).join('') + '</span>' : minisHTML(s.hands[p].length)) : (s.aceOut || []).indexOf(p) >= 0 ? '<span class="tag dim">mit Ass raus – Arschloch</span>' : '<span class="tag gold">fertig, Platz ' + (s.fin.indexOf(p) + 1) + '</span>') + '<span class="pts">Gesamt: <b>' + s.scores[p] + ' P</b></span>')).join('');
         let center, status = '';
-        if (s.over && !sumWait(s)) center = xSum(s, s.winner ? xWin(s, me) : 'Runde ' + s.round + ' ist gespielt', xTable(['Neues Amt', 'Runde', 'Gesamt'], s.over.order.map((p, i) => ({ p: p, win: s.winner === p, cells: [(i + 1) + '. ' + esc(pname(p)), '+' + (s.order.length - 1 - i), '<b>' + s.scores[p] + '</b>'] }))), 'Nächste Runde austeilen');
+        if (s.over && !sumWait(s)) center = xSum(s, s.winner ? xWin(s, me) : 'Runde ' + s.round + ' ist gespielt', xTable(['Neues Amt', 'Runde', 'Gesamt'], s.over.order.map((p, i) => ({ p: p, win: s.winner === p, cells: [(i + 1) + '. ' + esc(pname(p)), '+' + (s.order.length - 1 - i), '<b>' + s.scores[p] + '</b>'] }))) + arCh(s), 'Nächste Runde austeilen');
         else if (s.phase === 'tax') {
           center = xLogHTML(s);
           const wait = s.tax.filter(t => !(s.taxSub || {})[s.order[t.from]]).map(t => xNm(s.order[t.from]));
@@ -11309,7 +11331,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (seated) mine = xMe(me, myTurn, '<span class="tag' + (gold(me) ? ' gold' : '') + '">' + title(s, me) + '</span><span class="pts">Gesamt: <b>' + s.scores[me] + ' P</b></span>', myTurn && s.phase === 'tax' && !(s.guess && tx && !taxAskDone(s, tx, me)) ? xBtn('tax', 'Abgeben', '', 'small primary') : myTurn && s.phase === 'play' ? xBtn('play', 'Ausspielen', sel.length ? '' : ' disabled', 'small primary') + (s.table ? xBtn('pass', 'Passen', '', 'small') : '') : '') +
           xFan(hand.length, cw, k => ({ c: (myTurn ? (playable(s, hand, k, giving) ? 'ok' : 'no') : seated && s.phase === 'play' && s.table && s.table.by !== me && hand.length ? (s.pout && (s.passed || {})[me] || !playable(s, hand, k, false) ? 'no' : '') : '') + (sel.indexOf(k) >= 0 ? ' sel' + (s.phase === 'tax' ? ' taxout' : '') : '') + (outIdx.indexOf(k) >= 0 ? ' taxout' : '') + (gotIdx.indexOf(k) >= 0 ? ' got' : ''), a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) }));
         else mine = specBar(s.order);
-        return xMain(K, { chips: '<span class="chip">Runde ' + s.round + ' von ' + s.rounds + '</span>' + (s.revo ? '<span class="chip">Revolution</span>' : ''), seats: seats, center: center, status: status, mine: mine });
+        return xMain(K, { chips: '<span class="chip">Runde ' + s.round + ' von ' + s.rounds + '</span>' + (s.revo ? '<span class="chip">Revolution</span>' : '') + ((s.hist || []).length ? '<button class="btn small" data-act="modal" data-m="score">📈 Platzierungen</button>' : ''), seats: seats, center: center, status: status, mine: mine });
       },
       rules: '<h3>Ziel</h3><p>Werde deine Karten möglichst schnell los. Wer zuerst fertig ist, wird König, wer als Letzter übrig bleibt, ist das Arschloch. Nach der eingestellten Rundenzahl gewinnt, wer die meisten Punkte hat (je Runde ein Punkt für jede Person, die nach dir fertig wird).</p>' +
         '<h3>Karten</h3><p>Pokerblatt mit 52 Karten (2 bis Ass) oder auf Wunsch Skatblatt mit 32 Karten (7 bis Ass). Die Farbe spielt keine Rolle, nur der Wert: 2 ist am niedrigsten, Ass am höchsten. Alle Karten werden möglichst gleichmäßig verteilt.</p>' +
