@@ -1343,8 +1343,15 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 .sdbtn:focus-visible{outline:3px solid var(--acc,#e8b43c);outline-offset:3px}
 .sdie.kept{transform:translateY(-10px);box-shadow:0 0 0 3px rgba(232,180,60,.95),0 8px 14px rgba(0,0,0,.4)}
 .sdie.locked{opacity:.92;box-shadow:0 0 0 3px rgba(150,190,255,.85),inset 0 -3px 0 rgba(0,0,0,.18)}
-.sdie.rolled{animation:sdroll .45s ease-out}
-@keyframes sdroll{0%{transform:rotate(-25deg) scale(.7);opacity:.2}60%{transform:rotate(10deg) scale(1.08)}100%{transform:none;opacity:1}}
+.sdie.rolled{animation:sdshake .75s ease-out}
+@keyframes sdshake{0%{transform:translate(0,0) rotate(0);filter:blur(1px)}10%{transform:translate(-5px,-3px) rotate(-18deg)}20%{transform:translate(5px,2px) rotate(16deg)}30%{transform:translate(-4px,3px) rotate(-14deg)}40%{transform:translate(4px,-3px) rotate(12deg)}50%{transform:translate(-3px,2px) rotate(-9deg);filter:blur(.6px)}62%{transform:translate(2px,-2px) rotate(6deg)}75%{transform:translate(-1px,1px) rotate(-3deg);filter:none}100%{transform:none}}
+.gm-schocken .seat{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.gm-schocken .seat>.st{grid-column:1;grid-row:1}
+.gm-schocken .seat>.ss{grid-column:1;grid-row:2;flex-direction:column;align-items:flex-start;gap:2px}
+.gm-schocken .seat>.scd{grid-column:2;grid-row:1/span 2;justify-self:end}
+.scd{display:inline-flex;gap:6px;align-items:center}
+.scd .sdie{width:40px;height:40px;padding:6px;border-radius:9px}
+.mebar .scd{margin-left:auto}
 .sdcup{font-size:46px;opacity:.6}
 .scinfo{text-align:center;margin:4px 0}
 .scbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
@@ -1368,7 +1375,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '1fec1e4f';
+var APP_V = '71930217';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -4765,7 +4772,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     schocken(s, me) {
       if (!s || s.phase !== 'play' || !s.res) return s;
       const v = Object.assign({}, s); v.res = {};
-      Object.keys(s.res).forEach(p => { const r = s.res[p]; v.res[p] = r && r.cov && p !== me ? Object.assign({}, r, { d: r.d.map((x, i) => r.k[i] ? x : -1) }) : r; });
+      Object.keys(s.res).forEach(p => { const r = s.res[p]; v.res[p] = r && r.cov ? Object.assign({}, r, { d: r.d.map((x, i) => r.k[i] ? x : -1) }) : r; });
       return v;
     },
     wizard(rd, me, seated, st) {
@@ -12690,6 +12697,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       let f = 0; [0, 1, 2].forEach(i => { if (c.n === 0 || !c.k[i]) { c.d[i] = roll1(R); f++; } });
       if (c.n === 0) c.k = [false, false, false];
       c.n++; c.fresh = f; c.must = false; c.sixed = false; s.seq++;
+      // Letzter erlaubter Wurf: bleibt verdeckt (auch für den Werfer), bis alle gewürfelt haben
+      if (c.n >= maxN(s)) return finish(s, p, true);
       return s;
     }
     function doSix(s0, p) {
@@ -12700,13 +12709,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       xLog(s, pname(p) + ' dreht ' + (turn === 2 ? 'drei Sechsen zu zwei Einsen' : 'zwei Sechsen zu einer Eins') + '.');
       return s;
     }
-    function doStop(s0, p, cov) {
+    function doStop(s0, p) {
       if (curP(s0) !== p) return null;
       const c0 = s0.cur; if (c0.n < 1 || c0.must) return null;
-      const s = xClone(s0), c = s.cur;
-      s.res[p] = { d: c.d.slice(), k: c.k.slice(), n: c.n, one: c.fresh === 3, cov: !!cov, i: s.ti };
+      return finish(xClone(s0), p, false);
+    }
+    function finish(s, p, hid) {
+      const c = s.cur;
+      // hid: die zuletzt geworfenen Würfel (nicht herausgelegt) bleiben bis zum Rundenende verdeckt
+      s.res[p] = { d: c.d.slice(), k: hid ? c.k.slice() : [true, true, true], n: c.n, one: c.fresh === 3, cov: !!hid, i: s.ti };
       if (s.ti === 0 && !s.max) s.max = c.n;
-      xLog(s, pname(p) + (cov ? ' lässt verdeckt' : ': ' + evR(s.res[p]).nm) + ' (' + c.n + (c.n === 1 ? ' Wurf' : ' Würfe') + ').');
+      xLog(s, pname(p) + (hid ? ' würfelt verdeckt' : ' hört auf') + ' (' + c.n + (c.n === 1 ? ' Wurf' : ' Würfe') + ').');
       s.ti++; s.cur = { d: [0, 0, 0], k: [false, false, false], n: 0, fresh: 0, must: false, sixed: false };
       if (s.ti < s.rq.length) { s.turn = s.order.indexOf(s.rq[s.ti]); s.seq++; return s; }
       endRound(s); return s;
@@ -12841,7 +12854,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (a === 'keep') { const i = +d.i, c = s.cur; if (curP(s) !== me || c.n < 1 || c.k[i] || c.must) return; const U = UI.x; U.keep = U.keep || {}; U.keep[i] = !U.keep[i]; return; }
         if (a === 'roll') { if (curP(s) !== me) return; const U = UI.x, keep = Object.keys(U.keep || {}).filter(i => U.keep[i]).map(Number); if (s.cur.n > 0 && s.cur.k.every((x, i) => x || keep.indexOf(i) >= 0)) { toast('Lass mindestens einen Würfel zum Weiterwürfeln liegen – oder beende den Zug.'); return; } U.keep = {}; return doRoll(s, me, keep); }
         if (a === 'six') { UI.x.keep = {}; return doSix(s, me); }
-        if (a === 'stop') { UI.x.keep = {}; return doStop(s, me, d.cov === '1'); }
+        if (a === 'stop') { UI.x.keep = {}; return doStop(s, me); }
       },
       bot(s, isB, lvl, R) {
         if (s.phase !== 'play' || s.winner) return null;
@@ -12853,9 +12866,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const seated = s.order.indexOf(me) >= 0, cp = curP(s), myTurn = seated && cp === me, c = s.cur, U = UI.x, pl = players(s);
         if (!myTurn || c.n === 0) U.keep = {};
         const rk = s.round + ':' + s.ti + ':' + c.n, anim = U.rk !== rk; U.rk = rk;
-        const resTxt = p => { const r = s.res[p]; if (!r) return p === cp ? '<i>würfelt …</i>' : s.rq.indexOf(p) >= 0 ? '' : '<i>' + (inGame(s, p) ? 'raus (keine Deckel)' : 'schaut zu') + '</i>'; if (r.cov && p !== me && s.phase === 'play') return '<span class="sdice sm">' + r.d.map((v, i) => r.k[i] ? die(v, 'sm') : die(-1, 'sm')).join('') + '</span> <i>verdeckt</i>'; return '<span class="sdice sm">' + r.d.map(v => die(v, 'sm')).join('') + '</span> <b>' + evR(r).nm + '</b>' + (r.cov ? ' <i>(verdeckt)</i>' : ''); };
-        const chipTxt = p => '<span class="pts">Deckel: <b>' + (s.chips[p] || 0) + '</b></span>' + (s.scores[p] ? '<span>Hälften verloren: <b>' + s.scores[p] + '</b></span>' : '');
-        const seats = aroundMe(s.order).map(p => xSeat(p, cp === p, '<span class="scres">' + resTxt(p) + '</span>' + chipTxt(p))).join('');
+        // Würfel je Person (rechts neben Name und Deckeln): ohne Angabe, was liegt; Verdecktes bleibt verdeckt bis zum Rundenende
+        U.rkp = U.rkp || {};
+        const diceOf = (p, big) => {
+          const r = s.res[p], live = !r && p === cp && c.n > 0, open = s.phase !== 'play';
+          if (!r && !live) return '';
+          const d = r ? r.d : c.d, kk = r ? r.k : c.k, n = r ? r.n : c.n, hid = !!(r && r.cov && !open);
+          const key = s.round + ':' + n + (r && r.cov && open ? ':o' : ''), an = U.rkp[p] !== key; U.rkp[p] = key;
+          return '<div class="scd' + (big ? ' big' : '') + '">' + d.map((v, i) => { const h = hid && !kk[i] || v < 1; return die(h ? -1 : v, (kk[i] && (live || hid) ? 'locked ' : '') + (an && (!kk[i] || !live) ? 'rolled' : '')); }).join('') + '</div>';
+        };
+        const sideTxt = p => s.rq.indexOf(p) >= 0 || s.res[p] ? '' : '<span class="fine">' + (inGame(s, p) ? 'raus (keine Deckel)' : 'schaut zu') + '</span>';
+        const chipTxt = p => '<span class="pts">Deckel: <b>' + (s.chips[p] || 0) + '</b></span>' + (s.scores[p] ? '<span>Hälften verloren: <b>' + s.scores[p] + '</b></span>' : '') + sideTxt(p);
+        const seats = aroundMe(s.order).map(p => xSeat(p, cp === p, chipTxt(p), diceOf(p))).join('');
         const phase = s.half === 3 ? 'Finale' : s.half + '. Hälfte';
         let center, status = '';
         if (s.phase === 'over' && !sumWait(s)) {
@@ -12868,26 +12890,26 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         } else if (s.phase === 'over') center = '';
         else {
           const sel = i => !!(U.keep && U.keep[i]) && myTurn;
-          const dice = c.n ? '<div class="sdice big' + (myTurn ? ' mine' : '') + '" data-roll="' + c.n + '-' + s.seq + '">' + c.d.map((v, i) => myTurn && !c.k[i] && !c.must ? '<button class="sdbtn" data-act="xg" data-a="keep" data-i="' + i + '" aria-pressed="' + sel(i) + '" aria-label="Würfel ' + v + (sel(i) ? ' – wird herausgelegt' : '') + '">' + die(v, (sel(i) ? 'kept' : '') + (anim ? ' rolled' : '')) + '</button>' : die(v, c.k[i] ? 'locked' : anim ? 'rolled' : '')).join('') + '</div>' : '<div class="sdice big"><span class="sdcup">🎲</span></div>';
+          const dice = !myTurn ? '' : c.n ? '<div class="sdice big' + (myTurn ? ' mine' : '') + '" data-roll="' + c.n + '-' + s.seq + '">' + c.d.map((v, i) => myTurn && !c.k[i] && !c.must ? '<button class="sdbtn" data-act="xg" data-a="keep" data-i="' + i + '" aria-pressed="' + sel(i) + '" aria-label="Würfel ' + v + (sel(i) ? ' – wird herausgelegt' : '') + '">' + die(v, (sel(i) ? 'kept' : '') + (anim ? ' rolled' : '')) + '</button>' : die(v, c.k[i] ? 'locked' : anim ? 'rolled' : '')).join('') + '</div>' : '<div class="sdice big"><span class="sdcup">🎲</span></div>';
           const info = '<p class="scinfo">' + phase + ' · Mitte: <b>' + s.pot + '</b> Deckel · ' + (s.max ? 'höchstens <b>' + s.max + '</b> ' + (s.max === 1 ? 'Wurf' : 'Würfe') : 'bis zu 3 Würfe') + '</p>';
-          const rollTxt = c.n ? '<p class="fine">Wurf ' + c.n + ' von ' + maxN(s) + (c.n ? ' · ' + ev(c.d, c.fresh === 3).nm : '') + '</p>' : '';
+          const rollTxt = c.n && myTurn ? '<p class="fine">Wurf ' + c.n + ' von ' + maxN(s) + ' · ' + ev(c.d, c.fresh === 3).nm + '</p>' : c.n ? '<p class="fine">' + xNm(cp) + ': Wurf ' + c.n + ' von ' + maxN(s) + '</p>' : '';
           center = info + dice + rollTxt;
-          status = myTurn ? (c.n === 0 ? '<b>Du bist dran: würfeln!</b>' : c.must ? 'Sechsen gedreht – jetzt den übrigen Würfel neu werfen.' : 'Tippe Würfel an, die du herauslegen willst, und würfle weiter – oder beende deinen Zug.') : cp ? xNm(cp) + ' würfelt …' : '';
+          status = myTurn ? (c.n === 0 ? '<b>Du bist dran: würfeln!</b>' : c.must ? 'Sechsen gedreht – jetzt den übrigen Würfel neu werfen.' : 'Tippe Würfel an, die du herauslegen willst, und würfle weiter – oder beende deinen Zug.' + (c.n + 1 >= maxN(s) && (s.max || c.n === 2) ? ' Der nächste Wurf ist dein letzter und bleibt verdeckt, bis alle gewürfelt haben.' : '')) : cp ? xNm(cp) + ' würfelt …' : '';
         }
         let mine;
         if (seated) {
           let btns = '';
           if (myTurn && s.phase === 'play') {
-            if (canRoll(s) && (c.n === 0 || c.n < maxN(s))) btns += xBtn('roll', c.n === 0 ? '🎲 Würfeln' : '🎲 Weiterwürfeln', '', 'primary');
+            if (canRoll(s) && (c.n === 0 || c.n < maxN(s))) btns += xBtn('roll', c.n + 1 >= maxN(s) && (s.max || c.n === 2) ? '🎲 Letzter Wurf (verdeckt)' : c.n === 0 ? '🎲 Würfeln' : '🎲 Weiterwürfeln', '', 'primary');
             if (canSix(s)) btns += xBtn('six', 'Sechsen drehen');
-            if (c.n >= 1 && !c.must) btns += xBtn('stop', 'Fertig') + xBtn('stop', 'Fertig, verdeckt lassen', ' data-cov="1"', 'ghost');
+            if (c.n >= 1 && !c.must) btns += xBtn('stop', 'Fertig');
           }
-          mine = xMe(me, myTurn, '<span class="scres">' + resTxt(me) + '</span>' + chipTxt(me)) + (btns ? '<div class="scbtns">' + btns + '</div>' : '');
+          mine = xMe(me, myTurn, chipTxt(me), myTurn ? '' : diceOf(me)) + (btns ? '<div class="scbtns">' + btns + '</div>' : '');
         } else mine = specBar(s.order);
         const outN = s.order.filter(p => inGame(s, p) && pl.indexOf(p) < 0).length;
         return xMain(K, { chips: '<span class="chip">' + phase + '</span><span class="chip">Mitte: ' + s.pot + '</span>' + (outN && s.phase === 'play' ? '<span class="chip">' + outN + ' raus</span>' : ''), seats: seats, center: center, status: status, mine: mine });
       },
-      rules: '<h3>Ziel</h3><p>Nicht verlieren: Wer am Ende einer Hälfte alle 13 Deckel hat, verliert sie. Verliert jemand beide Hälften, hat er das Spiel verloren; sonst spielen die beiden Hälften-Verlierer ein Finale.</p><h3>Eine Runde</h3><p>Reihum hat jeder bis zu drei Würfe mit drei Würfeln. Nach jedem Wurf kannst du Würfel herauslegen (antippen) und mit den übrigen weiterwürfeln. Herausgelegte Würfel bleiben liegen. Wer die Runde beginnt, legt mit seiner Anzahl Würfe fest, wie oft die anderen höchstens werfen dürfen. Den letzten Wurf darfst du verdeckt lassen; aufgedeckt wird am Rundenende.</p><h3>Sechsen drehen</h3><p>Hast du in einem Wurf zwei Sechsen, darfst du sie zu einer Eins drehen (drei Sechsen zu zwei Einsen) und würfelst den Rest neu. Das geht nicht beim letzten erlaubten Wurf.</p><h3>Wertung</h3><p>Von hoch nach niedrig: <b>Schock aus</b> (1-1-1, alle Deckel, die Hälfte endet), <b>Schock 6 bis Schock 3</b> (1-1-6 … 1-1-3, so viele Deckel wie die dritte Zahl), <b>Jennie</b> (drei gleiche, 3 Deckel), <b>Schock doof</b> (1-1-2, 2 Deckel), <b>Straße</b> (z. B. 4-5-6, 2 Deckel), dann einfache Würfe absteigend gelesen (z. B. 6-5-3, 1 Deckel). Jennie und Straße zählen nur, wenn alle drei Würfel in einem Wurf fielen; ein Schock darf über mehrere Würfe gesammelt werden. Bei Gleichstand gewinnt, wer weniger Würfe brauchte, dann wer früher dran war.</p><h3>Deckel</h3><p>Wer den schlechtesten Wurf hat, bekommt so viele Deckel, wie der beste Wurf wert ist – zuerst aus der Mitte. Ist die Mitte leer, gibt der Beste seine Deckel an den Schlechtesten ab, und nur noch wer Deckel hat, spielt mit. Der Verlierer einer Runde beginnt die nächste.</p>'
+      rules: '<h3>Ziel</h3><p>Nicht verlieren: Wer am Ende einer Hälfte alle 13 Deckel hat, verliert sie. Verliert jemand beide Hälften, hat er das Spiel verloren; sonst spielen die beiden Hälften-Verlierer ein Finale.</p><h3>Eine Runde</h3><p>Reihum hat jeder bis zu drei Würfe mit drei Würfeln. Nach jedem Wurf kannst du Würfel herauslegen (antippen) und mit den übrigen weiterwürfeln. Herausgelegte Würfel bleiben liegen. Wer die Runde beginnt, legt mit seiner Anzahl Würfe fest, wie oft die anderen höchstens werfen dürfen. Der letzte erlaubte Wurf bleibt verdeckt – auch für dich – und wird erst aufgedeckt, wenn alle gewürfelt haben. Herausgelegte Würfel bleiben sichtbar.</p><h3>Sechsen drehen</h3><p>Hast du in einem Wurf zwei Sechsen, darfst du sie zu einer Eins drehen (drei Sechsen zu zwei Einsen) und würfelst den Rest neu. Das geht nicht beim letzten erlaubten Wurf.</p><h3>Wertung</h3><p>Von hoch nach niedrig: <b>Schock aus</b> (1-1-1, alle Deckel, die Hälfte endet), <b>Schock 6 bis Schock 3</b> (1-1-6 … 1-1-3, so viele Deckel wie die dritte Zahl), <b>Jennie</b> (drei gleiche, 3 Deckel), <b>Schock doof</b> (1-1-2, 2 Deckel), <b>Straße</b> (z. B. 4-5-6, 2 Deckel), dann einfache Würfe absteigend gelesen (z. B. 6-5-3, 1 Deckel). Jennie und Straße zählen nur, wenn alle drei Würfel in einem Wurf fielen; ein Schock darf über mehrere Würfe gesammelt werden. Bei Gleichstand gewinnt, wer weniger Würfe brauchte, dann wer früher dran war.</p><h3>Deckel</h3><p>Wer den schlechtesten Wurf hat, bekommt so viele Deckel, wie der beste Wurf wert ist – zuerst aus der Mitte. Ist die Mitte leer, gibt der Beste seine Deckel an den Schlechtesten ab, und nur noch wer Deckel hat, spielt mit. Der Verlierer einer Runde beginnt die nächste.</p>'
     });
   })();
 
