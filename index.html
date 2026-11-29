@@ -1333,7 +1333,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 .sdie{display:inline-grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:56px;height:56px;padding:8px;box-sizing:border-box;border-radius:12px;background:#f6f2e8;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.35);vertical-align:middle;color:#333;font-weight:700;place-items:center}
 .sdie i{width:78%;height:78%;border-radius:50%;background:#1f1f26;display:block}
 .sdie[data-v="1"] i{background:#c8302a}
-.sdie.hid{display:inline-flex;align-items:center;justify-content:center;background:#5b5470;color:#ddd;font-size:1.1em}
+.sdie.hid{display:inline-flex;align-items:center;justify-content:center;color:#1f1f26;font-size:1.25em;font-weight:800}
 .sdie.sm{width:20px;height:20px;padding:3px;border-radius:5px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 .sdie.sm.hid{font-size:.7em}
 .sdice{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}
@@ -1343,7 +1343,8 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 .sdbtn:focus-visible{outline:3px solid var(--acc,#e8b43c);outline-offset:3px}
 .sdie.kept{transform:translateY(-10px);box-shadow:0 0 0 3px rgba(232,180,60,.95),0 8px 14px rgba(0,0,0,.4)}
 .sdie.locked{opacity:.92;box-shadow:0 0 0 3px rgba(150,190,255,.85),inset 0 -3px 0 rgba(0,0,0,.18)}
-.sdie.rolled{animation:sdshake .75s ease-out}
+.sdie.rolled,.sdq.rolled{animation:sdshake .75s ease-out}
+.sdq{display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;font-size:48px;font-weight:800;color:#f6f2e8;text-shadow:0 2px 6px rgba(0,0,0,.5)}
 @keyframes sdshake{0%{transform:translate(0,0) rotate(0);filter:blur(1px)}10%{transform:translate(-5px,-3px) rotate(-18deg)}20%{transform:translate(5px,2px) rotate(16deg)}30%{transform:translate(-4px,3px) rotate(-14deg)}40%{transform:translate(4px,-3px) rotate(12deg)}50%{transform:translate(-3px,2px) rotate(-9deg);filter:blur(.6px)}62%{transform:translate(2px,-2px) rotate(6deg)}75%{transform:translate(-1px,1px) rotate(-3deg);filter:none}100%{transform:none}}
 .gm-schocken .seat{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
 .gm-schocken .seat>.st{grid-column:1;grid-row:1}
@@ -1354,14 +1355,14 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 .mebar .scx{margin-left:auto}
 .scx{display:inline-flex;gap:12px;align-items:center}
 .sdie.slot{visibility:hidden}
-.sstack{position:relative;display:inline-block;width:34px;height:60px;flex:none}
-.sstack::before{content:"";position:absolute;left:15px;bottom:6px;width:4px;height:54px;border-radius:2px;background:linear-gradient(90deg,#2a1e17,#5a4234,#2a1e17)}
+.sstack{position:relative;display:inline-block;width:34px;height:50px;flex:none}
+.sstack.big::before{content:"";position:absolute;left:15px;bottom:6px;width:4px;height:54px;border-radius:2px;background:linear-gradient(90deg,#2a1e17,#5a4234,#2a1e17)}
 .sstack .base{position:absolute;bottom:0;left:1px;width:32px;height:11px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#e3c49e,#b98d62);box-shadow:0 3px 0 #7c5b3d}
 .sstack i{position:absolute;left:3px;width:28px;height:7px;border-radius:50%;background:linear-gradient(#fffdf6,#e2ddd0);box-shadow:0 1px 0 #8f8a80;z-index:1}
 .sstack i.red{background:linear-gradient(#e0483f,#a8231d);box-shadow:0 1px 0 #6d1712}
 .sstack em{position:absolute;right:-12px;top:0;font-style:normal;font-size:.78rem;font-weight:700;opacity:.85}
-.sstack.big{transform:scale(1.35);transform-origin:bottom center;margin:0 10px 0 6px}
-.scpot{display:flex;align-items:flex-end;justify-content:center;gap:14px}
+.sstack.big{height:62px;transform:scale(1.35);transform-origin:bottom center;margin:14px 0 4px}
+.scpot{display:flex;flex-direction:column;align-items:center;gap:4px}
 .schz{display:inline-block;padding:0 6px;border-radius:8px;background:#a8231d;color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.02em}
 .sdcup{font-size:46px;opacity:.6}
 .scinfo{text-align:center;margin:4px 0}
@@ -1389,7 +1390,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'c2ee9e87';
+var APP_V = '70f44065';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -12886,8 +12887,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const rkey = s.round + ':' + (s.g || 0);
         if (U.seenRK !== rkey) { U.seenRK = rkey; U.seenR = {}; Object.keys(s.res || {}).forEach(q => { U.seenR[q] = 1; }); U.blind = null; }
         Object.keys(s.res || {}).forEach(q => { if (U.seenR[q]) return; U.seenR[q] = 1; const r = s.res[q]; if (r.cov && dom) U.blind = { p: q, t: now, k: r.k.slice(), rk: rkey }; });
-        const BL = 950, blindOn = !!(U.blind && U.blind.rk === rkey && now - U.blind.t < BL);
-        if (blindOn) want(BL - (now - U.blind.t));
+        const BL1 = 950, BL = 1750, blindOn = !!(U.blind && U.blind.rk === rkey && now - U.blind.t < BL);
+        if (blindOn) want((now - U.blind.t < BL1 ? BL1 : BL) - (now - U.blind.t));
         // Vorher: wo lagen die Würfel in der Mitte (für das Hinüberlegen ins Spielerfenster)?
         const oldC = {}, had = new Set(); let cenR = null;
         if (dom) { dom.querySelectorAll('[data-cd]').forEach(e => { oldC[e.dataset.cd] = e.getBoundingClientRect(); }); dom.querySelectorAll('[data-sd]').forEach(e => had.add(e.dataset.sd)); const ce = dom.querySelector('.center'); if (ce) { const r = ce.getBoundingClientRect(); cenR = { left: r.left + r.width / 2 - 30, top: r.top + Math.min(160, r.height / 2) - 30, width: 60, height: 60 }; } }
@@ -12903,11 +12904,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (s.phase === 'over' && !revDone) want(rvT < 0 ? -rvT : 905 - (rvT % 900));
         const shown = p => s.phase === 'over' && hidQ.indexOf(p) < rvN;
         // Bis die Übersicht erscheint, bleiben die Deckel wie vor der Runde liegen (sonst verrät der Stapel den Verlierer)
-        const sumAt = U.rev[rvk] + (hidQ.length + 1) * 900 + 600, sumOn = s.phase === 'over' && !sumWait(s) && revDone && now > sumAt;
-        if (s.phase === 'over' && !sumOn) want(Math.max(sumAt - now, 120));
-        const early = s.phase === 'over' && !sumOn && s.over && s.over.ch0, CH = early ? s.over.ch0 : s.chips, POT = early ? s.over.pot0 : s.pot, LOST = early ? s.lost.slice(0, s.over.lost0) : s.lost;
+        // Ablauf am Rundenende: aufdecken → Deckel fliegen zum Verlierer → Übersicht
+        const chipAt = U.rev[rvk] + hidQ.length * 900 + 700, sumAt = chipAt + 1500, chipOn = s.phase === 'over' && revDone && now >= chipAt, sumOn = s.phase === 'over' && !sumWait(s) && revDone && now > sumAt;
+        if (s.phase === 'over' && !sumOn) want(Math.max((chipOn ? sumAt : chipAt) - now, 60));
+        const early = s.phase === 'over' && !chipOn && s.over && s.over.ch0, CH = early ? s.over.ch0 : s.chips, POT = early ? s.over.pot0 : s.pot, LOST = early ? s.lost.slice(0, s.over.lost0) : s.lost;
         const halbzeit = p => LOST[0] === p;
-        const stack = (n, red, cls) => { let h = ''; for (let i = 0; i < n; i++) h += '<i style="bottom:' + (6 + i * 3) + 'px"></i>'; if (red) h += '<i class="red" style="bottom:' + (6 + n * 3) + 'px"></i>'; return '<span class="sstack' + (cls ? ' ' + cls : '') + '" title="' + n + ' Deckel' + (red ? ' + Halbzeitdeckel' : '') + '"><b class="base"></b>' + h + (cls === 'big' ? '<em>' + n + '</em>' : '') + '</span>'; };
+        // Deckelstapel: im Spielerfenster ohne Holzfuß, der rote Halbzeitdeckel liegt immer ganz unten; in der Mitte mit Holzfuß
+        const stack = (n, red, cls, p) => { const big = cls === 'big', b0 = big ? 6 : 0; let h = red ? '<i class="red" style="bottom:' + b0 + 'px"></i>' : ''; const o = red ? 1 : 0; for (let i = 0; i < n; i++) h += '<i data-dk="' + i + '" style="bottom:' + (b0 + (i + o) * 3) + 'px"></i>'; return '<span class="sstack' + (cls ? ' ' + cls : '') + '"' + (p ? ' data-stk="' + esc(p) + '"' : '') + ' title="' + n + ' Deckel' + (red ? ' + Halbzeitdeckel' : '') + '">' + (big ? '<b class="base"></b>' : '') + h + (big ? '<em>' + n + '</em>' : '') + '</span>'; };
         // Würfel im Spielerfenster: herausgelegte (während des Zugs) bzw. das Ergebnis; drei feste Plätze, damit nichts springt
         const diceOf = p => {
           const r = s.res[p], live = !r && p === cp && c.n > 0, slots = [];
@@ -12922,7 +12925,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         };
         const sideTxt = p => s.rq.indexOf(p) >= 0 || s.res[p] ? '' : '<span class="fine">' + (inGame(s, p) ? 'raus' : 'schaut zu') + '</span>';
         const chipTxt = p => '<span class="pts">Deckel: <b>' + (CH[p] || 0) + '</b></span>' + (halbzeit(p) ? '<i class="schzm" title="Halbzeit: hat die 1. Hälfte verloren"></i>' : '') + sideTxt(p);
-        const side = p => '<div class="scx">' + stack(CH[p] || 0, halbzeit(p)) + diceOf(p) + '</div>';
+        const side = p => '<div class="scx">' + stack(CH[p] || 0, halbzeit(p), '', p) + diceOf(p) + '</div>';
         const seats = aroundMe(s.order).map(p => xSeat(p, cp === p, chipTxt(p), side(p))).join('');
         const phase = s.half === 3 ? 'Finale' : s.half + '. Hälfte';
         let center, status = '';
@@ -12934,14 +12937,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const nl = !o.halfEnd ? 'Nächste Runde' : o.halfDone === 1 ? '2. Hälfte starten' : 'Finale starten';
           center = xSum(s, title, msg + xTable(['Platz', 'Wurf', '', 'Würfe'], rows) + scoreHTML(s), nl);
         } else if (s.phase === 'over' && !blindOn) {
-          center = '<p class="scinfo">' + (hidQ.length ? 'Aufdecken …' : 'Runde vorbei') + '</p>';
+          center = '<div class="scpot">' + stack(POT, false, 'big') + '<p class="scinfo">' + (chipOn ? xNm(s.over.worst) + (s.over.worst === me ? ' bekommst ' : ' bekommt ') + s.over.give + ' Deckel' : hidQ.length ? 'Aufdecken …' : 'Runde vorbei') + '</p></div>';
         } else if (blindOn) {
           const b = U.blind;
-          center = '<div class="scpot">' + stack(POT, false, 'big') + '<p class="scinfo">' + phase + '</p></div><div class="sdice big">' + [0, 1, 2].filter(i => !b.k[i]).map(i => '<span data-cd="' + i + '">' + die(-1, shkAt(b.t).trim()) + '</span>').join('') + '</div><p class="fine">' + xNm(b.p) + (b.p === me ? ' würfelst' : ' würfelt') + ' verdeckt …</p>';
+          center = '<div class="scpot">' + stack(POT, false, 'big') + '<p class="scinfo">' + (s.half === 1 ? '' : (s.half === 3 ? 'Finale' : '2. Hälfte')) + '</p></div><div class="sdice big">' + [0, 1, 2].filter(i => !b.k[i]).map(i => now - b.t < BL1 ? '<span data-cd="' + i + '" class="sdq' + shkAt(b.t) + '">?</span>' : '<span data-cd="' + i + '">' + die(-1, '') + '</span>').join('') + '</div><p class="fine">' + xNm(b.p) + (b.p === me ? ' würfelst' : ' würfelt') + ' verdeckt …</p>';
         } else {
           const sel = i => !!(U.keep && U.keep[i]) && myTurn, free = [0, 1, 2].filter(i => !c.k[i]);
           const dice = c.n ? '<div class="sdice big' + (myTurn ? ' mine' : '') + '">' + free.map(i => { const v = c.d[i]; return myTurn && !c.must ? '<button class="sdbtn" data-act="xg" data-a="keep" data-i="' + i + '" data-cd="' + i + '" aria-pressed="' + sel(i) + '" aria-label="Würfel ' + v + (sel(i) ? ' – wird herausgelegt' : '') + '">' + die(v, (sel(i) ? 'kept' : '') + shk) + '</button>' : '<span data-cd="' + i + '">' + die(v, shk.trim()) + '</span>'; }).join('') + '</div>' : '<div class="sdice big"><span class="sdcup">🎲</span></div>';
-          const info = '<div class="scpot">' + stack(s.pot, false, 'big') + '<p class="scinfo">' + phase + ' · Mitte: <b>' + s.pot + '</b> Deckel<br>' + (s.max ? 'höchstens <b>' + s.max + '</b> ' + (s.max === 1 ? 'Wurf' : 'Würfe') : 'bis zu 3 Würfe') + '</p></div>';
+          const mx = s.max || 3, info = '<div class="scpot">' + stack(s.pot, false, 'big') + '<p class="scinfo">' + (s.half === 1 ? '' : (s.half === 3 ? 'Finale' : '2. Hälfte') + ' – ') + mx + (mx === 1 ? ' Wurf' : ' Würfe') + '</p></div>';
           const rollTxt = c.n ? '<p class="fine">' + (myTurn ? 'Wurf ' + c.n + ' von ' + maxN(s) + ' · ' + ev(c.d, c.fresh === 3).nm : xNm(cp) + ': Wurf ' + c.n + ' von ' + maxN(s)) + '</p>' : cp && cp !== me ? '<p class="fine">' + xNm(cp) + ' ist dran</p>' : '';
           center = info + dice + rollTxt;
           status = myTurn ? (c.n === 0 ? '<b>Du bist dran: würfeln!</b>' : c.must ? 'Sechsen gedreht – jetzt den übrigen Würfel neu werfen.' : 'Tippe Würfel an, die du herauslegen willst, und würfle weiter – oder beende deinen Zug.' + (c.n + 1 >= maxN(s) && (s.max || c.n === 2) ? ' Der nächste Wurf ist dein letzter und bleibt verdeckt, bis alle gewürfelt haben.' : '')) : '';
@@ -12958,6 +12961,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             try { el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.5)' }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.3,.7,.3,1)' }); } catch (e) { }
           });
         }, 0);
+        // Deckel fliegen zum Verlierer der Runde (aus der Mitte bzw. vom Stapel des Besten)
+        if (chipOn && U.discK !== rkey) { U.discK = rkey; if (dom && s.over.give > 0) U.discFly = { to: s.over.worst, n: s.over.give, from: s.over.from === 'best' ? s.over.best : null }; }
+        if (U.discFly && dom) { const f = U.discFly; U.discFly = null; setTimeout(() => {
+          const m = document.querySelector('main.gm-schocken'); if (!m) return;
+          const tgt = m.querySelector('[data-stk="' + (window.CSS && CSS.escape ? CSS.escape(f.to) : f.to) + '"]'); if (!tgt) return;
+          const src = f.from ? m.querySelector('[data-stk="' + (window.CSS && CSS.escape ? CSS.escape(f.from) : f.from) + '"]') : m.querySelector('.center .sstack.big'), ce = m.querySelector('.center');
+          const sr = (src || ce).getBoundingClientRect(), sx = sr.left + sr.width / 2, sy = src ? sr.top + sr.height / 3 : sr.top + Math.min(140, sr.height / 3);
+          const ds = [...tgt.querySelectorAll('i[data-dk]')].slice(-f.n);
+          ds.forEach((el, k) => { const r = el.getBoundingClientRect(); try { el.animate([{ transform: 'translate(' + (sx - r.left - r.width / 2) + 'px,' + (sy - r.top - r.height / 2) + 'px)', opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: 650, delay: k * 90, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }); } catch (e) { } });
+        }, 0); }
         let mine;
         if (seated) {
           let btns = '';
