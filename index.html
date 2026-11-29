@@ -1295,11 +1295,13 @@ table,.pts,.ss,.chip,.tag,.ptfly,.score,.lb{font-variant-numeric:lining-nums tab
 /* UNO!-Knopf: ausgegraut, solange man mehr als 2 Karten hat (Drücken = 1 Strafkarte) */
 .btn.unocall.early { background: color-mix(in srgb, var(--ink, #ccc) 18%, transparent) !important; color: color-mix(in srgb, currentColor 55%, transparent) !important; border-color: transparent !important; box-shadow: none !important; filter: grayscale(1); opacity: .6; }
 /* Dran-Rand: Pulsieren nur noch über die Deckkraft einer zweiten Ebene (läuft auf der Grafikkarte, kein Neuzeichnen des ganzen Bildschirms pro Bild) */
-body.myedge #turnedge { box-shadow: inset 0 0 0 2px rgba(232,180,60,.6), inset 0 0 18px rgba(232,180,60,.25); animation: none; }
+body.myedge #turnedge { box-shadow: inset 0 0 0 3px rgba(232,180,60,.9), inset 0 0 30px rgba(232,180,60,.4); animation: none; }
 #turnedge::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px rgba(232,180,60,1), inset 0 0 40px rgba(232,180,60,.55); opacity: 0; will-change: opacity; }
-body.myedge #turnedge::after { animation: edgepulse2 1.6s ease-in-out infinite alternate; }
+/* Dran-Rand: zuerst ruhig leuchten, nach 10 s dreimal aufblinken, danach wieder ruhig */
+body.myedge #turnedge::after { animation: edgeblink3 .7s ease-in-out 10s 3; }
+@keyframes edgeblink3 { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes edgepulse2 { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { body.myedge #turnedge::after { animation: none; opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { body.myedge #turnedge::after { animation: none; opacity: 0; } }
 /* Kompakte Plätze: Kartenstapel im Platzfenster senkrecht mittig lassen (vorher rutschte er nach unten aus dem Fenster) */
 body.compact main.game .seats .seat > .st > .minis { transform: translateY(-50%) scale(.75); }
 body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.game.gm-passt .seats .seat > .st > .minis { transform: scale(.75); }
@@ -1319,6 +1321,11 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 /* Verbindungsprotokoll */
 .diaglog { font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; max-height: 50vh; overflow: auto; background: rgba(0,0,0,.25); border-radius: 8px; padding: 10px; margin: 8px 0; }
 .dgline { margin-top: 8px; }
+/* Witches: vergrößerte Sonderkarte aus dem Spielerkasten */
+.witsp .wsz { display: inline-flex; cursor: zoom-in; }
+#czoom { position: fixed; z-index: 9000; pointer-events: none; padding: 5px; border-radius: 12px; background: rgba(10, 8, 20, .55); box-shadow: 0 10px 30px rgba(0, 0, 0, .55); opacity: 0; transform: scale(.92); transition: opacity .12s, transform .12s; }
+#czoom.on, #czoom.dzT.on { opacity: 1; transform: none; }
+#czoom .card { box-shadow: none; }
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1336,7 +1343,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '83e74f22';
+var APP_V = '7f6c25ba';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -1519,14 +1526,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const hx = done.cards.find(x => x.c === 'XH');
           if (hx && (left[hx.p] || []).length) {
             const wv = witch[ti], real = done.cards.map(x => x.r || x.c);
-            if (!wv || (left[hx.p] || []).indexOf(wv.give) < 0 || real.indexOf(wv.take) < 0 || wv.take === (hx.r || 'XH')) { wait = { k: 'hexe', p: hx.p, t: ti }; break; }
-            const hh = left[hx.p]; hh.splice(hh.indexOf(wv.give), 1); hh.push(wv.take);
+            const hh = left[hx.p], gi = wv ? (hh.indexOf(wv.give) >= 0 ? hh.indexOf(wv.give) : hh.indexOf('?')) : -1;
+            if (!wv || typeof wv.give !== 'string' || gi < 0 || real.indexOf(wv.take) < 0 || wv.take === (hx.r || 'XH')) { wait = { k: 'hexe', p: hx.p, t: ti }; break; }
+            hh.splice(gi, 1); hh.push(wv.take);
             done.witch = { p: hx.p, give: wv.give, take: wv.take };
             order.forEach(q => twice.delete(q + ':' + wv.take));
           }
           // Jongleur: alle geben gleichzeitig eine Karte im Uhrzeigersinn weiter (nicht im letzten Stich)
           if (cs.some(isJug) && tricks.length < n) {
-            const jv = jug[ti] || {}, miss = order.filter(q => typeof jv[q] !== 'string' || (left[q] || []).indexOf(jv[q]) < 0 && jv[q] !== '?');
+            const jv = jug[ti] || {}, miss = order.filter(q => typeof jv[q] !== 'string' || (left[q] || []).indexOf(jv[q]) < 0 && jv[q] !== '?' && (left[q] || []).indexOf('?') < 0);
             if (miss.length) { wait = { k: 'jug', miss: miss, t: ti }; break; }
             const give = {}; order.forEach(q => { give[q] = jv[q]; });
             order.forEach((q, qi) => { const to = order[(qi + 1) % P], hq = left[q], k = hq.indexOf(give[q]); if (k >= 0) hq.splice(k, 1); else { const k2 = hq.indexOf('?'); if (k2 >= 0) hq.splice(k2, 1); } left[to].push(give[q]); });
@@ -1666,6 +1674,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     for (const c of hand) {
       if (isWiz(c)) { est += 0.96; continue; }
       if (isJes(c)) continue;
+      // Sonderkarten: Drache fast sicher, Gestaltenwandler flexibel, Jongleur/Wolke wie mittlere Karten, der Rest sticht nicht
+      if (isSpec(c)) { est += c === 'XD' ? 0.95 : c === 'XG' ? 0.6 : c === 'XW' ? 0.3 : c === 'XJ' ? 0.15 : c === 'XA' && rd.trumpCard && isWiz(rd.trumpCard) ? 0.9 : 0; continue; }
       const s = suitOf(c), v = valOf(c);
       let higher = 0;
       for (let x = v + 1; x <= 13; x++) if (!seen(s + x)) higher++;
@@ -1702,11 +1712,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function knowledge(info) {
     const rd = info.rd, d = info.d, pid = info.pid, mono = d.mono;
     const gone = {};
-    d.tricks.forEach(t => t.cards.forEach(x => { gone[x.c] = 1; }));
-    d.cur.cards.forEach(x => { gone[x.c] = 1; });
+    d.tricks.forEach(t => t.cards.forEach(x => { gone[x.c] = 1; if (x.r) gone[x.r] = 1; }));
+    d.cur.cards.forEach(x => { gone[x.c] = 1; if (x.r) gone[x.r] = 1; });
     (d.left[pid] || []).forEach(c => { gone[c] = 1; });
     if (rd.trumpCard) gone[rd.trumpCard] = 1;
-    const unseen = makeDeck().concat(rd.spec || []).filter(c => !gone[c] && !(c === 'XG' && (gone.ZG || gone.NG)));
+    const unseen = makeDeck().concat(rd.spec || []).filter(c => !gone[c]);
     const voids = {};
     d.order.forEach(p => { voids[p] = {}; });
     const scan = cards => {
@@ -1747,19 +1757,26 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return hands;
   }
   
-  function playout(order, P, trump, mono, hands, trick, leader, won, bids) {
+  // Sonderkarte so legen, wie ein Bot sie wählen würde (Gestaltenwandler: Zauberer, wenn noch Stiche fehlen; Jongleur/Wolke: Trumpf oder angespielte Farbe)
+  function simEff(c, want, trick, trump, tc) {
+    if (!isSpec(c)) return c;
+    const led = leadSuit(trick), suit = want ? (trump || led || 'a') : (led && led !== trump ? led : SUITS.find(x => x !== trump) || 'a');
+    return effCard({ c, m: want ? 'Z' : 'N', s: suit }, tc);
+  }
+  function playout(order, P, trump, mono, hands, trick, leader, won, bids, tc) {
     let li = order.indexOf(leader);
     for (let guard = 0; guard < 400; guard++) {
       if (trick.length === P) {
         const cs = trick.map(x => x.c), wn = trick[mono ? trickWinnerMono(cs) : trickWinner(cs, trump)].p;
-        won[wn]++; li = order.indexOf(wn); trick.length = 0;
+        if (cs.indexOf('XB') < 0) won[wn]++;   // Bombe: niemand bekommt den Stich
+        li = order.indexOf(wn); trick.length = 0;
       }
       const p = order[(li + trick.length) % P], hand = hands[p];
       if (!hand || !hand.length) break;
-      const tc = trick.map(x => x.c);
-      const c = botPlay(hand, tc, trump, won[p] < bids[p], tc.length === P - 1, mono);
+      const tcs = trick.map(x => x.c), want = won[p] < bids[p];
+      const c = botPlay(hand, tcs, trump, want, tcs.length === P - 1, mono);
       hand.splice(hand.indexOf(c), 1);
-      trick.push({ p, c });
+      trick.push({ p, c: simEff(c, want, tcs, trump, tc) });
     }
     return won;
   }
@@ -1786,13 +1803,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const know = knowledge(info);
     const K = Math.max(12, Math.min(60, Math.floor(15000 / (cands.length * n * P))));
     const sum = cands.map(() => 0);
-    for (let k = 0; k < K && (k < 8 || Date.now() <= (globalThis.__mcEnd || 1e15)); k++) {
+    for (let k = 0; k < K && (k < 2 || Date.now() <= (globalThis.__mcEnd || 1e15) + (k < 8 ? 120 : 0)); k++) {
       const hands = sampleHands(info, know, rnd), bids = simBids(info, hands, rnd);
       cands.forEach((b, ci) => {
         const won = {};
         d.order.forEach(p => { won[p] = 0; });
         bids[pid] = b;
-        playout(d.order, P, d.trump, d.mono, copyHands(hands), [], d.order[0], won, bids);
+        playout(d.order, P, d.trump, d.mono, copyHands(hands), [], d.order[0], won, bids, d.trumpCard);
         sum[ci] += roundPoints(b, won[pid]);
       });
     }
@@ -1815,16 +1832,22 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     
     const cands = legal.slice().sort((a, b) => need > 0 ? strength(a) - strength(b) : strength(b) - strength(a));
     const sum = cands.map(() => 0);
-    for (let k = 0; k < K && (k < 8 || Date.now() <= (globalThis.__mcEnd || 1e15)); k++) {
+    // Sabotage-Gewicht (0 = aus) und wie stark die Gesamtführenden gestört werden
+    const SAB = typeof info.sab === 'number' ? info.sab : 0.5, tot = info.totals || {}, lead = {};
+    const myTot = tot[pid] || 0; d.order.forEach(p => { lead[p] = Math.max(0, Math.min(2, ((tot[p] || 0) - myTot) / 100)); });
+    for (let k = 0; k < K && (k < 2 || Date.now() <= (globalThis.__mcEnd || 1e15) + (k < 8 ? 120 : 0)); k++) {
       const hands = sampleHands(info, know, rnd), bids = simBids(info, hands, rnd);
       cands.forEach((c, ci) => {
         const hs = copyHands(hands), won = {};
         d.order.forEach(p => { won[p] = d.won[p] || 0; });
         hs[pid].splice(hs[pid].indexOf(c), 1);
         const tr = d.cur.cards.map(x => ({ p: x.p, c: x.c }));
-        tr.push({ p: pid, c });
-        playout(d.order, P, d.trump, mono, hs, tr, d.cur.leader, won, bids);
-        sum[ci] += roundPoints(d.bids[pid], won[pid]);
+        tr.push({ p: pid, c: simEff(c, need > 0, tr.map(x => x.c), d.trump, d.trumpCard) });
+        playout(d.order, P, d.trump, mono, hs, tr, d.cur.leader, won, bids, d.trumpCard);
+        // Eigene Punkte zählen voll; zusätzlich (Sabotage) etwas weniger Punkte für die Gegner – vor allem für die, die in der Gesamtwertung vorn liegen
+        let opp = 0, ow = 0;
+        if (SAB) d.order.forEach(p => { if (p !== pid) { const wt = 1 + (lead[p] || 0); opp += wt * roundPoints(bids[p], won[p]); ow += wt; } });
+        sum[ci] += roundPoints(d.bids[pid], won[pid]) - (ow ? SAB * opp / ow : 0);
       });
     }
     let bi = 0;
@@ -1839,7 +1862,22 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       bid = botBid(hand, d.trump, n, d.P, null, rd.blind, rnd, d.mono); est = bid;
       if (info.level <= 1 && rnd() < 0.45) { bid += rnd() < 0.5 ? 1 : -1; est = bid; }
     }
-    bid = Math.max(0, Math.min(n, bid));
+    // Blinde Runde (eigene Karte unsichtbar): Hat jemand anderes einen Zauberer (oder Drache) oder einen hohen Trumpf (ab 10), sagt der Bot 0
+    // Blinde Runde (1 Karte, die eigene unsichtbar): Für jede Karte, die man selbst haben könnte, wird ausgewertet, ob man den Stich
+    // gegen die sichtbaren Karten der anderen holt – in der echten Reihenfolge ab dem Startspieler. Daraus die Gewinnchance,
+    // dann die Ansage (0 oder 1) mit den meisten erwarteten Punkten.
+    if (rd.blind && n === 1 && info.level >= 2) {
+      const p1 = smartEstimate(info), ev = b => p1 * roundPoints(b, 1) + (1 - p1) * roundPoints(b, 0);
+      const ok = [0, 1].filter(b => b !== d.forbidden);
+      return ok.length ? ok.sort((a, b) => ev(b) - ev(a))[0] : 0;
+    }
+    if (rd.blind) {
+      const oth = []; d.order.forEach(p => { if (p !== info.pid) (rd.hands[p] || []).forEach(c => oth.push(c)); });
+      if (oth.some(c => isWiz(c) || c === 'XD' || (d.trump && !isSpec(c) && !isJes(c) && suitOf(c) === d.trump && valOf(c) >= 10))) bid = 0;
+    }
+    // Sicherheitsnetz: nie eine ungültige Ansage (z. B. durch unbekannte Karten)
+    if (!Number.isFinite(bid)) bid = botBid(hand, d.trump, n, d.P, null, rd.blind, rnd, d.mono);
+    bid = Math.max(0, Math.min(n, Math.round(bid)));
     if (d.forbidden !== null && bid === d.forbidden) {
       const up = est >= bid ? 1 : -1;
       bid = bid + up >= 0 && bid + up <= n ? bid + up : bid - up;
@@ -2089,7 +2127,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function planMove(st, p, rnd) {
     if (st.winner || st.order[st.turn] !== p) return null;
     const P = st.order.length, nextP = st.order[(st.turn + 1) % P], stock0 = (st.stock[p] || []).length, cnt = x => (x.hands[p] || []).length + PILES.reduce((a, i) => a + x.disc[p][i].length, 0), own0 = cnt(st);
-    const W = globalThis.__sbW || { card: 3, empty: 30, feed: 800, gap: 0 };
+    const W = { card: 3, empty: 30, feed: 800, gap: 0 };
     let nodes = 0, best = null, bestV = -1e9;
     const evalEnd = (x, stopped) => {
       const hand = x.hands[p] || [];
@@ -2421,18 +2459,22 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       
       const nextP = st.order[seatAt(st, st.turn, st.dir)], nn = (st.hands[nextP] || []).length, danger = nn <= 2, warm = nn <= 4;
       const others = st.order.filter(q => q !== p).map(q => (st.hands[q] || []).length), minOther = Math.min.apply(null, others);
+      // Gewichte (im Bot-gegen-Bot-Test abgestimmt)
+      const W = Object.assign({ same: 6, sw1: 12, sw2: 6, sw3: -6, dD: 70, d3: 10, dN: -30, sD: 55, sW: 10, sN: 10, num: 0, oth: 2, fD: 85, fN: -60, wM: 5, wN: -35, seen: 0, lack: 0 });
+      // Mitzählen: wie viele Karten dieser Farbe/Zahl sind noch unbekannt (schwer nachzuspielen = gut)
+      const seenN = {}; (st.disc || st.pile || []).forEach(c => { if (c) seenN[c.slice(1)] = (seenN[c.slice(1)] || 0) + 1; });
       const worth = i => {
         const c = hand[i];
         if (st.pend > 0) return 100 + (c === 'F' ? -5 : 0);
         if (hand.length <= 2) return U.isWild(c) ? 80 : 90;
-        if (U.isWild(c)) return c === 'F' ? (danger ? 85 : -60) : (minOther <= 2 ? 5 : -35);
+        if (U.isWild(c)) return c === 'F' ? (danger ? W.fD : W.fN) : (minOther <= 2 ? W.wM : W.wN);
         const k = c.slice(1), same = cnt[c[0]], lacks = !!(st.lack && st.lack[nextP] === c[0]);
         
         const duel = st.order.length === 2, curCnt = cnt[st.color] || 0;
-        let v = same * 6 + (st.color !== c[0] ? (duel ? -8 : same > curCnt ? 12 : same >= 3 ? 6 : -6) : (duel ? 6 : 0));
-        if (k === 'D') v += danger ? 70 : hand.length <= 3 ? 10 : -30;
-        else if (k === 'S' || k === 'R') v += danger ? 55 : warm ? 10 : -8;
-        else v += +k * 0.3 + hand.filter(x => !U.isWild(x) && x[0] !== c[0] && x.slice(1) === k).length * 2;
+        let v = same * W.same + (st.color !== c[0] ? (duel ? -8 : same > curCnt ? W.sw1 : same >= 3 ? W.sw2 : W.sw3) : (duel ? 6 : 0)) + (lacks ? W.lack : 0);
+        if (k === 'D') v += danger ? W.dD : hand.length <= 3 ? W.d3 : W.dN;
+        else if (k === 'S' || k === 'R') v += danger ? W.sD : warm ? W.sW : W.sN;
+        else v += +k * W.num + hand.filter(x => !U.isWild(x) && x[0] !== c[0] && x.slice(1) === k).length * W.oth + (seenN[k] || 0) * W.seen;
         if (U.twin(st, p, i) >= 0 && st.rules && st.rules.dbl) v += 6;
         return v;
       };
@@ -3007,10 +3049,24 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (c === H.EW || c === H.AW) return -20;
     return (c[0] === H.FIRE ? 20 : c[0] === H.WATER && H.val(c) > 12 ? 25 : 0) + H.val(c);
   };
-  H.botPass = function (hand, n, level) {
+  H.botPass = function (hand, n, level, nv) {
     
     const d = c => level >= 3 && c[0] === H.WATER && H.val(c) <= 6 ? -40 : H.danger(c);
-    return hand.slice().sort((x, y) => d(y) - d(x)).slice(0, n);
+    const base = hand.slice().sort((x, y) => d(y) - d(x)).slice(0, n);
+    if (level < 3 || nv === false) return base;
+    // Stark: eine kurze Farbe ganz abgeben („blank“), damit man später dort Minuspunkte abwerfen kann.
+    // Nur Farben ohne eigene Gefahrkarten-Probleme: Feuer wird ohnehin über die Gefahr abgegeben; Wasser nur, wenn keine niedrige Duck-Karte verloren geht
+    let best = null;
+    [H.EARTH, H.AIR].forEach(su => {
+      const cs = hand.filter(c => c[0] === su);
+      if (!cs.length || cs.length > n - 1 || cs.length === hand.filter(c => !H.isWiz(c)).length) return;
+      const lowDuck = cs.filter(c => H.val(c) <= 6).length; if (lowDuck) return;
+      const rest = hand.filter(c => cs.indexOf(c) < 0).sort((x, y) => d(y) - d(x)).slice(0, n - cs.length);
+      const keepDanger = base.filter(c => rest.indexOf(c) < 0 && cs.indexOf(c) < 0).reduce((a, c) => a + Math.max(0, H.danger(c)), 0);
+      const sc = 30 * (n - cs.length) - keepDanger - 8 * lowDuck;
+      if (keepDanger <= 40 && (!best || sc > best.sc)) best = { sc, set: cs.concat(rest) };
+    });
+    return best ? best.set : base;
   };
   
   H.mcPlay = function (hand, trick, rnd, ctx) {
@@ -3022,14 +3078,34 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     
     const to = H.target(rd, me), gave = ((rd.pass || {})[me] || []).filter(c => played.indexOf(c) < 0);
     const known = hand.concat(played, gave), pool0 = H.deck().filter(c => known.indexOf(c) < 0);
-    const K = Math.max(6, Math.min(24, Math.floor(200 / legal.length))), sc = legal.map(() => 0);
-    for (let k = 0; k < K && (k < 8 || Date.now() <= (globalThis.__mcEnd || 1e15)); k++) {
+    const K = Math.max(6, Math.min(24, Math.floor(200 / legal.length))), sc = legal.map(() => 0), NV = ctx.nv !== false;
+    // Fehlfarben: Wer eine Farbe nicht bedient hat, hat sie nicht mehr
+    const voids = {}; order.forEach(q => { voids[q] = {}; });
+    const OFF = {};
+    if (NV && !OFF.void) { const scan = cs => { for (let i = 1; i < cs.length; i++) { const ls = H.lead(cs.slice(0, i).map(x => x.c)), c = cs[i].c; if (ls && !H.isWiz(c) && c[0] !== ls) voids[cs[i].p][ls] = true; } };
+      d.tricks.forEach(t => scan(t.cards)); scan(d.cur.cards); }
+    // Feuerzauber möglich? Nur, wenn noch kein Gegner eine Feuerkarte (oder beide Bedingungskarten) bekommen hat
+    const oth0 = order.filter(q => q !== me), fireTaken = q => (d.taken[q] || []).some(c => c[0] === H.FIRE);
+    const spellOk = NV && !OFF.spell && order.length <= 4 && !oth0.some(fireTaken) && !oth0.every(() => false) && !(oth0.some(q => (d.taken[q] || []).indexOf(H.WW) >= 0) && oth0.some(q => (d.taken[q] || []).indexOf(H.PQ) >= 0))
+      && hand.filter(c => !H.isWiz(c) && H.val(c) >= 11).length + hand.filter(c => c[0] === H.FIRE && H.val(c) >= 8).length >= Math.ceil(hand.length * 0.7);
+    // Jagd-Spielweise für mich: Stiche mit Feuer gewinnen, hohe Feuer ausspielen
+    const chase = (h, tr) => { const lg = H.legal(h, tr), ls = H.lead(tr), nw = lg.filter(c => !H.isWiz(c));
+      if (!nw.length) return lg[0];
+      if (!ls) return nw.slice().sort((x, y) => (y[0] === H.FIRE) - (x[0] === H.FIRE) || H.val(y) - H.val(x))[0];
+      const fol = nw.filter(c => c[0] === ls); if (fol.length) return fol.sort((x, y) => H.val(y) - H.val(x))[0];
+      return nw.filter(c => c[0] !== H.FIRE).sort((x, y) => H.val(x) - H.val(y))[0] || nw.sort((x, y) => H.val(x) - H.val(y))[0]; };
+    const modes = spellOk ? [0, 1] : [0], scm = modes.map(() => legal.map(() => 0));
+    for (let k = 0; k < K && (k < 2 || Date.now() <= (globalThis.__mcEnd || 1e15) + (k < 8 ? 120 : 0)); k++) {
       const pool = shuffle(pool0, rnd), hands = {};
-      order.forEach(q => {
-        if (q === me) { hands[q] = hand.slice(); return; }
-        const n = d.left[q].length, mine = q === to ? gave.slice() : [];
-        hands[q] = mine.concat(pool.splice(0, Math.max(0, n - mine.length)));
+      const opp = order.filter(q => q !== me).sort((a, b) => Object.keys(voids[b]).length - Object.keys(voids[a]).length);
+      hands[me] = hand.slice();
+      opp.forEach(q => {
+        const n = d.left[q].length, h = q === to ? gave.slice() : [];
+        for (let i = 0; i < pool.length && h.length < n; i++) { const c = pool[i]; if (!H.isWiz(c) && voids[q][c[0]]) continue; h.push(c); pool.splice(i, 1); i--; }
+        while (h.length < n && pool.length) h.push(pool.pop());
+        hands[q] = h;
       });
+      modes.forEach(md => {
       legal.forEach((c, i) => {
         const hh = {}; order.forEach(q => { hh[q] = hands[q].slice(); });
         const taken = {}; order.forEach(q => { taken[q] = (d.taken[q] || []).slice(); });
@@ -3037,7 +3113,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         for (let g = 0; g < 200; g++) {
           const q = order[turn];
           if (!hh[q].length) break;
-          const card = first !== undefined && q === me ? first : H.botPlay(hh[q], cur.map(x => x.c), 2, rnd);
+          const card = first !== undefined && q === me ? first : md && q === me ? chase(hh[q], cur.map(x => x.c)) : H.botPlay(hh[q], cur.map(x => x.c), 2, rnd);
           first = undefined;
           hh[q].splice(hh[q].indexOf(card), 1); cur.push({ p: q, c: card });
           if (cur.length < P) { turn = (turn + 1) % P; continue; }
@@ -3045,9 +3121,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           if (!hh[w].length) break;
         }
         const r = H.score(taken, order).pts, oth = order.filter(q => q !== me);
-        sc[i] += oth.reduce((a, q) => a + r[q], 0) / oth.length - r[me];
+        scm[md][i] += oth.reduce((a, q) => a + r[q], 0) / oth.length - r[me];
+      });
       });
     }
+    // Beste Spielweise je Karte (normal oder Feuerzauber-Jagd)
+    // Jagd nur, wenn sie deutlich besser abschneidet als normales Spiel (sonst überschätzt der Zufall sie)
+    const bestOf = md => Math.max.apply(null, scm[md]), useM = modes.length > 1 && bestOf(1) > bestOf(0) + 1.5 * K ? 1 : 0;
+    legal.forEach((c, i) => { sc[i] = scm[useM][i]; });
     let bi = 0; sc.forEach((v, i) => { if (v > sc[bi]) bi = i; });
     return legal[bi];
   };
@@ -3213,8 +3294,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Verbindungsdiagnose: was beim Verbinden passiert (wird bei Problemen angezeigt)
   const DIAG = { log: [], st: '', t0: 0, ice: '', loc: {}, rem: {}, sel: '', cb: null };
   if (typeof window !== 'undefined') window.WIZ_DIAG = DIAG;
-  function dgStart() { DIAG.log = []; DIAG.t0 = Date.now(); DIAG.st = ''; DIAG.ice = ''; DIAG.loc = {}; DIAG.rem = {}; DIAG.sel = ''; }
-  function dg(st) { if (!DIAG.t0) DIAG.t0 = Date.now(); DIAG.st = st; DIAG.log.push(((Date.now() - DIAG.t0) / 1000).toFixed(1) + ' s  ' + st); if (DIAG.log.length > 60) DIAG.log.shift(); try { console.info('[Verbindung] ' + st); } catch (e) { } if (typeof DIAG.cb === 'function') DIAG.cb(); }
+  function dgStart() { DIAG.log = []; DIAG.t0 = Date.now(); DIAG.st = ''; DIAG.ice = ''; DIAG.loc = {}; DIAG.rem = {}; DIAG.sel = ''; DIAG.log.push('0.0 s  ' + dgHead()); }
+  // Kopfzeile jedes Protokolls: Version, WLAN-Hilfe und Gerät/Browser
+  function dgHead() {
+    const ua = navigator.userAgent || '', br = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+    const os = /iPad|Macintosh.*Mobile|Macintosh/.test(ua) && 'ontouchend' in document ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Gerät';
+    let lan = 'aus'; try { lan = window.__lanOn ? 'an' : localStorage.getItem('wiz.lan') === '1' ? 'eingestellt (Freigabe fehlt)' : 'aus'; } catch (e) { }
+    return 'Version ' + APP_V + ' · WLAN-Hilfe: ' + lan + ' · ' + br + ' auf ' + os;
+  }
+  function dg(st) { if (!DIAG.t0) DIAG.t0 = Date.now(); if (!DIAG.log.length && st.indexOf('Version ') !== 0) DIAG.log.push('0.0 s  ' + dgHead()); DIAG.st = st; DIAG.log.push(((Date.now() - DIAG.t0) / 1000).toFixed(1) + ' s  ' + st); if (DIAG.log.length > 60) DIAG.log.shift(); try { console.info('[Verbindung] ' + st); } catch (e) { } if (typeof DIAG.cb === 'function') DIAG.cb(); }
+  DIAG.dg = dg;
   const candKind = c => { const m = / typ (\w+)/.exec(c || ''); const t = m ? m[1] : '?'; return t === 'host' ? (/ [0-9a-f-]+\.local /i.test(c) ? 'WLAN (verschlüsselt)' : 'WLAN') : t === 'srflx' || t === 'prflx' ? 'Internet' : t === 'relay' ? 'Umleitung' : t; };
   // Verbindung beobachten: welche Wege (WLAN direkt, Internet, Umleitungsserver) gefunden wurden und welcher am Ende genommen wird
   function dgWatch(c, who) {
@@ -3265,6 +3354,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const conns = new Set();           // Host: offene Verbindungen
     let helloPend = 0, conn = null, queue = [], linkUp = false, retryT = null, closed = false, saveT = null, quotaWarned = false, lastWant = null, hoBusy = false, actId = 0, bkMine = null, bkBlob = null;
     const actP = new Map();
+    // Für das Verbindungsprotokoll: aktuelle Verbindungen (Spielleitung: alle Mitspieler, sonst die eine zur Spielleitung)
+    DIAG.peers = () => role === 'host' ? [...conns].map(c => ({ pid: c._pid || '', pc: c.peerConnection, open: !!c.open })) : conn ? [{ pid: '', host: true, pc: conn.peerConnection, open: !!conn.open }] : [];
+    DIAG.role = () => role || '';
     
     const TAKE_MS = 60000;
     
@@ -3370,7 +3462,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const ops = []; jdiff(old, v, [], ops);
         if (!ops.length) return;
         c._ver.set(p, n); c._last.set(p, jclone(v));
-        if (ops.length <= 400 && JSON.stringify(ops).length < JSON.stringify(v).length * 0.6) { sendTo(c, { t: 'x', p, v: n, b: n - 1, o: ops }); return; }
+        // Größe des ganzen Dokuments nur einmal ermitteln und merken (statt bei jeder Änderung neu in Text umzuwandeln)
+        const sz = c._sz || (c._sz = new Map());
+        if (!sz.has(p)) sz.set(p, JSON.stringify(old).length);
+        if (ops.length <= 400 && JSON.stringify(ops).length < sz.get(p) * 0.6) { sendTo(c, { t: 'x', p, v: n, b: n - 1, o: ops }); return; }
+        sz.set(p, JSON.stringify(v).length);
         sendTo(c, { t: 'd', p, d: v, v: n }); return;
       }
       if (!full && v == null && game && !c._last.has(p)) return;
@@ -3461,9 +3557,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const c = [...conns].find(x => x._pid === BK.bpid && x.open); if (!c || !BK.raw) return;
         // Nur Dokumente mit Geheimnissen: Alles andere hat das Ersatzgerät ohnehin schon offen.
         const pre = metaPath() + '/rounds/', docs = [];
-        for (const [p, d] of mem.docs) if (p.indexOf(pre) === 0) {
-          let v = d; try { v = typeof hooks.viewFor === 'function' ? hooks.viewFor(p, d, BK.bpid, metaDoc()) : d; } catch (e) { v = null; }
-          if (JSON.stringify(v) !== JSON.stringify(d)) docs.push([p, d]);
+        // Ob ein Dokument Geheimnisse enthält, nur einmal je Dokumentstand prüfen (Dokumente werden bei Änderungen neu angelegt)
+        const sec = BK.sec || (BK.sec = new WeakMap());
+        for (const [p, d] of mem.docs) if (p.indexOf(pre) === 0 && d && typeof d === 'object') {
+          let e = sec.get(d);
+          if (!e || e.bp !== BK.bpid) {
+            let v = d; try { v = typeof hooks.viewFor === 'function' ? hooks.viewFor(p, d, BK.bpid, metaDoc()) : d; } catch (er) { v = null; }
+            e = { bp: BK.bpid, has: JSON.stringify(v) !== JSON.stringify(d) }; sec.set(d, e);
+          }
+          if (e.has) docs.push([p, d]);
         }
         const kid = BK.kid, raw = BK.raw, iv = new Uint8Array(12), n = ++BK.n; crypto.getRandomValues(iv);
         (BK.key && BK.key.kid === kid ? Promise.resolve(BK.key.k) : aesKey(raw, 'encrypt').then(k => { BK.key = { kid, k }; return k; }))
@@ -3741,7 +3843,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       conn = c; dgWatch(c, '');
       let gotReady = false, seen = null;
       let to = null;
-      const arm = ms => { clearTimeout(to); to = setTimeout(() => { if (!gotReady) { try { c.close(); } catch (e) { if (typeof __kw === 'function') __kw(e); } fail(new Error('Der Raum antwortet nicht. Ist der Ersteller noch online?')); } }, ms); };
+      const arm = ms => { clearTimeout(to); to = setTimeout(() => { if (!gotReady) { try { c.close(); } catch (e) { if (typeof __kw === 'function') __kw(e); } fail(new Error('Der Raum antwortet nicht. Ist der Ersteller noch online? Im selben WLAN hilft oft die „WLAN-Hilfe“ (unter „Verbindungsprobleme“, am besten beim Host einschalten).')); } }, ms); };
       arm(25000);
       const fail = err => {
         if (conn !== c || closed) return;
@@ -3968,6 +4070,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { if (typeof __kw === 'function') __kw(e); } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { if (typeof __kw === 'function') __kw(e); } }
   };
+  // WLAN-Hilfe: Mit Mikrofon-Freigabe zeigt der Browser für direkte Verbindungen die echte WLAN-Adresse statt eines Decknamens (.local),
+  // damit sich Geräte im selben WLAN finden. Das Mikrofon wird sofort wieder geschlossen und nie benutzt.
+  function lanUnlock(ask) {
+    const md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) return Promise.resolve(false);
+    const go = () => md.getUserMedia({ audio: true }).then(st => { st.getTracks().forEach(t => t.stop()); LS.set('wiz.lan', '1'); UI.lanOn = true; window.__lanOn = true; return true; });
+    if (ask) return go().catch(() => false);
+    if (LS.get('wiz.lan') !== '1' || !navigator.permissions || !navigator.permissions.query) return Promise.resolve(false);
+    return navigator.permissions.query({ name: 'microphone' }).then(r => r.state === 'granted' ? go() : false).catch(() => false);
+  }
+  setTimeout(() => { lanUnlock(false).then(ok => { if (ok && typeof requestRender === 'function') requestRender(); }); }, 0);
   const rnd = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; };
   const pickStr = (abc, n) => Array.from({ length: n }, () => abc[Math.floor(rnd() * abc.length)]).join('');
   const genCode = () => pickStr('ABCDEFGHJKLMNPQRSTUVWXYZ2346789', 5);
@@ -4438,7 +4551,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     ids.forEach((id, k) => { patch[id] = { at: base + k }; });
     w(backend.update(gamePath(), { players: patch }));
   }
-  const botLevel = id => { const p = S.meta && S.meta.players && S.meta.players[id]; return p && LEVELS[p.lvl] ? p.lvl : 2; };
+  // Übernimmt der Computer für eine Person (auch für die Spielleitung), spielt er immer auf „Stark“
+  const botLevel = id => { const p = S.meta && S.meta.players && S.meta.players[id]; return p && p.auto && !p.bot ? 3 : p && LEVELS[p.lvl] ? p.lvl : 3; };
 
   
   const ndMemo = new WeakMap(), NOIMG = Object.freeze({}); let ndDef = null;
@@ -4609,10 +4723,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (d.phase === 'done') return rd;
       const v = Object.assign({}, rd), played = new Set(), plays = rd.plays || {};
       Object.keys(plays).forEach(k => { if (plays[k] && typeof plays[k].c === 'string') played.add(plays[k].c); });
+      // Hexe: die Karte, die in den Stich gelegt wird, ist offen – sonst bleibt bei den anderen die Hexe-Wartephase hängen
+      Object.keys(rd.witch || {}).forEach(k => { const wv = rd.witch[k]; if (wv && typeof wv.give === 'string') played.add(wv.give); });
       v.hands = {};
       Object.keys(rd.hands || {}).forEach(p => { const see = rd.blind ? p !== me : p === me; v.hands[p] = (rd.hands[p] || []).map(c => see || played.has(c) ? c : '?'); });
       // Jongleur: weitergegebene Karten sieht nur, wer sie gibt oder bekommt (erst wenn alle gewählt haben)
-      if (rd.jug) { const O = rd.order, P = O.length; v.jug = {}; Object.keys(rd.jug).forEach(t => { const j = rd.jug[t] || {}, all = O.every(q => typeof j[q] === 'string'); v.jug[t] = {}; Object.keys(j).forEach(q => { const to = O[(O.indexOf(q) + 1) % P]; v.jug[t][q] = q === me || (all && to === me) ? j[q] : '?'; }); }); }
+      if (rd.jug) { const O = rd.order, P = O.length; v.jug = {}; Object.keys(rd.jug).forEach(t => { const j = rd.jug[t] || {}, all = O.every(q => typeof j[q] === 'string'); v.jug[t] = {}; Object.keys(j).forEach(q => { const to = O[(O.indexOf(q) + 1) % P]; v.jug[t][q] = q === me || (all && to === me) || played.has(j[q]) ? j[q] : '?'; }); }); }
       if ((st.variant === 'hidden' && !d.allBid) || st.variant === 'secret') { v.bids = {}; Object.keys(rd.bids || {}).forEach(p => { v.bids[p] = p === me || typeof rd.bids[p] !== 'number' ? rd.bids[p] : -1; }); }
       return v;
     },
@@ -4832,10 +4948,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
 
   
+  // Spielstand nur neu auswerten, wenn sich Spieldaten, Variante oder Platz geändert haben (Daten werden bei jeder Änderung neu angelegt)
   function ctx() {
-    const m = S.meta;
+    const m = S.meta, cx = UI.cx;
     if (!m || m.status !== 'playing' || (m.game && m.game !== 'wizard') || !Array.isArray(m.order)) return null;
     const variant = settings().variant;
+    if (cx && cx.m === m && cx.r === S.rounds && cx.v === variant && cx.p === S.pid && cx.c) return cx.c;
+    const c = ctx0(m, variant); UI.cx = { m, r: S.rounds, v: variant, p: S.pid, c }; return c;
+  }
+  function ctx0(m, variant) {
     const rs = S.rounds.map(r => r.data).filter(r => r && !r.kind && r.g === m.g && Array.isArray(r.order)).sort((a, b) => a.n - b.n);
     const rd = rs[rs.length - 1] || null;
     const d = rd ? E.deriveRound(rd, variant) : null;
@@ -5172,6 +5293,23 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     });
   }
   
+  // Platz-Kennungen a und b im ganzen Spielstand vertauschen (Schlüssel und Werte); geräte-gebundene Angaben bleiben
+  function swapIds(v, a, b) {
+    const sw = x => x === a ? b : x === b ? a : x;
+    if (typeof v === 'string') return sw(v);
+    if (Array.isArray(v)) return v.map(x => swapIds(x, a, b));
+    if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach(k => { o[sw(k)] = swapIds(v[k], a, b); }); return o; }
+    return v;
+  }
+  function swapSeatData(a, b) {
+    const m = S.meta; if (!isHost() || !m || !m.players[a] || !m.players[b]) return;
+    const KEEP = { own: 1, sok: 1, req: 1, watchers: 1, assign: 1, host: 1, code: 1 }, nm = {};
+    Object.keys(m).forEach(k => { nm[k] = KEEP[k] ? m[k] : swapIds(m[k], a, b); });
+    (S.rounds || []).forEach(r => { if (r && r.id && r.data) w(backend.set(gamePath() + '/rounds/' + r.id, swapIds(r.data, a, b))); });
+    w(backend.set(gamePath(), nm));
+    S.sel = null; S.pre = null;
+    toast('Plätze getauscht.');
+  }
   function syncWatch(meta) {
     if (!S.pid || S.readonly || S.leaving) return;
     const asg = (meta.assign || {})[S.pid];
@@ -6050,7 +6188,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       try { wk.postMessage(job); } catch (e) { clearTimeout(wkJobs[id].t); delete wkJobs[id]; no(e); }
     });
   }
-  const botBudget = () => Math.max(100, Math.min(3000, settings().botMs || 300)) * (UI.lite ? 0.6 : 1);
+  // Langsames Gerät (einmal kurz gemessen): Bots bekommen weniger Bedenkzeit, damit Züge nicht hängen und der Akku geschont wird
+  UI.slow = (() => { try { const t = performance.now(); let a = { x: [1, 2, 3], y: 'z' }; for (let i = 0; i < 3000; i++) a = JSON.parse(JSON.stringify(a)); return performance.now() - t > 25; } catch (e) { return false; } })();
+  const botBudget = () => Math.max(100, Math.min(3000, settings().botMs || 300)) * (UI.lite || UI.slow ? 0.6 : 1);
   
   function botAsync(getS, job, apply, sync) {
     const s = getS(); if (!s) return;
@@ -6143,7 +6283,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const wait = Math.max(UI.dealUntil || 0, UI.trickHold || 0) - Date.now();
       if (wait > 0) { setTimeout(botTick, wait + 300); return; }
       
-      globalThis.__mcEnd = Date.now() + Math.max(100, Math.min(3000, settings().botMs || 300)) * (UI.lite ? 0.6 : 1);
+      globalThis.__mcEnd = Date.now() + botBudget();
       const b = nextBotAction(); if (b) b.run(); setTimeout(botTick, 60);
     }, FAST ? Math.min(a.delay, LINGER + 60) / 2 : Math.max(a.delay, minD));
   }
@@ -6181,6 +6321,25 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 2500))]).then(go, go);
     },
     iceTest() { if (!backend || !backend.iceTest) { toast('Der Test geht nur im Online-Modus.'); return; } S.modal = 'diag'; UI.iceBusy = true; render(); backend.iceTest().then(() => { UI.iceBusy = false; render(); }); },
+    // Laufende Verbindungen prüfen: genommener Weg und Antwortzeit je Gerät, dazu Netz-Infos dieses Geräts
+    diagLive() {
+      const ps = DIAG.peers ? DIAG.peers() : [], kind = t => t === 'host' ? 'WLAN' : t === 'srflx' || t === 'prflx' ? 'Internet' : t === 'relay' ? 'Umleitung' : '?';
+      const nc = navigator.connection || {};
+      DIAG.dg('Prüfung laufender Verbindungen · Raum ' + (S.code || '–') + ' · Rolle: ' + (DIAG.role && DIAG.role() === 'host' ? 'Spielleitung' : S.code ? 'Mitspieler' : '–') + ' · online: ' + (navigator.onLine ? 'ja' : 'NEIN') +
+        (nc.type ? ' · Netz: ' + ({ wifi: 'WLAN', cellular: 'Mobilfunk', ethernet: 'Kabel' }[nc.type] || nc.type) : '') + ' · eigener TURN: ' + (LS.get('wiz.turn') ? 'ja' : 'nein'));
+      if (!ps.length) { DIAG.dg('Keine offene Verbindung.'); render(); return; }
+      Promise.all(ps.map(p => !p.pc || !p.pc.getStats ? Promise.resolve(null) : p.pc.getStats().then(st => {
+        let pair = null; const by = {}; st.forEach(r => { by[r.id] = r; if (r.type === 'transport' && r.selectedCandidatePairId) pair = r.selectedCandidatePairId; });
+        if (!pair) st.forEach(r => { if (r.type === 'candidate-pair' && (r.nominated || r.selected) && r.state === 'succeeded') pair = r.id; });
+        const cp = by[pair]; if (!cp) return null;
+        const l = by[cp.localCandidateId] || {}, r = by[cp.remoteCandidateId] || {};
+        return { way: kind(l.candidateType) + ' ↔ ' + kind(r.candidateType), rtt: cp.currentRoundTripTime != null ? Math.round(cp.currentRoundTripTime * 1000) : null, sent: cp.bytesSent || 0, got: cp.bytesReceived || 0 };
+      }).catch(() => null))).then(res => {
+        res.forEach((x, i) => { const p = ps[i], who = p.host ? 'Spielleitung' : pname(p.pid);
+          DIAG.dg(who + ': ' + (!p.open ? 'NICHT offen' : !x ? 'offen (Weg unbekannt)' : x.way + (x.rtt != null ? ' · Antwortzeit ' + x.rtt + ' ms' : '') + ' · ' + Math.round((x.sent + x.got) / 1024) + ' KB übertragen')); });
+        render();
+      });
+    },
     diagCopy() { const t = 'Version ' + APP_V + ' · ' + navigator.userAgent + '\n' + DIAG.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Protokoll kopiert – du kannst es mir schicken.'), () => toast('Kopieren ging nicht. Mach bitte einen Screenshot.')); } catch (e) { toast('Kopieren ging nicht. Mach bitte einen Screenshot.'); } },
     turnSave() {
       const v = id => (($('#' + id) || {}).value || '').trim(), u = v('turn-u');
@@ -6188,6 +6347,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (u) LS.set('wiz.turn', JSON.stringify({ urls: u, username: v('turn-n'), credential: v('turn-p') })); else LS.del('wiz.turn');
       toast(u ? 'TURN-Server gespeichert. Gilt für neue Verbindungen.' : 'TURN-Server entfernt.'); render();
     },
+    lanHelp() { lanUnlock(true).then(ok => { toast(ok ? 'WLAN-Hilfe ist an. Jetzt (neu) beitreten oder den Raum neu öffnen.' : 'Ohne Freigabe geht die WLAN-Hilfe nicht. Ggf. in den Browser-Einstellungen das Mikrofon für diese Seite erlauben.'); render(); }); },
     turnDel() { LS.del('wiz.turn'); UI.turnOpen = true; toast('TURN-Server entfernt.'); render(); },
     animOff() { if (isHost()) w(backend.update(gamePath(), { settings: { anim: settings().anim === false } })); },
     optInfo(el) {
@@ -6205,7 +6365,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     leaveReq() { S.leaving = true; if (S.meta && (S.meta.req || {})[S.pid]) w(backend.update(gamePath(), { req: { [S.pid]: null } })); setTimeout(() => exitRoom(''), 150); },
     toWatcher(el) {
       const id = el.dataset.id, p = S.meta && S.meta.players && S.meta.players[id];
-      if (!isHost() || !p || p.bot || id === S.pid || S.meta.status !== 'lobby') return;
+      if (!isHost() || !p || p.bot || id === S.pid || isLocal(id)) return;
+      // Im Spiel: Der Platz bleibt, der Computer spielt dort (stark); das Gerät schaut zu und kann später wieder zugeordnet werden
+      if (S.meta.status === 'playing') { confirmBox(pname(id) + ' zum Zuschauer machen? Auf dem Platz spielt dann der Computer weiter. Mit „Platz zuordnen“ bei den Zuschauern kann jemand den Platz später wieder übernehmen.', 'Zuschauer machen', () => w(backend.update(gamePath(), { players: { [id]: { auto: true, claim: 'x' + genId() } }, own: { [id]: null } }))); return; }
+      if (S.meta.status !== 'lobby') return;
       w(backend.update(gamePath(), { players: { [id]: null }, watchers: { [id]: { name: p.name, av: p.av || '', at: Date.now() } } }));
     },
     bidSl(el) { UI.bidV = Math.max(0, Math.min(UI.bidMax || 0, (UI.bidV | 0) + (+el.dataset.d || 0))); bidSlUpd(); },
@@ -6238,7 +6401,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!isHost() || players().length >= seatCap()) return;
       const names = ['Alba', 'Bruno', 'Cleo', 'Dario', 'Enna', 'Fritz', 'Greta', 'Hugo', 'Ida', 'Jona', 'Kira', 'Lars', 'Mila', 'Nils', 'Olga', 'Paul', 'Runa'];
       let i = 1; while (S.meta.players['bot' + i]) i++;
-      w(backend.update(gamePath(), { players: { ['bot' + i]: { name: names[(i - 1) % names.length], av: '🤖', bot: true, lvl: 2, at: Date.now() } } }));
+      w(backend.update(gamePath(), { players: { ['bot' + i]: { name: names[(i - 1) % names.length], av: '🤖', bot: true, lvl: 3, at: Date.now() } } }));
     },
     variant(el) { if (isHost()) w(backend.update(gamePath(), { settings: { variant: el.dataset.v } })); },
     blind() { if (isHost()) w(backend.update(gamePath(), { settings: { blind: !settings().blind } })); },
@@ -6556,7 +6719,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const hand = c.d.left[c.me] || [];
       const card = el.dataset.c === 'blind' ? hand[0] : el.dataset.c;
       if (!card || E.legalCards(hand, c.d.cur.cards.map(x => x.c), c.d.mono).indexOf(card) < 0) { toast('Du musst die angespielte Farbe bedienen.'); return; }
-      if (wizChoice(c.d, card)) { S.sel = S.sel === card ? null : card; render(); return; }
+      // Sonderkarte mit Wahl: Auswahl öffnen (bzw. bei erneutem Tippen schließen). Kein Sofort-Legen beim Doppeltipp, sonst schließt sich die Auswahl gleich wieder.
+      if (wizChoice(c.d, card)) { S.sel = S.sel === card ? null : card; UI.wzChoiceAt = S.sel ? Date.now() : 0; render(); return; }
       if (S.sel !== el.dataset.c) { S.sel = el.dataset.c; render(); return; }
       S.sel = null;
       w(backend.update(c.path, { plays: { [c.d.playCount]: { p: c.me, c: card } } }));
@@ -6625,6 +6789,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const wn = ((S.meta.watchers || {})[wid] || {}).name || 'Jemand';
       if (wid === S.pid) { confirmBox('Du übernimmst den Platz von ' + pname(to) + (S.meta.players[to].bot ? '. Der Computer spielt dort dann nicht mehr.' : '. Das Gerät, das bisher dort saß, schaut danach zu.') + ' Die Spielleitung bleibt bei dir.', 'Übernehmen', () => w(backend.update(gamePath(), Object.assign({ assign: { [wid]: { to: to, t: Date.now() } } }, (S.meta.own || {})[wid] ? { own: { [to]: S.meta.own[wid] } } : {})))); return; }
       confirmBox(wn + ' übernimmt den Platz von ' + pname(to) + (S.meta.players[to].bot ? '. Der Computergegner wird dadurch zu einer echten Person.' : to === S.meta.host ? '. Mit dem Platz geht auch die Spielleitung über; das bisherige Gerät schaut danach nur noch zu.' : '. Das Gerät, das bisher auf diesem Platz war, schaut danach nur noch zu.'), 'Zuordnen', () => w(backend.update(gamePath(), Object.assign({ assign: { [wid]: { to: to, t: Date.now() } } }, (S.meta.own || {})[wid] ? { own: { [to]: S.meta.own[wid] } } : {}))));
+    },
+    // Zwei Personen tauschen die Geräte: Jeder spielt seinen eigenen Platz (Name, Karten, Punkte) auf dem anderen Gerät weiter.
+    // Dazu werden im Spielstand die beiden Platz-Kennungen vertauscht; die Geräte behalten ihre Kennung (keine neue Verbindung nötig).
+    swapSeats() {
+      const a = ($('#sw-a') || {}).value, b = ($('#sw-b') || {}).value, m = S.meta, P = (m && m.players) || {};
+      if (!isHost() || !m || m.status !== 'playing' || !a || !b || a === b || !P[a] || !P[b] || P[a].bot || P[b].bot || isLocal(a) || isLocal(b)) { toast('Bitte zwei verschiedene Personen auswählen.'); return; }
+      confirmBox(pname(a) + ' und ' + pname(b) + ' tauschen die Geräte: ' + pname(a) + ' spielt danach auf dem Gerät von ' + pname(b) + ' weiter und umgekehrt. Karten, Punkte und Namen bleiben bei der Person.' + (a === m.host || b === m.host ? ' Die Spielleitung bleibt bei diesem Gerät.' : ''), 'Tauschen', () => swapSeatData(a, b));
     },
     seat(el) {
       const id = el.dataset.id;
@@ -6816,6 +6987,27 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (t !== cur) A.locStep({ dataset: { k, d: String(t - cur) } });
     } else if (act === 'cropStep') { const kk = btn.dataset.k; if (CR.on) { cropSet(kk, kk === 'zoom' ? v / 100 : v); cropSync(); } }
   }
+  // Witches: Sonderkarte im Spielerkasten groß anzeigen (Maus darüber; am Handy antippen)
+  function czShow(el) {
+    const c = el && el.dataset.zc; if (!c) return;
+    let z = $('#czoom'); if (!z) { z = document.createElement('div'); z.id = 'czoom'; document.body.appendChild(z); }
+    z.className = 'dzT' + scopeCls(tableX().D) + ' gm-witches';
+    const cw = Math.min(150, Math.round(window.innerWidth * 0.3));
+    z.style.setProperty('--cw', cw + 'px'); z.innerHTML = witCardHTML(c, tableX());
+    const r = el.getBoundingClientRect(), h = cw * 1.55 + 10, w = cw + 10;
+    let top = r.bottom + 8; if (top + h > window.innerHeight - 4) top = Math.max(4, r.top - h - 8);
+    const left = Math.max(4, Math.min(window.innerWidth - w - 4, r.left + r.width / 2 - w / 2));
+    z.style.top = top + 'px'; z.style.left = left + 'px'; z.classList.add('on');
+    clearTimeout(UI.czT); UI.czEl = el;
+  }
+  function czHide() { const z = $('#czoom'); if (z) z.classList.remove('on'); UI.czEl = null; clearTimeout(UI.czT); }
+  document.addEventListener('mouseover', ev => { const el = ev.target.closest && ev.target.closest('.wsz[data-zc]'); if (el) czShow(el); else if (UI.czEl) czHide(); });
+  document.addEventListener('click', ev => {
+    const zc = ev.target.closest && ev.target.closest('.wsz[data-zc]');
+    if (zc) { if (UI.czEl === zc && $('#czoom.on')) czHide(); else { czShow(zc); UI.czT = setTimeout(czHide, 2500); } ev.stopPropagation(); return; }
+    if (UI.czEl) czHide();
+  }, true);
+  window.addEventListener('scroll', () => { if (UI.czEl) czHide(); }, true);
   document.addEventListener('click', ev => {
     const ps = ev.target.closest && ev.target.closest('main.game .seat[data-pickp]');
     if (ps && !ev.target.closest('[data-act]')) { const main = ps.closest('main.game'), b = pickBtns(main).find(x => x.dataset.p === ps.dataset.pickp); if (b) { ev.preventDefault(); b.click(); return; } }
@@ -6834,7 +7026,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     runAction(el.dataset.act, f, el, ev);
     if (tap === 'double' && !confOn()) {
       const c = el.dataset.c;
-      if (c !== undefined && (S.sel === c || (UI.x && UI.x.sel !== undefined && UI.x.sel !== null && String(UI.x.sel) === c))) runAction(el.dataset.act, f, el, ev);
+      if (c !== undefined && !(el.dataset.act === 'card' && Date.now() - (UI.wzChoiceAt || 0) < 300) && (S.sel === c || (UI.x && UI.x.sel !== undefined && UI.x.sel !== null && String(UI.x.sel) === c))) runAction(el.dataset.act, f, el, ev);
     }
   });
   document.addEventListener('input', ev => {
@@ -8011,13 +8203,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return '<details class="turnbox"' + (UI.turnOpen ? ' open' : '') + '><summary>Verbindungsprobleme (z. B. mit Handys)?</summary><p class="fine">Klappt der Beitritt nicht, blockiert meist das Netz die direkte Verbindung. Ein TURN-Server leitet die Daten dann weiter. Trage auf <b>allen</b> Geräten dieselben Zugangsdaten ein (z. B. kostenloses Konto bei metered.ca / Open Relay).' + (t.urls ? ' <b>Aktiv.</b>' : '') + '</p>' +
       '<input id="turn-u" type="text" autocomplete="off" placeholder="turn:server:80 turns:server:443" value="' + esc(t.urls || '') + '"><input id="turn-n" type="text" autocomplete="off" placeholder="Benutzername" value="' + esc(t.username || '') + '"><input id="turn-p" type="text" autocomplete="off" placeholder="Passwort" value="' + esc(t.credential || '') + '">' +
       '<p><button class="btn small" data-act="turnSave">Speichern</button> ' + (t.urls ? '<button class="btn small ghost" data-act="turnDel">Entfernen</button>' : '') + '</p>' +
-      '<p><button class="btn small primary" data-act="iceTest">Verbindung testen</button> <button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll</button></p></details>';
+      '<p><button class="btn small primary" data-act="iceTest">Verbindung testen</button> <button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll</button></p>' + lanBox() + '</details>';
   }
+  const lanBox = () => '<p class="fine">Klappt es im <b>selben WLAN</b> nicht? Die WLAN-Hilfe fragt einmal nach dem Mikrofon (es wird nie benutzt). Danach finden sich die Geräte direkt. Am besten beim Host einschalten, notfalls auch beim Beitretenden.</p><p>' +
+    (UI.lanOn ? '<span class="tag gold">WLAN-Hilfe an</span>' : '<button class="btn small" data-act="lanHelp">📶 WLAN-Hilfe einschalten</button>') + '</p>';
   function diagHTML() {
     const lines = DIAG.log.length ? DIAG.log.map(l => esc(l)).join('\n') : 'Noch nichts aufgezeichnet. Tritt einem Raum bei oder starte den Test.';
     return '<p class="fine">Zeigt, was beim Verbinden passiert. „WLAN“ = Geräte direkt im selben Netz, „Internet“ = über die öffentliche Adresse, „Umleitung“ = über einen Umleitungsserver (TURN).</p>' +
       '<pre class="diaglog">' + lines + '</pre>' +
-      '<p><button class="btn small primary" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button> <button class="btn small" data-act="diagCopy">Protokoll kopieren</button></p>' +
+      '<p><button class="btn small primary" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button> ' + (S.code ? '<button class="btn small" data-act="diagLive">Laufende Verbindungen prüfen</button> ' : '') + '<button class="btn small" data-act="diagCopy">Protokoll kopieren</button></p>' + lanBox() +
       '<p class="fine">Version ' + esc(APP_V) + '</p>';
   }
   function homeHTML(X) {
@@ -8106,7 +8300,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const hd = host ? '' : ' disabled';
     return '<main class="lobby">' + banner() +
       '<header class="lobhead"><div class="codebox"><span class="eyebrow">Raumcode</span><span class="code">' + esc(S.code) + '</span></div>' +
-      '<div class="headbtns">' + (host ? '<button class="btn primary" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten</button>' : '') + '<button class="btn" data-act="copy">' + (S.mode === 'peer' && /^https?:/.test(location.protocol) ? 'Einladungslink kopieren' : 'Code kopieren') + '</button><button class="btn ghost" data-act="leave">Verlassen</button></div></header>' +
+      '<div class="headbtns">' + (host ? '<button class="btn primary" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten</button>' : '') + '<button class="btn" data-act="copy">' + (S.mode === 'peer' && /^https?:/.test(location.protocol) ? 'Einladungslink kopieren' : 'Code kopieren') + '</button>' + (S.mode === 'peer' ? '<button class="btn ghost" data-act="modal" data-m="diag" title="Verbindung testen und Protokoll">📶 Verbindung</button>' : '') + '<button class="btn ghost" data-act="leave">Verlassen</button></div></header>' +
       '<div class="lobgrid"><section class="panel">' + (host ? stepper('Plätze am Tisch', 'seats', cap, 1, 2, 18) + stepper('Namen höchstens', 'nameMax', nameMax() + ' Zeichen', 1, 4, 16) : '') +
       (host ? '<button class="btn small addbot" data-act="addBot"' + (ps.length >= cap ? ' disabled' : '') + '>Computergegner hinzufügen</button><button class="btn small addbot" data-act="addLocal"' + (ps.length >= cap ? ' disabled' : '') + ' title="Spielt an diesem Gerät mit – das Gerät wird vor jedem Zug weitergegeben">Mitspieler an diesem Gerät</button>' : '') +
       (host ? '<div class="tlrow">' + toggle('Zugzeit begrenzen', st.tlOn ? 'Wer länger als ' + tlSec() + ' Sekunden braucht, bekommt einen Computerzug. Alle sehen die Restzeit.' : 'Aus: Jeder hat so viel Zeit, wie er braucht.', 'tlOn', !!st.tlOn) + (st.tlOn ? stepper('Zeit je Zug', 'tlSec', tlSec() + ' s', 15, 15, 300) : '') + '</div>' : st.tlOn ? '<p class="fine">Zugzeit: ' + tlSec() + ' Sekunden, danach spielt der Computer den Zug.</p>' : '') +
@@ -8145,9 +8339,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (d.mono) return '<span class="trump"><span class="tl2">Kein Trumpf</span><small>höchste Karte gewinnt</small></span>';
     if (!tc) return '<span class="trump"><span class="tl2">Kein Trumpf</span><small>letzte Runde</small></span>';
     let label;
-    if (E.isJes(tc) || E.isSpec(tc)) label = '<span class="tl2">Kein Trumpf</span>';
+    // Sonderkarten wie Drache, Werwolf oder Gestaltenwandler lassen eine Trumpffarbe wählen – dann die gewählte Farbe anzeigen
+    const tsuit = d.trump && SUITS.indexOf(d.trump) >= 0;
+    if (!tsuit && (E.isJes(tc) || d.trump === 'none' || (E.isSpec(tc) && !d.needPick && d.wolfP == null && d.phase !== 'wolf'))) label = '<span class="tl2">Kein Trumpf</span>';
+    else if (tsuit && E.isSpec(tc)) label = '<span class="tl2"><i class="dot" style="background:var(--s' + d.trump + ')"></i>Trumpf ' + esc(X.D.suits[SUITS.indexOf(d.trump)].name) + '</span>';
     else if (d.trump) label = '<span class="tl2"><i class="dot" style="background:var(--s' + d.trump + ')"></i>Trumpf ' + esc(X.D.suits[SUITS.indexOf(d.trump)].name) + '</span>' + (d.needPick ? '<small>' + esc(X.D.wiz.name) + ' aufgedeckt: ' + esc(pname(d.dealer)) + ' (Geber) hat gewählt</small>' : '');
-    else label = '<span class="tl2">Trumpf wird gewählt</span><small>' + esc(X.D.wiz.name) + ' aufgedeckt: ' + esc(pname(d.dealer)) + ' (Geber) wählt</small>';
+    else if (d.phase === 'wolf' && d.wolfP) label = '<span class="tl2">Trumpf wird gewählt</span><small>🐺 Werwolf: ' + esc(pname(d.wolfP)) + ' wählt</small>';
+    else label = '<span class="tl2">Trumpf wird gewählt</span><small>' + esc(E.isSpec(tc) ? cardName(tc, X.D) : X.D.wiz.name) + ' aufgedeckt: ' + esc(pname(d.dealer)) + ' (Geber) wählt</small>';
     return '<span class="trump">' + cardHTML(tc, X, { cls: 'tiny' }) + label + '</span>';
   }
   function suitDot(d, p) { const s = d.msuit && d.msuit[p]; return s ? '<i class="dot" style="background:var(--s' + s + ')" title="Farbe dieser Person"></i>' : ''; }
@@ -9416,7 +9614,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!witSpOn() || !d || d.phase === 'pass') return '';
     const got = [];
     (d.tricks || []).forEach(t => { if (t.winner === p) t.cards.forEach(pl => { if (WIT_SP.indexOf(pl.c) >= 0) got.push(pl.c); }); });
-    return got.length ? '<span class="witsp" title="Sonderkarten in den Stichen">' + got.sort((a, b) => WIT_SP.indexOf(a) - WIT_SP.indexOf(b)).map(c => witCardHTML(c, X)).join('') + '</span>' : '';
+    return got.length ? '<span class="witsp" title="Sonderkarten in den Stichen (zum Vergrößern darauf zeigen oder antippen)">' + got.sort((a, b) => WIT_SP.indexOf(a) - WIT_SP.indexOf(b)).map(c => '<span class="wsz" data-zc="' + esc(c) + '">' + witCardHTML(c, X) + '</span>').join('') + '</span>' : '';
   }
   // ---- Karte vorauswählen (Wizard, Witches): wer nicht dran ist, merkt sich eine Karte; sie wird gespielt, sobald man dran ist ----
   // Skull King, Druids, Texas Showdown: wann eine Karte gerade wirklich gespielt werden kann
@@ -9669,7 +9867,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // 2. Spielleitung: Ablauf, Computer, Tisch, Übergabe
     if (host) {
       let l = '';
-      if (playing) l += S.meta.order.filter(p => p !== S.pid && !isRealBot(p)).map(p => '<button class="btn" data-act="auto" data-id="' + esc(p) + '">' + (S.meta.players[p] && S.meta.players[p].auto ? esc(pname(p)) + ' spielt wieder selbst' : 'Computer spielt für ' + esc(pname(p))) + '</button>').join('');
+      if (playing) l += S.meta.order.filter(p => !isRealBot(p)).map(p => '<button class="btn" data-act="auto" data-id="' + esc(p) + '">' + (p === S.pid ? (S.meta.players[p] && S.meta.players[p].auto ? 'Ich spiele wieder selbst' : 'Computer spielt für mich') : S.meta.players[p] && S.meta.players[p].auto ? esc(pname(p)) + ' spielt wieder selbst' : 'Computer spielt für ' + esc(pname(p))) + '</button>').join('');
+      if (playing) { const hs = S.meta.order.filter(p => !isRealBot(p) && !isLocal(p) && S.meta.players[p]);
+        l += hs.filter(p => p !== S.pid).map(p => '<button class="btn" data-act="toWatcher" data-id="' + esc(p) + '">' + esc(pname(p)) + ' zum Zuschauer machen</button>').join('');
+        if (hs.length >= 2) { const opt = (sel) => hs.map((p, i) => '<option value="' + esc(p) + '"' + (i === sel ? ' selected' : '') + '>' + esc(pname(p)) + '</option>').join('');
+          l += '<div class="animctl"><b>Plätze (Geräte) tauschen</b><select id="sw-a">' + opt(0) + '</select><span>↔</span><select id="sw-b">' + opt(1) + '</select><button class="btn small" data-act="swapSeats">Tauschen</button></div>'; } }
       l += '<div class="animctl"><b>Zugzeit</b><button class="btn small" data-act="tog" data-k="tlOn">' + (st.tlOn ? 'ausschalten' : 'einschalten') + '</button>' + (st.tlOn ? stepBtns('tlSec', 15, 15, 300, tlSec(), ' s') : '') + '</div>';
       l += '<div class="animctl"><b>Hinweis „Du bist dran!“ für alle</b><button class="btn small" data-act="tog" data-k="tfOn">' + (st.tfOn ? 'ausschalten' : 'einschalten') + '</button></div>';
       l += '<div class="animctl"><b>Computer überlegt mindestens</b>' + stepBtns('botMin', 5, 0, 50, botMinTxt(), '') + '</div>';
@@ -9691,7 +9893,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     u += '<div class="animctl"><b>Meine Kartenreihenfolge</b>' + Object.keys(HAND_MODES).map(k => '<button class="btn small' + (handMode() === k ? ' on' : '') + '" data-act="hsortSet" data-v="' + k + '">' + HAND_MODES[k] + '</button>').join('') + '<button class="btn small' + (LS.get('wiz.hrev') === '1' ? ' on' : '') + '" data-act="hrevTog">⇄ umgedreht</button></div>';
     u += '<button class="btn" data-act="modal" data-m="keys">Tastenkürzel anzeigen</button>';
     u += '<button class="btn" data-act="hardReload">🔄 Seite neu laden (neueste Version holen)</button>';
-    if (S.mode === 'peer') u += '<button class="btn" data-act="modal" data-m="diag">Verbindungsprotokoll und -test</button>';
+    if (S.mode === 'peer') u += '<button class="btn" data-act="modal" data-m="diag">📶 Verbindung testen und Protokoll</button>';
     u += '<p class="fine">Version dieser Seite: <b>' + esc(APP_V) + '</b> – auf allen Geräten muss dieselbe stehen.</p>';
     if (!isApp()) u += '<button class="btn" data-act="modal" data-m="install">📲 Zum Home-Bildschirm hinzufügen</button>';
     u += '<button class="btn" data-act="specMsgTog">Nachrichten von Zuschauern: ' + (specMsgOn() ? 'an (ausblenden)' : 'aus (einblenden)') + '</button>';
@@ -10176,7 +10378,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     const allVals = [0, 2, 3, 4, 5, 6, 7, 8, 9];
     
-    function llMC(s, p) {
+    function llMC(s, p, hd) {
       const hand = s.hand[p], idx = [0, 1].filter(i => hand[i] !== undefined && !mustCountess(hand, i));
       const pool0 = (s.ext ? EXT : BASE).slice(), rm = c => { const k = pool0.indexOf(c); if (k >= 0) pool0.splice(k, 1); };
       (s.open || []).forEach(rm); s.order.forEach(q => (s.disc[q] || []).forEach(rm)); hand.forEach(rm);
@@ -10198,8 +10400,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       }
       if (!opts.length) return null;
       if (opts.length === 1) return play(s, p, opts[0].i, opts[0].tg, opts[0].g);
-      const K = Math.max(8, Math.min(30, Math.floor(260 / opts.length))), sc = opts.map(() => 0);
-      for (let k = 0; k < K && (k < 8 || Date.now() <= (globalThis.__mcEnd || 1e15)); k++) {
+      // Regel-Zug als Vergleich (wird nur bei klarem Vorteil verlassen)
+      let hi = -1;
+      if (hd) { hi = opts.findIndex(o => hand[o.i] === hand[hd.i] && String(o.tg) === String(hd.tg) && (o.g == null || o.g === hd.g)); if (hi < 0) { opts.push({ i: hd.i, tg: hd.tg, g: hd.g }); hi = opts.length - 1; } }
+      const K = Math.max(12, Math.min(40, Math.floor(400 / opts.length))), sc = opts.map(() => 0);
+      let k = 0;
+      for (; k < K && (k < 2 || Date.now() <= (globalThis.__mcEnd || 1e15) + (k < 8 ? 120 : 0)); k++) {
         const pool = xShuffle(pool0), base = xClone(s);
         alive(s).forEach(q => { if (q !== p) base.hand[q] = known[q] ? [known[q]] : pool.splice(0, s.hand[q].length); });
         base.deck = pool.splice(0, s.deck.length); if (s.reserve) base.reserve = pool.pop() || s.reserve;
@@ -10210,11 +10416,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         });
       }
       let bi = 0; sc.forEach((v, n) => { if (v > sc[bi]) bi = n; });
+      if (hi >= 0 && sc[bi] - sc[hi] <= 0.12 * k) return null;
       return play(s, p, opts[bi].i, opts[bi].tg, opts[bi].g);
     }
     function botMove(s, p, L) {
       const hand = s.hand[p];
-      if (L >= 3 && s.chan !== p) { const r = llMC(s, p); if (r) return r; }
+      if (L >= 3 && s.chan !== p) { UI.llDec = null; const h = botMove(s, p, 2), hd = UI.llDec; const r = llMC(s, p, hd); if (r) return r; return h; }
       if (s.chan === p) { let bi = 0; hand.forEach((c, i) => { if (val(c) > val(hand[bi])) bi = i; }); return chanKeep(s, p, L <= 1 ? Math.floor(rnd() * hand.length) : bi); }
       const idx = [0, 1].filter(i => hand[i] !== undefined && !mustCountess(hand, i));
       const keep = c => kind(c) === '8' ? 99 : c === '4' ? -1 : c === 'b0' ? -2 : c === 'b6' ? 1.5 : c === '3' ? (val(hand[1 - hand.indexOf(c)] || '0') >= 5 ? 0 : 7.5) : val(c);
@@ -10240,6 +10447,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           guess = !vs.length || L <= 1 ? allVals[Math.floor(rnd() * allVals.length)] : vs.sort((a, b) => cnt[b] - cnt[a])[0];
         }
       }
+      UI.llDec = { i: i, tg: tg, g: guess };
       return play(s, p, i, tg, guess) || play(s, p, idx[0], targets(s, p, hand[idx[0]]).slice(0, 2), 2);
     }
     const extOn = (st, n) => !!st.llExt || n > 6;
@@ -10391,7 +10599,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const gone = {}; s.hands[p].concat(s.played || [], s.trick.map(e => e.c)).forEach(c => { gone[c] = 1; });
       const all = deck(s.order.length).filter(c => !gone[c]);
       const K = Math.max(6, Math.min(24, Math.floor(200 / lg.length))), sc = lg.map(() => 0);
-      for (let k = 0; k < K && (k < 8 || Date.now() <= (globalThis.__mcEnd || 1e15)); k++) {
+      for (let k = 0; k < K && (k < 2 || Date.now() <= (globalThis.__mcEnd || 1e15) + (k < 8 ? 120 : 0)); k++) {
         const pool = xShuffle(all), h = {};
         s.order.forEach(q => { h[q] = q === p ? s.hands[p].slice() : pool.splice(0, (s.hands[q] || []).length); });
         lg.forEach((c, i) => { const hh = {}; Object.keys(h).forEach(q => { hh[q] = h[q].slice(); }); sc[i] += txRollout(s, p, hh, c); });
@@ -10578,28 +10786,43 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       else { out.push(null); ranks.filter(r => r < s.table.rank && cnt[r] + jk >= s.table.n).forEach(r => out.push(take(r, s.table.n))); }
       return out;
     }
-    function dmMC(s, p) {
-      const opts = dmOptions(s, p);
-      if (opts.length === 1) return opts[0] ? play(s, p, opts[0]) : pass(s, p);
+    // Stark: Simulation wie bei Arschloch – sinnvolle Züge (auch Teilmengen und Joker) auf vielen passenden Verteilungen durchspielen,
+    // bewertet wird der erreichte Platz; vom Regel-Zug nur bei klarem Vorteil abweichen
+    function dmMC(s, p, heur) {
+      const hand = s.hands[p], cnt = {}; hand.forEach(c => { cnt[c] = (cnt[c] || 0) + 1; });
+      const opts = dmOptions(s, p), seen = {};
+      if (!s.table) Object.keys(cnt).map(Number).filter(r => r !== 13 && cnt[r] > 1).forEach(r => opts.push([r]));
+      const uniq = opts.filter(o => { const k = o ? o.slice().sort((a, b) => a - b).join(',') : 'pass'; if (seen[k]) return false; seen[k] = 1; return true; });
+      if (uniq.length <= 1) return null;
       const deck0 = []; for (let r = 1; r <= 12; r++) for (let k = 0; k < r; k++) deck0.push(r); deck0.push(13, 13);
-      const gone = s.hands[p].concat(s.played || []), pool0 = deck0.slice();
-      gone.forEach(c => { const k = pool0.indexOf(c); if (k >= 0) pool0.splice(k, 1); });
-      const P = s.order.length, K = Math.max(6, Math.min(20, Math.floor(120 / opts.length))), sc = opts.map(() => 0);
-      for (let k = 0; k < K && (k < 8 || Date.now() <= (globalThis.__mcEnd || 1e15)); k++) {
+      const P = s.order.length, me = s.order.indexOf(p), known = {}, pool0 = deck0.slice();
+      hand.concat(s.played || []).forEach(c => { const k = pool0.indexOf(c); if (k >= 0) pool0.splice(k, 1); });
+      // Beim Abgeben bekannte Karten (solange der andere noch nichts gelegt hat)
+      const pr = s.order[P - 1 - me];
+      if (pr && pr !== p && (me <= 1 || me >= P - 2) && s.recv && (s.recv[pr] || []).length) { known[pr] = []; s.recv[pr].forEach(c => { const k = pool0.indexOf(c); if (k >= 0) { pool0.splice(k, 1); known[pr].push(c); } }); }
+      const hk = heur === 'pass' ? 'pass' : heur ? heur.slice().sort((a, b) => a - b).join(',') : null;
+      const hi = hk ? uniq.findIndex(o => (o ? o.slice().sort((a, b) => a - b).join(',') : 'pass') === hk) : -1;
+      const K = Math.max(8, Math.min(40, Math.floor(240 / uniq.length))), sc = uniq.map(() => 0);
+      let k = 0;
+      for (; k < K && (k < 2 || Date.now() <= (globalThis.__mcEnd || 1e15) + (k < 6 ? 120 : 0)); k++) {
         const pool = xShuffle(pool0), base = xClone(s);
-        s.order.forEach(q => { if (q !== p) base.hands[q] = pool.splice(0, s.hands[q].length).sort((a, b) => a - b); });
-        opts.forEach((o, i) => {
+        s.order.forEach(q => { if (q === p) return; const kn = (known[q] || []).slice(); base.hands[q] = kn.concat(pool.splice(0, Math.max(0, s.hands[q].length - kn.length))).sort((a, b) => a - b); });
+        uniq.forEach((o, n) => {
           let x = o ? play(base, p, o) : pass(base, p);
-          for (let g = 0; x && x.phase === 'play' && g < 300; g++) { const q = x.order[x.turn]; const n = botMove(x, q, 2); if (!n) break; x = n; }
-          if (x && x.over) { const pos = x.over.order.indexOf(p); sc[i] += P - 1 - pos; }
+          for (let g = 0; x && x.phase === 'play' && g < 400; g++) { const q = x.order[x.turn]; const y = botMove(x, q, 2); if (!y) break; x = y; }
+          if (x && x.over) sc[n] += P - 1 - x.over.order.indexOf(p);
         });
       }
-      let bi = 0; sc.forEach((v, i) => { if (v > sc[bi]) bi = i; });
-      return opts[bi] ? play(s, p, opts[bi]) : pass(s, p);
+      let bi = 0; sc.forEach((v, n) => { if (v > sc[bi]) bi = n; });
+      if (hi >= 0 && sc[bi] - sc[hi] <= 0.08 * k) return null;
+      return uniq[bi] ? play(s, p, uniq[bi]) : pass(s, p);
     }
     function botMove(s, p, L) {
       const hand = s.hands[p], P = s.order.length;
-      if (L >= 3 && s.phase === 'play' && s.order[s.turn] === p && s.played) { const r = dmMC(s, p); if (r) return r; }
+      if (L >= 3 && s.phase === 'play' && s.order[s.turn] === p) {
+        const h = botMove(s, p, 2), rem = s.hands[p].slice(); if (h && h.hands[p]) h.hands[p].forEach(c => { const k = rem.indexOf(c); if (k >= 0) rem.splice(k, 1); });
+        const r = dmMC(s, p, !h ? null : rem.length ? rem : 'pass'); return r || h;
+      }
       if (s.phase === 'rev') return s.rev === p ? rev(s, p, s.order.indexOf(p) >= P / 2) : null;
       if (s.phase === 'tax') {
         const t = taxOf(s, p); if (!t || (s.taxSub || {})[p]) return null;
@@ -10780,9 +11003,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const taxBest = (s, t) => s.hands[s.order[t.to]].filter(c => !(s.keepAce && rk(c) === 14) && !isJ(c)).slice(-t.n);
     // Raten (wie bei Dalmuti): König bis zu 3 Versuche für höchstens 2 Karten, Vizekönig bis zu 2 für 1 Karte
     const taxQ = (s, p) => (s.taxQ || {})[p] || { asked: [], got: [] };
-    const taxAsks = t => t.n === 2 ? 3 : 2;
+    // So viele Rateversuche wie Karten, die man bekommt – plus die eingestellten Zusatzversuche
+    const taxAsks = (s, t) => t.n + Math.max(0, Math.min(5, s.gx || 0));
     const taxNeed = (s, t, p) => s.guess ? taxQ(s, p).got.length : t.n;
-    const taxAskDone = (s, t, p) => { const q = taxQ(s, p); return q.got.length >= t.n || q.asked.length >= taxAsks(t); };
+    const taxAskDone = (s, t, p) => { const q = taxQ(s, p); return q.got.length >= t.n || q.asked.length >= taxAsks(s, t); };
     function askTax(s0, p, r) {
       const t = s0.phase === 'tax' && s0.guess && taxOf(s0, p);
       r = +r;
@@ -10881,8 +11105,51 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       advance(s);
       return s;
     }
+    // Stark: Simulation. Alle sinnvollen Züge (inkl. Joker, Bombe, „mehr Karten“) werden auf vielen zufälligen, zum Wissen passenden
+    // Verteilungen zu Ende gespielt; bewertet wird der erreichte Platz. Vom Regel-Zug wird nur bei klarem Vorteil abgewichen.
+    function arOptions(s, p) {
+      const h = s.hands[p], js = h.filter(isJ), nat = {}, t = s.table, out = [], seen = {};
+      h.forEach(c => { if (!isJ(c)) (nat[rk(c)] = nat[rk(c)] || []).push(c); });
+      const add = cs => { const v = setOf(cs); if (!v || (t && !beats(s, v, t))) return; const key = v.n + ':' + v.rank + ':' + cs.filter(isJ).length; if (seen[key]) return; seen[key] = 1; out.push(cs); };
+      Object.keys(nat).map(Number).forEach(r => { const ns = nat[r];
+        if (!t) { add(ns.slice()); if (ns.length > 1) add(ns.slice(0, 1)); if (js.length) add(ns.concat(js.slice(0, 1))); return; }
+        [t.n, t.n + 1, 4].forEach(m => { if (m > ns.length + js.length) return; const k = Math.min(m, ns.length); add(ns.slice(0, k).concat(js.slice(0, m - k))); });
+      });
+      if (!t && js.length && !Object.keys(nat).length) add(js.slice());
+      if (t) out.push(null);
+      return out;
+    }
+    function arMC(s, p, heur) {
+      const opts = arOptions(s, p); if (opts.length <= 1) return null;
+      const P = s.order.length, me = s.order.indexOf(p), known = {};
+      // Was ich beim Drücken abgegeben habe, kenne ich (solange der andere noch nichts gelegt hat)
+      if (s.ranked && P >= 2) { const pr = s.order[P - 1 - me]; if (pr && pr !== p && s.recv && (s.recv[pr] || []).length && (me <= 1 || me >= P - 2)) known[pr] = s.recv[pr].slice(); }
+      const pool0 = deckOf(s).slice(); s.hands[p].concat(s.played || []).forEach(c => { const k = pool0.indexOf(c); if (k >= 0) pool0.splice(k, 1); });
+      Object.keys(known).forEach(q => known[q].forEach(c => { const k = pool0.indexOf(c); if (k >= 0) pool0.splice(k, 1); else known[q] = known[q].filter(x => x !== c); }));
+      const hi = heur ? opts.findIndex(o => heur === 'pass' ? o === null : o !== null && setOf(o).n === heur.n && setOf(o).rank === heur.rank) : -1;
+      const K = Math.max(10, Math.min(40, Math.floor(240 / opts.length))), sc = opts.map(() => 0);
+      let k = 0;
+      // Mindestens 2 Durchläufe, bis zu 4 nur knapp über die Bedenkzeit hinaus, sonst so viele, wie die Bedenkzeit erlaubt
+      for (; k < K && (k < 2 || Date.now() <= (globalThis.__mcEnd || 1e15) + (k < 4 ? 120 : 0)); k++) {
+        const pool = xShuffle(pool0), base = xClone(s);
+        s.order.forEach(q => { if (q === p) return; const kn = (known[q] || []).slice(); base.hands[q] = sortH(kn.concat(pool.splice(0, Math.max(0, s.hands[q].length - kn.length)))); });
+        opts.forEach((o, i) => {
+          let x = o ? play(base, p, o) : pass(base, p);
+          for (let g = 0; x && x.phase === 'play' && g < 400; g++) { const q = x.order[x.turn]; const n = botMove(x, q, 2); if (!n) break; x = n; }
+          if (x && x.over) sc[i] += P - 1 - x.over.order.indexOf(p);
+        });
+      }
+      let bi = 0; sc.forEach((v, i) => { if (v > sc[bi]) bi = i; });
+      if (hi >= 0 && sc[bi] - sc[hi] <= 0.08 * k) return null;   // kein klarer Vorteil: Regel-Zug
+      return opts[bi] ? play(s, p, opts[bi]) : pass(s, p);
+    }
     function botMove(s, p, L) {
       const hand = s.hands[p];
+      if (L >= 3 && s.phase === 'play' && s.order[s.turn] === p) {
+        const h = botMove(s, p, 2), rem = s.hands[p].slice(); if (h && h.hands[p]) h.hands[p].forEach(c => { const k = rem.indexOf(c); if (k >= 0) rem.splice(k, 1); });
+        const hv = !h ? null : rem.length ? setOf(rem) : 'pass';
+        const r = arMC(s, p, hv); if (r) return r; return h;
+      }
       if (s.phase === 'tax') {
         const t = taxOf(s, p); if (!t || (s.taxSub || {})[p]) return null;
         if (s.guess && !taxAskDone(s, t, p)) { const q = taxQ(s, p), r = RANKS(s).slice().reverse().find(x => q.asked.indexOf(x) < 0 && hand.filter(c => rk(c) === x).length < (s.dbl ? 8 : 4)) || RANKS(s).find(x => q.asked.indexOf(x) < 0); return askTax(s, p, r); }
@@ -10904,7 +11171,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       name: 'Arschloch', text: 'Für 3 bis 8: Karten loswerden, König werden – und bloß nicht das Arschloch.', min: 3, max: 16, rec: '3 bis 8, mit doppeltem Blatt bis 16', pre: 'ar',
       cols: [['Kreuz', '#22202e', '♣'], ['Pik', '#3a3f4f', '♠'], ['Herz', '#c8402f', '♥'], ['Karo', '#d9682b', '♦']],
       cards: ALL.concat(['j1']), sample: ['c14', 'b13', 'a10', 'd7', 'c2'], colOf: colOf, label: (id, D) => isJ(id) ? 'Joker' : ((D && D.games && D.games[K] && D.games[K].cols[colOf(id)] || {}).name || '') + ' ' + rnm(rk(id)), card: card,
-      def: { arRounds: 10, arSkat: false, arRevo: false, arDbl: false, arGuess: false, arJoker: false, arJN: 2, arKeepAce: false, arStart: true, arPassOut: true, arBomb: false, arBombAce: false, arAceLast: true, arAces: false, arMore: false, arViceB: false }, nums: ['arRounds', 'arJN'], togs: ['arPassOut', 'arSkat', 'arRevo', 'arDbl', 'arGuess', 'arJoker', 'arKeepAce', 'arStart', 'arBomb', 'arBombAce', 'arAceLast', 'arAces', 'arMore', 'arViceB'],
+      def: { arRounds: 10, arSkat: false, arRevo: false, arDbl: false, arGuess: false, arGX: 0, arJoker: false, arJN: 2, arKeepAce: false, arStart: true, arPassOut: true, arBomb: false, arBombAce: false, arAceLast: true, arAces: false, arMore: false, arViceB: false }, nums: ['arRounds', 'arJN', 'arGX'], togs: ['arPassOut', 'arSkat', 'arRevo', 'arDbl', 'arGuess', 'arJoker', 'arKeepAce', 'arStart', 'arBomb', 'arBombAce', 'arAceLast', 'arAces', 'arMore', 'arViceB'],
       delay: s => s.phase === 'tax' && (s.tax || []).every(t => (s.taxSub || {})[s.order[t.from]]) ? 2000 : 900,
       lobby: (st, h) => '<h3>Rundenzahl</h3>' + h.stepper('Runden', 'arRounds', Math.max(1, Math.min(30, st.arRounds || 10)), 1, 1, 30) +
         '<h3>Karten</h3>' + h.toggle('Skatblatt (32 Karten)', st.arSkat ? 'An: nur 7 bis Ass – kürzere Runden.' : 'Aus: Pokerblatt mit 52 Karten (2 bis Ass).', 'arSkat', !!st.arSkat) +
@@ -10912,7 +11179,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         h.toggle('Passen gilt bis Stichende', 'Wer passt, darf erst im nächsten Stich wieder legen (wie beim Großen Dalmuti). Aus: Wer gepasst hat, darf später im selben Stich wieder legen.', 'arPassOut', st.arPassOut !== false) +
         h.toggle('Joker', 'Allein ist ein Joker schlechter als jede andere Karte; zusammen mit anderen Karten nimmt er deren Wert an.', 'arJoker', !!st.arJoker) + (st.arJoker ? h.stepper('Joker je Blatt', 'arJN', Math.max(1, Math.min(6, st.arJN || 2)), 1, 1, 6) : '') +
         '<h3>Beginn</h3>' + h.toggle('Arschloch beginnt', st.arStart !== false ? 'An: Der letzte Platz (ab Runde 2 das Arschloch) spielt den ersten Stich aus.' : 'Aus: Der erste Platz (ab Runde 2 der König) spielt den ersten Stich aus.', 'arStart', st.arStart !== false) +
-        '<h3>Drücken</h3>' + h.toggle('Karten erraten', 'Der König bekommt die Karten des Arschlochs nicht automatisch, sondern rät Werte: Hat das Arschloch den Wert, bekommt er eine solche Karte. Der König darf bis zu dreimal raten (höchstens 2 Karten), der Vizekönig bis zu zweimal (höchstens 1 Karte). Zurückgegeben werden so viele Karten, wie man bekommen hat.', 'arGuess', !!st.arGuess) +
+        '<h3>Drücken</h3>' + h.toggle('Karten erraten', 'Der König bekommt die Karten des Arschlochs nicht automatisch, sondern rät Werte: Hat das Arschloch den Wert, bekommt er eine solche Karte. Man darf so oft raten, wie man Karten bekommt (König 2-mal, Vizekönig 1-mal) – plus die Zusatzversuche. Zurückgegeben werden so viele Karten, wie man bekommen hat.', 'arGuess', !!st.arGuess) +
+          (st.arGuess ? h.stepper('Zusätzliche Rateversuche', 'arGX', Math.max(0, Math.min(5, st.arGX || 0)), 1, 0, 5) : '') +
         h.toggle('Arschloch behält Asse', 'Das Arschloch muss keine Asse an den König abgeben (es gibt dann die höchsten Karten ohne Asse).', 'arKeepAce', !!st.arKeepAce) +
         h.toggle('Bauer und Vize-Bauer (ab 6)', 'Ab 6 Personen tauschen auch der Dritte von oben (Bauer) und der Dritte von unten (Vize-Bauer): 1 Karte, wie bei Vizekönig und Vize-Arschloch.', 'arViceB', !!st.arViceB) +
         '<h3>Sonderregeln</h3>' + h.toggle('Mit mehr Karten erhöhen', 'Man darf auch mit mehr Karten desselben Werts erhöhen – auf eine 4 also zwei 4er.', 'arMore', !!st.arMore) +
@@ -10921,7 +11189,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         h.toggle('Ass zuletzt = Arschloch', st.arAceLast !== false ? 'An: Wer als letzte Karte ein Ass ablegt, wird automatisch zum Arschloch.' : 'Aus: Mit einem Ass fertig zu werden ist erlaubt.', 'arAceLast', st.arAceLast !== false) +
         h.toggle('Drei Asse ansagen, vier offen', 'Wer mit drei Assen startet, muss es ansagen (steht im Verlauf); wer mit vier Assen startet, spielt mit offenen Karten.', 'arAces', !!st.arAces) +
         h.toggle('Revolution bei vier Gleichen', 'Wer vier Karten mit demselben Wert legt, dreht die Reihenfolge bis zum Rundenende um: Dann ist die niedrigste Karte die höchste.', 'arRevo', !!st.arRevo),
-      create(seats, st) { const s = { order: xShuffle(seats), round: 1, rounds: Math.max(1, Math.min(30, st.arRounds || 10)), skat: !!st.arSkat, dbl: !!st.arDbl || seats.length > 8, guess: !!st.arGuess, revoOn: !!st.arRevo, joker: !!st.arJoker, jn: Math.max(1, Math.min(6, st.arJN || 2)), keepAce: !!st.arKeepAce, arsStart: st.arStart !== false, pout: st.arPassOut !== false, bomb: !!st.arBomb, bombAce: !!st.arBombAce, aceLast: st.arAceLast !== false, aceRule: !!st.arAces, more: !!st.arMore, viceB: !!st.arViceB, ranked: false, scores: {}, winner: null, log: [], seq: 0 }; seats.forEach(p => { s.scores[p] = 0; }); deal(s); return s; },
+      create(seats, st) { const s = { order: xShuffle(seats), round: 1, rounds: Math.max(1, Math.min(30, st.arRounds || 10)), skat: !!st.arSkat, dbl: !!st.arDbl || seats.length > 8, guess: !!st.arGuess, gx: Math.max(0, Math.min(5, st.arGX || 0)), revoOn: !!st.arRevo, joker: !!st.arJoker, jn: Math.max(1, Math.min(6, st.arJN || 2)), keepAce: !!st.arKeepAce, arsStart: st.arStart !== false, pout: st.arPassOut !== false, bomb: !!st.arBomb, bombAce: !!st.arBombAce, aceLast: st.arAceLast !== false, aceRule: !!st.arAces, more: !!st.arMore, viceB: !!st.arViceB, ranked: false, scores: {}, winner: null, log: [], seq: 0 }; seats.forEach(p => { s.scores[p] = 0; }); deal(s); return s; },
       act(a, d, s, me) {
         const U = UI.x, hand = s.hands[me] || [], sel = (U.sel || []).filter(i => Number.isInteger(i) && i >= 0 && i < hand.length);
         if (a === 'next') { if (!canDeal('x' + s.round) || !s.over || s.winner) return; const n = xClone(s); n.order = s.over.order.slice(); n.round++; n.ranked = true; deal(n); n.seq++; return n; }
@@ -10968,7 +11236,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const wait = s.tax.filter(t => !(s.taxSub || {})[s.order[t.from]]).map(t => xNm(s.order[t.from]));
           if (giving && s.guess && !taxAskDone(s, tx, me)) {
             const q = taxQ(s, me), to = s.order[tx.to];
-            center = xPick('Rate einen Wert, den ' + xNm(to) + ' hat (noch ' + (taxAsks(tx) - q.asked.length) + ' Versuche, ' + q.got.length + ' von ' + tx.n + ' bekommen)' + (q.asked.length ? '<br><small>Geraten: ' + q.asked.map(r => rnm(r)).join(', ') + '</small>' : ''),
+            center = xPick('Rate einen Wert, den ' + xNm(to) + ' hat (noch ' + (taxAsks(s, tx) - q.asked.length) + ' Versuche, ' + q.got.length + ' von ' + tx.n + ' bekommen)' + (q.asked.length ? '<br><small>Geraten: ' + q.asked.map(r => rnm(r)).join(', ') + '</small>' : ''),
               RANKS(s).map(r => xBtn('ask', rtx(r), ' data-r="' + r + '"', 'small')).join('')) + center;
           } else if (giving) { const n = taxNeed(s, tx, me); status = n ? '<b>Gib ' + n + (n === 1 ? ' Karte' : ' Karten') + ' an ' + esc(pname(s.order[tx.to])) + ' ab.</b> ' + (s.guess ? '' : 'Du bekommst dafür ' + (n === 1 ? 'die höchste Karte' : 'die ' + n + ' höchsten Karten') + '. ') + 'Wähle in deiner Hand.' : 'Du hast nichts erraten und gibst nichts ab.'; }
           else if (outT) status = 'Du musst drücken: Die markierten (höchsten) Karten gehen gleich an ' + esc(pname(s.order[outT.from])) + '. Warte auf ' + wait.join(' und ') + ' …';
@@ -10988,7 +11256,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         '<h3>Ausspielen</h3><p>Wer herauskommt, legt eine Karte oder mehrere mit demselben Wert. Reihum im Uhrzeigersinn muss der Nächste genauso viele Karten mit einem höheren Wert legen oder passen (mit der Einstellung „Mit mehr Karten erhöhen“ auch mehr Karten desselben Werts, auf eine 4 also zwei 4er). Wer gepasst hat, darf erst im nächsten Stich wieder legen (Einstellung „Passen gilt bis Stichende“, standardmäßig an). Ist sie aus, darf er im selben Stich später wieder legen, wenn er erneut dran ist. Haben alle anderen gepasst, gewinnt der Höchste den Stich und kommt neu heraus. Wer mit seinen letzten Karten den Stich holt, gibt das Ausspielen an den Nächsten weiter. Wer nicht legen kann, wird nach ein paar Sekunden automatisch übersprungen.</p>' +
         '<h3>Ämter</h3><p>Die Reihenfolge, in der ihr fertig werdet, bestimmt die Ämter der nächsten Runde: König, Vizekönig, Bürger, Vize-Arschloch, Arschloch (bei 3 Personen nur König, Bürger, Arschloch). Ihr sitzt in dieser Reihenfolge.</p>' +
         '<h3>Drücken</h3><p>Ab der zweiten Runde gibt das Arschloch seine zwei höchsten Karten an den König, das Vize-Arschloch seine höchste an den Vizekönig (bei 3 Personen: nur eine Karte zwischen Arschloch und König). Dafür sucht sich der König zwei, der Vizekönig eine Karte aus, die sie zurückgeben. Das Arschloch beginnt die Runde.</p>' +
-        '<h3>Karten erraten (optional)</h3><p>Statt automatisch zu bekommen, rät der König bis zu dreimal einen Wert (höchstens 2 Karten), der Vizekönig bis zu zweimal (1 Karte). Für jeden Treffer gibt es eine solche Karte; zurückgegeben werden genauso viele.</p><h3>Doppeltes Blatt (optional)</h3><p>Jede Karte gibt es zweimal – so können bis zu 16 Personen mitspielen (ab 9 Personen automatisch).</p><h3>Joker (optional)</h3><p>Allein ist ein Joker die niedrigste Karte; zusammen mit anderen Karten nimmt er deren Wert an.</p><h3>Weitere Varianten (optional)</h3><p>Mit mehr Karten erhöhen · Bauer und Vize-Bauer tauschen ab 6 Personen 1 Karte · Arschloch behält Asse · Arschloch oder König beginnt · Bombe (vier Gleiche schlagen jede Auslage, nur eine höhere Bombe schlägt sie) · Bombe nur auf Asse · Wer mit einem Ass als letzter Karte fertig wird, wird Arschloch · Drei Asse ansagen, mit vier Assen offen spielen.</p><h3>Revolution (optional)</h3><p>Wer vier Karten mit demselben Wert legt, dreht die Reihenfolge bis zum Rundenende um: Dann ist die niedrigste Karte die höchste. Noch einmal vier Gleiche drehen es zurück.</p>'
+        '<h3>Karten erraten (optional)</h3><p>Statt automatisch zu bekommen, rät der König Werte (höchstens 2 Karten), der Vizekönig (1 Karte). Man darf so oft raten, wie man Karten bekommt; in der Lobby lassen sich Zusatzversuche einstellen. Für jeden Treffer gibt es eine solche Karte; zurückgegeben werden genauso viele.</p><h3>Doppeltes Blatt (optional)</h3><p>Jede Karte gibt es zweimal – so können bis zu 16 Personen mitspielen (ab 9 Personen automatisch).</p><h3>Joker (optional)</h3><p>Allein ist ein Joker die niedrigste Karte; zusammen mit anderen Karten nimmt er deren Wert an.</p><h3>Weitere Varianten (optional)</h3><p>Mit mehr Karten erhöhen · Bauer und Vize-Bauer tauschen ab 6 Personen 1 Karte · Arschloch behält Asse · Arschloch oder König beginnt · Bombe (vier Gleiche schlagen jede Auslage, nur eine höhere Bombe schlägt sie) · Bombe nur auf Asse · Wer mit einem Ass als letzter Karte fertig wird, wird Arschloch · Drei Asse ansagen, mit vier Assen offen spielen.</p><h3>Revolution (optional)</h3><p>Wer vier Karten mit demselben Wert legt, dreht die Reihenfolge bis zum Rundenende um: Dann ist die niedrigste Karte die höchste. Noch einmal vier Gleiche drehen es zurück.</p>'
     });
   })();
 
@@ -11370,35 +11638,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     
     
-    function awMC(s, p) {
-      let cands = [];
-      if (s.pick && s.pick.p === p) cands = s.order.filter(q => q !== p).map(q => ({ tg: q }));
-      else {
-        const hand = s.hands[p], seen = {};
-        hand.forEach((c, i) => { if ((!s.drawn || i === hand.length - 1 || s.rules.any) && !seen[c] && !(hand.length === 1 && (c === 'S' || c === 'S2'))) { seen[c] = 1; cands.push({ i: i }); } });
-        if (!s.drawn) cands.push({ draw: 1 }); else cands.push({ pass: 1 });
-      }
-      if (cands.length <= 1) return null;
-      const known = s.hands[p].concat(s.pile), pool0 = deck(s.cfg);
-      known.forEach(c => { const k = pool0.indexOf(c); if (k >= 0) pool0.splice(k, 1); });
-      const K = Math.max(8, Math.min(30, Math.floor(240 / cands.length))), sc = cands.map(() => 0);
-      for (let k = 0; k < K && (k < 8 || Date.now() <= (globalThis.__mcEnd || 1e15)); k++) {
-        const pool = xShuffle(pool0), base = xClone(s);
-        s.order.forEach(q => { if (q !== p) base.hands[q] = pool.splice(0, s.hands[q].length); });
-        base.draw = pool;
-        cands.forEach((c, n) => {
-          let x = c.tg ? target(base, p, c.tg) : c.draw ? draw(base, p) : c.pass ? pass(base, p) : play(base, p, c.i);
-          for (let g = 0; x && !x.winner && !x.over && g < 400; g++) { const q = x.pick ? x.pick.p : x.order[x.turn]; const y = botMove(x, q, 2); if (!y) break; x = y; }
-          if (x && (x.winner === p || (x.over && x.over.win === p))) sc[n]++;
-        });
-      }
-      let bi = 0; sc.forEach((v, n) => { if (v > sc[bi]) bi = n; });
-      const c = cands[bi];
-      return c.tg ? target(s, p, c.tg) : c.draw ? draw(s, p) : c.pass ? pass(s, p) : play(s, p, c.i);
-    }
     function botMove(s, p, L) {
       s = xUnoBot(s, p, L);
-      if (L >= 3) { const r = awMC(s, p); if (r) return r; L = 2; }
+      // Eine Simulation und eigene Stark-Gewichte waren im Test schwächer als „Mittel“ (ähnlich wie bei Uno) – „Stark“ spielt wie „Mittel“
+      if (L >= 3) L = 2;
       if (s.vote) return null;
       const hand = s.hands[p] || [], P = actN(s), others = s.order.filter(q => q !== p && !xDoneQ(s, q));
       const minQ = others.slice().sort((a, b) => s.hands[a].length - s.hands[b].length)[0];
@@ -11593,7 +11836,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const pool0 = deck(), rm = c => { const k = pool0.indexOf(c); if (k >= 0) pool0.splice(k, 1); };
       s.hands[p].forEach(rm); s.pile.forEach(rm); s.order.forEach(q => COL.forEach(c => s.disp[q][c].forEach(rm)));
       const K = Math.max(6, Math.min(24, Math.floor(200 / cands.length))), sc = cands.map(() => 0), others = s.order.filter(q => q !== p);
-      for (let k = 0; k < K && (k < 8 || Date.now() <= (globalThis.__mcEnd || 1e15)); k++) {
+      for (let k = 0; k < K && (k < 2 || Date.now() <= (globalThis.__mcEnd || 1e15) + (k < 8 ? 120 : 0)); k++) {
         const pool = xShuffle(pool0), base = xClone(s);
         others.forEach(q => { base.hands[q] = pool.splice(0, s.hands[q].length); });
         base.draw = pool;
@@ -11813,7 +12056,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const n = s.hands[p].length, K = n <= 3 ? 24 : 14;
       let best = 0, bv = -Infinity;
       const sims = [];
-      for (let k = 0; k < K && (k < 8 || Date.now() <= (globalThis.__mcEnd || 1e15)); k++) { const h = skSample(s, p), bids = {}; s.order.forEach(q => { bids[q] = typeof (s.bids || {})[q] === 'number' ? s.bids[q] : botBid(Object.assign({}, s, { hands: h }), q, 2); }); sims.push({ h: h, bids: bids }); }
+      for (let k = 0; k < K && (k < 2 || Date.now() <= (globalThis.__mcEnd || 1e15) + (k < 8 ? 120 : 0)); k++) { const h = skSample(s, p), bids = {}; s.order.forEach(q => { bids[q] = typeof (s.bids || {})[q] === 'number' ? s.bids[q] : botBid(Object.assign({}, s, { hands: h }), q, 2); }); sims.push({ h: h, bids: bids }); }
       for (let b = 0; b <= n; b++) {
         let tot = 0;
         sims.forEach(x => { const hh = {}; Object.keys(x.h).forEach(q => { hh[q] = x.h[q].slice(); }); tot += skRollout(Object.assign({}, s, { trick: [], won: s.order.reduce((o, q) => { o[q] = 0; return o; }, {}), bonus: s.order.reduce((o, q) => { o[q] = 0; return o; }, {}) }), p, hh, Object.assign({}, x.bids, { [p]: b })); });
@@ -11826,7 +12069,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (lg.length === 1) return lg[0];
       const K = Math.max(10, Math.min(30, Math.floor(240 / lg.length)));
       const sc = lg.map(() => 0);
-      for (let k = 0; k < K && (k < 8 || Date.now() <= (globalThis.__mcEnd || 1e15)); k++) {
+      for (let k = 0; k < K && (k < 2 || Date.now() <= (globalThis.__mcEnd || 1e15) + (k < 8 ? 120 : 0)); k++) {
         const h = skSample(s, p);
         lg.forEach((c, i) => { const hh = {}; Object.keys(h).forEach(q => { hh[q] = h[q].slice(); }); sc[i] += skRollout(s, p, hh, s.bids, c); });
       }
@@ -12000,7 +12243,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const gone = {}; s.hands[p].concat(s.played || [], s.trick.map(e => e.c)).forEach(c => { gone[c] = 1; });
       const all = [].concat.apply([], DO.map(d => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(v => d + v))).concat(['G', 'S1', 'S2', 'M1', 'M2']).filter(c => !gone[c]);
       const K = Math.max(6, Math.min(20, Math.floor(160 / lg.length))), sc = lg.map(() => 0);
-      for (let k = 0; k < K && (k < 8 || Date.now() <= (globalThis.__mcEnd || 1e15)); k++) {
+      for (let k = 0; k < K && (k < 2 || Date.now() <= (globalThis.__mcEnd || 1e15) + (k < 8 ? 120 : 0)); k++) {
         const pool = xShuffle(all), h = {};
         s.order.forEach(q => { h[q] = q === p ? s.hands[p].slice() : pool.splice(0, (s.hands[q] || []).length); });
         lg.forEach((c, i) => { const hh = {}; Object.keys(h).forEach(q => { hh[q] = h[q].slice(); }); sc[i] += drRollout(s, p, hh, c); });
