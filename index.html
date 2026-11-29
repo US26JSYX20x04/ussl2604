@@ -1326,6 +1326,31 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 #czoom { position: fixed; z-index: 9000; pointer-events: none; padding: 5px; border-radius: 12px; background: rgba(10, 8, 20, .55); box-shadow: 0 10px 30px rgba(0, 0, 0, .55); opacity: 0; transform: scale(.92); transition: opacity .12s, transform .12s; }
 #czoom.on, #czoom.dzT.on { opacity: 1; transform: none; }
 #czoom .card { box-shadow: none; }
+
+.codebox .codever{display:block;margin-top:.15rem;opacity:.75;font-size:.75rem}
+
+/* Schocken */
+.sdie{display:inline-grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:56px;height:56px;padding:8px;box-sizing:border-box;border-radius:12px;background:#f6f2e8;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.35);vertical-align:middle;color:#333;font-weight:700;place-items:center}
+.sdie i{width:78%;height:78%;border-radius:50%;background:#1f1f26;display:block}
+.sdie[data-v="1"] i{background:#c8302a}
+.sdie.hid{display:inline-flex;align-items:center;justify-content:center;background:#5b5470;color:#ddd;font-size:1.1em}
+.sdie.sm{width:20px;height:20px;padding:3px;border-radius:5px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.sdie.sm.hid{font-size:.7em}
+.sdice{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}
+.sdice.big{display:flex;justify-content:center;gap:16px;margin:14px 0 6px;min-height:66px}
+.sdice.big .sdie{width:62px;height:62px}
+.sdbtn{background:none;border:0;padding:0;cursor:pointer;border-radius:14px}
+.sdbtn:focus-visible{outline:3px solid var(--acc,#e8b43c);outline-offset:3px}
+.sdie.kept{transform:translateY(-10px);box-shadow:0 0 0 3px rgba(232,180,60,.95),0 8px 14px rgba(0,0,0,.4)}
+.sdie.locked{opacity:.92;box-shadow:0 0 0 3px rgba(150,190,255,.85),inset 0 -3px 0 rgba(0,0,0,.18)}
+.sdie.rolled{animation:sdroll .45s ease-out}
+@keyframes sdroll{0%{transform:rotate(-25deg) scale(.7);opacity:.2}60%{transform:rotate(10deg) scale(1.08)}100%{transform:none;opacity:1}}
+.sdcup{font-size:46px;opacity:.6}
+.scinfo{text-align:center;margin:4px 0}
+.scbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.scres{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.scmsg{margin:.3em 0}
+@media (prefers-reduced-motion:reduce){.sdie.rolled{animation:none}}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1343,7 +1368,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '0c86ae70';
+var APP_V = '1fec1e4f';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -4178,7 +4203,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   
   const XG = {}, XPRE = {}, XDEF = {}, VAL_KEYS = { animMode: ['seq', 'all'] };
   const SET_KEYS = { botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, unoHand: 1, unoD2: 1, unoD4: 1, unoS: 1, unoR: 1, unoW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { unoPlaces: 1, unoPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, unoJump: 1, unoCall: 1, unoChal: 1, unoStay: 1, unoTill: 1, unoDbl: 1, unoAny: 1, p10Free: 1, spec: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
-  const GAME_ORDER = ['wizard', 'witches', 'druids', 'skullking', 'uno', 'nomercy', 'allwild', 'passt', 'phase10', 'cabo', 'texas', 'loveletter', 'skipbo', 'dalmuti', 'arschloch', 'werwolf'];
+  const GAME_ORDER = ['wizard', 'witches', 'druids', 'skullking', 'uno', 'nomercy', 'allwild', 'passt', 'phase10', 'cabo', 'texas', 'loveletter', 'skipbo', 'dalmuti', 'arschloch', 'schocken', 'werwolf'];
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
   const xKey = k => { const m = /^([a-z]{2})_([A-Za-z0-9]+)$/.exec(k || ''), g = m && XPRE[m[1]]; return g ? { g, id: m[2] } : null; };
   const CARD_KEY = { test: k => CARD_RE.test(k) || (x => !!x && XG[x.g].cards.indexOf(x.id) >= 0)(xKey(k)) };
@@ -4208,7 +4233,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   
   const AR_PRESETS = { '57:89': '57 : 89 (Standard, z. B. Wizard)', '59:91': '59 : 91', '60:91': '60 : 91 (etwas breiter)', '56:87': '56 : 87 (Bridge)', '63:88': '63 : 88 (Poker, breit)', '63:89': '63 : 89 (Cabo)' };
   function arOk(v) { const m = /^(\d{2,3}):(\d{2,3})$/.exec(v || ''); return !!m && +m[1] / +m[2] >= 0.5 && +m[1] / +m[2] <= 0.85; }
-  const arOf = (D, g) => { if (g === 'werwolf') return [1, 1]; const G = D && D.games && D.games[g]; const v = G && arOk(G.ar) ? G.ar : (AR_GDEF[g] || AR_DEF); return v.split(':').map(Number); };
+  const arOf = (D, g) => { if (g === 'werwolf' || g === 'schocken') return [1, 1]; const G = D && D.games && D.games[g]; const v = G && arOk(G.ar) ? G.ar : (AR_GDEF[g] || AR_DEF); return v.split(':').map(Number); };
   
   function keyGame(k) {
     const x = xKey(k); if (x) return x.g;
@@ -4737,6 +4762,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return o;
   };
   const VIEWS = {
+    schocken(s, me) {
+      if (!s || s.phase !== 'play' || !s.res) return s;
+      const v = Object.assign({}, s); v.res = {};
+      Object.keys(s.res).forEach(p => { const r = s.res[p]; v.res[p] = r && r.cov && p !== me ? Object.assign({}, r, { d: r.d.map((x, i) => r.k[i] ? x : -1) }) : r; });
+      return v;
+    },
     wizard(rd, me, seated, st) {
       const d = E.deriveRound(rd, st.variant);
       if (d.phase === 'done') return rd;
@@ -5909,7 +5940,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       (isHost() ? '<button class="btn small" data-act="lbReset">Rangliste zurücksetzen</button>' : '') + close;
   }
   // ---- Gast: eigener Zug erscheint sofort ----
-  const PV_NO = /^(loveletter|werwolf|cabo|texas)$/;
+  const PV_NO = /^(loveletter|werwolf|cabo|texas|schocken)$/;
   function phCount(d, me) {
     let n = 0;
     const walk = v => { if (isPH(v)) { n++; return; } if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const k in v) walk(v[k]); };
@@ -8365,7 +8396,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       '<h3>Weitergabe</h3>' + stepper('Karten weitergeben', 'witPass', st.witPass ? Math.min(st.witPass, Math.floor(60 / P2) - 1) : 'Üblich (' + HX.passCount(P2) + ')', 1, 0, 6) + '<p class="fine">Wie viele Karten vor jeder Runde weitergegeben werden. Üblich: 4 bei 3 Personen, 3 bei 4 bis 5, 2 bei 6. Ganz nach links (−) stellt wieder auf üblich.</p>';
     const hd = host ? '' : ' disabled';
     return '<main class="lobby">' + banner() +
-      '<header class="lobhead"><div class="codebox"><span class="eyebrow">Raumcode</span><span class="code">' + esc(S.code) + '</span></div>' +
+      '<header class="lobhead"><div class="codebox"><span class="eyebrow">Raumcode</span><span class="code">' + esc(S.code) + '</span><span class="fine codever">Version ' + esc(APP_V) + '</span></div>' +
       '<div class="headbtns">' + (host ? '<button class="btn primary" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten</button>' : '') + '<button class="btn" data-act="copy">' + (S.mode === 'peer' && /^https?:/.test(location.protocol) ? 'Einladungslink kopieren' : 'Code kopieren') + '</button>' + (S.mode === 'peer' ? '<button class="btn ghost" data-act="modal" data-m="diag" title="Verbindung testen und Protokoll">📶 Verbindung</button>' : '') + '<button class="btn ghost" data-act="leave">Verlassen</button></div></header>' +
       '<div class="lobgrid"><section class="panel">' + (host ? stepper('Plätze am Tisch', 'seats', cap, 1, 2, 18) + stepper('Namen höchstens', 'nameMax', nameMax() + ' Zeichen', 1, 4, 16) : '') +
       (host ? '<button class="btn small addbot" data-act="addBot"' + (ps.length >= cap ? ' disabled' : '') + '>Computergegner hinzufügen</button><button class="btn small addbot" data-act="addLocal"' + (ps.length >= cap ? ' disabled' : '') + ' title="Spielt an diesem Gerät mit – das Gerät wird vor jedem Zug weitergegeben">Mitspieler an diesem Gerät</button>' : '') +
@@ -9924,7 +9955,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const sec = (title, body, cls) => { if (!body) return ''; const k = title.replace(/<[^>]*>/g, '').trim(); UI.mopen = UI.mopen || {};
       return '<details class="mfold msec' + (cls ? ' ' + cls : '') + '" data-mk2="' + esc(k) + '"' + (UI.mopen[k] ? ' open' : '') + '><summary class="mhead">' + title + '</summary><div class="mleadin">' + body + '</div></details>'; };
     const room = !!(S.meta && S.code);
-    let h = room ? '<p class="menuinfo">Raumcode <b>' + esc(S.code) + '</b> · Spielleitung: <b>' + esc(pname(S.meta.host)) + '</b></p>' + (playing ? watchersHTML() : '') + '<div class="menu">' : '<div class="menu">';
+    let h = room ? '<p class="menuinfo">Raumcode <b>' + esc(S.code) + '</b> · Spielleitung: <b>' + esc(pname(S.meta.host)) + '</b><br><span class="fine">Version ' + esc(APP_V) + '</span></p>' + (playing ? watchersHTML() : '') + '<div class="menu">' : '<div class="menu">';
     // 1. Spiel: nachlesen und nachschlagen
     let g = '<button class="btn" data-act="modal" data-m="score">Punktetafel</button>';
     if (playing) g += '<button class="btn" data-act="modal" data-m="hist">Spielverlauf</button><button class="btn" data-act="modal" data-m="chart">Punkteverlauf (Grafik)</button>';
@@ -12611,6 +12642,255 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   })();
 
   
+  (function () {
+    const K = 'schocken', TOT = 13;
+    const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+    const die = (v, cls) => { v = +v; const ok = v >= 1 && v <= 6; return '<span class="sdie' + (cls ? ' ' + cls : '') + (ok ? '' : ' hid') + '" data-v="' + (ok ? v : '') + '">' + (ok ? PIPS[v].map(q => '<i style="grid-area:' + (Math.floor((q - 1) / 3) + 1) + '/' + ((q - 1) % 3 + 1) + '"></i>').join('') : '?') + '</span>'; };
+    const card = id => die(id);
+    const roll1 = R => 1 + Math.floor((R || rnd)() * 6);
+    // Wertung: Schock aus > Schock 6 … Schock 3 > Jennie (3 Deckel) > Schock doof > Straße (2) > einfacher Wurf (1)
+    function ev(d, one) {
+      const sd = d.slice().sort((a, b) => b - a), ones = d.filter(x => x === 1).length;
+      if (ones === 3) return { key: 1e9, val: TOT, nm: 'Schock aus' };
+      if (ones === 2) { const x = sd[0]; return { key: x * 1e4 + 3e3 + x, val: x, nm: x === 2 ? 'Schock doof' : 'Schock ' + x }; }
+      if (one && sd[0] === sd[2]) return { key: 3e4 + 2e3 + sd[0], val: 3, nm: 'Jennie ' + sd.join('-') };
+      if (one && sd[0] - sd[1] === 1 && sd[1] - sd[2] === 1) return { key: 2e4 + 1e3 + sd[0], val: 2, nm: 'Straße ' + sd.slice().reverse().join('-') };
+      return { key: 1e4 + sd[0] * 100 + sd[1] * 10 + sd[2], val: 1, nm: sd.join('-') };
+    }
+    const evR = r => ev(r.d, r.one);
+    // besser(a, b): höherer Wurf, dann weniger Würfe, dann wer früher dran war
+    const better = (a, b) => { const ka = evR(a).key, kb = evR(b).key; if (ka !== kb) return ka > kb; if (a.n !== b.n) return a.n < b.n; return a.i < b.i; };
+    const inGame = (s, p) => s.fin ? s.fin.indexOf(p) >= 0 : true;
+    function players(s) {
+      const base = s.order.filter(p => inGame(s, p));
+      if (s.pot > 0) return base;
+      return base.filter(p => (s.chips[p] || 0) > 0);
+    }
+    function seq(s) { // Reihenfolge der Runde ab dem Startspieler
+      const pl = players(s), O = s.order, st = Math.max(0, O.indexOf(s.start)), out = [];
+      for (let i = 0; i < O.length; i++) { const p = O[(st + i) % O.length]; if (pl.indexOf(p) >= 0) out.push(p); }
+      return out;
+    }
+    const curP = s => s.phase === 'play' ? s.rq[s.ti] : null;
+    const maxN = s => s.max || 3;
+    function startRound(s) {
+      s.rq = seq(s); s.ti = 0; s.res = {}; s.max = null; s.phase = 'play'; s.over = null; s.round = (s.round || 0) + 1;
+      s.cur = { d: [0, 0, 0], k: [false, false, false], n: 0, fresh: 0, must: false, sixed: false };
+      s.turn = s.order.indexOf(s.rq[0]); s.seq = (s.seq || 0) + 1;
+    }
+    function startHalf(s, starter) { s.pot = TOT; s.chips = {}; s.order.forEach(p => { s.chips[p] = 0; }); s.start = starter; startRound(s); }
+    function sixesFree(s) { const c = s.cur; return [0, 1, 2].filter(i => !c.k[i] && c.d[i] === 6); }
+    const canSix = s => { const c = s.cur; return c.n >= 1 && c.n < maxN(s) && !c.sixed && c.fresh >= 2 && sixesFree(s).length >= 2; };
+    const canRoll = s => { const c = s.cur; return c.n === 0 || (c.n < maxN(s) && c.k.some(x => !x)); };
+    function doRoll(s0, p, keep, R) {
+      if (curP(s0) !== p || !canRoll(s0)) return null;
+      const s = xClone(s0), c = s.cur;
+      if (c.n > 0) (keep || []).forEach(i => { if (i >= 0 && i < 3) c.k[i] = true; });
+      if (c.n > 0 && c.k.every(x => x)) return null;
+      let f = 0; [0, 1, 2].forEach(i => { if (c.n === 0 || !c.k[i]) { c.d[i] = roll1(R); f++; } });
+      if (c.n === 0) c.k = [false, false, false];
+      c.n++; c.fresh = f; c.must = false; c.sixed = false; s.seq++;
+      return s;
+    }
+    function doSix(s0, p) {
+      if (curP(s0) !== p || !canSix(s0)) return null;
+      const s = xClone(s0), c = s.cur, sx = sixesFree(s), turn = sx.length >= 3 ? 2 : 1;
+      for (let j = 0; j < turn; j++) { c.d[sx[j]] = 1; c.k[sx[j]] = true; }
+      c.sixed = true; c.must = true; c.fresh = 0; s.seq++;
+      xLog(s, pname(p) + ' dreht ' + (turn === 2 ? 'drei Sechsen zu zwei Einsen' : 'zwei Sechsen zu einer Eins') + '.');
+      return s;
+    }
+    function doStop(s0, p, cov) {
+      if (curP(s0) !== p) return null;
+      const c0 = s0.cur; if (c0.n < 1 || c0.must) return null;
+      const s = xClone(s0), c = s.cur;
+      s.res[p] = { d: c.d.slice(), k: c.k.slice(), n: c.n, one: c.fresh === 3, cov: !!cov, i: s.ti };
+      if (s.ti === 0 && !s.max) s.max = c.n;
+      xLog(s, pname(p) + (cov ? ' lässt verdeckt' : ': ' + evR(s.res[p]).nm) + ' (' + c.n + (c.n === 1 ? ' Wurf' : ' Würfe') + ').');
+      s.ti++; s.cur = { d: [0, 0, 0], k: [false, false, false], n: 0, fresh: 0, must: false, sixed: false };
+      if (s.ti < s.rq.length) { s.turn = s.order.indexOf(s.rq[s.ti]); s.seq++; return s; }
+      endRound(s); return s;
+    }
+    function endRound(s) {
+      const rs = s.rq.map(p => Object.assign({ p: p }, s.res[p]));
+      const sorted = rs.slice().sort((a, b) => better(a, b) ? -1 : better(b, a) ? 1 : 0), B = sorted[0], W = sorted[sorted.length - 1], eB = evR(B);
+      let give = 0, from = 'pot';
+      if (eB.val >= TOT) { give = TOT - (s.chips[W.p] || 0); s.order.forEach(q => { s.chips[q] = 0; }); s.pot = 0; s.chips[W.p] = TOT; from = 'all'; }
+      else if (s.pot > 0) { give = Math.min(eB.val, s.pot); s.pot -= give; s.chips[W.p] += give; }
+      else { give = Math.min(eB.val, s.chips[B.p]); s.chips[B.p] -= give; s.chips[W.p] += give; from = 'best'; }
+      const halfEnd = s.pot === 0 && s.chips[W.p] >= TOT;
+      s.over = { list: sorted.map(r => ({ p: r.p, d: r.d, n: r.n, one: r.one })), best: B.p, worst: W.p, give: give, from: from, halfEnd: halfEnd };
+      s.phase = 'over'; s.start = W.p; s.turn = s.order.indexOf(W.p); s.seq++;
+      xLog(s, pname(W.p) + ' bekommt ' + give + (give === 1 ? ' Deckel' : ' Deckel') + (from === 'best' ? ' von ' + pname(B.p) : from === 'all' ? ' (Schock aus!)' : ' aus der Mitte') + '.');
+      if (halfEnd) {
+        s.lost.push(W.p); s.scores[W.p]++;
+        const h = s.half;
+        if (h === 3 || (h === 2 && s.lost[0] === s.lost[1])) {
+          s.loser = W.p; s.winners = s.order.filter(q => q !== W.p); s.winner = s.winners[0];
+        }
+        s.over.halfDone = h;
+      }
+    }
+    function next(s0) {
+      if (s0.phase !== 'over' || s0.winner) return null;
+      const s = xClone(s0);
+      if (s.over.halfEnd) {
+        const h = s.half;
+        if (h === 1) { s.half = 2; startHalf(s, s.lost[0]); }
+        else { s.half = 3; s.fin = [s.lost[0], s.lost[1]]; startHalf(s, s.lost[0]); }
+      } else startRound(s);
+      return s;
+    }
+
+    // ---- Computer ----
+    const DIST = {};
+    function greedyTurn(m, R, start) { // einfache Strategie: Einsen sammeln, gute Würfe behalten
+      const c = start ? { d: start.d.slice(), k: start.k.slice(), n: start.n, fresh: start.fresh, must: start.must, sixed: start.sixed } : { d: [0, 0, 0], k: [false, false, false], n: 0, fresh: 0 };
+      if (c.n === 0) { c.d = [roll1(R), roll1(R), roll1(R)]; c.n = 1; c.fresh = 3; }
+      for (; c.n < m;) {
+        const e = ev(c.d, c.fresh === 3), ones = c.d.filter(x => x === 1).length;
+        if (!c.must && (e.val >= 4 || e.val === 3 || (e.val === 2 && c.fresh === 3 && !ones))) break;
+        if (!c.must && ones === 2 && c.d.some(x => x >= 4)) break;
+        if (!c.sixed && c.fresh >= 2) { const sx = [0, 1, 2].filter(i => !c.k[i] && c.d[i] === 6); if (sx.length >= 2) { const t = sx.length >= 3 ? 2 : 1; for (let j = 0; j < t; j++) { c.d[sx[j]] = 1; c.k[sx[j]] = true; } } }
+        [0, 1, 2].forEach(i => { if (c.d[i] === 1) c.k[i] = true; });
+        if (c.k.every(x => x)) break;
+        let f = 0; [0, 1, 2].forEach(i => { if (!c.k[i]) { c.d[i] = roll1(R); f++; } }); c.n++; c.fresh = f; c.must = false; c.sixed = false;
+      }
+      return { d: c.d, n: c.n, one: c.fresh === 3 };
+    }
+    function dist(m) {
+      if (DIST[m]) return DIST[m];
+      const a = []; for (let i = 0; i < 1500; i++) a.push(evR(greedyTurn(m, Math.random)).key);
+      return (DIST[m] = a.sort((x, y) => x - y));
+    }
+    function pBeat(m, key) { // Anteil der Würfe, die key schlagen (Gleichstand halb)
+      const a = dist(m); let lo = 0, hi = a.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (a[mid] <= key) lo = mid + 1; else hi = mid; }
+      let eq = 0; for (let j = lo - 1; j >= 0 && a[j] === key; j--) eq++;
+      return (a.length - lo + eq * 0.5) / a.length;
+    }
+    function utility(s, p, r, mOth) {
+      const me = Object.assign({ i: s.ti }, r), e = evR(me), known = [], unk = [];
+      s.rq.forEach((q, i) => { if (q === p) return; const x = s.res[q]; if (x && !x.cov) known.push(Object.assign({}, x, { i: i })); else unk.push(q); });
+      const kBest = known.reduce((b, x) => Math.max(b, evR(x).val), 0);
+      let pw = known.some(x => better(me, x)) ? 0 : 1, pb = known.some(x => better(x, me)) ? 0 : 1;
+      unk.forEach(() => { const b = pBeat(mOth, e.key); pw *= b; pb *= 1 - b; });
+      const stake = Math.max(kBest, e.val, 1.6), myCh = s.chips[p] || 0;
+      let u = -pw * (s.pot > 0 ? Math.min(stake, s.pot) : stake);
+      if (s.pot === 0 && myCh > 0) u += pb * Math.min(e.val, myCh) * 0.6;
+      if (e.val >= TOT) u += pb * 6;
+      return u;
+    }
+    function botMove(s, p, L, R) {
+      const c = s.cur, m = maxN(s), first = s.ti === 0 && !s.max;
+      if (c.n === 0) return doRoll(s, p, [], R);
+      const opts = [];
+      if (!c.must) opts.push({ t: 'stop' });
+      if (canSix(s)) opts.push({ t: 'six' });
+      if (!c.must && c.n < m) {
+        const free = [0, 1, 2].filter(i => !c.k[i]);
+        for (let mask = 0; mask < (1 << free.length); mask++) { const keep = free.filter((_, j) => mask & (1 << j)); if (keep.length < free.length) opts.push({ t: 'roll', keep: keep }); }
+      } else if (c.must) opts.push({ t: 'roll', keep: [] });
+      if (L <= 1) { // schwach: Einsen behalten, sonst zufällig aufhören
+        const o = rnd() < 0.35 && !c.must ? { t: 'stop' } : opts.find(x => x.t === 'roll' && x.keep.length === [0, 1, 2].filter(i => !c.k[i] && c.d[i] === 1).length && x.keep.every(i => c.d[i] === 1)) || opts[0];
+        return apply(s, p, o, R);
+      }
+      if (L === 2) {
+        const g = greedyTurn(m, R, c);
+        if (g.n === c.n) return doStop(s, p, false);
+        if (canSix(s)) return doSix(s, p);
+        return doRoll(s, p, [0, 1, 2].filter(i => !c.k[i] && c.d[i] === 1), R);
+      }
+      const N = 70; let best = null, bu = -1e9;
+      opts.forEach(o => {
+        let u = 0;
+        for (let k = 0; k < (o.t === 'stop' ? 1 : N); k++) {
+          let r;
+          if (o.t === 'stop') r = { d: c.d.slice(), n: c.n, one: c.fresh === 3 };
+          else {
+            const st = { d: c.d.slice(), k: c.k.slice(), n: c.n, fresh: c.fresh, must: c.must, sixed: c.sixed };
+            if (o.t === 'six') { const sx = [0, 1, 2].filter(i => !st.k[i] && st.d[i] === 6), t = sx.length >= 3 ? 2 : 1; for (let j = 0; j < t; j++) { st.d[sx[j]] = 1; st.k[sx[j]] = true; } st.must = true; st.sixed = true; }
+            else { o.keep.forEach(i => { st.k[i] = true; }); let f = 0; [0, 1, 2].forEach(i => { if (!st.k[i]) { st.d[i] = roll1(R); f++; } }); st.n++; st.fresh = f; st.must = false; st.sixed = false; }
+            r = greedyTurn(m, R, st);
+          }
+          u += utility(s, p, r, first ? r.n : m);
+        }
+        u /= o.t === 'stop' ? 1 : N;
+        if (o.t === 'stop') u += 0.01;
+        if (u > bu) { bu = u; best = o; }
+      });
+      return apply(s, p, best || opts[0], R);
+    }
+    function apply(s, p, o, R) { return o.t === 'stop' ? doStop(s, p, false) : o.t === 'six' ? doSix(s, p) : doRoll(s, p, o.keep, R); }
+
+    const scoreHTML = s => '<p class="fine">' + (s.half === 3 ? 'Finale' : s.half + '. Hälfte') + ' · In der Mitte: ' + s.pot + ' Deckel</p>' + xTable(['Name', 'Deckel', 'Verlorene Hälften'], s.order.map(p => ({ p: p, win: s.winner && p !== s.loser, cells: [esc(pname(p)), '<b>' + (s.chips[p] || 0) + '</b>', String(s.scores[p] || 0)] })));
+    xgReg(K, {
+      name: 'Schocken', text: 'Würfelspiel für 2 bis 8: Bis zu drei Würfe, Einsen sammeln – wer den schlechtesten Wurf hat, bekommt Deckel.', min: 2, max: 8, rec: '3 bis 8', pre: 'sc',
+      cols: [['Würfel', '#f6f2e8', '']],
+      cards: ['1', '2', '3', '4', '5', '6'], sample: ['1', '1', '6', '3', '5'], colOf: () => 0, label: id => 'Würfel ' + id, card: card,
+      def: {}, nums: [],
+      delay: s => s.phase === 'play' && s.cur && s.cur.n === 0 ? 900 : 1100,
+      lobby: () => '<p class="fine">Gespielt wird nach den Regeln von schockfreunde.de: zwei Hälften mit je 13 Deckeln, bei verschiedenen Verlierern ein Finale. Wer am Ende verliert, hat das Spiel verloren.</p>',
+      create(seats) {
+        const s = { order: seats.slice(), half: 1, lost: [], scores: {}, winner: null, seq: 0, log: [], round: 0 };
+        seats.forEach(p => { s.scores[p] = 0; });
+        startHalf(s, seats[Math.floor(rnd() * seats.length)]);
+        return s;
+      },
+      act(a, d, s, me) {
+        if (a === 'next') { if (!canDeal('x' + s.round)) return; return next(s); }
+        if (a === 'keep') { const i = +d.i, c = s.cur; if (curP(s) !== me || c.n < 1 || c.k[i] || c.must) return; const U = UI.x; U.keep = U.keep || {}; U.keep[i] = !U.keep[i]; return; }
+        if (a === 'roll') { if (curP(s) !== me) return; const U = UI.x, keep = Object.keys(U.keep || {}).filter(i => U.keep[i]).map(Number); if (s.cur.n > 0 && s.cur.k.every((x, i) => x || keep.indexOf(i) >= 0)) { toast('Lass mindestens einen Würfel zum Weiterwürfeln liegen – oder beende den Zug.'); return; } U.keep = {}; return doRoll(s, me, keep); }
+        if (a === 'six') { UI.x.keep = {}; return doSix(s, me); }
+        if (a === 'stop') { UI.x.keep = {}; return doStop(s, me, d.cov === '1'); }
+      },
+      bot(s, isB, lvl, R) {
+        if (s.phase !== 'play' || s.winner) return null;
+        const p = curP(s);
+        return p && isB(p) ? botMove(s, p, lvl(p), R) : null;
+      },
+      score: s => scoreHTML(s),
+      html(X, s, me) {
+        const seated = s.order.indexOf(me) >= 0, cp = curP(s), myTurn = seated && cp === me, c = s.cur, U = UI.x, pl = players(s);
+        if (!myTurn || c.n === 0) U.keep = {};
+        const rk = s.round + ':' + s.ti + ':' + c.n, anim = U.rk !== rk; U.rk = rk;
+        const resTxt = p => { const r = s.res[p]; if (!r) return p === cp ? '<i>würfelt …</i>' : s.rq.indexOf(p) >= 0 ? '' : '<i>' + (inGame(s, p) ? 'raus (keine Deckel)' : 'schaut zu') + '</i>'; if (r.cov && p !== me && s.phase === 'play') return '<span class="sdice sm">' + r.d.map((v, i) => r.k[i] ? die(v, 'sm') : die(-1, 'sm')).join('') + '</span> <i>verdeckt</i>'; return '<span class="sdice sm">' + r.d.map(v => die(v, 'sm')).join('') + '</span> <b>' + evR(r).nm + '</b>' + (r.cov ? ' <i>(verdeckt)</i>' : ''); };
+        const chipTxt = p => '<span class="pts">Deckel: <b>' + (s.chips[p] || 0) + '</b></span>' + (s.scores[p] ? '<span>Hälften verloren: <b>' + s.scores[p] + '</b></span>' : '');
+        const seats = aroundMe(s.order).map(p => xSeat(p, cp === p, '<span class="scres">' + resTxt(p) + '</span>' + chipTxt(p))).join('');
+        const phase = s.half === 3 ? 'Finale' : s.half + '. Hälfte';
+        let center, status = '';
+        if (s.phase === 'over' && !sumWait(s)) {
+          const o = s.over, rows = o.list.map((r, i) => ({ p: r.p, win: r.p === o.best, cells: [(i + 1) + '. ' + esc(pname(r.p)), '<span class="sdice sm">' + r.d.map(v => die(v, 'sm')).join('') + '</span>', evR(r).nm, String(r.n)] }));
+          let msg = '<p class="scmsg"><b>' + xNm(o.worst) + '</b> ' + (o.worst === me ? 'bekommst ' : 'bekommt ') + o.give + ' Deckel ' + (o.from === 'best' ? 'von ' + xNm(o.best) : o.from === 'all' ? '– Schock aus, alle Deckel!' : 'aus der Mitte') + '.</p>';
+          if (o.halfEnd) msg += '<p class="scmsg">' + (s.winner ? '' : '<b>' + xNm(o.worst) + '</b> ' + (o.worst === me ? 'verlierst' : 'verliert') + (o.halfDone === 3 ? ' das Finale.' : ' die ' + o.halfDone + '. Hälfte.')) + '</p>';
+          const title = s.winner ? (s.loser === me ? 'Du verlierst das Spiel' : esc(pname(s.loser)) + ' verliert das Spiel') : o.halfEnd ? (o.halfDone === 3 ? 'Finale entschieden' : o.halfDone + '. Hälfte entschieden') : 'Runde ' + s.round + ' (' + phase + ')';
+          const nl = !o.halfEnd ? 'Nächste Runde' : o.halfDone === 1 ? '2. Hälfte starten' : 'Finale starten';
+          center = xSum(s, title, msg + xTable(['Platz', 'Wurf', '', 'Würfe'], rows) + scoreHTML(s), nl);
+        } else if (s.phase === 'over') center = '';
+        else {
+          const sel = i => !!(U.keep && U.keep[i]) && myTurn;
+          const dice = c.n ? '<div class="sdice big' + (myTurn ? ' mine' : '') + '" data-roll="' + c.n + '-' + s.seq + '">' + c.d.map((v, i) => myTurn && !c.k[i] && !c.must ? '<button class="sdbtn" data-act="xg" data-a="keep" data-i="' + i + '" aria-pressed="' + sel(i) + '" aria-label="Würfel ' + v + (sel(i) ? ' – wird herausgelegt' : '') + '">' + die(v, (sel(i) ? 'kept' : '') + (anim ? ' rolled' : '')) + '</button>' : die(v, c.k[i] ? 'locked' : anim ? 'rolled' : '')).join('') + '</div>' : '<div class="sdice big"><span class="sdcup">🎲</span></div>';
+          const info = '<p class="scinfo">' + phase + ' · Mitte: <b>' + s.pot + '</b> Deckel · ' + (s.max ? 'höchstens <b>' + s.max + '</b> ' + (s.max === 1 ? 'Wurf' : 'Würfe') : 'bis zu 3 Würfe') + '</p>';
+          const rollTxt = c.n ? '<p class="fine">Wurf ' + c.n + ' von ' + maxN(s) + (c.n ? ' · ' + ev(c.d, c.fresh === 3).nm : '') + '</p>' : '';
+          center = info + dice + rollTxt;
+          status = myTurn ? (c.n === 0 ? '<b>Du bist dran: würfeln!</b>' : c.must ? 'Sechsen gedreht – jetzt den übrigen Würfel neu werfen.' : 'Tippe Würfel an, die du herauslegen willst, und würfle weiter – oder beende deinen Zug.') : cp ? xNm(cp) + ' würfelt …' : '';
+        }
+        let mine;
+        if (seated) {
+          let btns = '';
+          if (myTurn && s.phase === 'play') {
+            if (canRoll(s) && (c.n === 0 || c.n < maxN(s))) btns += xBtn('roll', c.n === 0 ? '🎲 Würfeln' : '🎲 Weiterwürfeln', '', 'primary');
+            if (canSix(s)) btns += xBtn('six', 'Sechsen drehen');
+            if (c.n >= 1 && !c.must) btns += xBtn('stop', 'Fertig') + xBtn('stop', 'Fertig, verdeckt lassen', ' data-cov="1"', 'ghost');
+          }
+          mine = xMe(me, myTurn, '<span class="scres">' + resTxt(me) + '</span>' + chipTxt(me)) + (btns ? '<div class="scbtns">' + btns + '</div>' : '');
+        } else mine = specBar(s.order);
+        const outN = s.order.filter(p => inGame(s, p) && pl.indexOf(p) < 0).length;
+        return xMain(K, { chips: '<span class="chip">' + phase + '</span><span class="chip">Mitte: ' + s.pot + '</span>' + (outN && s.phase === 'play' ? '<span class="chip">' + outN + ' raus</span>' : ''), seats: seats, center: center, status: status, mine: mine });
+      },
+      rules: '<h3>Ziel</h3><p>Nicht verlieren: Wer am Ende einer Hälfte alle 13 Deckel hat, verliert sie. Verliert jemand beide Hälften, hat er das Spiel verloren; sonst spielen die beiden Hälften-Verlierer ein Finale.</p><h3>Eine Runde</h3><p>Reihum hat jeder bis zu drei Würfe mit drei Würfeln. Nach jedem Wurf kannst du Würfel herauslegen (antippen) und mit den übrigen weiterwürfeln. Herausgelegte Würfel bleiben liegen. Wer die Runde beginnt, legt mit seiner Anzahl Würfe fest, wie oft die anderen höchstens werfen dürfen. Den letzten Wurf darfst du verdeckt lassen; aufgedeckt wird am Rundenende.</p><h3>Sechsen drehen</h3><p>Hast du in einem Wurf zwei Sechsen, darfst du sie zu einer Eins drehen (drei Sechsen zu zwei Einsen) und würfelst den Rest neu. Das geht nicht beim letzten erlaubten Wurf.</p><h3>Wertung</h3><p>Von hoch nach niedrig: <b>Schock aus</b> (1-1-1, alle Deckel, die Hälfte endet), <b>Schock 6 bis Schock 3</b> (1-1-6 … 1-1-3, so viele Deckel wie die dritte Zahl), <b>Jennie</b> (drei gleiche, 3 Deckel), <b>Schock doof</b> (1-1-2, 2 Deckel), <b>Straße</b> (z. B. 4-5-6, 2 Deckel), dann einfache Würfe absteigend gelesen (z. B. 6-5-3, 1 Deckel). Jennie und Straße zählen nur, wenn alle drei Würfel in einem Wurf fielen; ein Schock darf über mehrere Würfe gesammelt werden. Bei Gleichstand gewinnt, wer weniger Würfe brauchte, dann wer früher dran war.</p><h3>Deckel</h3><p>Wer den schlechtesten Wurf hat, bekommt so viele Deckel, wie der beste Wurf wert ist – zuerst aus der Mitte. Ist die Mitte leer, gibt der Beste seine Deckel an den Schlechtesten ab, und nur noch wer Deckel hat, spielt mit. Der Verlierer einer Runde beginnt die nächste.</p>'
+    });
+  })();
+
   (function () {
     const K = 'werwolf';
     const R = {
