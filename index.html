@@ -1343,7 +1343,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '7f6c25ba';
+var APP_V = '0a5b2e63';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -3300,24 +3300,28 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const ua = navigator.userAgent || '', br = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
     const os = /iPad|Macintosh.*Mobile|Macintosh/.test(ua) && 'ontouchend' in document ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Gerät';
     let lan = 'aus'; try { lan = window.__lanOn ? 'an' : localStorage.getItem('wiz.lan') === '1' ? 'eingestellt (Freigabe fehlt)' : 'aus'; } catch (e) { }
-    return 'Version ' + APP_V + ' · WLAN-Hilfe: ' + lan + ' · ' + br + ' auf ' + os;
+    const nc = navigator.connection || {}, net = nc.type ? ' · Netz: ' + ({ wifi: 'WLAN', cellular: 'Mobilfunk', ethernet: 'Kabel', none: 'keins' }[nc.type] || nc.type) : '';
+    return 'Version ' + APP_V + ' · WLAN-Hilfe: ' + lan + ' · ' + br + ' auf ' + os + net;
   }
   function dg(st) { if (!DIAG.t0) DIAG.t0 = Date.now(); if (!DIAG.log.length && st.indexOf('Version ') !== 0) DIAG.log.push('0.0 s  ' + dgHead()); DIAG.st = st; DIAG.log.push(((Date.now() - DIAG.t0) / 1000).toFixed(1) + ' s  ' + st); if (DIAG.log.length > 60) DIAG.log.shift(); try { console.info('[Verbindung] ' + st); } catch (e) { } if (typeof DIAG.cb === 'function') DIAG.cb(); }
   DIAG.dg = dg;
   const candKind = c => { const m = / typ (\w+)/.exec(c || ''); const t = m ? m[1] : '?'; return t === 'host' ? (/ [0-9a-f-]+\.local /i.test(c) ? 'WLAN (verschlüsselt)' : 'WLAN') : t === 'srflx' || t === 'prflx' ? 'Internet' : t === 'relay' ? 'Umleitung' : t; };
   // Verbindung beobachten: welche Wege (WLAN direkt, Internet, Umleitungsserver) gefunden wurden und welcher am Ende genommen wird
-  function dgWatch(c, who) {
+  function dgWatch(c, who0) {
     let n = 0;
+    const W = () => typeof who0 === 'function' ? who0() : who0;
     const att = () => {
       const pc = c.peerConnection;
       if (!pc) { if (n++ < 100) setTimeout(att, 50); return; }
       if (pc.__dg) return; pc.__dg = true;
-      pc.addEventListener('icecandidate', e => { if (e.candidate && e.candidate.candidate) { const k = candKind(e.candidate.candidate); DIAG.loc[k] = (DIAG.loc[k] || 0) + 1; } else dg(who + 'Eigene Wege gesammelt: ' + (Object.keys(DIAG.loc).join(', ') || 'keine')); });
+      pc.addEventListener('icecandidate', e => { if (e.candidate && e.candidate.candidate) { const k = candKind(e.candidate.candidate); DIAG.loc[k] = (DIAG.loc[k] || 0) + 1; } else dg(W() + 'Eigene Wege gesammelt: ' + (Object.keys(DIAG.loc).join(', ') || 'keine')); });
       const add = pc.addIceCandidate && pc.addIceCandidate.bind(pc);
       if (add) pc.addIceCandidate = cand => { try { const k = candKind(cand && (cand.candidate || (cand.toJSON && cand.toJSON().candidate))); DIAG.rem[k] = (DIAG.rem[k] || 0) + 1; } catch (e) { } return add(cand); };
       pc.addEventListener('iceconnectionstatechange', () => {
-        DIAG.ice = pc.iceConnectionState; dg(who + 'Verbindungsweg: ' + ({ checking: 'wird gesucht …', connected: 'gefunden', completed: 'gefunden', failed: 'KEIN Weg gefunden', disconnected: 'unterbrochen', closed: 'geschlossen', new: 'neu' }[pc.iceConnectionState] || pc.iceConnectionState));
-        if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') pc.getStats().then(st => { let pair = null; st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = st.get(r.selectedCandidatePairId); }); if (!pair) st.forEach(r => { if (r.type === 'candidate-pair' && (r.selected || r.nominated) && r.state === 'succeeded') pair = r; }); if (!pair) return; const l = st.get(pair.localCandidateId), r = st.get(pair.remoteCandidateId); const tk = x => !x ? '?' : x.candidateType === 'host' ? 'WLAN' : x.candidateType === 'relay' ? 'Umleitung' : 'Internet'; DIAG.sel = tk(l) + ' ↔ ' + tk(r); dg(who + 'Genommener Weg: ' + DIAG.sel); }).catch(() => { });
+        // Bei Problemen festhalten, welche Wege bis jetzt auf beiden Seiten bekannt waren (leer bei der Gegenseite = deren Angaben kamen nie an)
+        if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'disconnected') { const f = o => Object.keys(o).map(k => k + ' ×' + o[k]).join(', ') || 'keine'; setTimeout(() => dg(W() + 'Stand: eigene Wege: ' + f(DIAG.loc) + ' · Wege der Gegenseite: ' + f(DIAG.rem)), 0); }
+        DIAG.ice = pc.iceConnectionState; dg(W() + 'Verbindungsweg: ' + ({ checking: 'wird gesucht …', connected: 'gefunden', completed: 'gefunden', failed: 'KEIN Weg gefunden', disconnected: 'unterbrochen', closed: 'geschlossen', new: 'neu' }[pc.iceConnectionState] || pc.iceConnectionState));
+        if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') pc.getStats().then(st => { let pair = null; st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = st.get(r.selectedCandidatePairId); }); if (!pair) st.forEach(r => { if (r.type === 'candidate-pair' && (r.selected || r.nominated) && r.state === 'succeeded') pair = r; }); if (!pair) return; const l = st.get(pair.localCandidateId), r = st.get(pair.remoteCandidateId); const tk = x => !x ? '?' : x.candidateType === 'host' ? 'WLAN' : x.candidateType === 'relay' ? 'Umleitung' : 'Internet'; DIAG.sel = tk(l) + ' ↔ ' + tk(r); dg(W() + 'Genommener Weg: ' + DIAG.sel); }).catch(() => { });
       });
     };
     att();
@@ -3508,7 +3512,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       sendTo(c, { t: 'reset' });
       if (mem.docs.has(metaPath())) sendDocTo(c, metaPath(), mem.get(metaPath()), true);
       if (!c._gated) for (const [p] of mem.docs) if (p !== metaPath() && p.indexOf('designs/') !== 0) sendDocTo(c, p, mem.get(p), true);
-      sendTo(c, { t: 'ready' }); dg('Gast: angemeldet und bereit' + (c._gated ? ' (wartet auf Erlaubnis)' : ''));
+      sendTo(c, { t: 'ready' }); dg((c._dn ? gLab(c) : 'Gast: ') + 'angemeldet und bereit' + (c._gated ? ' (wartet auf Erlaubnis)' : ''));
       pushPresence();
       if (!c._gated) for (const p of mem.docs.keys()) if (p.indexOf('designs/') === 0 && !IMG_P.test(p) && p.indexOf('/src/') < 0) c._q.push(p);
       c._r2 = true;
@@ -3654,10 +3658,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     // Nur intern erzeugte Anmeldebestätigungen zählen: ein Symbol kann nicht über die Leitung kommen
     const HELLO_OK = typeof Symbol === 'function' ? Symbol('helloOk') : '__helloOk' + Math.random();
+    let gastNr = 0;
+    // Im Protokoll: „Gast 3“ – sobald bekannt mit Namen („Gast 3 (Lea)“)
+    const gLab = c => { const m = metaDoc() || {}, e = c._pid && ((m.players || {})[c._pid] || (m.watchers || {})[c._pid] || (m.req || {})[c._pid]); const nm = e && e.name ? e.name : c.metadata && typeof c.metadata.n === 'string' ? c.metadata.n.replace(/[^\p{L}\p{N} ._-]/gu, '') : ''; return 'Gast ' + c._dn + (nm ? ' (' + String(nm).slice(0, 16) + ')' : '') + ': '; };
     function hostWire(c) {
-      dg('Gast: Ein Gerät möchte sich verbinden'); dgWatch(c, 'Gast: ');
+      c._dn = ++gastNr;
+      dg(gLab(c) + 'Ein Gerät möchte sich verbinden'); dgWatch(c, () => gLab(c));
       c.on('open', () => {
-        dg('Gast: Direkte Verbindung offen');
+        dg(gLab(c) + 'Direkte Verbindung offen');
         conns.add(c);
         // Erst die Kennung des Geräts abwarten (wird erfragt), damit es von Anfang an nur seine Sicht bekommt
         c._nonce = b64e(rnd32()).slice(0, 24);
@@ -3839,7 +3847,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     function clientConnect(first) {
       if (closed) return;
       dg('Verbinde mit dem Gerät der Spielleitung …');
-      const c = peer.connect(PEER_PREFIX + code, { reliable: true });
+      // Den eigenen Namen schon beim Verbindungsversuch mitschicken (nur für das Protokoll der Spielleitung)
+      let myNm = ''; try { myNm = String(localStorage.getItem('wiz.name') || '').slice(0, 16); } catch (e) { }
+      const c = peer.connect(PEER_PREFIX + code, { reliable: true, metadata: { n: myNm } });
       conn = c; dgWatch(c, '');
       let gotReady = false, seen = null;
       let to = null;
