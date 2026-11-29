@@ -1377,6 +1377,9 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 
 .mebar .sstack.mine{margin-left:10px;vertical-align:middle}
 .gm-schocken .mebar .ss{display:inline-flex;align-items:center;gap:8px}
+
+.gm-schocken .center{justify-content:flex-start;padding-top:18px}
+.gm-schocken .center .scinfo{min-height:1.5em}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1394,7 +1397,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '1a6b8918';
+var APP_V = '9bf02057';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -5718,7 +5721,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const html = rounds.filter(r => r.hd || r.parts.some(p => p.l.length || p.hd)).reverse().map(r => (r.hd ? '<li class="hh">' + esc(r.hd) + '</li>' : '') +
       r.parts.filter(p => p.l.length || p.hd).reverse().map(p => (p.hd ? '<li class="hs">' + esc(p.hd) + '</li>' : '') + p.l.slice().reverse().map(histLi).join('')).join('')).join('');
     const g = (S.meta && S.meta.game) || 'wizard';
-    return '<div class="histopts"><label class="histimg"><input type="checkbox" data-act="histImg"' + (histImgOn() ? ' checked' : '') + '> Kartenbilder zeigen</label>' + (emoOff() ? '' : '<label class="histimg"><input type="checkbox" data-act="histMsg"' + (histMsgOn() ? ' checked' : '') + '> Nachrichten zeigen</label>') + '</div>' +
+    return '<div class="histopts"><label class="histimg"><input type="checkbox" data-act="histImg"' + (histImgOn() ? ' checked' : '') + '> ' + (S.meta && S.meta.game === 'schocken' ? 'Würfelbilder' : 'Kartenbilder') + ' zeigen</label>' + (emoOff() ? '' : '<label class="histimg"><input type="checkbox" data-act="histMsg"' + (histMsgOn() ? ' checked' : '') + '> Nachrichten zeigen</label>') + '</div>' +
       '<div class="dzT' + scopeCls(tableX().D) + ' gm-' + g + '"><ol class="histlist">' + html + '</ol></div>' +
       (l.length >= HIST_MAX ? '<p class="fine">Es werden die letzten ' + HIST_MAX + ' Einträge gezeigt.</p>' : '');
   }
@@ -12686,7 +12689,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const evR = r => ev(r.d, r.one);
     // besser(a, b): höherer Wurf, dann weniger Würfe, dann wer früher dran war
     const better = (a, b) => { const ka = evR(a).key, kb = evR(b).key; if (ka !== kb) return ka > kb; if (a.n !== b.n) return a.n < b.n; return a.i < b.i; };
-    const inGame = (s, p) => s.fin ? s.fin.indexOf(p) >= 0 : true;
+    const inGame = (s, p) => s.fin ? s.fin.indexOf(p) >= 0 || !!(s.buy && s.buy[p]) : true;
     function players(s) {
       const base = s.order.filter(p => inGame(s, p));
       if (s.pot > 0) return base;
@@ -12704,7 +12707,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       s.cur = { d: [0, 0, 0], k: [false, false, false], n: 0, fresh: 0, must: false, sixed: false };
       s.turn = s.order.indexOf(s.rq[0]); s.seq = (s.seq || 0) + 1;
     }
-    function startHalf(s, starter) { s.buy = {}; s.pot = TOT; s.chips = {}; s.order.forEach(p => { s.chips[p] = 0; }); s.start = starter; startRound(s); }
+    function startHalf(s, starter) { s.buy = {}; s.pot = TOT; if (s.dh && s.dh.length) { const z = {}; s.order.forEach(p => { z[p] = 0; }); s.dh.push({ n: (s.round || 0) + 0.5, tot: z, h: (s.half || 1) }); } else { const z = {}; s.order.forEach(p => { z[p] = 0; }); s.dh = [{ n: 0, tot: z, h: 1 }]; } s.chips = {}; s.order.forEach(p => { s.chips[p] = 0; }); s.start = starter; startRound(s); }
     function sixesFree(s) { const c = s.cur; return [0, 1, 2].filter(i => !c.k[i] && c.d[i] === 6); }
     const canSix = s => { const c = s.cur; return c.n >= 1 && c.n < maxN(s) && !c.sixed && c.fresh >= 2 && sixesFree(s).length >= 2; };
     const canRoll = s => { const c = s.cur; return c.n === 0 || (c.n < maxN(s) && c.k.some(x => !x)); };
@@ -12752,6 +12755,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       else if (s.pot > 0) { give = Math.min(eB.val, s.pot); s.pot -= give; s.chips[W.p] += give; }
       else { give = Math.min(eB.val, s.chips[B.p]); s.chips[B.p] -= give; s.chips[W.p] += give; from = 'best'; }
       const halfEnd = s.pot === 0 && s.chips[W.p] >= TOT;
+      (s.dh = s.dh || []).push({ n: s.round, tot: xClone(s.chips), h: s.half });
       s.over = { list: sorted.map(r => ({ p: r.p, d: r.d, n: r.n, one: r.one })), best: B.p, worst: W.p, give: give, from: from, halfEnd: halfEnd, ch0: ch0, pot0: pot0, lost0: s.lost.length };
       s.phase = 'over'; s.start = W.p; s.turn = s.order.indexOf(W.p); s.seq++;
       xLog(s, pname(W.p) + ' bekommt ' + give + (give === 1 ? ' Deckel' : ' Deckel') + (from === 'best' ? ' von ' + pname(B.p) : from === 'all' ? ' (Schock aus!)' : ' aus der Mitte') + '.');
@@ -12855,7 +12859,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     function apply(s, p, o, R) { return o.t === 'stop' ? doStop(s, p, false) : o.t === 'six' ? doSix(s, p) : doRoll(s, p, o.keep, R); }
 
-    const scoreHTML = s => '<p class="fine">' + (s.half === 3 ? 'Finale' : s.half + '. Hälfte') + ' · In der Mitte: ' + s.pot + ' Deckel</p>' + xTable(['Name', 'Deckel', 'Halbzeit'], s.order.map(p => ({ p: p, win: s.winner && p !== s.loser, cells: [esc(pname(p)), '<b>' + (s.chips[p] || 0) + '</b>', s.lost[0] === p ? '<span class="schz">Halbzeit</span>' : ''] })));
+    // Solange am Tisch noch aufgedeckt wird, zeigt auch die Punktetafel den Stand vor der Runde
+    const early = s => s.phase === 'over' && s.over && s.over.ch0 && !(UI.x && UI.x.chipR === s.round + ':' + (s.g || 0));
+    const dhChart = s => typeof ptChart === 'function' ? ptChart(s.order, (s.dh || []).slice(0, early(s) ? -1 : undefined).map((r, i) => ({ tot: r.tot, n: i })), 'Deckel im Verlauf', true) : '';
+    const scoreHTML = s => { const E = early(s), ch = E ? s.over.ch0 : s.chips, pot = E ? s.over.pot0 : s.pot, l0 = E ? s.lost.slice(0, s.over.lost0) : s.lost; return '<p class="fine">' + (s.half === 3 ? 'Finale' : s.half + '. Hälfte') + ' · In der Mitte: ' + pot + ' Deckel</p>' + xTable(['Name', 'Deckel', 'Halbzeit'], s.order.map(p => ({ p: p, win: s.winner && p !== s.loser, cells: [esc(pname(p)), '<b>' + (ch[p] || 0) + '</b>', l0[0] === p && s.half !== 3 ? '<span class="schz">Halbzeit</span>' : ''] }))); };
     xgReg(K, {
       name: 'Schocken', text: 'Würfelspiel für 2 bis 8: Bis zu drei Würfe, Einsen sammeln – wer den schlechtesten Wurf hat, bekommt Deckel.', min: 2, max: 8, rec: '3 bis 8', pre: 'sc',
       cols: [['Würfel', '#f6f2e8', '']],
@@ -12871,10 +12878,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       },
       act(a, d, s, me) {
         if (a === 'next') { if (!canDeal('x' + s.round)) return; return next(s); }
-        if (a === 'keep') { const i = +d.i, c = s.cur; if (curP(s) !== me || c.n < 1 || c.k[i] || c.must) return; const U = UI.x; U.keep = U.keep || {}; U.keep[i] = !U.keep[i]; return; }
+        if (a === 'keep') { const i = +d.i, c = s.cur; if (curP(s) !== me || c.n < 1 || c.k[i]) return; const U = UI.x; U.keep = U.keep || {}; U.keep[i] = !U.keep[i]; return; }
         if (a === 'roll' && curP(s) !== me) {
           // Einkaufen: Wer raus ist und trotzdem würfelt, ist wieder dabei
-          if (s.order.indexOf(me) >= 0 && inGame(s, me) && players(s).indexOf(me) < 0 && !s.winner) {
+          if (s.order.indexOf(me) >= 0 && players(s).indexOf(me) < 0 && !s.winner) {
             const n = xClone(s); n.buy = Object.assign({}, n.buy, { [me]: true });
             if (n.phase === 'play' && n.rq.indexOf(me) < 0) n.rq.push(me);
             xLog(n, pname(me) + ' kauft sich wieder ein.'); toast('Erwischt – du hast dich wieder eingekauft und spielst mit.'); return n;
@@ -12890,7 +12897,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const p = curP(s);
         return p && isB(p) ? botMove(s, p, lvl(p), R) : null;
       },
-      score: s => scoreHTML(s),
+      score: s => scoreHTML(s) + dhChart(s),
       html(X, s, me) {
         const seated = s.order.indexOf(me) >= 0, cp = curP(s), myTurn = seated && cp === me, c = s.cur, U = UI.x, pl = players(s);
         if (!myTurn || c.n === 0) U.keep = {};
@@ -12951,7 +12958,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           if (o.halfEnd) msg += '<p class="scmsg">' + (s.winner ? '' : '<b>' + xNm(o.worst) + '</b> ' + (o.worst === me ? 'verlierst' : 'verliert') + (o.halfDone === 3 ? ' das Finale.' : ' die ' + o.halfDone + '. Hälfte' + (o.halfDone === 1 ? ' und bekommt den Halbzeitdeckel.' : '.'))) + '</p>';
           const title = s.winner ? (s.loser === me ? 'Du verlierst das Spiel' : esc(pname(s.loser)) + ' verliert das Spiel') : o.halfEnd ? (o.halfDone === 3 ? 'Finale entschieden' : o.halfDone + '. Hälfte entschieden') : 'Runde ' + s.round + ' (' + phase + ')';
           const nl = !o.halfEnd ? 'Nächste Runde' : o.halfDone === 1 ? '2. Hälfte starten' : 'Finale starten';
-          center = xSum(s, title, msg + xTable(['Platz', 'Wurf', '', 'Würfe'], rows) + scoreHTML(s), nl);
+          center = xSum(s, title, msg + xTable(['Platz', 'Wurf', '', 'Würfe'], rows) + scoreHTML(s) + (s.winner ? dhChart(s) : ''), nl);
         } else if (s.phase === 'over' && !blindOn) {
           center = '<div class="scpot">' + stack(POT, false, 'big') + '<p class="scinfo">' + (chipOn ? xNm(s.over.worst) + (s.over.worst === me ? ' bekommst ' : ' bekommt ') + s.over.give + ' Deckel' : hidQ.length ? 'Aufdecken …' : 'Runde vorbei') + '</p></div>';
         } else if (blindOn) {
@@ -12961,7 +12968,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const sel = i => !!(U.keep && U.keep[i]) && myTurn, free = [0, 1, 2].filter(i => !c.k[i]);
           // Bedienhinweis nur einmal pro Abend (Tag wechselt um 6 Uhr morgens)
           const hintOnce = () => { const day = new Date(now - 6 * 3600e3).toISOString().slice(0, 10), tk = rkey + ':' + s.ti; if (LS.get('wiz.scHint') === day && U.scHintK !== tk) return ''; if (LS.get('wiz.scHint') !== day) { LS.set('wiz.scHint', day); U.scHintK = tk; } return 'Tippe Würfel an, die du herauslegen willst, und würfle weiter – oder beende deinen Zug.' + (c.n + 1 >= maxN(s) && (s.max || c.n === 2) ? ' Der nächste Wurf ist dein letzter und bleibt verdeckt, bis alle gewürfelt haben.' : ''); };
-          const dice = c.n ? '<div class="sdice big' + (myTurn ? ' mine' : '') + '">' + free.map(i => { const v = c.d[i]; return myTurn && !c.must ? '<button class="sdbtn" data-act="xg" data-a="keep" data-i="' + i + '" data-cd="' + i + '" aria-pressed="' + sel(i) + '" aria-label="Würfel ' + v + (sel(i) ? ' – wird herausgelegt' : '') + '">' + die(v, (sel(i) ? 'kept' : '') + shk) + '</button>' : '<span data-cd="' + i + '">' + die(v, shk.trim()) + '</span>'; }).join('') + '</div>' : '<div class="sdice big"><span class="sdcup">🎲</span></div>';
+          const dice = c.n ? '<div class="sdice big' + (myTurn ? ' mine' : '') + '">' + free.map(i => { const v = c.d[i]; return myTurn ? '<button class="sdbtn" data-act="xg" data-a="keep" data-i="' + i + '" data-cd="' + i + '" aria-pressed="' + sel(i) + '" aria-label="Würfel ' + v + (sel(i) ? ' – wird herausgelegt' : '') + '">' + die(v, (sel(i) ? 'kept' : '') + shk) + '</button>' : '<span data-cd="' + i + '">' + die(v, shk.trim()) + '</span>'; }).join('') + '</div>' : '<div class="sdice big"><span class="sdcup">🎲</span></div>';
           const mx = s.max || 3, info = '<div class="scpot">' + stack(s.pot, false, 'big') + '<p class="scinfo">' + (s.half === 1 ? '' : (s.half === 3 ? 'Finale' : '2. Hälfte') + ' – ') + mx + (mx === 1 ? ' Wurf' : ' Würfe') + '</p></div>';
           const rollTxt = c.n ? '<p class="fine">' + (myTurn ? 'Wurf ' + c.n + ' von ' + maxN(s) + ' · ' + ev(c.d, c.fresh === 3).nm : xNm(cp) + ': Wurf ' + c.n + ' von ' + maxN(s)) + '</p>' : cp && cp !== me ? '<p class="fine">' + xNm(cp) + ' ist dran</p>' : '';
           center = info + dice + rollTxt;
@@ -12980,6 +12987,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           });
         }, 0);
         // Deckel fliegen zum Verlierer der Runde (aus der Mitte bzw. vom Stapel des Besten)
+        if (chipOn) U.chipR = rkey;
         if (chipOn && U.discK !== rkey) { U.discK = rkey; if (dom && s.over.give > 0) U.discFly = { to: s.over.worst, n: s.over.give, from: s.over.from === 'best' ? s.over.best : null }; }
         if (U.discFly && dom) { const f = U.discFly; U.discFly = null; setTimeout(() => {
           const m = document.querySelector('main.gm-schocken'); if (!m) return;
@@ -12997,11 +13005,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             if (canSix(s)) btns += xBtn('six', 'Sechsen drehen');
             if (c.n >= 1 && !c.must) btns += xBtn('stop', 'Fertig');
           }
-          if (!btns && inGame(s, me) && !s.winner) btns = xBtn('roll', '🎲 Würfeln', '', 'ghost');
+          if (!btns && !s.winner) btns = xBtn('roll', '🎲 Würfeln', '', 'ghost');
           mine = '<div class="scbtns top">' + btns + '</div>' + xMe(me, myTurn, chipTxt(me) + stack(CH[me] || 0, halbzeit(me), 'mine', me), '<div class="scx">' + diceOf(me) + '</div>') + '<div class="scbtns spacer"></div>';
         } else mine = specBar(s.order);
         const outN = s.order.filter(p => inGame(s, p) && pl.indexOf(p) < 0).length;
-        return xMain(K, { chips: '<span class="chip">' + phase + '</span><span class="chip">Mitte: ' + POT + '</span>' + (outN && s.phase === 'play' ? '<span class="chip">' + outN + ' raus</span>' : ''), seats: seats, center: center, status: status, mine: mine });
+        return xMain(K, { chips: '<span class="chip">' + phase + '</span><span class="chip">Mitte: ' + POT + '</span>' + (outN && s.phase === 'play' ? '<span class="chip">' + outN + ' raus</span>' : '') + ((s.dh || []).length > 2 ? '<button class="btn small" data-act="modal" data-m="score">📈 Deckel</button>' : ''), seats: seats, center: center, status: status, mine: mine });
       },
       rules: '<h3>Ziel</h3><p>Nicht verlieren: Wer am Ende einer Hälfte alle 13 Deckel hat, verliert sie. Verliert jemand beide Hälften, hat er das Spiel verloren; sonst spielen die beiden Hälften-Verlierer ein Finale.</p><h3>Eine Runde</h3><p>Reihum hat jeder bis zu drei Würfe mit drei Würfeln. Nach jedem Wurf kannst du Würfel herauslegen (antippen) und mit den übrigen weiterwürfeln. Herausgelegte Würfel bleiben liegen. Wer die Runde beginnt, legt mit seiner Anzahl Würfe fest, wie oft die anderen höchstens werfen dürfen. Der letzte erlaubte Wurf bleibt verdeckt – auch für dich – und wird erst aufgedeckt, wenn alle gewürfelt haben. Herausgelegte Würfel bleiben sichtbar.</p><h3>Sechsen drehen</h3><p>Hast du in einem Wurf zwei Sechsen, darfst du sie zu einer Eins drehen (drei Sechsen zu zwei Einsen) und würfelst den Rest neu. Das geht nicht beim letzten erlaubten Wurf.</p><h3>Wertung</h3><p>Von hoch nach niedrig: <b>Schock aus</b> (1-1-1, alle Deckel, die Hälfte endet), <b>Schock 6 bis Schock 3</b> (1-1-6 … 1-1-3, so viele Deckel wie die dritte Zahl), <b>Jennie</b> (drei gleiche, 3 Deckel), <b>Schock doof</b> (1-1-2, 2 Deckel), <b>Straße</b> (z. B. 4-5-6, 2 Deckel), dann einfache Würfe absteigend gelesen (z. B. 6-5-3, 1 Deckel). Jennie und Straße zählen nur, wenn alle drei Würfel in einem Wurf fielen; ein Schock darf über mehrere Würfe gesammelt werden. Bei Gleichstand gewinnt, wer weniger Würfe brauchte, dann wer früher dran war.</p><h3>Deckel</h3><p>Wer den schlechtesten Wurf hat, bekommt so viele Deckel, wie der beste Wurf wert ist – zuerst aus der Mitte. Ist die Mitte leer, gibt der Beste seine Deckel an den Schlechtesten ab, und nur noch wer Deckel hat, spielt mit. Der Verlierer einer Runde beginnt die nächste.</p>'
     });
