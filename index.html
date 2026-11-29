@@ -1348,15 +1348,15 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 .gm-schocken .seat{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
 .gm-schocken .seat>.st{grid-column:1;grid-row:1}
 .gm-schocken .seat>.ss{grid-column:1;grid-row:2;flex-direction:column;align-items:flex-start;gap:2px}
-.gm-schocken .seat>.scx{grid-column:2;grid-row:1/span 2;justify-self:end}
+.gm-schocken .seat>.scx{grid-column:2;grid-row:1/span 2;justify-self:end;align-self:center}
 .scd{display:inline-flex;gap:6px;align-items:center}
 .scd .sdie{width:40px;height:40px;padding:6px;border-radius:9px}
 .mebar .scx{margin-left:auto}
-.scx{display:inline-flex;gap:12px;align-items:flex-end}
+.scx{display:inline-flex;gap:12px;align-items:center}
 .sdie.slot{visibility:hidden}
 .sstack{position:relative;display:inline-block;width:34px;height:60px;flex:none}
 .sstack::before{content:"";position:absolute;left:15px;bottom:6px;width:4px;height:54px;border-radius:2px;background:linear-gradient(90deg,#2a1e17,#5a4234,#2a1e17)}
-.sstack .base{position:absolute;bottom:0;left:-4px;width:42px;height:11px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#e3c49e,#b98d62);box-shadow:0 3px 0 #7c5b3d}
+.sstack .base{position:absolute;bottom:0;left:1px;width:32px;height:11px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#e3c49e,#b98d62);box-shadow:0 3px 0 #7c5b3d}
 .sstack i{position:absolute;left:3px;width:28px;height:7px;border-radius:50%;background:linear-gradient(#fffdf6,#e2ddd0);box-shadow:0 1px 0 #8f8a80;z-index:1}
 .sstack i.red{background:linear-gradient(#e0483f,#a8231d);box-shadow:0 1px 0 #6d1712}
 .sstack em{position:absolute;right:-12px;top:0;font-style:normal;font-size:.78rem;font-weight:700;opacity:.85}
@@ -1369,6 +1369,9 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 .scres{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .scmsg{margin:.3em 0}
 @media (prefers-reduced-motion:reduce){.sdie.rolled{animation:none}}
+
+.schzm{display:none}
+.gm-schocken .seat:has(.schzm) .av,.gm-schocken .mebar:has(.schzm) .av{box-shadow:0 0 0 3px #d0302a,0 0 8px rgba(208,48,42,.6)}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1386,7 +1389,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '88f90485';
+var APP_V = 'c2ee9e87';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -12878,20 +12881,30 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const seated = s.order.indexOf(me) >= 0, cp = curP(s), myTurn = seated && cp === me, c = s.cur, U = UI.x, pl = players(s);
         if (!myTurn || c.n === 0) U.keep = {};
         const now = Date.now(), dom = typeof document !== 'undefined' ? document.querySelector('main.gm-schocken') : null;
+        let wake = Infinity; const want = ms => { wake = Math.min(wake, Math.max(16, ms)); };
+        // Blind (letzter Wurf): erst in der Mitte schütteln, dann wandern die Würfel zum Spieler
+        const rkey = s.round + ':' + (s.g || 0);
+        if (U.seenRK !== rkey) { U.seenRK = rkey; U.seenR = {}; Object.keys(s.res || {}).forEach(q => { U.seenR[q] = 1; }); U.blind = null; }
+        Object.keys(s.res || {}).forEach(q => { if (U.seenR[q]) return; U.seenR[q] = 1; const r = s.res[q]; if (r.cov && dom) U.blind = { p: q, t: now, k: r.k.slice(), rk: rkey }; });
+        const BL = 950, blindOn = !!(U.blind && U.blind.rk === rkey && now - U.blind.t < BL);
+        if (blindOn) want(BL - (now - U.blind.t));
         // Vorher: wo lagen die Würfel in der Mitte (für das Hinüberlegen ins Spielerfenster)?
         const oldC = {}, had = new Set(); let cenR = null;
         if (dom) { dom.querySelectorAll('[data-cd]').forEach(e => { oldC[e.dataset.cd] = e.getBoundingClientRect(); }); dom.querySelectorAll('[data-sd]').forEach(e => had.add(e.dataset.sd)); const ce = dom.querySelector('.center'); if (ce) { const r = ce.getBoundingClientRect(); cenR = { left: r.left + r.width / 2 - 30, top: r.top + Math.min(160, r.height / 2) - 30, width: 60, height: 60 }; } }
         // Schütteln: bleibt über mehrere Neuzeichnungen hinweg flüssig (negative Verzögerung)
         const rk = s.round + ':' + s.ti + ':' + c.n; if (U.rk !== rk) { U.rk = rk; U.rkT = now; }
-        const shk = c.n > 0 && now - (U.rkT || 0) < 750 ? ' rolled" style="animation-delay:-' + (now - U.rkT) + 'ms' : '';
+        const shkAt = t => now - t < 750 ? ' rolled" style="animation-delay:-' + (now - t) + 'ms' : '';
+        const shk = c.n > 0 ? shkAt(U.rkT || 0) : '';
+        if (shk) want(760 - (now - U.rkT));
         // Aufdecken am Rundenende: nacheinander, ohne Schütteln
         const hidQ = s.phase === 'over' ? s.rq.filter(p => s.res[p] && s.res[p].cov) : [];
-        U.rev = U.rev || {}; const rvk = s.round + ':' + (s.g || 0); if (s.phase === 'over' && !U.rev[rvk]) U.rev[rvk] = now;
-        const rvN = s.phase === 'over' ? Math.floor((now - U.rev[rvk]) / 900) + 1 : 0, revDone = rvN > hidQ.length;
-        if (s.phase === 'over' && !revDone) setTimeout(requestRender, 905 - ((now - U.rev[rvk]) % 900));
+        U.rev = U.rev || {}; const rvk = rkey; if (s.phase === 'over' && !U.rev[rvk]) U.rev[rvk] = blindOn ? U.blind.t + BL + 250 : now;
+        const rvT = now - U.rev[rvk], rvN = s.phase === 'over' ? (rvT < 0 ? 0 : Math.floor(rvT / 900) + 1) : 0, revDone = rvN > hidQ.length;
+        if (s.phase === 'over' && !revDone) want(rvT < 0 ? -rvT : 905 - (rvT % 900));
         const shown = p => s.phase === 'over' && hidQ.indexOf(p) < rvN;
         // Bis die Übersicht erscheint, bleiben die Deckel wie vor der Runde liegen (sonst verrät der Stapel den Verlierer)
-        const sumOn = s.phase === 'over' && !sumWait(s) && revDone && now - U.rev[rvk] > (hidQ.length + 1) * 900 + 600;
+        const sumAt = U.rev[rvk] + (hidQ.length + 1) * 900 + 600, sumOn = s.phase === 'over' && !sumWait(s) && revDone && now > sumAt;
+        if (s.phase === 'over' && !sumOn) want(Math.max(sumAt - now, 120));
         const early = s.phase === 'over' && !sumOn && s.over && s.over.ch0, CH = early ? s.over.ch0 : s.chips, POT = early ? s.over.pot0 : s.pot, LOST = early ? s.lost.slice(0, s.over.lost0) : s.lost;
         const halbzeit = p => LOST[0] === p;
         const stack = (n, red, cls) => { let h = ''; for (let i = 0; i < n; i++) h += '<i style="bottom:' + (6 + i * 3) + 'px"></i>'; if (red) h += '<i class="red" style="bottom:' + (6 + n * 3) + 'px"></i>'; return '<span class="sstack' + (cls ? ' ' + cls : '') + '" title="' + n + ' Deckel' + (red ? ' + Halbzeitdeckel' : '') + '"><b class="base"></b>' + h + (cls === 'big' ? '<em>' + n + '</em>' : '') + '</span>'; };
@@ -12900,6 +12913,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const r = s.res[p], live = !r && p === cp && c.n > 0, slots = [];
           for (let i = 0; i < 3; i++) {
             let h = '<span class="sdie slot"></span>';
+            if (r && blindOn && U.blind.p === p && !r.k[i]) { slots.push(h); continue; }
             if (r) { const hid = r.cov && !r.k[i] && !shown(p); h = '<span data-sd="' + esc(p) + ':' + i + ':' + s.round + '">' + die(hid || r.d[i] < 1 ? -1 : r.d[i], r.k[i] && r.cov ? 'locked' : '') + '</span>'; }
             else if (live && c.k[i]) h = '<span data-sd="' + esc(p) + ':' + i + ':' + s.round + '">' + die(c.d[i], 'locked') + '</span>';
             slots.push(h);
@@ -12907,7 +12921,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           return '<div class="scd">' + slots.join('') + '</div>';
         };
         const sideTxt = p => s.rq.indexOf(p) >= 0 || s.res[p] ? '' : '<span class="fine">' + (inGame(s, p) ? 'raus' : 'schaut zu') + '</span>';
-        const chipTxt = p => '<span class="pts">Deckel: <b>' + (CH[p] || 0) + '</b></span>' + (halbzeit(p) ? '<span class="schz">Halbzeit</span>' : '') + sideTxt(p);
+        const chipTxt = p => '<span class="pts">Deckel: <b>' + (CH[p] || 0) + '</b></span>' + (halbzeit(p) ? '<i class="schzm" title="Halbzeit: hat die 1. Hälfte verloren"></i>' : '') + sideTxt(p);
         const side = p => '<div class="scx">' + stack(CH[p] || 0, halbzeit(p)) + diceOf(p) + '</div>';
         const seats = aroundMe(s.order).map(p => xSeat(p, cp === p, chipTxt(p), side(p))).join('');
         const phase = s.half === 3 ? 'Finale' : s.half + '. Hälfte';
@@ -12919,20 +12933,23 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const title = s.winner ? (s.loser === me ? 'Du verlierst das Spiel' : esc(pname(s.loser)) + ' verliert das Spiel') : o.halfEnd ? (o.halfDone === 3 ? 'Finale entschieden' : o.halfDone + '. Hälfte entschieden') : 'Runde ' + s.round + ' (' + phase + ')';
           const nl = !o.halfEnd ? 'Nächste Runde' : o.halfDone === 1 ? '2. Hälfte starten' : 'Finale starten';
           center = xSum(s, title, msg + xTable(['Platz', 'Wurf', '', 'Würfe'], rows) + scoreHTML(s), nl);
-        } else if (s.phase === 'over') {
-          if (!revDone || !sumWait(s)) setTimeout(requestRender, 400);
+        } else if (s.phase === 'over' && !blindOn) {
           center = '<p class="scinfo">' + (hidQ.length ? 'Aufdecken …' : 'Runde vorbei') + '</p>';
+        } else if (blindOn) {
+          const b = U.blind;
+          center = '<div class="scpot">' + stack(POT, false, 'big') + '<p class="scinfo">' + phase + '</p></div><div class="sdice big">' + [0, 1, 2].filter(i => !b.k[i]).map(i => '<span data-cd="' + i + '">' + die(-1, shkAt(b.t).trim()) + '</span>').join('') + '</div><p class="fine">' + xNm(b.p) + (b.p === me ? ' würfelst' : ' würfelt') + ' verdeckt …</p>';
         } else {
           const sel = i => !!(U.keep && U.keep[i]) && myTurn, free = [0, 1, 2].filter(i => !c.k[i]);
           const dice = c.n ? '<div class="sdice big' + (myTurn ? ' mine' : '') + '">' + free.map(i => { const v = c.d[i]; return myTurn && !c.must ? '<button class="sdbtn" data-act="xg" data-a="keep" data-i="' + i + '" data-cd="' + i + '" aria-pressed="' + sel(i) + '" aria-label="Würfel ' + v + (sel(i) ? ' – wird herausgelegt' : '') + '">' + die(v, (sel(i) ? 'kept' : '') + shk) + '</button>' : '<span data-cd="' + i + '">' + die(v, shk.trim()) + '</span>'; }).join('') + '</div>' : '<div class="sdice big"><span class="sdcup">🎲</span></div>';
           const info = '<div class="scpot">' + stack(s.pot, false, 'big') + '<p class="scinfo">' + phase + ' · Mitte: <b>' + s.pot + '</b> Deckel<br>' + (s.max ? 'höchstens <b>' + s.max + '</b> ' + (s.max === 1 ? 'Wurf' : 'Würfe') : 'bis zu 3 Würfe') + '</p></div>';
-          const rollTxt = c.n ? '<p class="fine">' + (myTurn ? 'Wurf ' + c.n + ' von ' + maxN(s) + ' · ' + ev(c.d, c.fresh === 3).nm : xNm(cp) + ': Wurf ' + c.n + ' von ' + maxN(s)) + '</p>' : cp ? '<p class="fine">' + xNm(cp) + (cp === me ? ' bist' : ' ist') + ' dran</p>' : '';
+          const rollTxt = c.n ? '<p class="fine">' + (myTurn ? 'Wurf ' + c.n + ' von ' + maxN(s) + ' · ' + ev(c.d, c.fresh === 3).nm : xNm(cp) + ': Wurf ' + c.n + ' von ' + maxN(s)) + '</p>' : cp && cp !== me ? '<p class="fine">' + xNm(cp) + ' ist dran</p>' : '';
           center = info + dice + rollTxt;
           status = myTurn ? (c.n === 0 ? '<b>Du bist dran: würfeln!</b>' : c.must ? 'Sechsen gedreht – jetzt den übrigen Würfel neu werfen.' : 'Tippe Würfel an, die du herauslegen willst, und würfle weiter – oder beende deinen Zug.' + (c.n + 1 >= maxN(s) && (s.max || c.n === 2) ? ' Der nächste Wurf ist dein letzter und bleibt verdeckt, bis alle gewürfelt haben.' : '')) : '';
-          if (shk) setTimeout(requestRender, 760 - (now - U.rkT));
         }
         // Nachher: neu ins Spielerfenster gelegte Würfel fliegen aus der Mitte dorthin
-        if (dom && (Object.keys(oldC).length || cenR)) setTimeout(() => {
+        if (wake < Infinity) { clearTimeout(U.scT); U.scT = setTimeout(requestRender, wake); }
+        const vk = s.seq + ':' + blindOn + ':' + rvN; const flyNow = U.vk !== vk; U.vk = vk;
+        if (dom && flyNow && (Object.keys(oldC).length || cenR)) setTimeout(() => {
           const m = document.querySelector('main.gm-schocken'); if (!m) return;
           m.querySelectorAll('[data-sd]').forEach(el => {
             if (had.has(el.dataset.sd)) return;
