@@ -1343,7 +1343,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '0a5b2e63';
+var APP_V = '8e5315ad';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -3310,16 +3310,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function dgWatch(c, who0) {
     let n = 0;
     const W = () => typeof who0 === 'function' ? who0() : who0;
+    // Wege je Verbindung zählen (bei der Spielleitung sonst über alle Gäste aufaddiert)
+    const loc = {}, rem = {};
     const att = () => {
       const pc = c.peerConnection;
       if (!pc) { if (n++ < 100) setTimeout(att, 50); return; }
       if (pc.__dg) return; pc.__dg = true;
-      pc.addEventListener('icecandidate', e => { if (e.candidate && e.candidate.candidate) { const k = candKind(e.candidate.candidate); DIAG.loc[k] = (DIAG.loc[k] || 0) + 1; } else dg(W() + 'Eigene Wege gesammelt: ' + (Object.keys(DIAG.loc).join(', ') || 'keine')); });
+      pc.addEventListener('icecandidate', e => { if (e.candidate && e.candidate.candidate) { const k = candKind(e.candidate.candidate); DIAG.loc[k] = (DIAG.loc[k] || 0) + 1; loc[k] = (loc[k] || 0) + 1; } else dg(W() + 'Eigene Wege gesammelt: ' + (Object.keys(loc).join(', ') || 'keine')); });
       const add = pc.addIceCandidate && pc.addIceCandidate.bind(pc);
-      if (add) pc.addIceCandidate = cand => { try { const k = candKind(cand && (cand.candidate || (cand.toJSON && cand.toJSON().candidate))); DIAG.rem[k] = (DIAG.rem[k] || 0) + 1; } catch (e) { } return add(cand); };
+      if (add) pc.addIceCandidate = cand => { try { const k = candKind(cand && (cand.candidate || (cand.toJSON && cand.toJSON().candidate))); DIAG.rem[k] = (DIAG.rem[k] || 0) + 1; rem[k] = (rem[k] || 0) + 1; } catch (e) { } return add(cand); };
       pc.addEventListener('iceconnectionstatechange', () => {
         // Bei Problemen festhalten, welche Wege bis jetzt auf beiden Seiten bekannt waren (leer bei der Gegenseite = deren Angaben kamen nie an)
-        if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'disconnected') { const f = o => Object.keys(o).map(k => k + ' ×' + o[k]).join(', ') || 'keine'; setTimeout(() => dg(W() + 'Stand: eigene Wege: ' + f(DIAG.loc) + ' · Wege der Gegenseite: ' + f(DIAG.rem)), 0); }
+        if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'disconnected') { const f = o => Object.keys(o).map(k => k + ' ×' + o[k]).join(', ') || 'keine'; setTimeout(() => dg(W() + 'Stand: eigene Wege: ' + f(loc) + ' · Wege der Gegenseite: ' + f(rem)), 0); }
         DIAG.ice = pc.iceConnectionState; dg(W() + 'Verbindungsweg: ' + ({ checking: 'wird gesucht …', connected: 'gefunden', completed: 'gefunden', failed: 'KEIN Weg gefunden', disconnected: 'unterbrochen', closed: 'geschlossen', new: 'neu' }[pc.iceConnectionState] || pc.iceConnectionState));
         if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') pc.getStats().then(st => { let pair = null; st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = st.get(r.selectedCandidatePairId); }); if (!pair) st.forEach(r => { if (r.type === 'candidate-pair' && (r.selected || r.nominated) && r.state === 'succeeded') pair = r; }); if (!pair) return; const l = st.get(pair.localCandidateId), r = st.get(pair.remoteCandidateId); const tk = x => !x ? '?' : x.candidateType === 'host' ? 'WLAN' : x.candidateType === 'relay' ? 'Umleitung' : 'Internet'; DIAG.sel = tk(l) + ' ↔ ' + tk(r); dg(W() + 'Genommener Weg: ' + DIAG.sel); }).catch(() => { });
       });
@@ -3485,6 +3487,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       conns.forEach(c => sendDocTo(c, p, d));
       if (p.indexOf('/rounds/') > 0) bkPush();
       else if (p === metaPath()) setTimeout(bkPlan, 0);
+      if (p === metaPath()) { const bn = (metaDoc() || {}).ban || {}; conns.forEach(c => { if (c._dev && bn[c._dev] && !c._banned) { c._banned = true; sendTo(c, { t: 'ban' }); setTimeout(() => { try { c.close(); } catch (e) { } }, 400); } }); }
       if (p === metaPath()) { const sg = viewSig(metaDoc()); if (sg !== lastViewSig) { lastViewSig = sg; refreshViews(); } }
     }
     function refreshViews() {
@@ -3640,7 +3643,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       c._dev = dev;
       const r = typeof hooks.allowPid === 'function' ? hooks.allowPid(pid, dev, metaDoc()) : 'ok';
       if (r === 'bind' && dev && typeof hooks.bindPid === 'function') hooks.bindPid(pid, dev);
-      return r === 'deny' ? 'deny' : 'ok';
+      return r === 'deny' || r === 'ban' ? r : 'ok';
     }
     // Eigene Änderungen warten, bis die (unterschriebene) Anmeldung raus ist – sonst kämen sie unter alter Kennung an
     function sayHello(c) {
@@ -3688,6 +3691,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           if (c._hv) { (c._hb = c._hb || []).push(msg); return; }
           c._hv = true;
           checkHello(c, msg).then(r => {
+            if (r === 'ban') { c._banned = true; sendTo(c, { t: 'ban' }); setTimeout(() => { try { c.close(); } catch (e) { } }, 400); return; }
             if (r === 'deny') sendTo(c, { t: 'deny', pid: String(msg.pid || '') });
             else onData({ t: 'hello!', pid: String(msg.pid || ''), v: typeof msg.v === 'string' ? msg.v.slice(0, 20) : '', [HELLO_OK]: true });
             c._hv = false;
@@ -3895,6 +3899,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (msg.t === 'clk') { if (typeof msg.ts === 'number' && typeof hooks.onClock === 'function') hooks.onClock(msg.ts - Date.now()); if (typeof hooks.onHostVer === 'function') hooks.onHostVer(typeof msg.v === 'string' ? msg.v : ''); }
         else if (msg.t === 'who') { c._nonce = typeof msg.n === 'string' ? msg.n : ''; dg('Spielleitung fragt nach Anmeldung'); sayHello(c); }
         else if (msg.t === 'deny') { if (typeof hooks.onDeny === 'function') hooks.onDeny(msg.pid); }
+        else if (msg.t === 'ban') { if (typeof hooks.onBan === 'function') hooks.onBan(); }
         else if (msg.t === 'bks' && msg.kid && Array.isArray(msg.s)) { bkMine = { kid: msg.kid, s: msg.s.slice(0, 2).map(String), h: !!msg.h }; bkBlob = null; }
         else if (msg.t === 'bk' && msg.kid && typeof msg.iv === 'string' && typeof msg.ct === 'string') { if (bkMine && !bkMine.h && bkMine.kid === msg.kid) bkBlob = { kid: msg.kid, iv: msg.iv, ct: msg.ct }; }
         else if (msg.t === 'bkx') { bkMine = null; bkBlob = null; }
@@ -4414,6 +4419,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     onClock(off) { UI.clkOff = UI.clkOff == null ? off : Math.round(UI.clkOff * 0.7 + off * 0.3); },
     // Darf dieses Gerät die Platz-Kennung nutzen? Gebundene Kennungen nur vom eigenen Gerät; Computerplätze und die Spielleitung nie von außen
     allowPid(pid, dev, m) {
+      if (m && dev && (m.ban || {})[dev]) return 'ban';
       if (!m || !pid) return 'ok';
       const o = (m.own || {})[pid];
       if (o) return o === dev ? 'ok' : 'deny';
@@ -4423,6 +4429,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       return dev ? 'bind' : 'ok';
     },
     bindPid(pid, dev) { if (S.code && runsGame() !== null) w(backend.update(gamePath(), { own: { [pid]: dev } })); },
+    onBan() { const t = 'Dieses Gerät wurde von der Spielleitung für diesen Raum gesperrt.'; UI.banMsg = t; if (S.code && S.meta) { UI.banMsg = ''; exitRoom(t); } },
     onDeny(pid) {
       if (!S.code || pid !== S.pid) return;
       const np = 'w' + genId();
@@ -4865,7 +4872,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       else if (k === 'players') {
         if (!known || !own(k, v) || !okAll(v)) return false;
         const e = v[pid];
-        if (e && typeof e === 'object' && (e.bot === true || e.lvl !== undefined || (e.auto === true))) return false;
+        if (e && typeof e === 'object' && (e.bot === true || e.lvl !== undefined)) return false;
+        // Computer für sich selbst spielen lassen: nur im Spiel, nur den eigenen Platz, und nur wenn die Spielleitung es nicht abgeschaltet hat
+        if (e && typeof e === 'object' && (e.auto !== undefined || e.autoS !== undefined)) {
+          if (!(m.players || {})[pid] || m.status !== 'playing' || Object.keys(e).some(q => q !== 'auto' && q !== 'autoS')) return false;
+          if (!(e.auto === true && e.autoS === true && !(m.settings || {}).selfBotOff) && !(e.auto === false && e.autoS === null && (m.players[pid] || {}).autoS)) return false;
+        }
       }
       else if (k === 'watchers') { if (!known || !own(k, v, q => q === asg) || !okAll(v)) return false; }
       else if (k === 'sreq') { if (!known || !own(k, v)) return false; const e = v[pid]; if (e !== null && !(e && typeof e === 'object' && typeof e.id === 'string' && /^[a-z0-9]{4,12}$/.test(e.id) && JSON.stringify(e).length <= 300)) return false; }
@@ -5081,7 +5093,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (S.mode === 'peer' && backend.isHost() && !knownIn(meta, S.pid) && meta.host) S.pid = meta.host;
       enterRoom(code, S.mode === 'peer' ? backend.isHost() : !!resumeHost);
     } catch (e) {
-      S.err = (e && e.message && !e.code) ? e.message : 'Beitreten fehlgeschlagen.';
+      S.err = UI.banMsg || ((e && e.message && !e.code) ? e.message : 'Beitreten fehlgeschlagen.'); UI.banMsg = '';
       LS.del('wiz.last');
     }
     S.busy = false; render();
@@ -5380,13 +5392,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     sigCheck(meta);
     setTimeout(() => { if (S.meta === meta) syncWatch(meta); }, 0);
     const mine = meta.players && meta.players[S.pid];
-    if (S.joined && !S.watch && meta.status === 'lobby' && meta.players && meta.players[S.pid] === null) {
-      if (!(meta.watchers || {})[S.pid]) { exitRoom('Du wurdest aus dem Raum entfernt.'); return; }
-      S.joined = false; S.watch = true; if (UI.wAdd) UI.wAdd[S.code] = 1; toast('Die Spielleitung hat dich zu den Zuschauern gesetzt.');
+    if (S.joined && !S.watch && meta.status === 'lobby' && meta.players && !meta.players[S.pid]) {
+      // Nur echtes Entfernen durch die Spielleitung (Zeitstempel in rm) führt zum Verlassen – ein alter, gelöschter Eintrag oder ein noch nicht angekommener Beitritt nicht
+      const rmT = (meta.rm || {})[S.pid] || 0;
+      if ((meta.watchers || {})[S.pid]) { S.joined = false; S.watch = true; if (UI.wAdd) UI.wAdd[S.code] = 1; toast('Die Spielleitung hat dich zu den Zuschauern gesetzt.'); }
+      else if (rmT && rmT !== UI.rm0) { exitRoom('Du wurdest aus dem Raum entfernt. Du kannst jederzeit wieder beitreten.'); return; }
+      else if (Date.now() - (UI.joinW || 0) > 4000) S.joined = false;   // Beitritt kam nicht an: gleich unten erneut eintragen
     }
     if (!S.joined && !S.readonly && !(S.watch && !mine)) {
-      if (mine) { S.joined = true; const nn = S.name && !nameTaken(S.name, S.pid) ? S.name : mine.name; if (S.name && !mine.bot && (mine.name !== nn || (S.av && mine.av !== S.av))) w(backend.update(gamePath(), { players: { [S.pid]: S.av ? { name: nn, av: S.av } : { name: nn } } })); }
-      else if (meta.status === 'lobby' && players().length < seatCap() && !S.watch) { S.joined = true; const wt0 = (meta.watchers || {})[S.pid], rq0 = (meta.req || {})[S.pid]; w(backend.update(gamePath(), { players: { [S.pid]: { name: (wt0 && wt0.name) || (rq0 && rq0.name) || uniqName(S.name, S.pid), av: S.av, at: Date.now() } } })); }
+      if (mine) { S.joined = true; UI.rm0 = (meta.rm || {})[S.pid] || 0; const nn = S.name && !nameTaken(S.name, S.pid) ? S.name : mine.name; if (S.name && !mine.bot && (mine.name !== nn || (S.av && mine.av !== S.av))) w(backend.update(gamePath(), { players: { [S.pid]: S.av ? { name: nn, av: S.av } : { name: nn } } })); }
+      else if (meta.status === 'lobby' && players().length < seatCap() && !S.watch) { S.joined = true; UI.joinW = Date.now(); UI.rm0 = (meta.rm || {})[S.pid] || 0; const wt0 = (meta.watchers || {})[S.pid], rq0 = (meta.req || {})[S.pid]; w(backend.update(gamePath(), { players: { [S.pid]: { name: (wt0 && wt0.name) || (rq0 && rq0.name) || uniqName(S.name, S.pid), av: S.av, at: Date.now() } } })); }
     }
     if (was && was.status !== meta.status) { S.sel = null; S.sbSel = null; S.unoPick = null; S.p10Sel = null; S.witSel = []; if (S.modal !== 'editor') S.modal = null; }
     onState();
@@ -6373,6 +6388,25 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     setNo(el) { const p = el.dataset.id, r = S.meta && (S.meta.sreq || {})[p]; if (isHost() && r) w(backend.update(gamePath(), { sreq: { [p]: null }, sok: { [p]: null }, sno: { [p]: r.id } })); },
     reqNo(el) { const id = el.dataset.id; if (isHost() && id) w(backend.update(gamePath(), { no: { [id]: Date.now() }, req: { [id]: null } })); },
     leaveReq() { S.leaving = true; if (S.meta && (S.meta.req || {})[S.pid]) w(backend.update(gamePath(), { req: { [S.pid]: null } })); setTimeout(() => exitRoom(''), 150); },
+    banDev(el) {
+      const id = el.dataset.id, m = S.meta; if (!isHost() || !m || !id || id === S.pid) return;
+      const dev = (m.own || {})[id], nm = pname(id) || ((m.watchers || {})[id] || {}).name || 'Jemand';
+      if (!dev) { toast('Für ' + nm + ' ist keine Gerätekennung bekannt. Sperren geht nicht, nur entfernen.'); return; }
+      const play = m.status === 'playing' && (m.order || []).indexOf(id) >= 0;
+      confirmBox(nm + ' entfernen und dieses Gerät für den Raum sperren?' + (play ? ' Auf dem Platz spielt dann der Computer weiter.' : '') + ' Die Sperre lässt sich im Menü wieder aufheben.', 'Sperren', () => {
+        const patch = { ban: { [dev]: { name: String(nm).slice(0, 24), at: Date.now() } }, watchers: { [id]: null }, ok: { [id]: null }, req: { [id]: null }, own: { [id]: null }, rm: { [id]: Date.now() } };
+        Object.keys(m.own || {}).forEach(q => { if (m.own[q] === dev && q !== id) { patch.own[q] = null; patch.watchers[q] = null; patch.ok[q] = null; } });
+        patch.players = play ? { [id]: { auto: true, autoS: null, claim: 'x' + genId() } } : { [id]: null };
+        w(backend.update(gamePath(), patch)); toast(nm + ' wurde entfernt und gesperrt.');
+      });
+    },
+    unban(el) { const d = el.dataset.id; if (isHost() && d) w(backend.update(gamePath(), { ban: { [d]: null } })); },
+    selfAuto() { const p = S.meta && (S.meta.players || {})[S.pid]; if (!p || S.meta.status !== 'playing') return; if (!p.auto && settings().selfBotOff && !isHost()) { toast('Die Spielleitung hat das abgeschaltet.'); return; } w(backend.update(gamePath(), { players: { [S.pid]: p.auto ? { auto: false, autoS: null } : { auto: true, autoS: true } } })); },
+    selfBotTog() {
+      if (!isHost()) return; const off = !settings().selfBotOff, patch = { settings: { selfBotOff: off } };
+      if (off) { const pl = {}; Object.keys(S.meta.players || {}).forEach(q => { const e = S.meta.players[q]; if (e && e.autoS) pl[q] = { auto: false, autoS: null }; }); if (Object.keys(pl).length) patch.players = pl; }
+      w(backend.update(gamePath(), patch));
+    },
     toWatcher(el) {
       const id = el.dataset.id, p = S.meta && S.meta.players && S.meta.players[id];
       if (!isHost() || !p || p.bot || id === S.pid || isLocal(id)) return;
@@ -6406,7 +6440,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (k === 'sscale') { applySeatScale(); UI.pileFit = null; UI.needK = null; }
       renderModal(true); render();
     },
-    kick(el) { if (isHost()) w(backend.update(gamePath(), { players: { [el.dataset.id]: null } })); },
+    kick(el) { if (isHost()) w(backend.update(gamePath(), { players: { [el.dataset.id]: null }, rm: { [el.dataset.id]: Date.now() } })); },
     addBot() {
       if (!isHost() || players().length >= seatCap()) return;
       const names = ['Alba', 'Bruno', 'Cleo', 'Dario', 'Enna', 'Fritz', 'Greta', 'Hugo', 'Ida', 'Jona', 'Kira', 'Lars', 'Mila', 'Nils', 'Olga', 'Paul', 'Runa'];
@@ -6761,7 +6795,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     },
     next: () => nextRound(),
     selfPlay() { w(backend.update(gamePath(), { players: { [S.pid]: { auto: false } } })); },
-    auto(el) { const id = el.dataset.id, p = S.meta.players[id]; if (isHost() && p && !p.bot) w(backend.update(gamePath(), { players: { [id]: { auto: !p.auto } } })); },
+    auto(el) { const id = el.dataset.id, p = S.meta.players[id]; if (isHost() && p && !p.bot) w(backend.update(gamePath(), { players: { [id]: { auto: !p.auto, autoS: null } } })); },
     toLobby() { if (isHost()) w(backend.update(gamePath(), { status: 'lobby' })); },
     // Revanche: gleiche Plätze, gleiche Einstellungen, gleiche Computer – sofort neue Partie
     rematch() {
@@ -8238,7 +8272,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       '<div class="joinbox"><label class="vh" for="in-code">Raumcode</label><input id="in-code" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Raumcode" value="' + esc(S.joinCode) + '"><button class="btn" data-act="join"' + dis + '>Beitreten</button></div></div>' +
       (S.busy && DIAG.st ? '<p class="fine dgline">' + esc(DIAG.st) + ' (' + Math.round((Date.now() - DIAG.t0) / 1000) + ' s)</p>' : '') +
       (S.err ? '<p class="err" role="alert">' + esc(S.err) + '</p>' + (DIAG.log.length ? '<p><button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll anzeigen</button></p>' : '') : '') + '</section>' +
-      '<section class="how">' + how + (S.mode === 'peer' ? turnBox() : '') + '<p><button class="btn small" data-act="modal" data-m="theme">Farben anpassen</button> <button class="btn small" data-act="hardReload">🔄 Neu laden (neueste Version)</button> <button class="btn small" data-act="viewTog">Ansicht im Spiel: ' + (viewRound() ? 'um den Tisch' : 'alle oben') + '</button></p></section></main>';
+      '<section class="how">' + how + (S.mode === 'peer' ? turnBox() : '') + '<p><button class="btn small" data-act="modal" data-m="menu">☰ Menü</button> <button class="btn small" data-act="modal" data-m="theme">Farben anpassen</button> <button class="btn small" data-act="hardReload">🔄 Neu laden (neueste Version)</button> <button class="btn small" data-act="viewTog">Ansicht im Spiel: ' + (viewRound() ? 'um den Tisch' : 'alle oben') + '</button></p></section></main>';
   }
 
   function avatar(p, extra) { const pl = S.meta && S.meta.players && S.meta.players[p]; return avHTML(pl && pl.av, pname(p), p, p, extra); }
@@ -9867,13 +9901,19 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Alle Menüpunkte einklappbar, standardmäßig eingeklappt (geöffnete bleiben offen, solange die Seite offen ist)
     const sec = (title, body, cls) => { if (!body) return ''; const k = title.replace(/<[^>]*>/g, '').trim(); UI.mopen = UI.mopen || {};
       return '<details class="mfold msec' + (cls ? ' ' + cls : '') + '" data-mk2="' + esc(k) + '"' + (UI.mopen[k] ? ' open' : '') + '><summary class="mhead">' + title + '</summary><div class="mleadin">' + body + '</div></details>'; };
-    let h = '<p class="menuinfo">Raumcode <b>' + esc(S.code) + '</b> · Spielleitung: <b>' + esc(pname(S.meta.host)) + '</b></p>' + (playing ? watchersHTML() : '') + '<div class="menu">';
+    const room = !!(S.meta && S.code);
+    let h = room ? '<p class="menuinfo">Raumcode <b>' + esc(S.code) + '</b> · Spielleitung: <b>' + esc(pname(S.meta.host)) + '</b></p>' + (playing ? watchersHTML() : '') + '<div class="menu">' : '<div class="menu">';
     // 1. Spiel: nachlesen und nachschlagen
     let g = '<button class="btn" data-act="modal" data-m="score">Punktetafel</button>';
     if (playing) g += '<button class="btn" data-act="modal" data-m="hist">Spielverlauf</button><button class="btn" data-act="modal" data-m="chart">Punkteverlauf (Grafik)</button>';
     g += '<button class="btn" data-act="modal" data-m="lb">Rangliste der Sitzung</button><button class="btn" data-act="modal" data-m="rules">Regeln</button>';
     if (!playing && !host) g += '<button class="btn" data-act="modal" data-m="editor">Karten ansehen</button>';
-    h += sec('Spiel', g);
+    if (playing && !host && (S.meta.order || []).indexOf(S.pid) >= 0 && S.meta.players[S.pid]) {
+      const me = S.meta.players[S.pid];
+      if (me.auto && me.autoS) g += '<button class="btn" data-act="selfAuto">Ich spiele wieder selbst</button>';
+      else if (!me.auto && !st.selfBotOff) g += '<button class="btn" data-act="selfAuto">🤖 Computer spielt für mich</button>';
+    }
+    if (room) h += sec('Spiel', g);
     // 2. Spielleitung: Ablauf, Computer, Tisch, Übergabe
     if (host) {
       let l = '';
@@ -9893,6 +9933,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       l += '<button class="btn" data-act="tog" data-k="spec">Kartenansicht für Zuschauer ' + (st.spec !== true ? 'einschalten' : 'ausschalten') + '</button>';
       l += '<div class="animctl"><b>Ziehanimation</b><button class="btn small" data-act="tog" data-k="anim">' + (st.anim === false ? 'einschalten' : 'ausschalten') + '</button>' + (st.anim === false ? '' : '<button class="btn small" data-act="setv" data-k="animMode" data-v="' + (st.animMode === 'all' ? 'seq' : 'all') + '">' + (st.animMode === 'all' ? 'gleichzeitig → nacheinander' : 'nacheinander → gleichzeitig') + '</button>' + stepBtns('animMs', 50, 100, 1500, Math.max(100, Math.min(1500, st.animMs || 350)), ' ms') + stepBtns('animMax', 1, 1, 30, Math.max(1, Math.min(30, st.animMax || 6)), ' s', 'höchstens ')) + '</div>';
       l += '<div class="animctl"><b>Gelegte Karten überlappen</b>' + stepBtns('overlap', 5, 0, 80, Math.max(0, Math.min(80, st.overlap || 0)), ' %') + '</div>';
+      l += '<div class="animctl"><b>Mitspieler dürfen den Computer für sich spielen lassen</b><button class="btn small" data-act="selfBotTog">' + (st.selfBotOff ? 'erlauben' : 'verbieten') + '</button></div>';
+      { const ppl = players().filter(p => !p.bot && p.id !== S.pid && !isLocal(p.id)).map(p => [p.id, p.name]).concat(Object.keys(S.meta.watchers || {}).filter(q => q !== S.pid && S.meta.watchers[q] && !(S.meta.players || {})[q]).map(q => [q, S.meta.watchers[q].name || 'Jemand']));
+        const bans = Object.keys(S.meta.ban || {}).filter(d => S.meta.ban[d]);
+        if (ppl.length || bans.length) l += '<div class="animctl"><b>Gerät sperren</b><span class="fine">Entfernt die Person und lässt dieses Gerät nicht mehr in den Raum. Mit gelöschten Browserdaten oder privatem Fenster lässt sich das umgehen.</span></div>' +
+          ppl.map(x => '<button class="btn" data-act="banDev" data-id="' + esc(x[0]) + '">⛔ ' + esc(x[1]) + ' entfernen und Gerät sperren</button>').join('') +
+          bans.map(d => '<div class="animctl"><b>Gesperrt: ' + esc(S.meta.ban[d].name || 'Gerät') + '</b><button class="btn small" data-act="unban" data-id="' + esc(d) + '">Sperre aufheben</button></div>').join(''); }
       l += players().filter(p => !p.bot && p.id !== S.pid).map(p => '<button class="btn" data-act="giveHost" data-id="' + esc(p.id) + '">Spielleitung an ' + esc(p.name) + ' übertragen</button>').join('');
       // Eingeklappt, bis die Spielleitung ihn aufklappt (bleibt dann offen)
       UI.menuLead = '<details class="mlead"' + (UI.leadOpen ? ' open' : '') + '><summary class="mhead">Spielleitung <small>gilt für alle</small></summary><div class="mleadin">' + l + '</div></details>';
@@ -9925,6 +9971,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     h += sec('Wenn du dran bist', '<button class="btn" data-act="edgeTog">Bildschirmrand leuchtet: ' + (edgeOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button><button class="btn" data-act="tflTog">Großer Hinweis „Du bist dran!“: ' + (flashOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button>' + [5, 10].map(n => '<button class="btn" data-act="remTog" data-v="' + n + '">Erinnerung nach ' + n + ' s ohne Zug: ' + (remOn(n) ? 'an (ausschalten)' : 'aus (einschalten)') + '</button>').join('') + '<button class="btn" data-act="blinkTog">Erinnerung blinkt: ' + (blinkOn() ? 'an (ausschalten, Hinweis bleibt dann einfach stehen)' : 'aus (einschalten)') + '</button>' + '<button class="btn" data-act="sigTog">„Du bist dran“ im Tab-Titel: ' + (sigOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button><button class="btn" data-act="sndTog">Ton, wenn du dran bist: ' + (sndOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button>');
     // Spielleitung zuletzt, direkt vor „Raum verlassen“
     h += UI.menuLead || '';
+    if (!room) return h + '</div>';
     return h + '<div class="mhead sep"></div>' + (host && playing ? '<button class="btn danger" data-act="abort">Spiel abbrechen</button>' : '') + '<button class="btn ghost" data-act="leave">Raum verlassen</button></div>';
   }
 
