@@ -1336,7 +1336,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '6ac8f91c';
+var APP_V = '83e74f22';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -3257,18 +3257,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return { ok, get: k => tx('readonly', st => st.get(k)), set: (k, v) => tx('readwrite', st => st.put(v, k)) };
   })();
 
-  // Öffentlicher Umleitungsserver (Open Relay, „static auth“): Benutzername = Ablaufzeit, Passwort = HMAC-SHA1 mit dem veröffentlichten Schlüssel
-  let TURN_PUB = null;
-  (function turnPub() {
-    try {
-      const C = typeof crypto !== 'undefined' && crypto.subtle; if (!C || typeof TextEncoder !== 'function') return;
-      const user = Math.floor(Date.now() / 1000 + 2 * 86400) + ':rund3', te = new TextEncoder(), H = 'staticauth.openrelay.metered.ca';
-      C.importKey('raw', te.encode('openrelayprojectsecret'), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign'])
-        .then(k => C.sign('HMAC', k, te.encode(user)))
-        .then(sig => { const u = new Uint8Array(sig); let b = ''; for (let i = 0; i < u.length; i++) b += String.fromCharCode(u[i]); TURN_PUB = { urls: ['turn:' + H + ':80', 'turn:' + H + ':443', 'turn:' + H + ':443?transport=tcp', 'turns:' + H + ':443?transport=tcp'], username: user, credential: btoa(b) }; })
-        .catch(() => { });
-    } catch (e) { }
-  })();
+  // Fest eingebauter Umleitungsserver (TURN). Der frühere freie Zugang „staticauth.openrelay“ funktioniert nicht mehr (Fehler 701); eigene Zugangsdaten gehen über „Verbindungsprobleme“ oder hier.
+  const TURN_PUB = null;
   function makePeerBackend(hooks) {
     const mem = new MemStore();
     let role = null, peer = null, code = null, myPid = null;
@@ -3280,7 +3270,6 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     
     const peerOpts = () => {
       // Die früheren Umleitungsserver von PeerJS (turn.peerjs.com) und Twilio sind nicht mehr erreichbar (Fehler 701).
-      // Ersatz: kostenloser öffentlicher Umleitungsserver „Open Relay“ (Metered) mit zeitlich begrenzten Zugangsdaten.
       const ice = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }];
       if (TURN_PUB) ice.push(TURN_PUB);
       try { const t = JSON.parse(localStorage.getItem('wiz.turn') || 'null'); if (t && t.urls) ice.push({ urls: String(t.urls).split(/[\s,]+/).filter(Boolean), username: t.username || '', credential: t.credential || '' }); } catch (e) { if (typeof __kw === 'function') __kw(e); }
@@ -3860,7 +3849,27 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         pc.addEventListener('icecandidate', e => { if (!e.candidate) return end(); const c = e.candidate.candidate || ''; const k = candKind(c); if (!found[k]) dg('Weg gefunden: ' + k + (e.candidate.url ? ' (über ' + String(e.candidate.url).replace(/\?.*$/, '') + ')' : '')); found[k] = (found[k] || 0) + 1; if (e.candidate.url) srv[e.candidate.url] = 1; });
         pc.addEventListener('icecandidateerror', e => { if (e.url && !srv[e.url + '!']) { srv[e.url + '!'] = 1; dg('Server nicht erreichbar: ' + String(e.url).replace(/\?.*$/, '') + (e.errorCode ? ' (Fehler ' + e.errorCode + ')' : '')); } });
         pc.createOffer().then(o => pc.setLocalDescription(o)).catch(e => { dg('Fehler: ' + e.message); end(); });
-      });
+      }).then(peerSelfTest);
+    }
+    // PeerJS-Selbsttest: zwei Verbindungspunkte in diesem Browser melden sich beim Vermittlungsserver an und verbinden sich miteinander
+    function peerSelfTest() {
+      dg('PeerJS-Test: Bibliothek laden …');
+      return loadPeerLib().then(() => new Promise(res => {
+        const P = root.Peer, ps = [], t0 = Date.now(), sec = () => ((Date.now() - t0) / 1000).toFixed(1) + ' s';
+        let done = false;
+        const fin = (ok, msg) => { if (done) return; done = true; clearTimeout(to); dg(msg); dg(ok ? 'PeerJS-Ergebnis: funktioniert (Vermittlungsserver und Verbindung ok).' : 'PeerJS-Ergebnis: NEIN'); ps.forEach(x => { try { x.destroy(); } catch (e) { } }); res(); };
+        const to = setTimeout(() => fin(false, 'PeerJS-Test: keine Antwort nach 20 s (' + (ps.filter(x => x.open).length) + ' von 2 beim Vermittlungsserver angemeldet).'), 20000);
+        let a, b;
+        try { a = new P(undefined, peerOpts()); b = new P(undefined, peerOpts()); } catch (e) { return fin(false, 'PeerJS-Test: Fehler ' + e.message); }
+        ps.push(a, b);
+        const err = w => e => fin(false, 'PeerJS-Test: Fehler bei ' + w + ': ' + ((e && (e.type || e.message)) || e));
+        a.on('error', err('Punkt 1')); b.on('error', err('Punkt 2'));
+        a.on('connection', c => c.on('data', d => { if (d === 'ping') fin(true, 'PeerJS-Test: Nachricht angekommen nach ' + sec() + '.'); }));
+        let n = 0;
+        const go = () => { if (++n < 2) return; dg('PeerJS-Test: beide beim Vermittlungsserver angemeldet (' + sec() + ').');
+          const c = b.connect(a.id, { reliable: true }); c.on('open', () => { dg('PeerJS-Test: Verbindung offen (' + sec() + ').'); c.send('ping'); }); c.on('error', err('Verbindung')); };
+        a.on('open', go); b.on('open', go);
+      })).catch(e => { dg('PeerJS-Test: ' + (e && e.message || e)); dg('PeerJS-Ergebnis: NEIN'); });
     }
     return {
       kind: 'peer', host, join, iceTest,
