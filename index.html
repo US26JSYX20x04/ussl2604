@@ -1354,7 +1354,8 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 .scd .sdie{width:40px;height:40px;padding:6px;border-radius:9px}
 .mebar .scx{margin-left:auto}
 .scx{display:inline-flex;gap:12px;align-items:center}
-.sdie.slot{visibility:hidden}
+.sdie.slot{background:transparent;box-shadow:none;border:2px dashed rgba(255,255,255,.28)}
+.scd.off{width:132px;justify-content:center;font-style:italic}
 .sstack{position:relative;display:inline-block;width:34px;height:50px;flex:none}
 .sstack.big::before{content:"";position:absolute;left:15px;bottom:6px;width:4px;height:54px;border-radius:2px;background:linear-gradient(90deg,#2a1e17,#5a4234,#2a1e17)}
 .sstack .base{position:absolute;bottom:0;left:1px;width:32px;height:11px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#e3c49e,#b98d62);box-shadow:0 3px 0 #7c5b3d}
@@ -1366,13 +1367,16 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 .schz{display:inline-block;padding:0 6px;border-radius:8px;background:#a8231d;color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.02em}
 .sdcup{font-size:46px;opacity:.6}
 .scinfo{text-align:center;margin:4px 0}
-.scbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.scbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0;min-height:42px}
 .scres{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .scmsg{margin:.3em 0}
 @media (prefers-reduced-motion:reduce){.sdie.rolled{animation:none}}
 
 .schzm{display:none}
 .gm-schocken .seat:has(.schzm) .av,.gm-schocken .mebar:has(.schzm) .av{box-shadow:0 0 0 3px #d0302a,0 0 8px rgba(208,48,42,.6)}
+
+.mebar .sstack.mine{margin-left:10px;vertical-align:middle}
+.gm-schocken .mebar .ss{display:inline-flex;align-items:center;gap:8px}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1390,7 +1394,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '73ab3d83';
+var APP_V = '1a6b8918';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -12686,7 +12690,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     function players(s) {
       const base = s.order.filter(p => inGame(s, p));
       if (s.pot > 0) return base;
-      return base.filter(p => (s.chips[p] || 0) > 0);
+      return base.filter(p => (s.chips[p] || 0) > 0 || (s.buy && s.buy[p]));
     }
     function seq(s) { // Reihenfolge der Runde ab dem Startspieler
       const pl = players(s), O = s.order, st = Math.max(0, O.indexOf(s.start)), out = [];
@@ -12700,7 +12704,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       s.cur = { d: [0, 0, 0], k: [false, false, false], n: 0, fresh: 0, must: false, sixed: false };
       s.turn = s.order.indexOf(s.rq[0]); s.seq = (s.seq || 0) + 1;
     }
-    function startHalf(s, starter) { s.pot = TOT; s.chips = {}; s.order.forEach(p => { s.chips[p] = 0; }); s.start = starter; startRound(s); }
+    function startHalf(s, starter) { s.buy = {}; s.pot = TOT; s.chips = {}; s.order.forEach(p => { s.chips[p] = 0; }); s.start = starter; startRound(s); }
     function sixesFree(s) { const c = s.cur; return [0, 1, 2].filter(i => !c.k[i] && c.d[i] === 6); }
     const canSix = s => { const c = s.cur; return c.n >= 1 && c.n < maxN(s) && !c.sixed && c.fresh >= 2 && sixesFree(s).length >= 2; };
     const canRoll = s => { const c = s.cur; return c.n === 0 || (c.n < maxN(s) && c.k.some(x => !x)); };
@@ -12868,6 +12872,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       act(a, d, s, me) {
         if (a === 'next') { if (!canDeal('x' + s.round)) return; return next(s); }
         if (a === 'keep') { const i = +d.i, c = s.cur; if (curP(s) !== me || c.n < 1 || c.k[i] || c.must) return; const U = UI.x; U.keep = U.keep || {}; U.keep[i] = !U.keep[i]; return; }
+        if (a === 'roll' && curP(s) !== me) {
+          // Einkaufen: Wer raus ist und trotzdem würfelt, ist wieder dabei
+          if (s.order.indexOf(me) >= 0 && inGame(s, me) && players(s).indexOf(me) < 0 && !s.winner) {
+            const n = xClone(s); n.buy = Object.assign({}, n.buy, { [me]: true });
+            if (n.phase === 'play' && n.rq.indexOf(me) < 0) n.rq.push(me);
+            xLog(n, pname(me) + ' kauft sich wieder ein.'); toast('Erwischt – du hast dich wieder eingekauft und spielst mit.'); return n;
+          }
+          toast(s.phase === 'play' ? 'Du bist noch nicht dran.' : 'Die Runde ist vorbei.'); return;
+        }
         if (a === 'roll') { if (curP(s) !== me) return; const U = UI.x, keep = Object.keys(U.keep || {}).filter(i => U.keep[i]).map(Number); if (s.cur.n > 0 && s.cur.k.every((x, i) => x || keep.indexOf(i) >= 0)) { toast('Lass mindestens einen Würfel zum Weiterwürfeln liegen – oder beende den Zug.'); return; } U.keep = {}; return doRoll(s, me, keep); }
         if (a === 'six') { UI.x.keep = {}; return doSix(s, me); }
         if (a === 'stop') { UI.x.keep = {}; return doStop(s, me); }
@@ -12908,22 +12921,25 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const chipAt = U.rev[rvk] + hidQ.length * 900 + 700, sumAt = chipAt + 1500, chipOn = s.phase === 'over' && revDone && now >= chipAt, sumOn = s.phase === 'over' && !sumWait(s) && revDone && now > sumAt;
         if (s.phase === 'over' && !sumOn) want(Math.max((chipOn ? sumAt : chipAt) - now, 60));
         const early = s.phase === 'over' && !chipOn && s.over && s.over.ch0, CH = early ? s.over.ch0 : s.chips, POT = early ? s.over.pot0 : s.pot, LOST = early ? s.lost.slice(0, s.over.lost0) : s.lost;
-        const halbzeit = p => LOST[0] === p;
+        const halbzeit = p => LOST[0] === p && s.half !== 3;
         // Deckelstapel: im Spielerfenster ohne Holzfuß, der rote Halbzeitdeckel liegt immer ganz unten; in der Mitte mit Holzfuß
         const stack = (n, red, cls, p) => { const big = cls === 'big', b0 = big ? 6 : 0; let h = red ? '<i class="red" style="bottom:' + b0 + 'px"></i>' : ''; const o = red ? 1 : 0; for (let i = 0; i < n; i++) h += '<i data-dk="' + i + '" style="bottom:' + (b0 + (i + o) * 3) + 'px"></i>'; return '<span class="sstack' + (cls ? ' ' + cls : '') + '"' + (p ? ' data-stk="' + esc(p) + '"' : '') + ' title="' + n + ' Deckel' + (red ? ' + Halbzeitdeckel' : '') + '">' + (big ? '<b class="base"></b>' : '') + h + (big ? '<em>' + n + '</em>' : '') + '</span>'; };
         // Würfel im Spielerfenster: herausgelegte (während des Zugs) bzw. das Ergebnis; drei feste Plätze, damit nichts springt
+        // Würfel im Spielerfenster von links nach rechts: zuerst die herausgelegten, dann der Rest; freie Plätze gestrichelt
         const diceOf = p => {
-          const r = s.res[p], live = !r && p === cp && c.n > 0, slots = [];
-          for (let i = 0; i < 3; i++) {
-            let h = '<span class="sdie slot"></span>';
-            if (r && blindOn && U.blind.p === p && !r.k[i]) { slots.push(h); continue; }
-            if (r) { const hid = r.cov && !r.k[i] && !shown(p); h = '<span data-sd="' + esc(p) + ':' + i + ':' + s.round + '">' + die(hid || r.d[i] < 1 ? -1 : r.d[i], r.k[i] && r.cov ? 'locked' : '') + '</span>'; }
+          if (s.rq.indexOf(p) < 0 && !s.res[p]) return '<div class="scd off"><span class="fine">' + (inGame(s, p) ? 'raus' : 'schaut zu') + '</span></div>';
+          const r = s.res[p], live = !r && p === cp && c.n > 0, slots = [], idx = [0, 1, 2], kk = r ? r.k : c.k;
+          idx.sort((a, b) => (kk[b] ? 1 : 0) - (kk[a] ? 1 : 0) || a - b);
+          idx.forEach(i => {
+            let h = null;
+            if (r && !(blindOn && U.blind.p === p && !r.k[i])) { const hid = r.cov && !r.k[i] && !shown(p); h = '<span data-sd="' + esc(p) + ':' + i + ':' + s.round + '">' + die(hid || r.d[i] < 1 ? -1 : r.d[i], r.k[i] && r.cov ? 'locked' : '') + '</span>'; }
             else if (live && c.k[i]) h = '<span data-sd="' + esc(p) + ':' + i + ':' + s.round + '">' + die(c.d[i], 'locked') + '</span>';
-            slots.push(h);
-          }
+            if (h) slots.push(h);
+          });
+          while (slots.length < 3) slots.push('<span class="sdie slot"></span>');
           return '<div class="scd">' + slots.join('') + '</div>';
         };
-        const sideTxt = p => s.rq.indexOf(p) >= 0 || s.res[p] ? '' : '<span class="fine">' + (inGame(s, p) ? 'raus' : 'schaut zu') + '</span>';
+        const sideTxt = () => '';
         const chipTxt = p => '<span class="pts">Deckel: <b>' + (CH[p] || 0) + '</b></span>' + (halbzeit(p) ? '<i class="schzm" title="Halbzeit: hat die 1. Hälfte verloren"></i>' : '') + sideTxt(p);
         const side = p => '<div class="scx">' + stack(CH[p] || 0, halbzeit(p), '', p) + diceOf(p) + '</div>';
         const seats = aroundMe(s.order).map(p => xSeat(p, cp === p, chipTxt(p), side(p))).join('');
@@ -12943,11 +12959,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           center = '<div class="scpot">' + stack(POT, false, 'big') + '<p class="scinfo">' + (s.half === 1 ? '' : (s.half === 3 ? 'Finale' : '2. Hälfte')) + '</p></div><div class="sdice big">' + [0, 1, 2].filter(i => !b.k[i]).map(i => '<span data-cd="' + i + '">' + die(-1, now - b.t < BL1 ? shkAt(b.t).trim() : '') + '</span>').join('') + '</div><p class="fine">' + xNm(b.p) + (b.p === me ? ' würfelst' : ' würfelt') + ' verdeckt …</p>';
         } else {
           const sel = i => !!(U.keep && U.keep[i]) && myTurn, free = [0, 1, 2].filter(i => !c.k[i]);
+          // Bedienhinweis nur einmal pro Abend (Tag wechselt um 6 Uhr morgens)
+          const hintOnce = () => { const day = new Date(now - 6 * 3600e3).toISOString().slice(0, 10), tk = rkey + ':' + s.ti; if (LS.get('wiz.scHint') === day && U.scHintK !== tk) return ''; if (LS.get('wiz.scHint') !== day) { LS.set('wiz.scHint', day); U.scHintK = tk; } return 'Tippe Würfel an, die du herauslegen willst, und würfle weiter – oder beende deinen Zug.' + (c.n + 1 >= maxN(s) && (s.max || c.n === 2) ? ' Der nächste Wurf ist dein letzter und bleibt verdeckt, bis alle gewürfelt haben.' : ''); };
           const dice = c.n ? '<div class="sdice big' + (myTurn ? ' mine' : '') + '">' + free.map(i => { const v = c.d[i]; return myTurn && !c.must ? '<button class="sdbtn" data-act="xg" data-a="keep" data-i="' + i + '" data-cd="' + i + '" aria-pressed="' + sel(i) + '" aria-label="Würfel ' + v + (sel(i) ? ' – wird herausgelegt' : '') + '">' + die(v, (sel(i) ? 'kept' : '') + shk) + '</button>' : '<span data-cd="' + i + '">' + die(v, shk.trim()) + '</span>'; }).join('') + '</div>' : '<div class="sdice big"><span class="sdcup">🎲</span></div>';
           const mx = s.max || 3, info = '<div class="scpot">' + stack(s.pot, false, 'big') + '<p class="scinfo">' + (s.half === 1 ? '' : (s.half === 3 ? 'Finale' : '2. Hälfte') + ' – ') + mx + (mx === 1 ? ' Wurf' : ' Würfe') + '</p></div>';
           const rollTxt = c.n ? '<p class="fine">' + (myTurn ? 'Wurf ' + c.n + ' von ' + maxN(s) + ' · ' + ev(c.d, c.fresh === 3).nm : xNm(cp) + ': Wurf ' + c.n + ' von ' + maxN(s)) + '</p>' : cp && cp !== me ? '<p class="fine">' + xNm(cp) + ' ist dran</p>' : '';
           center = info + dice + rollTxt;
-          status = myTurn ? (c.n === 0 ? '<b>Du bist dran: würfeln!</b>' : c.must ? 'Sechsen gedreht – jetzt den übrigen Würfel neu werfen.' : 'Tippe Würfel an, die du herauslegen willst, und würfle weiter – oder beende deinen Zug.' + (c.n + 1 >= maxN(s) && (s.max || c.n === 2) ? ' Der nächste Wurf ist dein letzter und bleibt verdeckt, bis alle gewürfelt haben.' : '')) : '';
+          status = myTurn ? (c.n === 0 ? '<b>Du bist dran: würfeln!</b>' : c.must ? 'Sechsen gedreht – jetzt den übrigen Würfel neu werfen.' : hintOnce()) : '';
         }
         // Nachher: neu ins Spielerfenster gelegte Würfel fliegen aus der Mitte dorthin
         if (wake < Infinity) { clearTimeout(U.scT); U.scT = setTimeout(requestRender, wake); }
@@ -12979,7 +12997,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             if (canSix(s)) btns += xBtn('six', 'Sechsen drehen');
             if (c.n >= 1 && !c.must) btns += xBtn('stop', 'Fertig');
           }
-          mine = xMe(me, myTurn, chipTxt(me), side(me)) + (btns ? '<div class="scbtns">' + btns + '</div>' : '');
+          if (!btns && inGame(s, me) && !s.winner) btns = xBtn('roll', '🎲 Würfeln', '', 'ghost');
+          mine = '<div class="scbtns top">' + btns + '</div>' + xMe(me, myTurn, chipTxt(me) + stack(CH[me] || 0, halbzeit(me), 'mine', me), '<div class="scx">' + diceOf(me) + '</div>') + '<div class="scbtns spacer"></div>';
         } else mine = specBar(s.order);
         const outN = s.order.filter(p => inGame(s, p) && pl.indexOf(p) < 0).length;
         return xMain(K, { chips: '<span class="chip">' + phase + '</span><span class="chip">Mitte: ' + POT + '</span>' + (outN && s.phase === 'play' ? '<span class="chip">' + outN + ' raus</span>' : ''), seats: seats, center: center, status: status, mine: mine });
