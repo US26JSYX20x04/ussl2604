@@ -1343,7 +1343,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '8e5315ad';
+var APP_V = '7542bb34';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -4517,6 +4517,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const dealTags = (d, p) => (d.order && d.order[0] === p ? '<span class="tag gold geb" title="Beginnt diese Runde"><span class="tgl">Startspieler</span><span class="tgs">StartSp.</span></span>' : '') + (d.dealer === p ? '<span class="tag geb" title="Gibt in dieser Runde">Geber</span>' : '');
   
   const ordNum = p => { const i = (UI.ordX || (S.meta && S.meta.order) || []).indexOf(p); return i < 0 ? '' : '<span class="ordn" title="Platz ' + (i + 1) + '">' + (i + 1) + '</span>'; };
+  // Zurück in die Lobby: Plätze gesperrter Geräte (im Spiel vom Computer weitergespielt) verschwinden dann vom Tisch
+  function lobbyPatch() { const pl = {}; Object.keys((S.meta && S.meta.players) || {}).forEach(q => { const e = S.meta.players[q]; if (e && e.gone) pl[q] = null; }); return Object.keys(pl).length ? { status: 'lobby', players: pl } : { status: 'lobby' }; }
   function takeCand() {
     const m = S.meta; if (!m) return [];
     const pl = m.players || {}, seen = {};
@@ -5688,14 +5690,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Großer Hinweis „Du bist dran!“ (wie „UNO!“): eigene Einstellung geht vor, sonst gilt die der Spielleitung (Standard aus)
   const flashOn = () => { const v = LS.get('wiz.tflash'); return v === '1' ? true : v === '0' ? false : !!settings().tfOn; };
   // Erinnerung, wenn man nach 5 s bzw. 10 s noch nicht gespielt hat: „Du bist dran!“ blinkt 6-mal (alle 0,5 s)
-  const remOn = n => { const v = LS.get('wiz.trem' + n); return v === '1' ? true : v === '0' ? false : n === 10; };
+  const remOn = n => { const v = LS.get('wiz.trem' + n); return v === '1' ? true : v === '0' ? false : n === 30; };
   function turnRemind(k) {
     (UI.remT || []).forEach(clearTimeout); UI.remT = [];
     if (!k || !myTurnNow()) return;
-    [5, 10].forEach(n => { if (remOn(n)) UI.remT.push(setTimeout(() => { if (UI.twSeenK === k && myTurnNow() && !document.hidden) turnBlink(); }, n * 1000)); });
+    [5, 10, 30].forEach(n => { if (remOn(n)) UI.remT.push(setTimeout(() => { if (UI.twSeenK === k && myTurnNow() && !document.hidden) turnBlink(); }, n * 1000)); });
   }
   // Blinken selbst gesteuert (auf dem iPad lief die CSS-Animation nicht); ausgeschaltet bleibt der Hinweis die 3 s einfach stehen
-  const blinkOn = () => LS.get('wiz.tblink') !== '0';
+  const blinkOn = () => LS.get('wiz.tblink') === '1';
   function turnBlink() {
     const old = document.querySelector('.turnflash'); if (old) old.remove();
     clearInterval(UI.blinkI);
@@ -6396,7 +6398,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       confirmBox(nm + ' entfernen und dieses Gerät für den Raum sperren?' + (play ? ' Auf dem Platz spielt dann der Computer weiter.' : '') + ' Die Sperre lässt sich im Menü wieder aufheben.', 'Sperren', () => {
         const patch = { ban: { [dev]: { name: String(nm).slice(0, 24), at: Date.now() } }, watchers: { [id]: null }, ok: { [id]: null }, req: { [id]: null }, own: { [id]: null }, rm: { [id]: Date.now() } };
         Object.keys(m.own || {}).forEach(q => { if (m.own[q] === dev && q !== id) { patch.own[q] = null; patch.watchers[q] = null; patch.ok[q] = null; } });
-        patch.players = play ? { [id]: { auto: true, autoS: null, claim: 'x' + genId() } } : { [id]: null };
+        patch.players = play ? { [id]: { auto: true, autoS: null, gone: true, claim: 'x' + genId() } } : { [id]: null };
         w(backend.update(gamePath(), patch)); toast(nm + ' wurde entfernt und gesperrt.');
       });
     },
@@ -6421,7 +6423,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     hrevTog() { LS.set('wiz.hrev', LS.get('wiz.hrev') === '1' ? '0' : '1'); renderModal(true); render(); },
     cbLay() { LS.set('wiz.cbcol', LS.get('wiz.cbcol') === '1' ? '0' : '1'); render(); },
     blinkTog() { LS.set('wiz.tblink', blinkOn() ? '0' : '1'); renderModal(true); },
-    remTog(el) { const n = +el.dataset.v; if (n !== 5 && n !== 10) return; LS.set('wiz.trem' + n, remOn(n) ? '0' : '1'); renderModal(true); },
+    remTog(el) { const n = +el.dataset.v; if (n !== 5 && n !== 10 && n !== 30) return; LS.set('wiz.trem' + n, remOn(n) ? '0' : '1'); renderModal(true); },
     tflTog() { LS.set('wiz.tflash', flashOn() ? '0' : '1'); if (flashOn()) turnFlash(); renderModal(true); },
     sigTog() { LS.set('wiz.sig', sigOn() ? '0' : '1'); titleMark(myTurnNow() && document.hidden); toast(sigOn() ? 'Ist dein Tab im Hintergrund, zeigt der Titel „● Du bist dran“, sobald du am Zug bist.' : 'Hinweis im Tab-Titel aus.'); renderModal(true); },
     sndTog() { LS.set('wiz.snd', sndOn() ? '0' : '1'); if (sndOn()) { audioCtx(); beep(); } toast(sndOn() ? 'Ton an: Ist dein Tab im Hintergrund, hörst du einen kurzen Ton, wenn du dran bist.' : 'Ton aus.'); renderModal(true); },
@@ -6796,7 +6798,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     next: () => nextRound(),
     selfPlay() { w(backend.update(gamePath(), { players: { [S.pid]: { auto: false } } })); },
     auto(el) { const id = el.dataset.id, p = S.meta.players[id]; if (isHost() && p && !p.bot) w(backend.update(gamePath(), { players: { [id]: { auto: !p.auto, autoS: null } } })); },
-    toLobby() { if (isHost()) w(backend.update(gamePath(), { status: 'lobby' })); },
+    toLobby() { if (isHost()) w(backend.update(gamePath(), lobbyPatch())); },
     // Revanche: gleiche Plätze, gleiche Einstellungen, gleiche Computer – sofort neue Partie
     rematch() {
       if (!isHost() || S.busy || !S.meta || S.meta.status !== 'playing') return;
@@ -6826,7 +6828,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     lastTrick() { S.modal = 'lasttrick'; renderModal(true); },
     toStats() { const m = S.meta; if (m) UI.endSeen = S.code + ':' + (m.g || 0); render(); },
     toEnd() { UI.endSeen = null; render(); },
-    abort() { if (isHost()) confirmBox('Das laufende Spiel abbrechen und zur Lobby zurückkehren?', 'Abbrechen', () => w(backend.update(gamePath(), { status: 'lobby' }))); },
+    abort() { if (isHost()) confirmBox('Das laufende Spiel abbrechen und zur Lobby zurückkehren?', 'Abbrechen', () => w(backend.update(gamePath(), lobbyPatch()))); },
     assign(el) {
       const wid = el.dataset.id, sel = $('#as-' + wid), to = sel && sel.value;
       if (!isHost() || !to || !S.meta.players[to]) return;
@@ -8290,6 +8292,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       (host && (p.bot || localOf(p.id) === S.pid) ? '<button class="btn small rn" data-act="rename" data-id="' + esc(p.id) + '">Umbenennen</button>' : '') + (isLocal(p.id) ? '<span class="tag">an ' + (localOf(p.id) === S.pid ? 'deinem' : 'einem anderen') + ' Gerät</span>' : '') +
       (p.bot ? (host ? '<button class="btn small rn" data-act="lvl" data-id="' + esc(p.id) + '" title="Spielstärke wechseln">Stufe: ' + LEVELS[botLevel(p.id)] + '</button>' : '<span class="tag">' + LEVELS[botLevel(p.id)] + '</span>') : '') +
       (host && !p.bot && !isLocal(p.id) && p.id !== S.pid ? '<button class="btn small rn" data-act="toWatcher" data-id="' + esc(p.id) + '">Zuschauer machen</button><button class="btn small rn" data-act="giveHost" data-id="' + esc(p.id) + '">Leitung übergeben</button>' : '') +
+      (host && p.id !== S.pid && !p.bot && !isLocal(p.id) && (m.own || {})[p.id] ? '<button class="x" data-act="banDev" data-id="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' entfernen und Gerät sperren" title="Entfernen und Gerät sperren">⛔</button>' : '') +
       (host && p.id !== S.pid ? '<button class="x" data-act="kick" data-id="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' entfernen">×</button>' : '') + '</span></li>').join('').replace(/<span class="acts"><\/span>/g, '');
     const cap = seatCap();
     for (let i = ps.length; i < Math.min(cap, ps.length + 4); i++) list += '<li class="free"><span class="av none"></span><span class="nm">frei</span></li>';
@@ -9934,7 +9937,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       l += '<div class="animctl"><b>Ziehanimation</b><button class="btn small" data-act="tog" data-k="anim">' + (st.anim === false ? 'einschalten' : 'ausschalten') + '</button>' + (st.anim === false ? '' : '<button class="btn small" data-act="setv" data-k="animMode" data-v="' + (st.animMode === 'all' ? 'seq' : 'all') + '">' + (st.animMode === 'all' ? 'gleichzeitig → nacheinander' : 'nacheinander → gleichzeitig') + '</button>' + stepBtns('animMs', 50, 100, 1500, Math.max(100, Math.min(1500, st.animMs || 350)), ' ms') + stepBtns('animMax', 1, 1, 30, Math.max(1, Math.min(30, st.animMax || 6)), ' s', 'höchstens ')) + '</div>';
       l += '<div class="animctl"><b>Gelegte Karten überlappen</b>' + stepBtns('overlap', 5, 0, 80, Math.max(0, Math.min(80, st.overlap || 0)), ' %') + '</div>';
       l += '<div class="animctl"><b>Mitspieler dürfen den Computer für sich spielen lassen</b><button class="btn small" data-act="selfBotTog">' + (st.selfBotOff ? 'erlauben' : 'verbieten') + '</button></div>';
-      { const ppl = players().filter(p => !p.bot && p.id !== S.pid && !isLocal(p.id)).map(p => [p.id, p.name]).concat(Object.keys(S.meta.watchers || {}).filter(q => q !== S.pid && S.meta.watchers[q] && !(S.meta.players || {})[q]).map(q => [q, S.meta.watchers[q].name || 'Jemand']));
+      { const ppl = players().filter(p => !p.bot && !p.gone && p.id !== S.pid && !isLocal(p.id)).map(p => [p.id, p.name]).concat(Object.keys(S.meta.watchers || {}).filter(q => q !== S.pid && S.meta.watchers[q] && !(S.meta.players || {})[q]).map(q => [q, S.meta.watchers[q].name || 'Jemand']));
         const bans = Object.keys(S.meta.ban || {}).filter(d => S.meta.ban[d]);
         if (ppl.length || bans.length) l += '<div class="animctl"><b>Gerät sperren</b><span class="fine">Entfernt die Person und lässt dieses Gerät nicht mehr in den Raum. Mit gelöschten Browserdaten oder privatem Fenster lässt sich das umgehen.</span></div>' +
           ppl.map(x => '<button class="btn" data-act="banDev" data-id="' + esc(x[0]) + '">⛔ ' + esc(x[1]) + ' entfernen und Gerät sperren</button>').join('') +
@@ -9968,7 +9971,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (S.joined) d += '<button class="btn" data-act="modal" data-m="avatar">Mein Bild ändern</button>';
     h += '<details class="mfold mdisp"' + (UI.dispOpen ? ' open' : '') + '><summary class="mhead">Darstellung <small>nur auf diesem Gerät</small></summary><div class="mleadin">' + d + '</div></details>';
     // 5. Hinweise, wenn man dran ist
-    h += sec('Wenn du dran bist', '<button class="btn" data-act="edgeTog">Bildschirmrand leuchtet: ' + (edgeOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button><button class="btn" data-act="tflTog">Großer Hinweis „Du bist dran!“: ' + (flashOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button>' + [5, 10].map(n => '<button class="btn" data-act="remTog" data-v="' + n + '">Erinnerung nach ' + n + ' s ohne Zug: ' + (remOn(n) ? 'an (ausschalten)' : 'aus (einschalten)') + '</button>').join('') + '<button class="btn" data-act="blinkTog">Erinnerung blinkt: ' + (blinkOn() ? 'an (ausschalten, Hinweis bleibt dann einfach stehen)' : 'aus (einschalten)') + '</button>' + '<button class="btn" data-act="sigTog">„Du bist dran“ im Tab-Titel: ' + (sigOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button><button class="btn" data-act="sndTog">Ton, wenn du dran bist: ' + (sndOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button>');
+    h += sec('Wenn du dran bist', '<button class="btn" data-act="edgeTog">Bildschirmrand leuchtet: ' + (edgeOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button><button class="btn" data-act="tflTog">Großer Hinweis „Du bist dran!“: ' + (flashOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button>' + [5, 10, 30].map(n => '<button class="btn" data-act="remTog" data-v="' + n + '">Erinnerung nach ' + n + ' s ohne Zug: ' + (remOn(n) ? 'an (ausschalten)' : 'aus (einschalten)') + '</button>').join('') + '<button class="btn" data-act="blinkTog">Erinnerung blinkt: ' + (blinkOn() ? 'an (ausschalten, Hinweis bleibt dann einfach stehen)' : 'aus (einschalten)') + '</button>' + '<button class="btn" data-act="sigTog">„Du bist dran“ im Tab-Titel: ' + (sigOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button><button class="btn" data-act="sndTog">Ton, wenn du dran bist: ' + (sndOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button>');
     // Spielleitung zuletzt, direkt vor „Raum verlassen“
     h += UI.menuLead || '';
     if (!room) return h + '</div>';
@@ -11228,7 +11231,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       name: 'Arschloch', text: 'Für 3 bis 8: Karten loswerden, König werden – und bloß nicht das Arschloch.', min: 3, max: 16, rec: '3 bis 8, mit doppeltem Blatt bis 16', pre: 'ar',
       cols: [['Kreuz', '#22202e', '♣'], ['Pik', '#3a3f4f', '♠'], ['Herz', '#c8402f', '♥'], ['Karo', '#d9682b', '♦']],
       cards: ALL.concat(['j1']), sample: ['c14', 'b13', 'a10', 'd7', 'c2'], colOf: colOf, label: (id, D) => isJ(id) ? 'Joker' : ((D && D.games && D.games[K] && D.games[K].cols[colOf(id)] || {}).name || '') + ' ' + rnm(rk(id)), card: card,
-      def: { arRounds: 10, arSkat: false, arRevo: false, arDbl: false, arGuess: false, arGX: 0, arJoker: false, arJN: 2, arKeepAce: false, arStart: true, arPassOut: true, arBomb: false, arBombAce: false, arAceLast: true, arAces: false, arMore: false, arViceB: false }, nums: ['arRounds', 'arJN', 'arGX'], togs: ['arPassOut', 'arSkat', 'arRevo', 'arDbl', 'arGuess', 'arJoker', 'arKeepAce', 'arStart', 'arBomb', 'arBombAce', 'arAceLast', 'arAces', 'arMore', 'arViceB'],
+      def: { arRounds: 10, arSkat: true, arRevo: false, arDbl: false, arGuess: true, arGX: 0, arJoker: false, arJN: 2, arKeepAce: false, arStart: true, arPassOut: true, arBomb: true, arBombAce: false, arAceLast: false, arAces: false, arMore: false, arViceB: false }, nums: ['arRounds', 'arJN', 'arGX'], togs: ['arPassOut', 'arSkat', 'arRevo', 'arDbl', 'arGuess', 'arJoker', 'arKeepAce', 'arStart', 'arBomb', 'arBombAce', 'arAceLast', 'arAces', 'arMore', 'arViceB'],
       delay: s => s.phase === 'tax' && (s.tax || []).every(t => (s.taxSub || {})[s.order[t.from]]) ? 2000 : 900,
       lobby: (st, h) => '<h3>Rundenzahl</h3>' + h.stepper('Runden', 'arRounds', Math.max(1, Math.min(30, st.arRounds || 10)), 1, 1, 30) +
         '<h3>Karten</h3>' + h.toggle('Skatblatt (32 Karten)', st.arSkat ? 'An: nur 7 bis Ass – kürzere Runden.' : 'Aus: Pokerblatt mit 52 Karten (2 bis Ass).', 'arSkat', !!st.arSkat) +
@@ -11243,10 +11246,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         '<h3>Sonderregeln</h3>' + h.toggle('Mit mehr Karten erhöhen', 'Man darf auch mit mehr Karten desselben Werts erhöhen – auf eine 4 also zwei 4er.', 'arMore', !!st.arMore) +
         h.toggle('Bombe', 'Vier Karten mit demselben Wert schlagen jede Auslage – egal, wie viele Karten vorher gelegt wurden. Eine Bombe kann nur von einer höheren Bombe geschlagen werden.', 'arBomb', !!st.arBomb) +
         h.toggle('Bombe nur auf Asse', 'Eine Bombe (vier Gleiche) darf nur Asse überbieten – egal wie viele Asse liegen. Danach kann nur eine höhere Bombe sie noch schlagen.', 'arBombAce', !!st.arBombAce) +
-        h.toggle('Ass zuletzt = Arschloch', st.arAceLast !== false ? 'An: Wer als letzte Karte ein Ass ablegt, wird automatisch zum Arschloch.' : 'Aus: Mit einem Ass fertig zu werden ist erlaubt.', 'arAceLast', st.arAceLast !== false) +
+        h.toggle('Ass zuletzt = Arschloch', st.arAceLast === true ? 'An: Wer als letzte Karte ein Ass ablegt, wird automatisch zum Arschloch.' : 'Aus: Mit einem Ass fertig zu werden ist erlaubt.', 'arAceLast', st.arAceLast === true) +
         h.toggle('Drei Asse ansagen, vier offen', 'Wer mit drei Assen startet, muss es ansagen (steht im Verlauf); wer mit vier Assen startet, spielt mit offenen Karten.', 'arAces', !!st.arAces) +
         h.toggle('Revolution bei vier Gleichen', 'Wer vier Karten mit demselben Wert legt, dreht die Reihenfolge bis zum Rundenende um: Dann ist die niedrigste Karte die höchste.', 'arRevo', !!st.arRevo),
-      create(seats, st) { const s = { order: xShuffle(seats), round: 1, rounds: Math.max(1, Math.min(30, st.arRounds || 10)), skat: !!st.arSkat, dbl: !!st.arDbl || seats.length > 8, guess: !!st.arGuess, gx: Math.max(0, Math.min(5, st.arGX || 0)), revoOn: !!st.arRevo, joker: !!st.arJoker, jn: Math.max(1, Math.min(6, st.arJN || 2)), keepAce: !!st.arKeepAce, arsStart: st.arStart !== false, pout: st.arPassOut !== false, bomb: !!st.arBomb, bombAce: !!st.arBombAce, aceLast: st.arAceLast !== false, aceRule: !!st.arAces, more: !!st.arMore, viceB: !!st.arViceB, ranked: false, scores: {}, winner: null, log: [], seq: 0 }; seats.forEach(p => { s.scores[p] = 0; }); deal(s); return s; },
+      create(seats, st) { const s = { order: xShuffle(seats), round: 1, rounds: Math.max(1, Math.min(30, st.arRounds || 10)), skat: !!st.arSkat, dbl: !!st.arDbl || seats.length > 8, guess: !!st.arGuess, gx: Math.max(0, Math.min(5, st.arGX || 0)), revoOn: !!st.arRevo, joker: !!st.arJoker, jn: Math.max(1, Math.min(6, st.arJN || 2)), keepAce: !!st.arKeepAce, arsStart: st.arStart !== false, pout: st.arPassOut !== false, bomb: !!st.arBomb, bombAce: !!st.arBombAce, aceLast: st.arAceLast === true, aceRule: !!st.arAces, more: !!st.arMore, viceB: !!st.arViceB, ranked: false, scores: {}, winner: null, log: [], seq: 0 }; seats.forEach(p => { s.scores[p] = 0; }); deal(s); return s; },
       act(a, d, s, me) {
         const U = UI.x, hand = s.hands[me] || [], sel = (U.sel || []).filter(i => Number.isInteger(i) && i >= 0 && i < hand.length);
         if (a === 'next') { if (!canDeal('x' + s.round) || !s.over || s.winner) return; const n = xClone(s); n.order = s.over.order.slice(); n.round++; n.ranked = true; deal(n); n.seq++; return n; }
