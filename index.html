@@ -1380,6 +1380,9 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 
 .gm-schocken .center{justify-content:flex-start;padding-top:18px}
 .gm-schocken .center .scinfo{min-height:1.5em}
+
+.hcard .sdie{width:22px;height:22px;padding:3px;border-radius:5px;margin-right:3px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.hcard .sdie.hid{font-size:.7em}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1397,7 +1400,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '9bf02057';
+var APP_V = '3c70010d';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -12741,7 +12744,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // hid: die zuletzt geworfenen Würfel (nicht herausgelegt) bleiben bis zum Rundenende verdeckt
       s.res[p] = { d: c.d.slice(), k: hid ? c.k.slice() : [true, true, true], n: c.n, one: c.fresh === 3, cov: !!hid, i: s.ti };
       if (s.ti === 0 && !s.max) s.max = c.n;
-      xLog(s, pname(p) + (hid ? ' würfelt verdeckt' : ' hört auf') + ' (' + c.n + (c.n === 1 ? ' Wurf' : ' Würfe') + ').');
+      // Verlauf mit Würfelbildern; verdeckte Würfel erscheinen als „?“
+      const shown = c.d.map((v, i) => hid && !c.k[i] ? -1 : v).sort((x, y) => (x < 0) - (y < 0) || x - y);
+      xLog(s, xc(pname(p) + (hid ? ' würfelt verdeckt' : ' hört auf') + ' (' + c.n + (c.n === 1 ? ' Wurf' : ' Würfe') + ')' + (hid ? '' : ': ' + evR(s.res[p]).nm), shown));
       s.ti++; s.cur = { d: [0, 0, 0], k: [false, false, false], n: 0, fresh: 0, must: false, sixed: false };
       if (s.ti < s.rq.length) { s.turn = s.order.indexOf(s.rq[s.ti]); s.seq++; return s; }
       endRound(s); return s;
@@ -12758,6 +12763,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       (s.dh = s.dh || []).push({ n: s.round, tot: xClone(s.chips), h: s.half });
       s.over = { list: sorted.map(r => ({ p: r.p, d: r.d, n: r.n, one: r.one })), best: B.p, worst: W.p, give: give, from: from, halfEnd: halfEnd, ch0: ch0, pot0: pot0, lost0: s.lost.length };
       s.phase = 'over'; s.start = W.p; s.turn = s.order.indexOf(W.p); s.seq++;
+      const hq = s.rq.filter(q => s.res[q] && s.res[q].cov);
+      if (hq.length <= 2) hq.forEach(q => xLog(s, xc('Aufgedeckt: ' + pname(q) + ' – ' + evR(s.res[q]).nm, s.res[q].d.slice().sort((x, y) => x - y))));
+      else xLog(s, 'Aufgedeckt: ' + hq.map(q => pname(q) + ' ' + evR(s.res[q]).nm).join(', '));
       xLog(s, pname(W.p) + ' bekommt ' + give + (give === 1 ? ' Deckel' : ' Deckel') + (from === 'best' ? ' von ' + pname(B.p) : from === 'all' ? ' (Schock aus!)' : ' aus der Mitte') + '.');
       if (halfEnd) {
         s.lost.push(W.p); s.scores[W.p]++;
@@ -12868,7 +12876,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       cols: [['Würfel', '#f6f2e8', '']],
       cards: ['1', '2', '3', '4', '5', '6'], sample: ['1', '1', '6', '3', '5'], colOf: () => 0, label: id => 'Würfel ' + id, card: card,
       def: {}, nums: [],
-      delay: s => s.phase === 'play' && s.cur && s.cur.n === 0 ? 900 : 1100,
+      // Nach einem verdeckten Wurf erst würfeln, wenn dessen Würfel beim Spieler angekommen sind
+      delay: s => { if (s.phase === 'play' && s.cur && s.cur.n === 0) { const pr = s.ti > 0 && s.res[s.rq[s.ti - 1]]; return pr && pr.cov ? 2300 : 1100; } return 1100; },
       lobby: () => '<p class="fine">Gespielt wird nach den Regeln von schockfreunde.de: zwei Hälften mit je 13 Deckeln, bei verschiedenen Verlierern ein Finale. Wer am Ende verliert, hat das Spiel verloren.</p>',
       create(seats) {
         const s = { order: seats.slice(), half: 1, lost: [], scores: {}, winner: null, seq: 0, log: [], round: 0 };
@@ -12884,11 +12893,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           if (s.order.indexOf(me) >= 0 && players(s).indexOf(me) < 0 && !s.winner) {
             const n = xClone(s); n.buy = Object.assign({}, n.buy, { [me]: true });
             if (n.phase === 'play' && n.rq.indexOf(me) < 0) n.rq.push(me);
-            xLog(n, pname(me) + ' kauft sich wieder ein.'); toast('Erwischt – du hast dich wieder eingekauft und spielst mit.'); return n;
+            // Einkaufen kostet: ein Deckel aus der Mitte, sonst von dem, der gerade die meisten hat
+            let from = null;
+            if (n.pot > 0) n.pot--;
+            else { from = n.order.filter(q => q !== me).sort((a, b) => (n.chips[b] || 0) - (n.chips[a] || 0))[0]; if (from && n.chips[from] > 0) n.chips[from]--; else from = undefined; }
+            if (from !== undefined) n.chips[me] = (n.chips[me] || 0) + 1;
+            xLog(n, pname(me) + ' kauft sich wieder ein' + (from === undefined ? '.' : ' und bekommt einen Deckel' + (from ? ' von ' + pname(from) : ' aus der Mitte') + '.'));
+            toast('Erwischt – du hast dich wieder eingekauft und bekommst einen Deckel.'); return n;
           }
           toast(s.phase === 'play' ? 'Du bist noch nicht dran.' : 'Die Runde ist vorbei.'); return;
         }
-        if (a === 'roll') { if (curP(s) !== me) return; const U = UI.x, keep = Object.keys(U.keep || {}).filter(i => U.keep[i]).map(Number); if (s.cur.n > 0 && s.cur.k.every((x, i) => x || keep.indexOf(i) >= 0)) { toast('Lass mindestens einen Würfel zum Weiterwürfeln liegen – oder beende den Zug.'); return; } U.keep = {}; return doRoll(s, me, keep); }
+        if (a === 'roll') { if (curP(s) !== me) return; if (Date.now() < (UI.x.busyTo || 0)) return; const U = UI.x, keep = Object.keys(U.keep || {}).filter(i => U.keep[i]).map(Number); if (s.cur.n > 0 && s.cur.k.every((x, i) => x || keep.indexOf(i) >= 0)) { toast('Lass mindestens einen Würfel zum Weiterwürfeln liegen – oder beende den Zug.'); return; } U.keep = {}; return doRoll(s, me, keep); }
         if (a === 'six') { UI.x.keep = {}; return doSix(s, me); }
         if (a === 'stop') { UI.x.keep = {}; return doStop(s, me); }
       },
@@ -12906,9 +12921,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         // Blind (letzter Wurf): erst in der Mitte schütteln, dann wandern die Würfel zum Spieler
         const rkey = s.round + ':' + (s.g || 0);
         if (U.seenRK !== rkey) { U.seenRK = rkey; U.seenR = {}; Object.keys(s.res || {}).forEach(q => { U.seenR[q] = 1; }); U.blind = null; }
-        Object.keys(s.res || {}).forEach(q => { if (U.seenR[q]) return; U.seenR[q] = 1; const r = s.res[q]; if (r.cov && dom) U.blind = { p: q, t: now, k: r.k.slice(), rk: rkey }; });
+        Object.keys(s.res || {}).forEach(q => { if (U.seenR[q]) return; U.seenR[q] = 1; const r = s.res[q]; if (r.cov && dom) U.blind = { p: q, t: now, k: r.k.slice(), rk: rkey }; else if (dom) U.flyEnd = now + 650; });
         const BL1 = 950, BL = 1750, blindOn = !!(U.blind && U.blind.rk === rkey && now - U.blind.t < BL);
         if (blindOn) want((now - U.blind.t < BL1 ? BL1 : BL) - (now - U.blind.t));
+        const flyOn = now < (U.flyEnd || 0); if (flyOn) want(U.flyEnd - now);
+        U.busyTo = blindOn ? U.blind.t + BL + 150 : flyOn ? U.flyEnd : 0;
         // Vorher: wo lagen die Würfel in der Mitte (für das Hinüberlegen ins Spielerfenster)?
         const oldC = {}, had = new Set(); let cenR = null;
         if (dom) { dom.querySelectorAll('[data-cd]').forEach(e => { oldC[e.dataset.cd] = e.getBoundingClientRect(); }); dom.querySelectorAll('[data-sd]').forEach(e => had.add(e.dataset.sd)); const ce = dom.querySelector('.center'); if (ce) { const r = ce.getBoundingClientRect(); cenR = { left: r.left + r.width / 2 - 30, top: r.top + Math.min(160, r.height / 2) - 30, width: 60, height: 60 }; } }
@@ -13001,7 +13018,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (seated) {
           let btns = '';
           if (myTurn && s.phase === 'play') {
-            if (canRoll(s) && (c.n === 0 || c.n < maxN(s))) btns += xBtn('roll', c.n + 1 >= maxN(s) && (s.max || c.n === 2) ? '🎲 Letzter Wurf (verdeckt)' : c.n === 0 ? '🎲 Würfeln' : '🎲 Weiterwürfeln', '', 'primary');
+            if ((blindOn || flyOn) && c.n === 0) btns += '<button class="btn primary" disabled>🎲 Würfeln</button>';
+            else if (canRoll(s) && (c.n === 0 || c.n < maxN(s))) btns += xBtn('roll', c.n + 1 >= maxN(s) && (s.max || c.n === 2) ? '🎲 Letzter Wurf (verdeckt)' : c.n === 0 ? '🎲 Würfeln' : '🎲 Weiterwürfeln', '', 'primary');
             if (canSix(s)) btns += xBtn('six', 'Sechsen drehen');
             if (c.n >= 1 && !c.must) btns += xBtn('stop', 'Fertig');
           }
