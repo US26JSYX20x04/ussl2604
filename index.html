@@ -1395,6 +1395,57 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 }
 
 .game.round.gm-schocken .center.sumover{padding-top:12px;justify-content:flex-start}
+
+/* Pokertisch: grüner Filz mit Holzrand hinter der Tischmitte */
+main.game.felt{position:relative}
+main.game.felt::before{content:"";position:absolute;z-index:0;pointer-events:none;left:max(12px,9%);right:max(12px,9%);top:120px;bottom:150px;border-radius:50%/45%;background:radial-gradient(ellipse at 50% 42%,#2f8a55 0%,#1f6b40 55%,#16512f 100%);border:14px solid #6b3f22;box-shadow:inset 0 0 0 3px rgba(255,220,160,.35),inset 0 0 40px rgba(0,0,0,.45),0 10px 30px rgba(0,0,0,.55),0 0 0 4px #3f2414}
+main.game.felt>*{position:relative;z-index:1}
+main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
+@media (max-width:700px){main.game.felt::before{left:6px;right:6px;top:190px;bottom:190px;border-radius:40px;border-width:9px}}
+.pkmini{display:inline-flex;gap:2px}
+.pkmini .tc{width:var(--cw);display:inline-block}
+.pkmini .tc .card{width:var(--cw);height:calc(var(--cw)*1.5625)}
+.pkmini .tc.dim{opacity:.35}
+.pkpot{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:14px;background:rgba(0,0,0,.35);font-size:1.05rem;margin-bottom:8px}
+.pkchip{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#c8302a 31% 60%,#fff 61% 70%,#c8302a 71%);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.pkbet{display:inline-block;padding:0 6px;border-radius:8px;background:rgba(232,180,60,.22);font-size:.78rem;font-weight:700}
+.pklast{font-size:.75rem;opacity:.8;font-style:italic}
+.pkbtn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#f5f1e6;color:#222;font-size:.65rem;font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.pktg{font-size:.65rem;font-weight:700;padding:0 4px;border-radius:6px;border:1px solid rgba(255,255,255,.35)}
+.pkhand{font-weight:700;color:var(--brass-2,#e8b43c)}
+.pkamt{display:inline-flex;align-items:center;gap:4px}
+.pkamt output{min-width:52px;text-align:center;font-weight:700}
+.pkboard.empty{height:10px}
+.gm-poker .seat{min-width:150px}
+.hc.pkup{position:relative}
+.hc.pkup::after{content:"offen";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);font-size:.62rem;font-weight:700;opacity:.8;letter-spacing:.04em}
+
+/* Poker-Tischansicht: ovaler Tisch, Karten und Chips liegen vor jedem Platz */
+.pktable{position:relative;width:min(100%,900px);aspect-ratio:2/1;margin:0 auto 6px}
+.pkfelt{position:absolute;inset:0;border-radius:999px;background:radial-gradient(ellipse at 50% 45%,#5c8f3e,#4a7a33 60%,#3e6a2b);border:16px solid #c9a46b;box-shadow:inset 0 0 0 3px #e0c48f,inset 0 0 30px rgba(0,0,0,.3),0 12px 26px rgba(0,0,0,.45)}
+.pkboardT{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);display:flex;gap:6px}
+.pkboardT .tc,.pkspot .tc{width:var(--cw);display:inline-block}
+.pkboardT .tc .card,.pkspot .tc .card{width:var(--cw);height:calc(var(--cw)*1.5625)}
+.pkboardT .tc.slot{height:calc(var(--cw)*1.5625);border-radius:6px;background:rgba(0,0,0,.14)}
+.pkpotT{position:absolute;left:50%;top:66%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;color:#f4f0e0;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.pkspot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
+.pkspot .pkmini{display:flex;gap:2px}
+.pkspot .pkmini.pkrot{gap:0;transform:rotate(var(--rot))}
+.pkspot .pkmini.pkrot .tc+.tc{margin-left:calc(var(--cw)*-0.75)}
+.pkspot .pkmini.pkin{animation:pkin .65s ease-out both}
+@keyframes pkin{from{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}to{transform:rotate(var(--rot));opacity:1}}
+.pkspot.fold{opacity:.35}
+.pkspot.turn .pkmini{filter:drop-shadow(0 0 6px rgba(255,215,120,.95))}
+.pkspot .pkbtn{position:absolute;right:-22px;top:4px}
+.pkchips{display:inline-flex;align-items:flex-end;gap:3px;min-height:20px}
+.pkchips b{font-size:.75rem;margin-left:4px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.pkcol{position:relative;display:inline-block;width:16px;height:18px}
+.pkchips.big .pkcol{width:20px;height:30px}
+.pkcol i{position:absolute;left:0;width:16px;height:6px;border-radius:50%;box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.pkchips.big .pkcol i{width:20px;height:7px}
+.pkc-w{background:repeating-conic-gradient(#f2f2f2 0 20deg,#b5b5b5 20deg 40deg)}.pkc-b{background:repeating-conic-gradient(#2d6fd1 0 20deg,#fff 20deg 40deg)}.pkc-r{background:repeating-conic-gradient(#d0322b 0 20deg,#fff 20deg 40deg)}
+.pkc-g{background:repeating-conic-gradient(#1f8a4c 0 20deg,#fff 20deg 40deg)}.pkc-k{background:repeating-conic-gradient(#222 0 20deg,#fff 20deg 40deg)}.pkc-y{background:repeating-conic-gradient(#e2b42a 0 20deg,#fff 20deg 40deg)}
+@media (max-width:700px){.pktable{aspect-ratio:1/1.25}.pkfelt{border-width:10px;border-radius:120px}.pkspot .pkbtn{right:-16px}}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1412,7 +1463,7 @@ body.compact main.game.gm-skipbo .seats .seat > .st > .minis, body.compact main.
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'd3cd6a48';
+var APP_V = '0046c2b2';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -1882,8 +1933,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         sum[ci] += roundPoints(b, won[pid]);
       });
     }
+    // Leichte Neigung zu höheren Ansagen (5 Punkte je Stich): Summe der Ansagen liegt dann eher über der Stichzahl – spannender, ohne messbar schwächer zu spielen
     let bi = 0;
-    cands.forEach((b, ci) => { if (sum[ci] > sum[bi] + 1e-9) bi = ci; });
+    const BB = 5, kk = Math.max(1, K);
+    cands.forEach((b, ci) => { if (sum[ci] / kk + BB * b > sum[bi] / kk + BB * cands[bi] + 1e-9) bi = ci; });
     return { bid: cands[bi], est };
   }
   
@@ -4247,7 +4300,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   
   const XG = {}, XPRE = {}, XDEF = {}, VAL_KEYS = { animMode: ['seq', 'all'] };
   const SET_KEYS = { botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, unoHand: 1, unoD2: 1, unoD4: 1, unoS: 1, unoR: 1, unoW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { unoPlaces: 1, unoPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, unoJump: 1, unoCall: 1, unoChal: 1, unoStay: 1, unoTill: 1, unoDbl: 1, unoAny: 1, p10Free: 1, spec: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
-  const GAME_ORDER = ['wizard', 'witches', 'druids', 'skullking', 'uno', 'nomercy', 'allwild', 'passt', 'phase10', 'cabo', 'texas', 'loveletter', 'skipbo', 'dalmuti', 'arschloch', 'schocken', 'werwolf'];
+  const GAME_ORDER = ['wizard', 'witches', 'druids', 'skullking', 'uno', 'nomercy', 'allwild', 'passt', 'phase10', 'cabo', 'texas', 'loveletter', 'skipbo', 'dalmuti', 'arschloch', 'schocken', 'poker', 'werwolf'];
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
   const xKey = k => { const m = /^([a-z]{2})_([A-Za-z0-9]+)$/.exec(k || ''), g = m && XPRE[m[1]]; return g ? { g, id: m[2] } : null; };
   const CARD_KEY = { test: k => CARD_RE.test(k) || (x => !!x && XG[x.g].cards.indexOf(x.id) >= 0)(xKey(k)) };
@@ -4806,6 +4859,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return o;
   };
   const VIEWS = {
+    poker(s, me) {
+      if (!s || !s.h) return s;
+      const v = Object.assign({}, s), h = s.h, hv = Object.assign({}, h); v.h = hv; v.deck = (s.deck || []).map(() => '?'); hv.hole = {};
+      Object.keys(h.hole || {}).forEach(p => { hv.hole[p] = p === me || h.shown[p] ? h.hole[p] : h.hole[p].map((c, i) => h.up[p] && h.up[p][i] ? c : '?'); });
+      return v;
+    },
     schocken(s, me) {
       if (!s || s.phase !== 'play' || !s.res) return s;
       const v = Object.assign({}, s); v.res = {};
@@ -5984,7 +6043,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       (isHost() ? '<button class="btn small" data-act="lbReset">Rangliste zurücksetzen</button>' : '') + close;
   }
   // ---- Gast: eigener Zug erscheint sofort ----
-  const PV_NO = /^(loveletter|werwolf|cabo|texas|schocken)$/;
+  const PV_NO = /^(loveletter|werwolf|cabo|texas|schocken|poker)$/;
   function phCount(d, me) {
     let n = 0;
     const walk = v => { if (isPH(v)) { n++; return; } if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const k in v) walk(v[k]); };
@@ -12889,12 +12948,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       name: 'Schocken', text: 'Würfelspiel für 2 bis 8: Bis zu drei Würfe, Einsen sammeln – wer den schlechtesten Wurf hat, bekommt Deckel.', min: 2, max: 8, rec: '3 bis 8', pre: 'sc',
       cols: [['Würfel', '#f6f2e8', '']],
       cards: ['1', '2', '3', '4', '5', '6'], sample: ['1', '1', '6', '3', '5'], colOf: () => 0, label: id => 'Würfel ' + id, card: card,
-      def: {}, nums: [],
+      def: { scFelt: true }, nums: [], togs: ['scFelt'],
       // Nach einem verdeckten Wurf erst würfeln, wenn dessen Würfel beim Spieler angekommen sind
       delay: s => { if (s.phase === 'play' && s.cur && s.cur.n === 0) { const pr = s.ti > 0 && s.res[s.rq[s.ti - 1]]; return pr && pr.cov ? 2300 : 1100; } return 1100; },
-      lobby: () => '<p class="fine">Gespielt wird nach den Regeln von schockfreunde.de: zwei Hälften mit je 13 Deckeln, bei verschiedenen Verlierern ein Finale. Wer am Ende verliert, hat das Spiel verloren.</p>',
-      create(seats) {
-        const s = { order: seats.slice(), half: 1, lost: [], scores: {}, winner: null, seq: 0, log: [], round: 0 };
+      lobby: (st, h) => '<p class="fine">Gespielt wird nach den Regeln von schockfreunde.de: zwei Hälften mit je 13 Deckeln, bei verschiedenen Verlierern ein Finale. Wer am Ende verliert, hat das Spiel verloren.</p><h3>Tisch</h3>' + h.toggle('Pokertisch', 'Grüner Filz mit Holzrand in der Tischmitte.', 'scFelt', st.scFelt !== false),
+      create(seats, st) {
+        const s = { felt: !st || st.scFelt !== false, order: seats.slice(), half: 1, lost: [], scores: {}, winner: null, seq: 0, log: [], round: 0 };
         seats.forEach(p => { s.scores[p] = 0; });
         startHalf(s, seats[Math.floor(rnd() * seats.length)]);
         return s;
@@ -13046,9 +13105,390 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           mine = '<div class="scbtns top">' + btns + '</div>' + xMe(me, myTurn, chipTxt(me) + stack(CH[me] || 0, halbzeit(me), 'mine', me), '<div class="scx">' + diceOf(me) + '</div>') + '<div class="scbtns spacer"></div>';
         } else mine = specBar(s.order);
         const outN = s.order.filter(p => inGame(s, p) && pl.indexOf(p) < 0).length;
-        return xMain(K, { chips: '<span class="chip">' + phase + '</span><span class="chip">Mitte: ' + POT + '</span>' + (outN && s.phase === 'play' ? '<span class="chip">' + outN + ' raus</span>' : '') + ((s.dh || []).length > 2 ? '<button class="btn small" data-act="modal" data-m="score">📈 Deckel</button>' : ''), seats: seats, center: center, status: status, mine: mine });
+        return xMain(K, { cls: s.felt !== false ? 'felt' : '', chips: '<span class="chip">' + phase + '</span><span class="chip">Mitte: ' + POT + '</span>' + (outN && s.phase === 'play' ? '<span class="chip">' + outN + ' raus</span>' : '') + ((s.dh || []).length > 2 ? '<button class="btn small" data-act="modal" data-m="score">📈 Deckel</button>' : ''), seats: seats, center: center, status: status, mine: mine });
       },
       rules: '<h3>Ziel</h3><p>Nicht verlieren: Wer am Ende einer Hälfte alle 13 Deckel hat, verliert sie. Verliert jemand beide Hälften, hat er das Spiel verloren; sonst spielen die beiden Hälften-Verlierer ein Finale.</p><h3>Eine Runde</h3><p>Reihum hat jeder bis zu drei Würfe mit drei Würfeln. Nach jedem Wurf kannst du Würfel herauslegen (antippen) und mit den übrigen weiterwürfeln. Herausgelegte Würfel bleiben liegen. Wer die Runde beginnt, legt mit seiner Anzahl Würfe fest, wie oft die anderen höchstens werfen dürfen. Der letzte erlaubte Wurf bleibt verdeckt – auch für dich – und wird erst aufgedeckt, wenn alle gewürfelt haben. Herausgelegte Würfel bleiben sichtbar.</p><h3>Sechsen drehen</h3><p>Hast du in einem Wurf zwei Sechsen, darfst du sie zu einer Eins drehen (drei Sechsen zu zwei Einsen) und würfelst den Rest neu. Das geht nicht beim letzten erlaubten Wurf.</p><h3>Wertung</h3><p>Von hoch nach niedrig: <b>Schock aus</b> (1-1-1, alle Deckel, die Hälfte endet), <b>Schock 6 bis Schock 3</b> (1-1-6 … 1-1-3, so viele Deckel wie die dritte Zahl), <b>Jennie</b> (drei gleiche, 3 Deckel), <b>Schock doof</b> (1-1-2, 2 Deckel), <b>Straße</b> (z. B. 4-5-6, 2 Deckel), dann einfache Würfe absteigend gelesen (z. B. 6-5-3, 1 Deckel). Jennie und Straße zählen nur, wenn alle drei Würfel in einem Wurf fielen; ein Schock darf über mehrere Würfe gesammelt werden. Bei Gleichstand gewinnt, wer weniger Würfe brauchte, dann wer früher dran war.</p><h3>Deckel</h3><p>Wer den schlechtesten Wurf hat, bekommt so viele Deckel, wie der beste Wurf wert ist – zuerst aus der Mitte. Ist die Mitte leer, gibt der Beste seine Deckel an den Schlechtesten ab, und nur noch wer Deckel hat, spielt mit. Der Verlierer einer Runde beginnt die nächste.</p>'
+    });
+  })();
+
+  (function () {
+    const K = 'poker', SU = ['a', 'b', 'c', 'd'];
+    const RT = { 11: 'B', 12: 'D', 13: 'K', 14: 'A' }, RN = { 2: 'Zweien', 3: 'Dreien', 4: 'Vieren', 5: 'Fünfen', 6: 'Sechsen', 7: 'Siebenen', 8: 'Achten', 9: 'Neunen', 10: 'Zehnen', 11: 'Buben', 12: 'Damen', 13: 'Könige', 14: 'Asse' };
+    const RS = { 2: 'Zwei', 3: 'Drei', 4: 'Vier', 5: 'Fünf', 6: 'Sechs', 7: 'Sieben', 8: 'Acht', 9: 'Neun', 10: 'Zehn', 11: 'Bube', 12: 'Dame', 13: 'König', 14: 'Ass' };
+    const rk = c => +String(c).slice(1), su = c => String(c)[0];
+    const colOf = id => Math.max(0, SU.indexOf(su(id)));
+    const card = (id, X, o) => xCard(K, String(id), colOf(id), RT[rk(id)] || String(rk(id)), X, Object.assign({ midSym: true }, o || {}));
+    const ALL = []; SU.forEach(s => { for (let r = 2; r <= 14; r++) ALL.push(s + r); });
+    const VARS = { holdem: "Texas Hold'em", omaha: 'Omaha', draw: 'Five Card Draw', stud: 'Seven Card Stud' };
+    const STRUCT = { nl: 'No-Limit', pl: 'Pot-Limit', fl: 'Limit' };
+    const BLINDS = [[10, 20], [15, 30], [25, 50], [40, 80], [60, 120], [100, 200], [150, 300], [250, 500], [400, 800], [600, 1200], [1000, 2000], [1500, 3000], [2500, 5000], [4000, 8000], [6000, 12000], [10000, 20000]];
+
+    // ---- Handbewertung ----
+    function ev5(cs) {
+      const r = cs.map(rk).sort((a, b) => b - a), fl = cs.every(c => su(c) === su(cs[0]));
+      const cnt = {}; r.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
+      const grp = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a);
+      const u = [...new Set(r)]; let st = 0;
+      if (u.length === 5) { if (u[0] - u[4] === 4) st = u[0]; else if (u[0] === 14 && u[1] === 5) st = 5; }
+      const v = (cat, ks) => ks.reduce((a, k) => a * 16 + k, cat) * Math.pow(16, 5 - ks.length);
+      if (st && fl) return v(8, [st]);
+      if (cnt[grp[0]] === 4) return v(7, [grp[0], grp[1]]);
+      if (cnt[grp[0]] === 3 && cnt[grp[1]] >= 2) return v(6, [grp[0], grp[1]]);
+      if (fl) return v(5, r);
+      if (st) return v(4, [st]);
+      if (cnt[grp[0]] === 3) return v(3, grp);
+      if (cnt[grp[0]] === 2 && cnt[grp[1]] === 2) return v(2, grp);
+      if (cnt[grp[0]] === 2) return v(1, grp);
+      return v(0, r);
+    }
+    function combos(a, k, f) { const n = a.length, idx = []; const go = (st, d) => { if (d === k) { f(idx.map(i => a[i])); return; } for (let i = st; i <= n - (k - d); i++) { idx[d] = i; go(i + 1, d + 1); } }; go(0, 0); }
+    // beste Hand: Omaha genau 2 eigene + 3 aus der Mitte, sonst die besten 5 aus allen
+    function best(hole, board, omaha) {
+      let b = -1, bc = null;
+      if (omaha && board.length >= 3) combos(hole, 2, h => combos(board, 3, bb => { const x = h.concat(bb), e = ev5(x); if (e > b) { b = e; bc = x; } }));
+      else { const all = hole.concat(board); if (all.length < 5) return { v: evPart(all), cards: all }; combos(all, 5, x => { const e = ev5(x); if (e > b) { b = e; bc = x; } }); }
+      return { v: b, cards: bc };
+    }
+    function evPart(cs) { // weniger als 5 Karten (frühe Straßen): nur Paare/Drillinge/Vierlinge
+      const r = cs.map(rk).sort((a, b) => b - a), cnt = {}; r.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
+      const grp = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a), m = cnt[grp[0]] || 0;
+      const cat = m === 4 ? 7 : m === 3 ? 3 : m === 2 && cnt[grp[1]] === 2 ? 2 : m === 2 ? 1 : 0;
+      return grp.concat([0, 0, 0, 0, 0]).slice(0, 5).reduce((a, k) => a * 16 + k, cat);
+    }
+    function hName(v) {
+      const cat = Math.floor(v / Math.pow(16, 5)), k1 = Math.floor(v / Math.pow(16, 4)) % 16, k2 = Math.floor(v / Math.pow(16, 3)) % 16;
+      return cat === 8 ? (k1 === 14 ? 'Royal Flush' : 'Straight Flush bis ' + RS[k1]) : cat === 7 ? 'Vierling ' + RN[k1] : cat === 6 ? 'Full House, ' + RN[k1] + ' und ' + RN[k2] : cat === 5 ? 'Flush, ' + RS[k1] + ' hoch' : cat === 4 ? 'Straße bis ' + RS[k1] : cat === 3 ? 'Drilling ' + RN[k1] : cat === 2 ? 'Zwei Paare, ' + RN[k1] + ' und ' + RN[k2] : cat === 1 ? 'Paar ' + RN[k1] : RS[k1] + ' hoch';
+    }
+    const isOm = s => s.var === 'omaha';
+    const holeN = s => s.var === 'omaha' ? 4 : s.var === 'draw' ? 5 : 2;
+
+    // ---- Ablauf ----
+    const alive = s => s.order.filter(p => s.chips[p] > 0 || (s.h && s.h.put[p] > 0 && !s.h.folded[p]));
+    const inHand = s => s.h.seat.filter(p => !s.h.folded[p]);
+    const canAct = s => inHand(s).filter(p => !s.h.allin[p]);
+    const potSum = s => s.h.seat.reduce((a, p) => a + (s.h.put[p] || 0), 0);
+    const nextOf = (s, p, list) => { const O = s.h.seat; for (let i = 1; i <= O.length; i++) { const q = O[(O.indexOf(p) + i) % O.length]; if (list.indexOf(q) >= 0) return q; } return null; };
+    const lvlOf = s => BLINDS[Math.min(BLINDS.length - 1, Math.floor((s.round - 1) / Math.max(1, s.lvlN)))];
+    function deal1(s) { return s.deck.pop(); }
+    function startHand(s, R) {
+      s.round = (s.round || 0) + 1;
+      const seat = s.order.filter(p => s.chips[p] > 0);
+      if (seat.length < 2) return;
+      // Dealer-Button wandert zum nächsten, der noch Chips hat
+      let bi = s.btn == null ? Math.floor(R() * seat.length) : -1;
+      if (bi < 0) { const O = s.order; for (let i = 1; i <= O.length; i++) { const q = O[(O.indexOf(s.btn) + i) % O.length]; if (s.chips[q] > 0) { bi = seat.indexOf(q); break; } } }
+      s.btn = seat[Math.max(0, bi)];
+      const [sb, bb] = lvlOf(s);
+      const deck = ALL.slice(); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+      s.deck = deck;
+      const h = s.h = { seat: seat, hole: {}, up: {}, board: [], put: {}, bets: {}, folded: {}, allin: {}, acted: {}, street: 0, cur: 0, minR: bb, raises: 0, sb: sb, bb: bb, turn: null, phase: 'bet', drawn: {}, shown: {}, last: {} };
+      seat.forEach(p => { h.hole[p] = []; h.up[p] = []; h.put[p] = 0; h.bets[p] = 0; });
+      const post = (p, a) => { a = Math.min(a, s.chips[p]); s.chips[p] -= a; h.put[p] += a; h.bets[p] += a; if (!s.chips[p]) h.allin[p] = true; return a; };
+      const bOrd = []; { const i0 = seat.indexOf(s.btn); for (let i = 1; i <= seat.length; i++) bOrd.push(seat[(i0 + i) % seat.length]); } // ab links vom Button
+      if (s.var === 'stud') {
+        const ante = Math.max(1, Math.round(bb / 5));
+        seat.forEach(p => post(p, ante)); seat.forEach(p => { h.bets[p] = 0; });
+        bOrd.forEach(p => { h.hole[p].push(deal1(s), deal1(s), deal1(s)); h.up[p].push(false, false, true); });
+        // Bring-in: niedrigste offene Karte (bei Gleichstand nach Farbe)
+        const bi2 = seat.slice().sort((a, b) => rk(h.hole[a][2]) - rk(h.hole[b][2]) || SU.indexOf(su(h.hole[a][2])) - SU.indexOf(su(h.hole[b][2])))[0];
+        post(bi2, sb); h.cur = h.bets[bi2]; h.minR = bb; h.bring = bi2;
+        h.turn = nextOf(s, bi2, canAct(s)); xLog(s, pname(bi2) + ' bringt ' + sb + ' ein (niedrigste offene Karte).');
+      } else {
+        const hu = seat.length === 2, sbP = hu ? s.btn : bOrd[0], bbP = hu ? bOrd[0] : bOrd[1];
+        post(sbP, sb); post(bbP, bb); h.cur = bb; h.sbP = sbP; h.bbP = bbP;
+        for (let k = 0; k < holeN(s); k++) bOrd.forEach(p => { h.hole[p].push(deal1(s)); h.up[p].push(false); });
+        h.turn = nextOf(s, bbP, canAct(s));
+      }
+      s.phase = 'play'; s.over = null; s.seq = (s.seq || 0) + 1;
+      if (!h.turn || canAct(s).length < 1 || (canAct(s).length === 1 && h.bets[canAct(s)[0]] >= h.cur)) runOut(s, R);
+      s.turn = s.order.indexOf(h.turn);
+    }
+    // Wer setzt in einer neuen Setzrunde zuerst?
+    function firstToAct(s) {
+      const h = s.h, ca = canAct(s);
+      if (!ca.length) return null;
+      if (s.var === 'stud') { // höchste offene Hand zuerst
+        const sc = p => evPart(h.hole[p].filter((c, i) => h.up[p][i]));
+        return ca.slice().sort((a, b) => sc(b) - sc(a) || h.seat.indexOf(a) - h.seat.indexOf(b))[0];
+      }
+      return nextOf(s, s.btn, ca);
+    }
+    function newStreet(s, R) {
+      const h = s.h; h.street++; h.seat.forEach(p => { h.bets[p] = 0; }); h.acted = {}; h.cur = 0; h.raises = 0;
+      h.minR = s.struct === 'fl' && bigStreet(s) ? h.bb * 2 : h.bb;
+      const v = s.var;
+      if (v === 'holdem' || v === 'omaha') { if (h.street === 1) h.board.push(deal1(s), deal1(s), deal1(s)); else h.board.push(deal1(s)); }
+      else if (v === 'stud') {
+        const ord = h.seat.filter(p => !h.folded[p]);
+        if (h.street <= 3) ord.forEach(p => { h.hole[p].push(deal1(s)); h.up[p].push(true); });
+        else { if (s.deck.length >= ord.length) ord.forEach(p => { h.hole[p].push(deal1(s)); h.up[p].push(false); }); else h.board.push(deal1(s)); } // zu wenig Karten: Gemeinschaftskarte
+      }
+      h.turn = firstToAct(s);
+    }
+    const bigStreet = s => s.var === 'stud' ? s.h.street >= 2 : s.var === 'draw' ? s.h.street >= 1 : s.h.street >= 2;
+    const lastStreet = s => s.var === 'stud' ? 4 : s.var === 'draw' ? 1 : 3;
+    // Setzrunde vorbei? Dann nächste Straße, Tauschen oder Showdown
+    function advance(s, R) {
+      const h = s.h, ih = inHand(s);
+      if (ih.length === 1) { finish(s, R); return; }
+      const ca = canAct(s);
+      const done = ca.every(p => h.acted[p] && h.bets[p] >= h.cur);
+      if (!done) { let q = nextOf(s, h.turn, ca.filter(p => !(h.acted[p] && h.bets[p] >= h.cur))); h.turn = q; if (q) return; }
+      // Runde beendet
+      if (s.var === 'draw' && h.street === 0) { h.phase = 'draw'; h.drawn = {}; h.turn = nextOf(s, s.btn, ih); return; }
+      if (h.street >= lastStreet(s)) { finish(s, R); return; }
+      if (ca.length <= 1) { runOut(s, R); return; }
+      newStreet(s, R);
+      if (!h.turn) runOut(s, R);
+    }
+    function runOut(s, R) { // alle (bis auf einen) all-in: restliche Karten aufdecken
+      const h = s.h;
+      if (s.var === 'draw') { if (h.street === 0 && h.phase !== 'draw') { h.phase = 'draw'; h.drawn = {}; h.turn = nextOf(s, s.btn, inHand(s)); h.auto = true; return; } finish(s, R); return; }
+      while (h.street < lastStreet(s)) newStreet(s, R);
+      finish(s, R);
+    }
+    function finish(s, R) {
+      const h = s.h, ih = inHand(s), O = h.seat;
+      const sc = {}; ih.forEach(p => { sc[p] = best(h.hole[p], h.board, isOm(s)); });
+      // Seitentöpfe aus den Einsätzen
+      const lv = [...new Set(O.map(p => h.put[p]).filter(x => x > 0))].sort((a, b) => a - b);
+      let prev = 0; const pots = [], win = {};
+      lv.forEach(L => { const con = O.filter(p => h.put[p] >= L), amt = (L - prev) * con.length, el = con.filter(p => !h.folded[p]); prev = L; if (amt > 0) pots.push({ amt, el }); });
+      // gleiche Berechtigte zusammenfassen
+      const mp = []; pots.forEach(pt => { const k = pt.el.slice().sort().join(','), m = mp.find(x => x.k === k); if (m) m.amt += pt.amt; else mp.push({ k, amt: pt.amt, el: pt.el }); });
+      const res = [];
+      mp.forEach(pt => {
+        let el = pt.el.length ? pt.el : ih; if (!el.length) return;
+        let bv = -1, ws = [];
+        el.forEach(p => { const v = ih.length === 1 ? 0 : sc[p].v; if (v > bv) { bv = v; ws = [p]; } else if (v === bv) ws.push(p); });
+        const share = Math.floor(pt.amt / ws.length); let rest = pt.amt - share * ws.length;
+        ws.slice().sort((a, b) => ((O.indexOf(a) - O.indexOf(s.btn) + O.length) % O.length || O.length) - ((O.indexOf(b) - O.indexOf(s.btn) + O.length) % O.length || O.length)).forEach(p => { win[p] = (win[p] || 0) + share + (rest > 0 ? 1 : 0); if (rest > 0) rest--; });
+        res.push({ amt: pt.amt, ws: ws, name: ih.length === 1 ? '' : hName(bv) });
+      });
+      Object.keys(win).forEach(p => { s.chips[p] += win[p]; });
+      const show = ih.length > 1;
+      if (show) ih.forEach(p => { h.shown[p] = true; });
+      h.phase = 'done'; h.turn = null; s.phase = 'over';
+      s.over = { pots: res, win: win, show: show, names: show ? Object.fromEntries(ih.map(p => [p, hName(sc[p].v)])) : {}, best: show ? Object.fromEntries(ih.map(p => [p, sc[p].cards])) : {} };
+      res.forEach(r => xLog(s, r.ws.map(p => pname(p)).join(' und ') + (r.ws.length > 1 ? ' teilen sich ' : ' gewinnt ') + r.amt + (r.name ? ' mit ' + r.name : '') + '.'));
+      // Wer keine Chips mehr hat, ist raus; bleibt nur einer, ist das Spiel vorbei
+      const left = s.order.filter(p => s.chips[p] > 0);
+      s.order.forEach(p => { if (!s.chips[p] && s.outAt[p] == null) s.outAt[p] = s.round; });
+      s.order.forEach(p => { s.scores[p] = s.chips[p] > 0 ? 100000 + s.chips[p] : (s.outAt[p] || 0); });
+      if (left.length <= 1) { s.winner = left[0] || ih[0]; s.winners = [s.winner]; }
+      s.turn = -1; s.seq++;
+    }
+    // Erlaubte Beträge (Ziel-Einsatz dieser Runde)
+    function limits(s, p) {
+      const h = s.h, toCall = Math.max(0, h.cur - h.bets[p]), stack = s.chips[p], maxTo0 = h.bets[p] + stack;
+      if (s.struct === 'fl') {
+        const unit = bigStreet(s) ? h.bb * 2 : h.bb, to = h.cur + unit;
+        return { toCall, min: Math.min(to, maxTo0), max: Math.min(to, maxTo0), can: h.raises < 4 && stack > toCall };
+      }
+      const minTo = Math.min(h.cur + Math.max(h.minR, h.bb), maxTo0);
+      let maxTo = maxTo0;
+      if (s.struct === 'pl') maxTo = Math.min(maxTo0, h.cur + potSum(s) + toCall);
+      return { toCall, min: minTo, max: Math.max(minTo, maxTo), can: stack > toCall };
+    }
+    function act(s0, p, a, amt, R) {
+      if (s0.phase !== 'play' || s0.h.phase !== 'bet' || s0.h.turn !== p) return null;
+      const s = xClone(s0), h = s.h, L = limits(s, p);
+      const put = x => { x = Math.max(0, Math.min(x, s.chips[p])); s.chips[p] -= x; h.put[p] += x; h.bets[p] += x; if (!s.chips[p]) h.allin[p] = true; };
+      if (a === 'fold') { if (!L.toCall) a = 'check'; else { h.folded[p] = true; h.last[p] = 'Fold'; xLog(s, pname(p) + ' passt.'); } }
+      if (a === 'check') { if (L.toCall) return null; h.last[p] = 'Check'; }
+      if (a === 'call') { if (!L.toCall) { h.last[p] = 'Check'; } else { const c = Math.min(L.toCall, s.chips[p]); put(c); h.last[p] = h.allin[p] ? 'All-in' : 'Call ' + h.bets[p]; } }
+      if (a === 'raise' || a === 'allin') {
+        if (!L.can && a !== 'allin') return null;
+        let to = a === 'allin' ? h.bets[p] + s.chips[p] : Math.max(L.min, Math.min(L.max, Math.round(+amt || L.min)));
+        if (a === 'allin' && s.struct !== 'nl') to = Math.min(to, L.max >= h.cur ? Math.max(L.max, h.cur) : to);
+        if (to <= h.cur) { const c = Math.min(L.toCall, s.chips[p]); put(c); h.last[p] = h.allin[p] ? 'All-in' : L.toCall ? 'Call ' + h.bets[p] : 'Check'; }
+        else {
+          const inc = to - h.cur; put(to - h.bets[p]);
+          if (inc >= h.minR || s.struct === 'fl') { h.minR = Math.max(h.minR, inc); h.acted = {}; h.raises++; }
+          const wasBet = h.cur === 0 || (s.var === 'stud' && h.street === 0 && h.cur <= h.sb);
+          h.cur = h.bets[p]; h.last[p] = (h.allin[p] ? 'All-in ' : wasBet ? 'Bet ' : 'Raise ') + h.bets[p];
+          xLog(s, pname(p) + (h.allin[p] ? ' geht all-in mit ' : wasBet ? ' setzt ' : ' erhöht auf ') + h.bets[p] + '.');
+        }
+      }
+      h.acted[p] = true; s.seq++;
+      advance(s, R);
+      if (s.phase === 'play') s.turn = s.order.indexOf(s.h.turn);
+      return s;
+    }
+    function draw(s0, p, idx, R) {
+      if (s0.phase !== 'play' || s0.h.phase !== 'draw' || s0.h.turn !== p) return null;
+      const s = xClone(s0), h = s.h; idx = [...new Set((idx || []).map(Number).filter(i => i >= 0 && i < 5))];
+      idx.sort((a, b) => b - a).forEach(i => { if (s.deck.length) h.hole[p][i] = deal1(s); });
+      h.drawn[p] = idx.length; h.last[p] = idx.length ? idx.length + ' getauscht' : 'Behält alle';
+      xLog(s, pname(p) + (idx.length ? ' tauscht ' + idx.length + (idx.length === 1 ? ' Karte.' : ' Karten.') : ' behält alle Karten.'));
+      const left = inHand(s).filter(q => h.drawn[q] == null);
+      if (left.length) h.turn = nextOf(s, p, left);
+      else { h.phase = 'bet'; if (h.auto || canAct(s).length <= 1) { h.street = 1; finish(s, R); } else { newStreet(s, R); if (!h.turn) finish(s, R); } }
+      s.seq++; if (s.phase === 'play') s.turn = s.order.indexOf(s.h.turn);
+      return s;
+    }
+
+    // ---- Computer ----
+    function equity(s, p, N, R) {
+      const h = s.h, mine = h.hole[p], opp = inHand(s).filter(q => q !== p);
+      if (!opp.length) return 1;
+      const known = new Set(mine.concat(h.board)); opp.forEach(q => h.hole[q].forEach((c, i) => { if (h.up[q][i]) known.add(c); }));
+      const pool = ALL.filter(c => !known.has(c)), om = isOm(s);
+      let win = 0;
+      let k = 0;
+      for (; k < N; k++) {
+        if (k >= 40 && (k & 15) === 0 && Date.now() > (globalThis.__mcEnd || 1e15) + 80) break;
+        const d = pool.slice(); let n = d.length; const take = () => { const j = Math.floor(R() * n); const c = d[j]; d[j] = d[--n]; return c; };
+        const board = h.board.slice(); let need = 0;
+        if (s.var === 'holdem' || s.var === 'omaha') need = 5 - board.length;
+        for (let i = 0; i < need; i++) board.push(take());
+        const myH = mine.slice(); if (s.var === 'stud') while (myH.length < 7 && n > 0) myH.push(take());
+        const my = best(myH, board, om).v; let bestO = -1, ties = 0;
+        for (const q of opp) {
+          let hh;
+          if (s.var === 'stud') { hh = h.hole[q].map((c, i) => h.up[q][i] ? c : take()); while (hh.length < 7 && n > 0) hh.push(take()); }
+          else hh = Array.from({ length: holeN(s) }, take);
+          const v = best(hh, board, om).v; if (v > bestO) { bestO = v; ties = 0; } else if (v === bestO) ties++;
+        }
+        if (my > bestO) win += 1; else if (my === bestO) win += 1 / (ties + 2);
+      }
+      return win / Math.max(1, k);
+    }
+    function drawPick(hand) { // was behalten? Paare+, 4 zum Flush/Straße, sonst hohe Karten
+      const r = hand.map(rk), cnt = {}; r.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
+      const v = ev5(hand), cat = Math.floor(v / Math.pow(16, 5));
+      if (cat >= 4 && cat !== 7) return [];
+      if (cat === 7 || cat === 3 || cat === 2 || cat === 1) return hand.map((c, i) => cnt[rk(c)] >= 2 ? -1 : i).filter(i => i >= 0);
+      const bs = {}; hand.forEach(c => { bs[su(c)] = (bs[su(c)] || 0) + 1; }); const fs = Object.keys(bs).find(x => bs[x] === 4);
+      if (fs) return hand.map((c, i) => su(c) === fs ? -1 : i).filter(i => i >= 0);
+      const sr = [...new Set(r)].sort((a, b) => a - b);
+      for (let lo = 1; lo <= 10; lo++) { const want = [lo, lo + 1, lo + 2, lo + 3].map(x => x === 1 ? 14 : x); if (want.every(x => sr.indexOf(x) >= 0)) { const used = new Set(); return hand.map((c, i) => { const x = rk(c); if (want.indexOf(x) >= 0 && !used.has(x)) { used.add(x); return -1; } return i; }).filter(i => i >= 0); } }
+      const keep = hand.map((c, i) => [rk(c), i]).sort((a, b) => b[0] - a[0]).slice(0, r.some(x => x === 14) ? 1 : 2).map(x => x[1]);
+      return [0, 1, 2, 3, 4].filter(i => keep.indexOf(i) < 0);
+    }
+    function botMove(s, p, L, R) {
+      const h = s.h;
+      if (h.phase === 'draw') return draw(s, p, drawPick(h.hole[p]), R);
+      const lim = limits(s, p), pot = potSum(s), opp = inHand(s).length - 1;
+      const N = L >= 3 ? 260 : L === 2 ? 90 : 30;
+      let eq = equity(s, p, N, R);
+      const odds = lim.toCall / Math.max(1, pot + lim.toCall);
+      const stack = s.chips[p];
+      const bet = f => { const to = Math.round(h.cur + Math.max(lim.min - h.cur, f * (pot + lim.toCall))); return act(s, p, 'raise', Math.max(lim.min, Math.min(lim.max, to)), R); };
+      if (L <= 1) {
+        const x = R();
+        if (lim.toCall === 0) return x < 0.15 + eq * 0.3 && lim.can ? bet(0.5) : act(s, p, 'check', 0, R);
+        if (eq < 0.2 && x < 0.5) return act(s, p, 'fold', 0, R);
+        return x < 0.1 && lim.can ? bet(0.6) : act(s, p, 'call', 0, R);
+      }
+      // gleiche Gewinnchance gegen mehrere Gegner ist mehr wert: Schwellen relativ zur fairen Quote 1/(Gegner+1)
+      const fair = 1 / (opp + 1), str = eq / fair; // >1: besser als Durchschnitt
+      const late = h.seat.indexOf(p) >= h.seat.length - 2;
+      const bluff = L >= 3 && opp <= 2 && R() < (late ? 0.12 : 0.05);
+      if (lim.toCall === 0) {
+        if (lim.can && (str > 1.45 || bluff)) return bet(str > 2 ? 0.75 : 0.55);
+        return act(s, p, 'check', 0, R);
+      }
+      const marg = L >= 3 ? 0.02 : 0.06;
+      if (lim.can && str > (L >= 3 ? 1.9 : 2.2) && eq > 0.45) return bet(str > 2.6 ? 1 : 0.7);
+      if (eq > odds + marg || (lim.toCall <= h.bb && str > 0.7)) return act(s, p, 'call', 0, R);
+      if (lim.toCall >= stack && eq > odds) return act(s, p, 'call', 0, R);
+      return act(s, p, 'fold', 0, R);
+    }
+
+    xgReg(K, {
+      name: 'Poker', text: "Für 2 bis 8: Texas Hold'em, Omaha, Five Card Draw oder Seven Card Stud – No-Limit, Pot-Limit oder Limit, als Turnier bis einer alle Chips hat.", min: 2, max: 8, rec: '3 bis 8', pre: 'pk',
+      cols: [['Kreuz', '#22202e', '♣'], ['Pik', '#3a3f4f', '♠'], ['Herz', '#c8402f', '♥'], ['Karo', '#d9682b', '♦']],
+      cards: ALL, sample: ['a14', 'b13', 'c12', 'd11', 'a10'], colOf: colOf, label: (id, D) => ((D && D.games && D.games[K] && D.games[K].cols[colOf(id)] || {}).name || '') + ' ' + RS[rk(id)], card: card,
+      def: { pkVar: 'holdem', pkStruct: 'nl', pkChips: 1000, pkLvl: 10, pkFelt: true }, nums: ['pkChips', 'pkLvl'], togs: ['pkFelt'], vals: { pkVar: Object.keys(VARS), pkStruct: Object.keys(STRUCT) },
+      delay: s => s.phase === 'over' ? 0 : 1000,
+      lobby: (st, h) => '<h3>Variante</h3>' + h.choice('pkVar', st.pkVar || 'holdem', [['holdem', "Texas Hold'em", '2 eigene Karten, 5 in der Mitte'], ['omaha', 'Omaha', '4 eigene Karten, genau 2 davon + 3 aus der Mitte'], ['draw', 'Five Card Draw', '5 eigene Karten, einmal tauschen'], ['stud', 'Seven Card Stud', '7 eigene Karten, 4 davon offen; bis 7 Personen']]) +
+        '<h3>Einsätze</h3>' + h.choice('pkStruct', st.pkStruct || 'nl', [['nl', 'No-Limit', 'Erhöhen bis All-in'], ['pl', 'Pot-Limit', 'Erhöhen höchstens um den Pot'], ['fl', 'Limit', 'Feste Stufen, höchstens 4 Einsätze je Runde']]) +
+        '<h3>Turnier</h3>' + h.stepper('Startchips', 'pkChips', Math.max(200, Math.min(10000, st.pkChips || 1000)), 100, 200, 10000) + h.stepper('Blinds steigen alle … Hände', 'pkLvl', Math.max(3, Math.min(40, st.pkLvl || 10)), 1, 3, 40) +
+        '<p class="fine">Start mit Blinds 10/20, danach ungefähr ×1,5 je Stufe. Wer keine Chips mehr hat, ist raus; wer am Ende alle hat, gewinnt.</p>' +
+        '<h3>Tisch</h3>' + h.toggle('Pokertisch', 'Grüner Filz mit Holzrand in der Tischmitte.', 'pkFelt', st.pkFelt !== false),
+      create(seats, st) {
+        st = st || {};
+        const s = { order: seats.slice(), var: VARS[st.pkVar] ? st.pkVar : 'holdem', struct: STRUCT[st.pkStruct] ? st.pkStruct : 'nl', chips: {}, outAt: {}, lvlN: Math.max(3, Math.min(40, +st.pkLvl || 10)), felt: st.pkFelt !== false, winner: null, log: [], seq: 0, round: 0, scores: {} };
+        if (s.var === 'stud' && seats.length > 7) s.var = 'holdem';
+        const c0 = Math.max(200, Math.min(10000, +st.pkChips || 1000)); seats.forEach(p => { s.chips[p] = c0; });
+        startHand(s, rnd); return s;
+      },
+      act(a, d, s, me) {
+        const U = UI.x;
+        if (a === 'view') { LS.set('wiz.pkView', LS.get('wiz.pkView') === 'table' ? 'classic' : 'table'); return; }
+        if (a === 'next') { if (!canDeal('x' + s.round) || s.phase !== 'over' || s.winner) return; const n = xClone(s); startHand(n, rnd); return n; }
+        if (a === 'c') { if (!s.h || s.h.phase !== 'draw' || s.h.turn !== me) return; const i = +d.i; U.pkSel = U.pkSel || {}; U.pkSel[i] = !U.pkSel[i]; return; }
+        if (a === 'draw') { const idx = Object.keys(U.pkSel || {}).filter(i => U.pkSel[i]).map(Number); U.pkSel = {}; return draw(s, me, idx, rnd); }
+        if (a === 'amt') { const L = limits(s, me), v = d.v; U.pkAmt = v === 'min' ? L.min : v === 'max' ? L.max : v === 'pot' ? Math.min(L.max, s.h.cur + potSum(s) + L.toCall) : v === 'half' ? Math.max(L.min, Math.min(L.max, s.h.cur + Math.round((potSum(s) + L.toCall) / 2))) : Math.max(L.min, Math.min(L.max, (U.pkAmt || L.min) + (+v) * s.h.bb)); return; }
+        if (a === 'fold' || a === 'check' || a === 'call' || a === 'allin') { U.pkAmt = 0; return act(s, me, a, 0, rnd); }
+        if (a === 'raise') { const amt = U.pkAmt || limits(s, me).min; U.pkAmt = 0; return act(s, me, 'raise', amt, rnd); }
+      },
+      bot(s, isB, lvl, R) {
+        if (s.phase !== 'play' || s.winner || !s.h) return null;
+        const p = s.h.turn; return p && isB(p) ? botMove(s, p, lvl(p), R) : null;
+      },
+      score: s => xTable(['Name', 'Chips'], s.order.slice().sort((a, b) => s.chips[b] - s.chips[a] || (s.outAt[b] || 0) - (s.outAt[a] || 0)).map(p => ({ p: p, win: s.winner === p, cells: [esc(pname(p)), s.chips[p] ? '<b>' + s.chips[p] + '</b>' : 'raus (Hand ' + s.outAt[p] + ')'] }))),
+      html(X, s, me) {
+        const h = s.h, seated = s.order.indexOf(me) >= 0, myTurn = seated && s.phase === 'play' && h.turn === me, cw = cardW(), U = UI.x;
+        const lv = lvlOf(s), cwS = Math.max(26, Math.round(cw * 0.55));
+        const mini = cs => '<div class="pkmini" style="--cw:' + cwS + 'px">' + cs.join('') + '</div>';
+        const tag = p => (p === s.btn ? '<span class="pkbtn" title="Dealer">D</span>' : '') + (h && p === h.sbP ? '<span class="pktg">SB</span>' : '') + (h && p === h.bbP ? '<span class="pktg">BB</span>' : '');
+        const cardsOf = p => { if (!h || !h.hole[p]) return ''; const open = h.shown[p] || (s.over && s.over.show && !h.folded[p]); return mini(h.hole[p].map((c, i) => open || h.up[p][i] ? '<span class="tc' + (h.folded[p] ? ' dim' : '') + '">' + card(c, X) + '</span>' : '<span class="tc' + (h.folded[p] ? ' dim' : '') + '">' + backHTML(X, K) + '</span>')); };
+        const info = p => '<span class="pts">Chips: <b>' + s.chips[p] + '</b></span>' + (h && h.bets[p] ? '<span class="pkbet">Einsatz ' + h.bets[p] + '</span>' : '') + (h && h.last[p] ? '<span class="pklast">' + esc(h.last[p]) + '</span>' : '') + (!s.chips[p] && !(h && h.put[p] && !h.folded[p]) ? '<span class="fine">raus</span>' : '') + tag(p);
+        // Tischansicht (pro Gerät umschaltbar): Karten und Chips liegen auf dem Tisch vor jedem Platz
+        const tv = LS.get('wiz.pkView') === 'table';
+        const seats = aroundMe(s.order).map(p => xSeat(p, h && h.turn === p && s.phase === 'play', tv ? '<span class="pts">Chips: <b>' + s.chips[p] + '</b></span>' + (h && h.last[p] ? '<span class="pklast">' + esc(h.last[p]) + '</span>' : '') + (!s.chips[p] && !(h && h.put[p] && !h.folded[p]) ? '<span class="fine">raus</span>' : '') : info(p), tv ? '' : cardsOf(p))).join('');
+        const chipStack = (amt, big) => { if (!amt) return ''; const D = [[1000, 'pkc-y'], [500, 'pkc-k'], [100, 'pkc-g'], [25, 'pkc-r'], [5, 'pkc-b'], [1, 'pkc-w']]; let r = amt, st = ''; D.forEach(([v, c]) => { let n = Math.floor(r / v); r -= n * v; n = Math.min(n, big ? 8 : 5); if (n) { let col = ''; for (let k = 0; k < n; k++) col += '<i class="' + c + '" style="bottom:' + (k * 3) + 'px"></i>'; st += '<span class="pkcol">' + col + '</span>'; } }); return '<span class="pkchips' + (big ? ' big' : '') + '">' + st + '<b>' + amt + '</b></span>'; };
+        const now = Date.now(); if (U.pkR !== s.round + ':' + (s.g || 0)) { U.pkR = s.round + ':' + (s.g || 0); U.pkT = now; }
+        if (tv && now - U.pkT < 700) setTimeout(requestRender, 720 - (now - U.pkT));
+        const tableHTML = () => {
+          const ring = [me].concat(aroundMe(s.order)).filter(p => s.order.indexOf(p) >= 0), P = ring.length, mineIn = s.order.indexOf(me) >= 0;
+          const spots = ring.map((p, i) => {
+            if (!h || !h.hole[p]) return '';
+            const ang = (90 + 360 * (mineIn ? i : i + 0.5) / P) * Math.PI / 180, nar = typeof innerWidth === 'number' && innerWidth < 700, x = 50 + (nar ? 32 : 41) * Math.cos(ang), y = 50 + (nar ? 36 : 33) * Math.sin(ang);
+            const open = h.shown[p] || (s.over && s.over.show && !h.folded[p]);
+            // Karten zeigen zum jeweiligen Spieler, 75 % überlappend; beim Austeilen gleiten sie aus seiner Richtung herein
+            const rot = (ang * 180 / Math.PI - 90).toFixed(1), ddx = (Math.cos(ang) * 70).toFixed(0), ddy = (Math.sin(ang) * 70).toFixed(0), dl = now - U.pkT < 700 ? '-' + (now - U.pkT) + 'ms' : null;
+            const cs = h.hole[p].map((c, k) => '<span class="tc">' + (open || h.up[p][k] || p === me ? card(c, X) : backHTML(X, K)) + '</span>').join('');
+            return '<div class="pkspot' + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + chipStack(h.bets[p] || 0) + (p === s.btn ? '<span class="pkbtn">D</span>' : '') + '</div>';
+          }).join('');
+          const slots = Array.from({ length: s.var === 'holdem' || s.var === 'omaha' ? 5 : Math.min(1, h ? h.board.length : 0) }, (_, k) => h && h.board[k] ? '<span class="tc">' + card(h.board[k], X) + '</span>' : '<span class="tc slot"></span>').join('');
+          return '<div class="pinme pktable" style="--cw:' + Math.max(30, Math.round(cw * 0.62)) + 'px"><div class="pkfelt"></div><div class="pkboardT">' + slots + '</div><div class="pkpotT">' + chipStack(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0, true) + '<span>Pot ' + (h ? potSum(s) : 0) + '</span></div>' + spots + '</div>';
+        };
+        const pot = h ? potSum(s) : 0;
+        const sname = !h ? '' : s.var === 'draw' ? (h.phase === 'draw' ? 'Tauschen' : h.street === 0 ? 'Vor dem Tausch' : 'Nach dem Tausch') : s.var === 'stud' ? ['3rd Street', '4th Street', '5th Street', '6th Street', '7th Street'][h.street] : ['Preflop', 'Flop', 'Turn', 'River'][h.street];
+        let center, status = '';
+        if (s.phase === 'over' && !sumWait(s)) {
+          const o = s.over, rows = s.order.filter(p => h.seat.indexOf(p) >= 0).map(p => ({ p: p, win: !!o.win[p], cells: [esc(pname(p)), h.folded[p] ? '<i>Fold</i>' : o.show ? mini(h.hole[p].map(c => '<span class="tc">' + card(c, X) + '</span>')) : '–', o.names[p] || '', o.win[p] ? '<b>+' + o.win[p] + '</b>' : '', String(s.chips[p])] }));
+          const title = s.winner ? xWin(s, me) : o.pots.map(r => r.ws.map(xNm).join(' und ') + (r.ws.length > 1 ? ' teilen ' : (r.ws.indexOf(me) >= 0 && r.ws.length === 1 ? ' gewinnst ' : ' gewinnt ')) + r.amt).join(' · ');
+          center = xSum(s, title, (h.board.length ? '<div class="pkboard">' + mini(h.board.map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</div>' : '') + xTable(['', 'Karten', 'Hand', 'Gewinn', 'Chips'], rows), 'Nächste Hand');
+        } else {
+          const brd = h && h.board.length ? xSet(h.board, cw, c => card(c, X)) : '<div class="pkboard empty"></div>';
+          center = tv ? tableHTML() + '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>' : '<div class="pkpot"><span class="pkchip"></span> Pot: <b>' + pot + '</b></div>' + brd + '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>';
+          if (s.phase === 'play' && h.turn && !myTurn) status = xNm(h.turn) + (h.phase === 'draw' ? ' tauscht …' : ' ist dran …');
+        }
+        let mine;
+        if (seated && h && h.hole[me]) {
+          const hand = h.hole[me], drawMode = myTurn && h.phase === 'draw';
+          const myBest = h.hole[me].length + h.board.length >= 5 ? hName(best(hand, h.board, isOm(s)).v) : '';
+          let btns = '';
+          if (myTurn && h.phase === 'bet') {
+            const L = limits(s, me); if (!U.pkAmt || U.pkAmt < L.min || U.pkAmt > L.max) U.pkAmt = L.min;
+            btns += L.toCall ? xBtn('fold', 'Fold', '', 'ghost') + xBtn('call', s.chips[me] <= L.toCall ? 'All-in ' + (s.chips[me] + h.bets[me]) : 'Call ' + L.toCall) : xBtn('check', 'Check');
+            if (L.can) {
+              const word = h.cur === 0 ? 'Bet' : 'Raise';
+              if (s.struct === 'fl') btns += xBtn('raise', word + ' ' + L.min, '', 'primary');
+              else btns += '<span class="pkamt">' + xBtn('amt', '−', ' data-v="-1"', 'small ghost') + '<output>' + U.pkAmt + '</output>' + xBtn('amt', '+', ' data-v="1"', 'small ghost') + xBtn('amt', '½ Pot', ' data-v="half"', 'small ghost') + xBtn('amt', 'Pot', ' data-v="pot"', 'small ghost') + xBtn('amt', 'Max', ' data-v="max"', 'small ghost') + '</span>' + xBtn('raise', (U.pkAmt >= s.chips[me] + h.bets[me] ? 'All-in ' : word + ' auf ') + U.pkAmt, '', 'primary');
+            }
+          }
+          if (drawMode) { const n = Object.keys(U.pkSel || {}).filter(i => U.pkSel[i]).length; btns += xBtn('draw', n ? n + (n === 1 ? ' Karte tauschen' : ' Karten tauschen') : 'Keine tauschen', '', 'primary'); status = 'Tippe die Karten an, die du tauschen willst.'; }
+          mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + (myBest && !h.folded[me] ? '<span class="pkhand">' + myBest + '</span>' : '')) +
+            xFan(hand.length, cw, k => ({ c: (h.folded[me] ? 'no' : '') + (drawMode && U.pkSel && U.pkSel[k] ? ' sel' : '') + (h.up[me][k] ? ' pkup' : ''), a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) }));
+        } else mine = seated ? xMe(me, false, info(me)) : specBar(s.order);
+        return xMain(K, { cls: tv ? 'pktv' : s.felt ? 'felt' : '', chips: xBtn('view', tv ? '▭ Normale Ansicht' : '🂠 Tischansicht', '', 'small ghost') + '<span class="chip">' + VARS[s.var] + '</span><span class="chip">' + STRUCT[s.struct] + '</span><span class="chip">Hand ' + s.round + '</span>', seats: seats, center: center, status: status, mine: mine });
+      },
+      rules: "<h3>Ziel</h3><p>Turnier: Alle starten mit gleich vielen Chips. Wer keine Chips mehr hat, ist raus – wer am Ende alle hat, gewinnt. Die Blinds steigen in festen Abständen.</p><h3>Varianten</h3><p><b>Texas Hold'em:</b> 2 eigene Karten, dann Flop (3), Turn (1) und River (1) offen in der Mitte; beste 5 aus 7. <b>Omaha:</b> 4 eigene Karten, genau 2 davon plus 3 aus der Mitte. <b>Five Card Draw:</b> 5 eigene Karten, nach der ersten Setzrunde einmal beliebig viele tauschen. <b>Seven Card Stud:</b> Ante, je Spieler 2 verdeckte + 1 offene Karte, dann drei weitere offene und eine verdeckte; die niedrigste offene Karte bringt ein, später beginnt die höchste offene Hand.</p><h3>Setzen</h3><p>Reihum: Fold (aussteigen), Check (schieben, wenn nichts zu zahlen ist), Call (mitgehen), Bet/Raise (setzen/erhöhen). <b>No-Limit:</b> erhöhen bis All-in, mindestens um die letzte Erhöhung. <b>Pot-Limit:</b> höchstens um die Potgröße. <b>Limit:</b> feste Stufen (kleiner Einsatz = Big Blind in den ersten Runden, danach doppelt), höchstens vier Einsätze je Runde.</p><h3>Showdown</h3><p>Von hoch nach niedrig: Royal Flush, Straight Flush, Vierling, Full House, Flush, Straße, Drilling, Zwei Paare, Paar, höchste Karte. Wer all-in ist, kann nur den Teil des Pots gewinnen, den er abgedeckt hat (Seitentöpfe).</p>"
     });
   })();
 
