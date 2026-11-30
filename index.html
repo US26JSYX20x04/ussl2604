@@ -1421,7 +1421,8 @@ main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
 .hc.pkup::after{content:"offen";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);font-size:.62rem;font-weight:700;opacity:.8;letter-spacing:.04em}
 
 /* Poker-Tischansicht: ovaler Tisch, Karten und Chips liegen vor jedem Platz */
-.pktable{position:relative;width:min(100%,900px);aspect-ratio:2/1;margin:0 auto 6px}
+.pktable{position:relative;width:min(100%,1400px,calc((100vh - 260px)*2.1));aspect-ratio:2.1/1;margin:0 auto 6px;container-type:inline-size}
+.pktable>*{--cw:clamp(24px,4.4cqw,62px)}
 .pkfelt{position:absolute;inset:0;border-radius:999px;background:radial-gradient(ellipse at 50% 45%,#5c8f3e,#4a7a33 60%,#3e6a2b);border:16px solid #c9a46b;box-shadow:inset 0 0 0 3px #e0c48f,inset 0 0 30px rgba(0,0,0,.3),0 12px 26px rgba(0,0,0,.45)}
 .pkboardT{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);display:flex;gap:6px}
 .pkboardT .tc,.pkspot .tc{width:var(--cw);display:inline-block}
@@ -1445,7 +1446,11 @@ main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
 .pkchips.big .pkcol i{width:20px;height:7px}
 .pkc-w{background:repeating-conic-gradient(#f2f2f2 0 20deg,#b5b5b5 20deg 40deg)}.pkc-b{background:repeating-conic-gradient(#2d6fd1 0 20deg,#fff 20deg 40deg)}.pkc-r{background:repeating-conic-gradient(#d0322b 0 20deg,#fff 20deg 40deg)}
 .pkc-g{background:repeating-conic-gradient(#1f8a4c 0 20deg,#fff 20deg 40deg)}.pkc-k{background:repeating-conic-gradient(#222 0 20deg,#fff 20deg 40deg)}.pkc-y{background:repeating-conic-gradient(#e2b42a 0 20deg,#fff 20deg 40deg)}
-@media (max-width:700px){.pktable{aspect-ratio:1/1.25}.pkfelt{border-width:10px;border-radius:120px}.pkspot .pkbtn{right:-16px}}
+@media (max-width:700px){.pktable{aspect-ratio:1/1.25;width:100%}.pktable>*{--cw:clamp(22px,9cqw,44px)}.pkfelt{border-width:10px;border-radius:120px}.pkspot .pkbtn{right:-16px}}
+.gm-poker.pktv .seat{min-width:0;max-width:220px}
+.pkspot.me .tc,.pkspot.me .tc .card{width:calc(var(--cw)*1.35)}
+.pkspot.me .tc .card{height:calc(var(--cw)*1.35*1.5625)}
+.pkspot.me .pkmini.pkrot .tc+.tc{margin-left:calc(var(--cw)*1.35*-0.55)}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1463,7 +1468,7 @@ main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '0046c2b2';
+var APP_V = 'a09787e8';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -13451,10 +13456,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             // Karten zeigen zum jeweiligen Spieler, 75 % überlappend; beim Austeilen gleiten sie aus seiner Richtung herein
             const rot = (ang * 180 / Math.PI - 90).toFixed(1), ddx = (Math.cos(ang) * 70).toFixed(0), ddy = (Math.sin(ang) * 70).toFixed(0), dl = now - U.pkT < 700 ? '-' + (now - U.pkT) + 'ms' : null;
             const cs = h.hole[p].map((c, k) => '<span class="tc">' + (open || h.up[p][k] || p === me ? card(c, X) : backHTML(X, K)) + '</span>').join('');
-            return '<div class="pkspot' + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + chipStack(h.bets[p] || 0) + (p === s.btn ? '<span class="pkbtn">D</span>' : '') + '</div>';
+            return '<div class="pkspot' + (p === me ? ' me' : '') + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + chipStack(h.bets[p] || 0) + (p === s.btn ? '<span class="pkbtn">D</span>' : '') + '</div>';
           }).join('');
           const slots = Array.from({ length: s.var === 'holdem' || s.var === 'omaha' ? 5 : Math.min(1, h ? h.board.length : 0) }, (_, k) => h && h.board[k] ? '<span class="tc">' + card(h.board[k], X) + '</span>' : '<span class="tc slot"></span>').join('');
-          return '<div class="pinme pktable" style="--cw:' + Math.max(30, Math.round(cw * 0.62)) + 'px"><div class="pkfelt"></div><div class="pkboardT">' + slots + '</div><div class="pkpotT">' + chipStack(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0, true) + '<span>Pot ' + (h ? potSum(s) : 0) + '</span></div>' + spots + '</div>';
+          return '<div class="pinme pktable"><div class="pkfelt"></div><div class="pkboardT">' + slots + '</div><div class="pkpotT">' + chipStack(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0, true) + '<span>Pot ' + (h ? potSum(s) : 0) + '</span></div>' + spots + '</div>';
         };
         const pot = h ? potSum(s) : 0;
         const sname = !h ? '' : s.var === 'draw' ? (h.phase === 'draw' ? 'Tauschen' : h.street === 0 ? 'Vor dem Tausch' : 'Nach dem Tausch') : s.var === 'stud' ? ['3rd Street', '4th Street', '5th Street', '6th Street', '7th Street'][h.street] : ['Preflop', 'Flop', 'Turn', 'River'][h.street];
@@ -13484,7 +13489,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           }
           if (drawMode) { const n = Object.keys(U.pkSel || {}).filter(i => U.pkSel[i]).length; btns += xBtn('draw', n ? n + (n === 1 ? ' Karte tauschen' : ' Karten tauschen') : 'Keine tauschen', '', 'primary'); status = 'Tippe die Karten an, die du tauschen willst.'; }
           mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + (myBest && !h.folded[me] ? '<span class="pkhand">' + myBest + '</span>' : '')) +
-            xFan(hand.length, cw, k => ({ c: (h.folded[me] ? 'no' : '') + (drawMode && U.pkSel && U.pkSel[k] ? ' sel' : '') + (h.up[me][k] ? ' pkup' : ''), a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) }));
+            (tv && !drawMode ? '' : xFan(hand.length, cw, k => ({ c: (h.folded[me] ? 'no' : '') + (drawMode && U.pkSel && U.pkSel[k] ? ' sel' : '') + (h.up[me][k] ? ' pkup' : ''), a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) })));
         } else mine = seated ? xMe(me, false, info(me)) : specBar(s.order);
         return xMain(K, { cls: tv ? 'pktv' : s.felt ? 'felt' : '', chips: xBtn('view', tv ? '▭ Normale Ansicht' : '🂠 Tischansicht', '', 'small ghost') + '<span class="chip">' + VARS[s.var] + '</span><span class="chip">' + STRUCT[s.struct] + '</span><span class="chip">Hand ' + s.round + '</span>', seats: seats, center: center, status: status, mine: mine });
       },
