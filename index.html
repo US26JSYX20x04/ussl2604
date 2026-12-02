@@ -1588,7 +1588,7 @@ i.pkc-w{--chc:#e9e9e9}i.pkc-b{--chc:#2d6fd1}i.pkc-r{--chc:#d0322b}i.pkc-g{--chc:
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'a650ee12';
+var APP_V = '1a883e7d';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -3376,12 +3376,29 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Jagd nur, wenn sie deutlich besser abschneidet als normales Spiel (sonst überschätzt der Zufall sie)
     const bestOf = md => Math.max.apply(null, scm[md]), useM = modes.length > 1 && bestOf(1) > bestOf(0) + 1.5 * K ? 1 : 0;
     legal.forEach((c, i) => { sc[i] = scm[useM][i]; });
+    // Nicht hoch ausspielen, solange die Strafkarten darunter noch bei anderen sein können (außer Feuerzauber-Versuch oder ohne Wahl):
+    // grüne 13/14 → die anderen werfen Grün 11 (+5) und 12 (+10) darunter; rote 12–14 → die anderen werfen die rote 11 (verdoppelt alles Rot)
+    const out = c => played.indexOf(c) < 0 && hand.indexOf(c) < 0;
+    const risky = c => (c[0] === H.WATER && H.val(c) >= 13 && (out(H.WW) || out(H.PQ))) || (c[0] === H.FIRE && H.val(c) >= 12 && out(H.FW));
+    if (!trick.length && !useM && legal.some(c => !risky(c))) legal.forEach((c, i) => { if (risky(c)) sc[i] = -1e9; });
     let bi = 0; sc.forEach((v, i) => { if (v > sc[bi]) bi = i; });
+    // Rot ausspielen nur niedrig und sicher: so niedrig, dass noch genug höhere Rote bei den anderen sind (die den Stich nehmen)
+    if (!trick.length && !useM && legal[bi][0] === H.FIRE) {
+      const reds = legal.filter(c => c[0] === H.FIRE).sort((x, y) => H.val(x) - H.val(y)), redVoid = order.filter(q => q !== me && voids[q][H.FIRE]).length;
+      const higherOut = c => H.deck().filter(x => x[0] === H.FIRE && H.val(x) > H.val(c) && out(x)).length;
+      const safe = reds.find(c => c !== H.FW && higherOut(c) >= Math.min(2, P - 1 - redVoid));
+      if (safe) return safe;
+    }
     return legal[bi];
   };
   H.botPlay = function (hand, trick, level, rnd, ctx) {
     const legal = H.legal(hand, trick);
-    if (level >= 3 && ctx && ctx.rd) { const m = H.mcPlay(hand, trick, rnd, ctx); if (m) return m; }
+    if (level >= 3 && ctx && ctx.rd) {
+      const m = H.mcPlay(hand, trick, rnd, ctx);
+      // Starker Bot: Gelbe 11 (−5) bzw. blaue 11 im Stich günstig mitnehmen, wenn die Simulation sie liegen lassen würde
+      if (m && trick.length && (trick.indexOf(H.EW) >= 0 || trick.indexOf(H.AW) >= 0) && H.winner(trick.concat([m])) !== trick.length) { const g = H.botPlay(hand, trick, 2, rnd, Object.assign({}, ctx, { chase: true, rd: null })); if (g && H.winner(trick.concat([g])) === trick.length) return g; }
+      if (m) return m;
+    }
     if (level <= 1 && rnd() < 0.5) return legal[Math.floor(rnd() * legal.length)];
     const ls = H.lead(trick);
     if (!ls) {
@@ -3393,6 +3410,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const follow = legal.filter(c => c[0] === ls);
     if (follow.length) {
       const high = Math.max.apply(null, trick.filter(c => c[0] === ls).map(H.val));
+      // Gelbe 11 (−5) und blaue 11 (macht Grün 11/12 harmlos) holen, wenn der Stich sonst wenig kostet
+      if (level >= 2 && ctx && ctx.chase && (trick.indexOf(H.EW) >= 0 || trick.indexOf(H.AW) >= 0)) {
+        const air = trick.indexOf(H.AW) >= 0, gain = (trick.indexOf(H.EW) >= 0 ? 5 : 0) + (air ? 3 : 0);
+        const cost = trick.reduce((a, c) => a + (c === H.FW ? 3 : c[0] === H.FIRE ? 1 : !air && c === H.PQ ? 10 : !air && c === H.WW ? 5 : 0), 0);
+        const winners = follow.filter(c => H.val(c) > high && c[0] !== H.FIRE && c !== H.PQ && c !== H.WW).sort((x, y) => H.val(x) - H.val(y));
+        if (gain > cost + 1 && winners.length) return winners[0];
+        const wz = legal.find(H.isWiz); if (gain > cost + 2 && wz && !winners.length) return wz;
+      }
       const under = follow.filter(c => H.val(c) < high).sort((x, y) => H.val(y) - H.val(x));
       if (under.length) return under[0];
       const wiz = legal.find(H.isWiz);
