@@ -1588,7 +1588,7 @@ i.pkc-w{--chc:#e9e9e9}i.pkc-b{--chc:#2d6fd1}i.pkc-r{--chc:#d0322b}i.pkc-g{--chc:
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '1a883e7d';
+var APP_V = '03838645';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -3381,13 +3381,29 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const out = c => played.indexOf(c) < 0 && hand.indexOf(c) < 0;
     const risky = c => (c[0] === H.WATER && H.val(c) >= 13 && (out(H.WW) || out(H.PQ))) || (c[0] === H.FIRE && H.val(c) >= 12 && out(H.FW));
     if (!trick.length && !useM && legal.some(c => !risky(c))) legal.forEach((c, i) => { if (risky(c)) sc[i] = -1e9; });
+    // Keine Farbe ausspielen, die alle anderen nicht mehr haben: dann bekommt man den Stich samt allem, was sie abwerfen
+    const allVoid = su => order.filter(q => q !== me).every(q => voids[q][su]);
+    if (!trick.length && !useM && legal.some(c => !H.isWiz(c) && !allVoid(c[0]))) legal.forEach((c, i) => { if (!H.isWiz(c) && allVoid(c[0])) sc[i] = -1e9; });
+    // Zauberer nicht verschwenden: Liegt schon eine Karte der angespielten Farbe, unter der ich bedienen kann, verliere ich den Stich ohnehin
+    if (trick.length && !useM) { const ls = H.lead(trick); if (ls) { const hi = Math.max.apply(null, trick.filter(c => c[0] === ls).map(H.val)); if (legal.some(c => c[0] === ls && H.val(c) < hi)) legal.forEach((c, i) => { if (H.isWiz(c)) sc[i] = -1e9; }); } }
     let bi = 0; sc.forEach((v, i) => { if (v > sc[bi]) bi = i; });
+    // Unterbedienen bei Grün und Rot: liegt eine höhere Grüne, Grün 12 bzw. 11 drunterlegen; liegt eine hohe Rote, so knapp wie möglich darunter
+    if (trick.length && !useM) { const ls = H.lead(trick); if (ls === H.WATER || ls === H.FIRE) {
+      const hi = Math.max.apply(null, trick.filter(c => c[0] === ls).map(H.val)), under = legal.filter(c => c[0] === ls && H.val(c) < hi).sort((x, y) => H.val(y) - H.val(x));
+      if (ls === H.WATER && trick.indexOf(H.AW) < 0) { const dump = [H.PQ, H.WW].find(c => under.indexOf(c) >= 0); if (dump) return dump; }
+      if (ls === H.FIRE && under.length) return under[0];
+    } }
     // Rot ausspielen nur niedrig und sicher: so niedrig, dass noch genug höhere Rote bei den anderen sind (die den Stich nehmen)
     if (!trick.length && !useM && legal[bi][0] === H.FIRE) {
       const reds = legal.filter(c => c[0] === H.FIRE).sort((x, y) => H.val(x) - H.val(y)), redVoid = order.filter(q => q !== me && voids[q][H.FIRE]).length;
       const higherOut = c => H.deck().filter(x => x[0] === H.FIRE && H.val(x) > H.val(c) && out(x)).length;
-      const safe = reds.find(c => c !== H.FW && higherOut(c) >= Math.min(2, P - 1 - redVoid));
+      const lowerOut = c => H.deck().filter(x => x[0] === H.FIRE && H.val(x) < H.val(c) && out(x)).length;
+      // sicher: niemand kann mehr unter meiner Roten bleiben, aber es gibt noch höhere Rote bei den anderen
+      const safe = P - 1 - redVoid > 0 ? reds.find(c => c !== H.FW && lowerOut(c) === 0 && higherOut(c) >= 1) : null;
       if (safe) return safe;
+      // sonst lieber eine andere Farbe ausspielen (die beste laut Simulation)
+      let alt = -1; legal.forEach((c, i) => { if (c[0] !== H.FIRE && !H.isWiz(c) && sc[i] > -1e8 && (alt < 0 || sc[i] > sc[alt])) alt = i; });
+      if (alt >= 0) return legal[alt];
     }
     return legal[bi];
   };
