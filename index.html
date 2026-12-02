@@ -1422,14 +1422,18 @@ main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
 
 /* Poker-Tischansicht: ovaler Tisch, Karten und Chips liegen vor jedem Platz */
 .pktable{position:relative;width:min(100%,calc(min(100%,calc((100vh - 260px)*2.1)) * var(--tsc,1)));aspect-ratio:2.1/1;margin:0 auto 6px;container-type:inline-size}
-.pktable>*{--cw:clamp(24px,4.4cqw,62px)}
+.pktable>*{--cw:var(--pkcw,clamp(24px,4.4cqw,62px))}
 .pkfelt{position:absolute;inset:0;border-radius:999px;background:radial-gradient(ellipse at 50% 45%,#5c8f3e,#4a7a33 60%,#3e6a2b);border:16px solid #c9a46b;box-shadow:inset 0 0 0 3px #e0c48f,inset 0 0 30px rgba(0,0,0,.3),0 12px 26px rgba(0,0,0,.45)}
 .pkboardT{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;gap:6px}
 .pkboardT .tc,.pkspot .tc{width:var(--cw);display:inline-block}
+.pkboardT{z-index:2;top:var(--pkbt,41%)}.pkpotT{top:calc(var(--pkbt,41%) + var(--pkcw,min(4.4cqw,62px))*.78125*var(--pkb,1.5) + 8px);transform:translate(-50%,0)!important}.pkboardT>.tc{--cw:calc(var(--pkcw,clamp(24px,4.4cqw,62px))*var(--pkb,1.5))}
+@media (max-width:700px){.pkpotT{top:calc(41% + min(5.6cqw,27.5px)*var(--pkb,1.5) + 8px)}.pkboardT>.tc{--cw:calc(clamp(22px,9cqw,44px)*var(--pkb,1.5)*.8)}}
+.pkboardT>.tc,.pkbrdC .card{transition:transform .15s;position:relative}
+@media (hover:hover){.pkboardT>.tc:not(.slot):hover,.pkbrdC .card:hover{transform:scale(1.45);z-index:5}}
 .pkboardT .tc .card,.pkspot .tc .card{width:var(--cw);height:calc(var(--cw)*1.5625)}
 .pkboardT .tc.slot{height:calc(var(--cw)*1.5625);border-radius:6px;background:rgba(0,0,0,.14)}
 .pkpotT{position:absolute;left:50%;top:57%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;color:#f4f0e0;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-.pkspot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
+.pkspot{position:absolute;transform:translate(round(-50%,1px),round(-50%,1px));display:flex;flex-direction:column;align-items:center;gap:4px}
 .pkspot .pkmini{display:flex;gap:2px}
 .pkspot .pkmini.pkrot{gap:0;transform:rotate(var(--rot))}
 .pkspot .pkmini.pkrot .tc+.tc{margin-left:calc(var(--cw)*-0.75)}
@@ -1455,7 +1459,7 @@ main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
 .gm-poker.pktv .seat{width:max-content!important;min-width:0;max-width:none}
 .gm-poker.pktv .seat .ss{flex-direction:column;align-items:flex-start;gap:2px}
 .pkseat{position:absolute;transform:translate(calc(-50% + var(--ox)*58%),calc(-50% + var(--oy)*62%));z-index:4}
-@media (min-width:700px){.gm-poker.pktv .pktable{width:calc(min(calc(100% - 420px),calc((100vh - 300px)*2.1)) * var(--tsc,1));max-width:calc(100% - 40px);margin-top:96px;margin-bottom:60px}}
+@media (min-width:700px){.gm-poker.pktv .pktable{width:calc(min(calc(100% - 420px),calc((100vh - 300px)*2.1)) * var(--tsc,1));max-width:calc(100% - 40px);margin-top:96px;margin-bottom:28px}}
 .pkseat .seat{position:static!important;margin:0;transform:none!important}
 .pkspot.me .pkmini{transition:transform .15s ease;cursor:zoom-in}
 .pkspot.me:hover{z-index:6}
@@ -1473,6 +1477,41 @@ main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
 .pkbtn{cursor:help}
 
 .pkrow{display:inline-flex;gap:8px;align-items:baseline;white-space:nowrap}
+
+/* Tischansicht groß: Chipstapel am Rand, Einsätze Richtung Mitte, Plätze direkt am Tischrand, ohne Platznummer */
+.gm-poker .ordn{display:none}
+.gm-poker.pktv .pkseat .seat{padding:4px 9px;gap:2px}
+.gm-poker.pktv .pkseat .seat .st{gap:6px}
+.pkseat{transform:translate(round(calc(-50% + var(--ox)*50% + var(--gx)*6px),1px),round(calc(-50% + var(--oy)*50% + var(--gy)*6px),1px))}
+.pkbetT{transform:translate(round(-50%,1px),round(-50%,1px))!important}
+.pkstk{position:absolute;width:calc(20px*var(--sf,1));height:0;transform:translate(-50%,calc(var(--sh,0px)/2));z-index:1;pointer-events:auto}
+.pkstk i{position:absolute;left:0;width:calc(20px*var(--sf,1));height:calc(7px*var(--sf,1));border-radius:50%;box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.pkstk i.nw{animation:pkstk .35s ease-out both}
+@keyframes pkstk{from{transform:translateY(-22px);opacity:0}to{transform:none;opacity:1}}
+.pkbetT{position:absolute;transform:translate(-50%,-50%);z-index:3;white-space:nowrap}
+.pkbetT.nw .pkchips{animation:pkbet .35s ease-out both;animation-delay:var(--bd,0ms)}
+@keyframes pkbet{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+.pktable{isolation:isolate}
+.pkown{cursor:help}.pkown .s{text-decoration:underline dotted}.pkown .l{display:none}
+.pkown:hover .s,.pkown:focus .s{display:none}.pkown:hover .l,.pkown:focus .l{display:inline}
+
+/* Chips klar gezeichnet statt feiner Kegelverläufe (die wirken klein unscharf) */
+.pkstk i,.pkcol i{background:var(--chc,#888)!important;border:1px solid rgba(0,0,0,.45);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 1px 0 rgba(0,0,0,.4)!important;box-sizing:border-box}
+i.pkc-w{--chc:#e9e9e9}i.pkc-b{--chc:#2d6fd1}i.pkc-r{--chc:#d0322b}i.pkc-g{--chc:#1f8a4c}i.pkc-k{--chc:#2a2a2a}i.pkc-y{--chc:#e2b42a}
+.pkmini.pkrot{backface-visibility:hidden}
+
+.gm-poker .pkrow{display:flex;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-height:1.2em}
+.gm-poker .pts .pkbet{margin-left:6px;vertical-align:1px}
+
+/* Tischansicht: feste Fensterbreite, sonst ändert sich bei jeder Aktion die Tischbreite (Zittern) */
+.gm-poker.pktv .pkseat .seat{width:128px!important;min-width:128px!important;max-width:128px!important;flex:none!important;box-sizing:border-box;overflow:hidden}
+.gm-poker.pktv .pkseat .seat .nm,.gm-poker.pktv .pkseat .seat .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm-poker.pktv .pkseat .seat .pkrow{height:18px;line-height:18px;align-items:center}.gm-poker.pktv .pkseat .seat .pts{line-height:20px}
+@media (min-width:700px){.gm-poker.pktv .center{justify-content:flex-start!important}.gm-poker.pktv .center > *{top:0!important}}
+
+.nofx *,.nofx *::before,.nofx *::after{transition:none!important}
+.gm-poker.pktv .mine .scbtns.top{height:52px;min-height:52px;box-sizing:border-box;align-items:center}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1490,7 +1529,7 @@ main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '91d48548';
+var APP_V = '98c5e268';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -1962,7 +2001,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     // Leichte Neigung zu höheren Ansagen (5 Punkte je Stich): Summe der Ansagen liegt dann eher über der Stichzahl – spannender, ohne messbar schwächer zu spielen
     let bi = 0;
-    const BB = 5, kk = Math.max(1, K);
+    const BB = 5 + 5 * ((((globalThis.__bchar || {})[pid]) || {}).r || 0), kk = Math.max(1, K);
     cands.forEach((b, ci) => { if (sum[ci] / kk + BB * b > sum[bi] / kk + BB * cands[bi] + 1e-9) bi = ci; });
     return { bid: cands[bi], est };
   }
@@ -4326,7 +4365,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const GAME_KEYS = ['wizard', 'witches', 'skipbo', 'uno', 'phase10'];
   
   const XG = {}, XPRE = {}, XDEF = {}, VAL_KEYS = { animMode: ['seq', 'all'] };
-  const SET_KEYS = { botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, unoHand: 1, unoD2: 1, unoD4: 1, unoS: 1, unoR: 1, unoW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { unoPlaces: 1, unoPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, unoJump: 1, unoCall: 1, unoChal: 1, unoStay: 1, unoTill: 1, unoDbl: 1, unoAny: 1, p10Free: 1, spec: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
+  const SET_KEYS = { botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, unoHand: 1, unoD2: 1, unoD4: 1, unoS: 1, unoR: 1, unoW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { botCharOff: 1, unoPlaces: 1, unoPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, unoJump: 1, unoCall: 1, unoChal: 1, unoStay: 1, unoTill: 1, unoDbl: 1, unoAny: 1, p10Free: 1, spec: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
   const GAME_ORDER = ['wizard', 'witches', 'druids', 'skullking', 'uno', 'nomercy', 'allwild', 'passt', 'phase10', 'cabo', 'texas', 'loveletter', 'skipbo', 'dalmuti', 'arschloch', 'schocken', 'poker', 'werwolf'];
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
   const xKey = k => { const m = /^([a-z]{2})_([A-Za-z0-9]+)$/.exec(k || ''), g = m && XPRE[m[1]]; return g ? { g, id: m[2] } : null; };
@@ -4720,7 +4759,23 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     w(backend.update(gamePath(), { players: patch }));
   }
   // Übernimmt der Computer für eine Person (auch für die Spielleitung), spielt er immer auf „Stark“
-  const botLevel = id => { const p = S.meta && S.meta.players && S.meta.players[id]; return p && p.auto && !p.bot ? 3 : p && LEVELS[p.lvl] ? p.lvl : 3; };
+  const botLevel0 = id => { const p = S.meta && S.meta.players && S.meta.players[id]; return p && p.auto && !p.bot ? 3 : p && LEVELS[p.lvl] ? p.lvl : 3; };
+  // Bots mit Charakter: der erste Bot spielt immer unverfälscht; die anderen sind etwas mutiger/vorsichtiger und greifen ab und zu daneben
+  const hash32 = t => { let h = 2166136261; t = String(t); for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; };
+  let chC = null;
+  function botChar(id) {
+    const m = S.meta; if (!m || (m.settings || {}).botCharOff) return null;
+    if (!chC || chC.m !== m) { const b = Object.keys(m.players || {}).filter(q => (m.players[q] || {}).bot && !(m.players[q] || {}).gone).sort((x, y) => ((m.players[x].at || m.players[x].joined || 0) - (m.players[y].at || m.players[y].joined || 0)) || (x < y ? -1 : 1)); chC = { m, first: b[0], c: {} }; }
+    const p = (m.players || {})[id]; if (!p || !p.bot || id === chC.first) return null;
+    if (chC.c[id]) return chC.c[id];
+    const u = k => (hash32(id + '#' + (p.cs || p.at || '') + '#' + k) % 1000) / 1000, r = Math.round((u(1) * 2 - 1) * 60) / 100, slip = Math.round((0.04 + u(2) * 0.1) * 100) / 100;
+    return (chC.c[id] = { r, slip, nm: r > 0.2 ? 'mutig' : r < -0.2 ? 'vorsichtig' : slip > 0.1 ? 'verspielt' : 'besonnen' });
+  }
+  // Spiele, in denen die Eigenschaft (mutig/vorsichtig) spürbar etwas ändert
+  const charGame = () => { const m = S.meta || {}; return ['poker', 'wizard', 'schocken'].indexOf((m.status === 'playing' ? m.game : (m.settings || {}).game) || 'wizard') >= 0; };
+  const charMap = () => { const o = {}; Object.keys((S.meta && S.meta.players) || {}).forEach(q => { const c = botChar(q); if (c) o[q] = c; }); return o; };
+  // Stufe für einen Zug: mit kleiner Wahrscheinlichkeit eine Stufe schwächer (innerhalb von 2,5 s gleich, damit ein Zug einheitlich bleibt)
+  const botLevel = id => { const L = botLevel0(id), c = botChar(id); if (!c || L <= 1) return L; return (hash32(id + '|' + Math.floor(Date.now() / 2500)) % 1000) / 1000 < c.slip ? L - 1 : L; };
 
   
   const ndMemo = new WeakMap(), NOIMG = Object.freeze({}); let ndDef = null;
@@ -5666,7 +5721,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (gk === 'wizard') { const c = ctx(); if (!c) return ''; const o = c.m.order; return ptChart(o, c.table.rows.filter(r => r.done).map(r => { const t = {}; o.forEach(p => { t[p] = r.cells[p].total; }); return { n: r.n, tot: t }; }), 'Punkteverlauf'); }
       if (gk === 'witches') { const c = wctx(); if (!c) return ''; const o = c.m.order, acc = {}; return ptChart(o, c.tot.rows.filter(r => r.done).map(r => { const t = {}; o.forEach(p => { acc[p] = (acc[p] || 0) + (+r.pts[p] || 0); t[p] = acc[p]; }); return { n: r.n, tot: t }; }), 'Feuerpunkte im Verlauf (wenige sind gut)'); }
       if (gk === 'phase10') { const s = xState('phase10'); return s && !s.nopts ? ptChart(s.order, s.hist, 'Strafpunkte im Verlauf') : ''; }
-      if (XG[gk]) { const s = xState(gk); return s && s.hist ? ptChart(s.order || [], xChartRows(s), gk === 'cabo' ? 'Punkte im Verlauf (wenige sind gut)' : gk === 'poker' ? 'Chips im Verlauf' : 'Punkteverlauf') : ''; }
+      if (XG[gk]) { const s = xState(gk); return s && s.hist ? ptChart(s.order || [], xChartRows(s), gk === 'cabo' ? 'Punkte im Verlauf (wenige sind gut)' : gk === 'poker' ? 'Chipverlauf' : 'Punkteverlauf') : ''; }
     } catch (e) { if (typeof __kw === 'function') __kw(e); }
     return '';
   }
@@ -6368,7 +6423,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   ].join('\n');
   const WK_POST = [
     'self.onmessage = e => { const d = e.data; let r = null, err = null;',
-    '  try { globalThis.__mcEnd = Date.now() + d.ms; if (d.names && self.__S) self.__S.meta.players = d.names;',
+    '  try { globalThis.__mcEnd = Date.now() + d.ms; globalThis.__bchar = d.ch || {}; if (d.names && self.__S) self.__S.meta.players = d.names;',
     '    if (d.kind === "skipbo") r = SkipBoEngine.botStep(d.s, d.p, d.lvl, Math.random);',
     '    else if (d.kind === "wizard") { const dd = WizEngine.deriveRound(d.s.rd, d.s.variant), info = { level: d.lvl, rd: d.s.rd, d: dd, pid: d.p, open: d.open }; r = { v: d.phase === "bid" ? WizEngine.botBidL(info, Math.random) : WizEngine.botPlayL(info, Math.random) }; }',
     '    else r = self.__XG[d.kind].bot(d.s, q => d.bots.indexOf(q) >= 0, q => d.lv[q] || 2, Math.random);',
@@ -6416,7 +6471,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     UI.botBusy = true;
     const fin = () => { UI.botBusy = false; setTimeout(botTick, 30); };
     const same = () => { const s2 = getS(); return s2 && JSON.stringify(s2) === sig ? s2 : null; };
-    wkRun(Object.assign({ s: JSON.parse(sig), ms }, job)).then(r => { if (r && same()) apply(r); fin(); }, () => {
+    wkRun(Object.assign({ s: JSON.parse(sig), ms, ch: globalThis.__bchar || {} }, job)).then(r => { if (r && same()) apply(r); fin(); }, () => {
       try { const s2 = same(); if (s2) { globalThis.__mcEnd = Date.now() + ms; const r = sync(s2); if (r) apply(r); } } catch (e) { if (typeof __kw === 'function') __kw(e); }
       fin();
     });
@@ -6491,6 +6546,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   function botTick() {
     if (UI.botT || UI.botBusy || !S.meta || S.meta.status !== 'playing') return;
+    globalThis.__bchar = charMap();
     const a = nextBotAction();
     if (!a) return;
     const minD = FAST ? 0 : Math.max(0, Math.min(50, +settings().botMin || 0)) * 100;
@@ -6626,11 +6682,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     gCompact() { LS.set('wiz.gcompact', LS.get('wiz.gcompact') !== '0' ? '0' : '1'); render(); },
     midStep(el) { const d = +el.dataset.d; if (!d) LS.del('wiz.mrel'); else midSet(Math.max(50, Math.min(250, midEff() + d)), UI.pileAuto || 100); layoutRound(); layoutPile(); layoutRound(); renderModal(true); },
     locStep(el) {
-      const k = el.dataset.k, d = +el.dataset.d, cur = k === 'zoom' ? zoomLvl() : k === 'hscale' ? handScale() : k === 'sscale' ? seatScale() : k === 'tscale' ? tableScale() : cardScale();
+      const k = el.dataset.k, d = +el.dataset.d, cur = k === 'zoom' ? zoomLvl() : k === 'hscale' ? handScale() : k === 'sscale' ? seatScale() : k === 'tscale' ? tableScale() : k === 'pkbscale' ? pkBoardScale() : cardScale();
       const v = d === 0 ? 100 : Math.max(50, Math.min(200, cur + d));
       if (v === 100) LS.del('wiz.' + k); else LS.set('wiz.' + k, String(v));
       if (k === 'zoom') applyZoom();
       if (k === 'tscale') applyTableScale();
+      if (k === 'pkbscale') applyPkBoard();
       if (k === 'sscale') { applySeatScale(); UI.pileFit = null; UI.needK = null; }
       renderModal(true); render();
     },
@@ -6639,7 +6696,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!isHost() || players().length >= seatCap()) return;
       const names = ['Alba', 'Bruno', 'Cleo', 'Dario', 'Enna', 'Fritz', 'Greta', 'Hugo', 'Ida', 'Jona', 'Kira', 'Lars', 'Mila', 'Nils', 'Olga', 'Paul', 'Runa'];
       let i = 1; while (S.meta.players['bot' + i]) i++;
-      w(backend.update(gamePath(), { players: { ['bot' + i]: { name: names[(i - 1) % names.length], av: '🤖', bot: true, lvl: 3, at: Date.now() } } }));
+      w(backend.update(gamePath(), { players: { ['bot' + i]: { name: names[(i - 1) % names.length], av: '🤖', bot: true, lvl: 3, at: Date.now(), cs: Math.floor(Math.random() * 1e9) } } }));
     },
     variant(el) { if (isHost()) w(backend.update(gamePath(), { settings: { variant: el.dataset.v } })); },
     blind() { if (isHost()) w(backend.update(gamePath(), { settings: { blind: !settings().blind } })); },
@@ -6865,7 +6922,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     sbCarry() { if (!isHost()) return; S.sbCarry = true; A.rematch(); },
     sbPass() { const s = sbState(); if (!sbMyTurn(s)) return; const n = K.pass(s, S.pid, rnd); if (n) { S.sbSel = null; w(backend.set(sbPath(), n)); } },
     mono(el) { if (isHost()) w(backend.update(gamePath(), { settings: { mono: el.dataset.v === '1' } })); },
-    lvl(el) { const id = el.dataset.id; if (isHost() && isRealBot(id)) w(backend.update(gamePath(), { players: { [id]: { lvl: botLevel(id) % 3 + 1 } } })); },
+    lvl(el) { const id = el.dataset.id; if (isHost() && isRealBot(id)) w(backend.update(gamePath(), { players: { [id]: { lvl: botLevel0(id) % 3 + 1 } } })); },
     ord(el) {
       if (!isHost()) return;
       const ids = players().map(p => p.id), i = ids.indexOf(el.dataset.id), j = i + (+el.dataset.d);
@@ -6921,7 +6978,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     fanTog() { LS.set('wiz.fan', fanOn() ? '0' : '1'); renderModal(true); requestRender(); },
     edgeTog() { LS.set('wiz.edge', edgeOn() ? '0' : '1'); renderModal(true); requestRender(); },
     cmpSet(el) { const v = el.dataset.v; LS.set('wiz.compact', v === 'on' || v === 'off' ? v : 'auto'); renderModal(true); requestRender(); },
-    hsortCycle() { if (S.meta && S.meta.game === 'poker' && LS.get('wiz.pkView') === 'table') { const u = LS.get('wiz.pkUnder') !== '1'; LS.set('wiz.pkUnder', u ? '1' : '0'); toast(u ? 'Deine Karten liegen jetzt unter deinem Fenster (auf dem Tisch verdeckt).' : 'Deine Karten liegen jetzt offen auf dem Tisch.'); render(); return; } const ks = Object.keys(HAND_MODES), k = ks[(ks.indexOf(handMode()) + 1) % ks.length]; LS.set('wiz.hsort', k); toast('Kartenreihenfolge: ' + HAND_MODES[k]); render(); },
+    hsortCycle() { if (S.meta && S.meta.game === 'poker' && LS.get('wiz.pkView') !== 'classic') { const u = ({ '1': '2', '2': '0' })[LS.get('wiz.pkUnder')] || '1'; LS.set('wiz.pkUnder', u); toast(u === '1' ? 'Deine Karten liegen jetzt unter deinem Fenster (auf dem Tisch verdeckt).' : u === '2' ? 'Deine Karten liegen jetzt offen auf dem Tisch und zusätzlich unter deinem Fenster.' : 'Deine Karten liegen jetzt offen auf dem Tisch.'); render(); return; } const ks = Object.keys(HAND_MODES), k = ks[(ks.indexOf(handMode()) + 1) % ks.length]; LS.set('wiz.hsort', k); toast('Kartenreihenfolge: ' + HAND_MODES[k]); render(); },
     emo(el) {
       const e = el.dataset.e, now = Date.now();
       emoClose();
@@ -8253,8 +8310,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (b) { se.setAttribute('data-pickp', se.dataset.p); se.setAttribute('role', 'button'); } else { se.removeAttribute('data-pickp'); if (se.getAttribute('role') === 'button') se.removeAttribute('role'); }
     });
   }
+  // Nach jedem Neuzeichnen kurz keine Übergänge: sonst „wachsen“ Elemente unter der Maus (Hover-Vergrößerung) bei jeder Aktualisierung neu auf
+  let nofxT = 0;
+  function noFx() { const d = document.documentElement; d.classList.add('nofx'); cancelAnimationFrame(nofxT); nofxT = requestAnimationFrame(() => { nofxT = requestAnimationFrame(() => d.classList.remove('nofx')); }); }
   function render() {
     if (HXC.on) return;
+    noFx();
     const hv = !UI.hsBase ? hsView() : null;
     if (hv) {
       // Wechsel der Person am Gerät: die bisherige Sicht noch 1,5 s stehen lassen (Ergebnis des Zugs sehen), dann „Gib das Gerät an …“
@@ -8479,10 +8540,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let list = ps.map((p, i) => '<li class="' + (offline(p.id) ? 'off' : '') + '">' +
       (host ? '<span class="ord"><button data-act="ord" data-d="-1" data-id="' + esc(p.id) + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="' + esc(p.name) + ' einen Platz nach vorn">▲</button><button data-act="ord" data-d="1" data-id="' + esc(p.id) + '"' + (i === ps.length - 1 ? ' disabled' : '') + ' aria-label="' + esc(p.name) + ' einen Platz nach hinten">▼</button></span>' : '<span class="seatno">' + (i + 1) + '</span>') +
       (st.mono && (st.game || 'wizard') === 'wizard' && i < 4 ? '<i class="dot" style="background:var(--s' + SUITS[i] + ')" title="spielt ' + esc(X.D.suits[i].name) + '"></i>' : '') + avatar(p.id) + '<span class="nm">' + esc(p.name) + '</span>' +
-      (p.id === m.host ? '<span class="tag gold">Spielleitung</span>' : '') + (p.id === S.pid ? '<span class="tag">Du</span>' : '') + (offline(p.id) ? '<span class="tag dim">offline</span>' : '') +
+      (p.id === m.host ? '<span class="tag gold">Spielleitung</span>' : '') + (p.id === S.pid ? '<span class="tag">Du</span>' : '') + (botChar(p.id) && charGame() ? '<span class="tag" title="Charakter dieses Bots">' + botChar(p.id).nm + '</span>' : '') + (offline(p.id) ? '<span class="tag dim">offline</span>' : '') +
       '<span class="acts' + (host && !p.bot && p.id !== S.pid ? ' fill' : '') + '">' + (p.id === S.pid ? '<button class="btn small mine-av" data-act="modal" data-m="avatar">Bild ändern</button><button class="btn small mine-av" data-act="rename" data-id="' + esc(p.id) + '">Name ändern</button><button class="btn small mine-av" data-act="watch">Zuschauen</button>' : '') +
       (host && (p.bot || localOf(p.id) === S.pid) ? '<button class="btn small rn" data-act="rename" data-id="' + esc(p.id) + '">Umbenennen</button>' : '') + (isLocal(p.id) ? '<span class="tag">an ' + (localOf(p.id) === S.pid ? 'deinem' : 'einem anderen') + ' Gerät</span>' : '') +
-      (p.bot ? (host ? '<button class="btn small rn" data-act="lvl" data-id="' + esc(p.id) + '" title="Spielstärke wechseln">Stufe: ' + LEVELS[botLevel(p.id)] + '</button>' : '<span class="tag">' + LEVELS[botLevel(p.id)] + '</span>') : '') +
+      (p.bot ? (host ? '<button class="btn small rn" data-act="lvl" data-id="' + esc(p.id) + '" title="Spielstärke wechseln">Stufe: ' + LEVELS[botLevel0(p.id)] + '</button>' : '<span class="tag">' + LEVELS[botLevel0(p.id)] + '</span>') : '') +
       (host && !p.bot && !isLocal(p.id) && p.id !== S.pid ? '<button class="btn small rn" data-act="toWatcher" data-id="' + esc(p.id) + '">Zuschauer machen</button><button class="btn small rn" data-act="giveHost" data-id="' + esc(p.id) + '">Leitung übergeben</button>' : '') +
       (host && p.id !== S.pid && !p.bot && !isLocal(p.id) && (m.own || {})[p.id] ? '<button class="x" data-act="banDev" data-id="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' entfernen und Gerät sperren" title="Entfernen und Gerät sperren">⛔</button>' : '') +
       (host && p.id !== S.pid ? '<button class="x" data-act="kick" data-id="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' entfernen">×</button>' : '') + '</span></li>').join('').replace(/<span class="acts"><\/span>/g, '');
@@ -8541,7 +8602,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       '<header class="lobhead"><div class="codebox"><span class="eyebrow">Raumcode</span><span class="code">' + esc(S.code) + '</span><span class="fine codever">Version ' + esc(APP_V) + '</span></div>' +
       '<div class="headbtns">' + (host ? '<button class="btn primary" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten</button>' : '') + '<button class="btn" data-act="copy">' + (S.mode === 'peer' && /^https?:/.test(location.protocol) ? 'Einladungslink kopieren' : 'Code kopieren') + '</button>' + (S.mode === 'peer' ? '<button class="btn ghost" data-act="modal" data-m="diag" title="Verbindung testen und Protokoll">📶 Verbindung</button>' : '') + '<button class="btn ghost" data-act="leave">Verlassen</button></div></header>' +
       '<div class="lobgrid"><section class="panel">' + (host ? stepper('Plätze am Tisch', 'seats', cap, 1, 2, 18) + stepper('Namen höchstens', 'nameMax', nameMax() + ' Zeichen', 1, 4, 16) : '') +
-      (host ? '<button class="btn small addbot" data-act="addBot"' + (ps.length >= cap ? ' disabled' : '') + '>Computergegner hinzufügen</button><button class="btn small addbot" data-act="addLocal"' + (ps.length >= cap ? ' disabled' : '') + ' title="Spielt an diesem Gerät mit – das Gerät wird vor jedem Zug weitergegeben">Mitspieler an diesem Gerät</button>' : '') +
+      (host ? '<button class="btn small addbot" data-act="addBot"' + (ps.length >= cap ? ' disabled' : '') + '>Computergegner hinzufügen</button><button class="btn small addbot" data-act="addLocal"' + (ps.length >= cap ? ' disabled' : '') +  ' title="Spielt an diesem Gerät mit – das Gerät wird vor jedem Zug weitergegeben">Mitspieler an diesem Gerät</button>' + toggle('Bots mit Charakter', st.botCharOff ? 'Aus: Alle Computergegner spielen genau auf ihrer Stufe.' : 'Der erste Computergegner spielt immer am stärksten; die anderen bekommen zufällig eine Eigenschaft' + (charGame() ? ' (mutig, vorsichtig …)' : '') + ' und greifen ab und zu daneben.', 'botCharOff', !st.botCharOff) : '') +
       (host ? '<div class="tlrow">' + toggle('Zugzeit begrenzen', st.tlOn ? 'Wer länger als ' + tlSec() + ' Sekunden braucht, bekommt einen Computerzug. Alle sehen die Restzeit.' : 'Aus: Jeder hat so viel Zeit, wie er braucht.', 'tlOn', !!st.tlOn) + (st.tlOn ? stepper('Zeit je Zug', 'tlSec', tlSec() + ' s', 15, 15, 300) : '') + '</div>' : st.tlOn ? '<p class="fine">Zugzeit: ' + tlSec() + ' Sekunden, danach spielt der Computer den Zug.</p>' : '') +
       '<h2 class="tishead' + (host ? ' sepb' : '') + '">Am Tisch <small>' + ps.length + ' von ' + cap + '</small>' + (host && ps.length >= 2 ? '<button class="btn small" data-act="shuffleSeats">Plätze mischen</button>' : '') + '</h2>' +
       '<ul class="plist">' + list + '</ul>' +
@@ -8618,6 +8679,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const tableScale = () => { const v = +LS.get('wiz.tscale'); return v >= 50 && v <= 200 ? v : 100; };
   const applyTableScale = () => { try { document.documentElement.style.setProperty('--tsc', String(tableScale() / 100)); } catch (e) { } };
   applyTableScale();
+  // Poker: Karten in der Mitte (Board) eigens skalierbar; 100 % = 1,5-fache Kartengröße
+  const pkBoardScale = () => { const v = +LS.get('wiz.pkbscale'); return v >= 50 && v <= 200 ? v : 100; };
+  const applyPkBoard = () => { try { document.documentElement.style.setProperty('--pkb', String(1.5 * pkBoardScale() / 100)); } catch (e) { } };
+  applyPkBoard();
   const applySeatScale = () => document.documentElement.style.setProperty('--seatz', String(seatScale() / 100));
   applySeatScale();
   const handW = cw => Math.round((cw || cardW()) * handScale() / 100);
@@ -9705,7 +9770,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Austeilen-Knopf: für Mitspieler ausgegraut sichtbar, bis die Wartezeit vorbei ist (danach wird neu gezeichnet)
   // Rundenende: Punkteverlauf für alle; Spielleitung kann direkt neu starten oder abbrechen (zweimal klicken zum Bestätigen)
   const armed = v => !!(UI.arm && UI.arm.v === v && UI.arm.k === S.code + ':' + (S.meta && S.meta.g) && Date.now() < UI.arm.t);
-  const abortBtn = () => '<button class="btn" data-act="modal" data-m="chart">Punkteverlauf</button>' + (isHost() ? '<span class="abortgrp">' +
+  const abortBtn = () => '<button class="btn" data-act="modal" data-m="chart">' + (S.meta && S.meta.game === 'poker' ? 'Chipverlauf' : 'Punkteverlauf') + '</button>' + (isHost() ? '<span class="abortgrp">' +
     [['new', 'Spiel neu starten'], ['lobby', 'Spiel abbrechen']].map(o => '<button class="btn abortb' + (armed(o[0]) ? ' armed' : '') + '" data-act="abortArm" data-v="' + o[0] + '"' + (armed(o[0]) ? ' title="Zum Bestätigen noch einmal klicken"' : '') + '>' + o[1] + '</button>').join('') + '</span>' : '');
   const dealBtn = (tag, html) => dealBtn0(tag, html) + abortBtn();
   const dealBtn0 = (tag, html) => canDeal(tag) ? html : S.joined ? String(html).replace('<button ', '<button disabled aria-disabled="true" title="Gleich verfügbar – die Spielleitung hat zuerst die Gelegenheit" ') : dealWaitHTML();
@@ -10104,7 +10169,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let h = room ? '<p class="menuinfo">Raumcode <b>' + esc(S.code) + '</b> · Spielleitung: <b>' + esc(pname(S.meta.host)) + '</b><br><span class="fine">Version ' + esc(APP_V) + '</span></p>' + (playing ? watchersHTML() : '') + '<div class="menu">' : '<div class="menu">';
     // 1. Spiel: nachlesen und nachschlagen
     let g = '<button class="btn" data-act="modal" data-m="score">Punktetafel</button>';
-    if (playing) g += '<button class="btn" data-act="modal" data-m="hist">Spielverlauf</button><button class="btn" data-act="modal" data-m="chart">Punkteverlauf (Grafik)</button>';
+    if (playing) g += '<button class="btn" data-act="modal" data-m="hist">Spielverlauf</button><button class="btn" data-act="modal" data-m="chart">' + (S.meta && S.meta.game === 'poker' ? 'Chipverlauf' : 'Punkteverlauf') + ' (Grafik)</button>';
     g += '<button class="btn" data-act="modal" data-m="lb">Rangliste der Sitzung</button><button class="btn" data-act="modal" data-m="rules">Regeln</button>';
     if (!playing && !host) g += '<button class="btn" data-act="modal" data-m="editor">Karten ansehen</button>';
     if (playing && !host && (S.meta.order || []).indexOf(S.pid) >= 0 && S.meta.players[S.pid]) {
@@ -10124,7 +10189,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       l += '<div class="animctl"><b>Zugzeit</b><button class="btn small" data-act="tog" data-k="tlOn">' + (st.tlOn ? 'ausschalten' : 'einschalten') + '</button>' + (st.tlOn ? stepBtns('tlSec', 15, 15, 300, tlSec(), ' s') : '') + '</div>';
       l += '<div class="animctl"><b>Hinweis „Du bist dran!“ für alle</b><button class="btn small" data-act="tog" data-k="tfOn">' + (st.tfOn ? 'ausschalten' : 'einschalten') + '</button></div>';
       l += '<div class="animctl"><b>Computer überlegt mindestens</b>' + stepBtns('botMin', 5, 0, 50, botMinTxt(), '') + '</div>';
-      l += players().filter(p => p.bot).map(p => (playing ? '' : '<button class="btn" data-act="rename" data-id="' + esc(p.id) + '">' + esc(p.name) + ' umbenennen</button>') + '<button class="btn" data-act="lvl" data-id="' + esc(p.id) + '">' + esc(p.name) + ': Stufe ' + LEVELS[botLevel(p.id)] + ' (wechseln)</button>').join('');
+      l += players().filter(p => p.bot).map(p => (playing ? '' : '<button class="btn" data-act="rename" data-id="' + esc(p.id) + '">' + esc(p.name) + ' umbenennen</button>') + '<button class="btn" data-act="lvl" data-id="' + esc(p.id) + '">' + esc(p.name) + ': Stufe ' + LEVELS[botLevel0(p.id)] + (botChar(p.id) && charGame() ? ', ' + botChar(p.id).nm : '') + ' (wechseln)</button>').join('');
       if (playing) l += '<div class="animctl"><b>Kartenset</b><select id="lob-design"><option value="default">Standard</option>' + S.designs.map(d => '<option value="' + esc(d.id) + '"' + (S.meta.designId === d.id ? ' selected' : '') + '>' + esc(normDesign(d.data).name) + '</option>').join('') + '</select></div>';
       else l += '<button class="btn" data-act="modal" data-m="editor">Karten bearbeiten</button>';
       l += '<div class="animctl"><b>Emojis und Sprüche für alle</b><button class="btn small" data-act="tog" data-k="emoOff">' + (st.emoOff ? 'einschalten' : 'ausschalten') + '</button></div>';
@@ -10132,6 +10197,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       l += '<button class="btn" data-act="tog" data-k="spec">Kartenansicht für Zuschauer ' + (st.spec !== true ? 'einschalten' : 'ausschalten') + '</button>';
       l += '<div class="animctl"><b>Ziehanimation</b><button class="btn small" data-act="tog" data-k="anim">' + (st.anim === false ? 'einschalten' : 'ausschalten') + '</button>' + (st.anim === false ? '' : '<button class="btn small" data-act="setv" data-k="animMode" data-v="' + (st.animMode === 'all' ? 'seq' : 'all') + '">' + (st.animMode === 'all' ? 'gleichzeitig → nacheinander' : 'nacheinander → gleichzeitig') + '</button>' + stepBtns('animMs', 50, 100, 1500, Math.max(100, Math.min(1500, st.animMs || 350)), ' ms') + stepBtns('animMax', 1, 1, 30, Math.max(1, Math.min(30, st.animMax || 6)), ' s', 'höchstens ')) + '</div>';
       l += '<div class="animctl"><b>Gelegte Karten überlappen</b>' + stepBtns('overlap', 5, 0, 80, Math.max(0, Math.min(80, st.overlap || 0)), ' %') + '</div>';
+      l += '<div class="animctl"><b>Bots mit Charakter</b><span class="fine">Der erste Bot spielt immer am stärksten, die anderen etwas mutiger oder vorsichtiger und mit kleinen Fehlern.</span><button class="btn small" data-act="tog" data-k="botCharOff">' + (st.botCharOff ? 'einschalten' : 'ausschalten') + '</button></div>';
       l += '<div class="animctl"><b>Mitspieler dürfen den Computer für sich spielen lassen</b><button class="btn small" data-act="selfBotTog">' + (st.selfBotOff ? 'erlauben' : 'verbieten') + '</button></div>';
       { const ppl = players().filter(p => !p.bot && !p.gone && p.id !== S.pid && !isLocal(p.id)).map(p => [p.id, p.name]).concat(Object.keys(S.meta.watchers || {}).filter(q => q !== S.pid && S.meta.watchers[q] && !(S.meta.players || {})[q]).map(q => [q, S.meta.watchers[q].name || 'Jemand']));
         const bans = Object.keys(S.meta.ban || {}).filter(d => S.meta.ban[d]);
@@ -10162,9 +10228,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Nur zeigen, was im aktuellen Spiel etwas bewirkt
     const noCards = game === 'schocken', noTrick = game === 'schocken' || game === 'poker';
     const xs = playing && XG[game] && typeof xState === 'function' ? xState(game) : null;
-    const tableOn = game === 'poker' ? LS.get('wiz.pkView') === 'table' || !!(xs ? xs.felt : st.pkFelt !== false) : game === 'schocken' ? !!(xs ? xs.felt !== false : st.scFelt !== false) : false;
-    const pkHand = !(game === 'poker' && LS.get('wiz.pkView') === 'table' && LS.get('wiz.pkUnder') !== '1');
-    let d = themePickHTML().replace('<span class="fine">nur auf diesem Gerät</span>', '') + (noCards ? '' : loc('cscale', 'Kartengröße', cardScale(), 5)) + (noCards || !pkHand ? '' : loc('hscale', 'Handkarten', handScale(), 5)) + loc('sscale', 'Spielerplätze', seatScale(), 5) + (tableOn ? loc('tscale', 'Tischgröße', tableScale(), 5) : '') + (pileOn() && !noTrick ? midLoc() : '') + loc('zoom', 'Zoom gesamt', zoomLvl(), 5);
+    const tableOn = game === 'poker' ? LS.get('wiz.pkView') !== 'classic' || !!(xs ? xs.felt : st.pkFelt !== false) : game === 'schocken' ? !!(xs ? xs.felt !== false : st.scFelt !== false) : false;
+    const pkHand = !(game === 'poker' && LS.get('wiz.pkView') !== 'classic' && LS.get('wiz.pkUnder') !== '1' && LS.get('wiz.pkUnder') !== '2');
+    let d = themePickHTML().replace('<span class="fine">nur auf diesem Gerät</span>', '') + (noCards ? '' : loc('cscale', 'Kartengröße', cardScale(), 5)) + (noCards || !pkHand ? '' : loc('hscale', 'Handkarten', handScale(), 5)) + loc('sscale', 'Spielerplätze', seatScale(), 5) + (tableOn ? loc('tscale', 'Tischgröße', tableScale(), 5) : '') + (game === 'poker' ? loc('pkbscale', 'Karten in der Mitte', pkBoardScale(), 5) : '') + (pileOn() && !noTrick ? midLoc() : '') + loc('zoom', 'Zoom gesamt', zoomLvl(), 5);
     if (!noTrick) d += '<button class="btn" data-act="pileTog">Gespielte Karten: ' + (pileOn() ? 'im Kreis übereinander (umschalten)' : 'nebeneinander (umschalten)') + '</button>';
     if (!noCards && pkHand) d += '<button class="btn" data-act="fanTog">Handkarten: ' + (fanOn() ? 'als Fächer (umschalten)' : 'gerade Reihe (umschalten)') + '</button>';
     if (fsOk()) d += '<button class="btn" data-act="fsTog">Vollbild: ' + (fsEl() ? 'an (beenden)' : 'aus (einschalten)') + '</button>';
@@ -10376,7 +10442,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let title = '', body = '', cls = 'sheet';
     if (S.modal === 'score') { title = 'Punktetafel'; body = scoreHTML(); }
     else if (S.modal === 'chart') {
-      title = 'Punkteverlauf'; cls += ' mid';
+      title = (S.meta && S.meta.game === 'poker' ? 'Chipverlauf' : 'Punkteverlauf'); cls += ' mid';
       const ch = curChart();
       body = (ch ? '<div class="summary endstats">' + ch + '</div>' : '<p class="fine">Der Verlauf erscheint ab der zweiten gespielten Runde.</p>' + scoreHTML()) + '<div class="sumfoot"><button class="btn primary" data-act="closeModal">Schließen</button></div>';
     }
@@ -10519,7 +10585,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return '<div class="dmset' + (arc ? ' arc' : '') + '" style="--cw:' + cw + 'px">' + cards.map((c, i) => { const o = i - (n - 1) / 2, st = arc && n > 1 ? ' style="transform:translateY(' + (o * o * cw * 0.05).toFixed(1) + 'px) rotate(' + (o * 7).toFixed(1) + 'deg)"' : ''; return '<div class="tc"' + st + '>' + fn(c) + '</div>'; }).join('') + '</div>'; };
   const xFan = (n, cw, fn) => n ? fanHTML(n, cw, (k, ml) => { const b = fn(k); return '<button class="hc' + (b.c ? ' ' + b.c : '') + '" style="margin-left:' + ml + 'px" data-act="xg" ' + b.a + '>' + b.h + '</button>'; }) : emptyHand();
   const xTable = (head, rows) => '<div class="tablewrap"><table><thead><tr>' + head.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr class="' + (r.p === S.pid ? 'me' : '') + (r.win ? ' win' : '') + '"><th scope="row">' + r.cells[0] + '</th>' + r.cells.slice(1).map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
-  const xSum = (s, title, body, nextLabel) => (s.winner ? endGate : (x => x))('<div class="summary"><h2>' + title + '</h2>' + body + (s.winner && CHART_X[S.meta && S.meta.game] ? ptChart(s.order || [], xChartRows(s), S.meta.game === 'cabo' ? 'Punkte im Verlauf (wenige sind gut)' : 'Punkteverlauf') : '') + '<div class="sumfoot">' + (s.winner ? lobbyFoot() : dealBtn('x' + s.round, xBtn('next', nextLabel || 'Nächste Runde', '', 'primary'))) + '</div></div>');
+  const xSum = (s, title, body, nextLabel) => (s.winner ? endGate : (x => x))('<div class="summary"><h2>' + title + '</h2>' + body + (s.winner && CHART_X[S.meta && S.meta.game] ? ptChart(s.order || [], xChartRows(s), S.meta.game === 'cabo' ? 'Punkte im Verlauf (wenige sind gut)' : S.meta.game === 'poker' ? 'Chipverlauf' : 'Punkteverlauf') : '') + '<div class="sumfoot">' + (s.winner ? lobbyFoot() : dealBtn('x' + s.round, xBtn('next', nextLabel || 'Nächste Runde', '', 'primary'))) + '</div></div>');
   const xPick = (text, btns) => '<div class="pickbox"><p>' + text + '</p><div class="picks">' + btns + '</div></div>';
   const xWin = (s, me) => s.winner === me ? 'Du gewinnst' : esc(pname(s.winner)) + ' gewinnt';
 
@@ -12982,7 +13048,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           u += utility(s, p, r, first ? r.n : m);
         }
         u /= o.t === 'stop' ? 1 : N;
-        if (o.t === 'stop') u += 0.01;
+        if (o.t === 'stop') u += 0.01 - 0.3 * ((((globalThis.__bchar || {})[p]) || {}).r || 0);
         if (u > bu) { bu = u; best = o; }
       });
       return apply(s, p, best || opts[0], R);
@@ -13445,7 +13511,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Stark: Gewinnchance gegen die wahrscheinliche Range (Erhöher eingegrenzt), Gegnerstatistik statt fester Bluffquote,
     // dünne Value-Bets gegen Calling-Stations, Push/Fold mit kurzem Stack
     function strongMove(s, p, lim, pot, opp, R) {
-      const h = s.h, stack = s.chips[p], bb = h.bb || 20;
+      const h = s.h, stack = s.chips[p], bb = h.bb || 20, rq = (((globalThis.__bchar || {})[p]) || {}).r || 0; // Charakter: >0 mutiger
       const eq = equity(s, p, 300, R, true), fair = 1 / (opp + 1), str = eq / fair;
       const odds = lim.toCall / Math.max(1, pot + lim.toCall);
       const others = inHand(s).filter(q => q !== p);
@@ -13454,27 +13520,30 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const allin = () => s.struct === 'nl' ? act(s, p, 'allin', 0, R) : bet(1);
       const pre = h.street === 0 && h.board.length === 0;
       // Push/Fold bei ≤ 12 Big Blinds
-      if (pre && stack <= 12 * bb && (s.var === 'holdem' || s.var === 'omaha')) {
+      if (pre && stack <= 8 * bb && (s.var === 'holdem' || s.var === 'omaha')) {
         const need = (opp >= 3 ? 1.2 : opp === 2 ? 1.1 : 1.0) + (foldR < 0.3 ? 0.12 : 0) - (stack <= 5 * bb ? 0.12 : 0);
-        if (lim.can && str > need) return allin();
+        if (lim.can && str > need - 0.1 * rq) return allin();
         if (!lim.toCall) return act(s, p, 'check', 0, R);
         return act(s, p, eq > odds + 0.02 ? 'call' : 'fold', 0, R);
       }
       const sticky = foldR < 0.3; // Gegner callen viel: größer value-betten, kaum bluffen
       if (!lim.toCall) {
-        if (lim.can && str > 1.25) {
+        if (lim.can && str > 1.25 - 0.15 * rq) {
           let f = str > 2.2 ? 0.85 : str > 1.7 ? 0.7 : 0.55; if (sticky && str > 1.5) f += 0.15;
           if (stack <= f * pot * 1.5 && str > 1.6) return allin();
           return bet(f);
         }
-        if (lim.can && !pre && opp <= 2 && foldR > 0.45 && R() < (opp === 1 ? 0.35 : 0.15)) return bet(0.5);
+        if (lim.can && !pre && opp <= 2 && foldR > 0.45 - 0.1 * rq && R() < (opp === 1 ? 0.35 : 0.15) * (1 + rq)) return bet(0.5);
         return act(s, p, 'check', 0, R);
       }
       if (lim.can && str >= 1.8 && eq > 0.4) {
         if (str > 2.5 || lim.toCall + h.cur >= stack * 0.45) return allin();
         return bet(sticky ? 1 : 0.8);
       }
-      if (eq > odds + 0.03) return act(s, p, 'call', 0, R);
+      // vor dem Flop billig mitgehen: der Pot wächst mit allen, die noch callen, und spätere Gewinne (implizite Odds) zählen mit
+      const cheap = pre && lim.toCall <= 3 * bb && lim.toCall <= stack * 0.08;
+      if (cheap && str > 0.85 - 0.1 * rq) return act(s, p, 'call', 0, R);
+      if (eq > odds + 0.03 - 0.03 * rq) return act(s, p, 'call', 0, R);
       if (lim.toCall >= stack && eq > odds) return act(s, p, 'call', 0, R);
       return act(s, p, 'fold', 0, R);
     }
@@ -13497,14 +13566,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // gleiche Gewinnchance gegen mehrere Gegner ist mehr wert: Schwellen relativ zur fairen Quote 1/(Gegner+1)
       const fair = 1 / (opp + 1), str = eq / fair; // >1: besser als Durchschnitt
       const late = h.seat.indexOf(p) >= h.seat.length - 2;
-      const bluff = L >= 3 && opp <= 2 && R() < (late ? 0.12 : 0.05);
+      const rq = (((globalThis.__bchar || {})[p]) || {}).r || 0, bluff = rq > 0.2 && opp <= 2 && R() < (late ? 0.12 : 0.05) * rq;
       if (lim.toCall === 0) {
-        if (lim.can && (str > 1.45 || bluff)) return bet(str > 2 ? 0.75 : 0.55);
+        if (lim.can && (str > 1.45 - 0.2 * rq || bluff)) return bet(str > 2 ? 0.75 : 0.55);
         return act(s, p, 'check', 0, R);
       }
-      const marg = L >= 3 ? 0.02 : 0.06;
+      const marg = (L >= 3 ? 0.02 : 0.06) - 0.04 * rq;
       if (lim.can && str > (L >= 3 ? 1.9 : 2.2) && eq > 0.45) return bet(str > 2.6 ? 1 : 0.7);
-      if (eq > odds + marg || (lim.toCall <= h.bb && str > 0.7)) return act(s, p, 'call', 0, R);
+      const pre0 = h.board.length === 0 && (s.var === 'holdem' || s.var === 'omaha');
+      if (eq > odds + marg || (lim.toCall <= h.bb && str > 0.7) || (pre0 && lim.toCall <= 3 * h.bb && lim.toCall <= s.chips[p] * 0.08 && str > 0.8)) return act(s, p, 'call', 0, R);
       if (lim.toCall >= stack && eq > odds) return act(s, p, 'call', 0, R);
       return act(s, p, 'fold', 0, R);
     }
@@ -13530,7 +13600,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       },
       act(a, d, s, me) {
         const U = UI.x;
-        if (a === 'view') { LS.set('wiz.pkView', LS.get('wiz.pkView') === 'table' ? 'classic' : 'table'); return; }
+        if (a === 'view') { LS.set('wiz.pkView', LS.get('wiz.pkView') !== 'classic' ? 'classic' : 'table'); return; }
         if (a === 'next') { if (!canDeal('x' + s.round) || s.phase !== 'over' || s.winner) return; const n = xClone(s); startHand(n, rnd); return n; }
         if (a === 'c') { if (!s.h || s.h.phase !== 'draw' || s.h.turn !== me) return; const i = +d.i; U.pkSel = U.pkSel || {}; U.pkSel[i] = !U.pkSel[i]; return; }
         if (a === 'draw') { const idx = Object.keys(U.pkSel || {}).filter(i => U.pkSel[i]).map(Number); U.pkSel = {}; return draw(s, me, idx, rnd); }
@@ -13542,47 +13612,109 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (s.phase !== 'play' || s.winner || !s.h) return null;
         const p = s.h.turn; return p && isB(p) ? botMove(s, p, lvl(p), R) : null;
       },
-      score: s => (s.hist && s.hist.length > 1 && typeof ptChart === 'function' ? ptChart(s.order, s.hist.map((r, i) => ({ tot: r.tot, n: i ? r.n : 'Start' })), 'Chips im Verlauf', true) : '') + xTable(['Name', 'Chips'], s.order.slice().sort((a, b) => s.chips[b] - s.chips[a] || (s.outAt[b] || 0) - (s.outAt[a] || 0)).map(p => ({ p: p, win: s.winner === p, cells: [esc(pname(p)), s.chips[p] ? '<b>' + s.chips[p] + '</b>' : 'raus (Hand ' + s.outAt[p] + ')'] }))),
+      score: s => (s.hist && s.hist.length > 1 && typeof ptChart === 'function' ? ptChart(s.order, s.hist.map((r, i) => ({ tot: r.tot, n: i ? r.n : 'Start' })), 'Chipverlauf', true) : '') + xTable(['Name', 'Chips'], s.order.slice().sort((a, b) => s.chips[b] - s.chips[a] || (s.outAt[b] || 0) - (s.outAt[a] || 0)).map(p => ({ p: p, win: s.winner === p, cells: [esc(pname(p)), s.chips[p] ? '<b>' + s.chips[p] + '</b>' : 'raus (Hand ' + s.outAt[p] + ')'] }))),
       html(X, s, me) {
         const h = s.h, seated = s.order.indexOf(me) >= 0, myTurn = seated && s.phase === 'play' && h.turn === me, cw = cardW(), U = UI.x;
         const lv = lvlOf(s), cwS = Math.max(26, Math.round(cw * 0.55));
         const mini = cs => '<div class="pkmini" style="--cw:' + cwS + 'px">' + cs.join('') + '</div>';
         const tag = p => (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + (h && p === h.sbP ? '<span class="pktg">SB</span>' : '') + (h && p === h.bbP ? '<span class="pktg">BB</span>' : '');
         const cardsOf = p => { if (!h || !h.hole[p]) return ''; const open = h.shown[p] || (s.over && s.over.show && !h.folded[p]); return mini(h.hole[p].map((c, i) => open || h.up[p][i] ? '<span class="tc' + (h.folded[p] ? ' dim' : '') + '">' + card(c, X) + '</span>' : '<span class="tc' + (h.folded[p] ? ' dim' : '') + '">' + back(X) + '</span>')); };
-        const info = p => '<span class="pts">Chips: <b>' + s.chips[p] + '</b></span>' + (h && (h.put[p] || h.last[p]) ? '<span class="pkrow">' + (h.put[p] ? '<span class="pkput">im Pot: <b>' + h.put[p] + '</b></span>' : '') + (h.last[p] ? '<span class="pklast">' + esc(h.last[p]) + '</span>' : '') + '</span>' : '') + (h && h.bets[p] ? '<span class="pkbet">Einsatz ' + h.bets[p] + '</span>' : '') + (!s.chips[p] && !(h && h.put[p] && !h.folded[p]) ? '<span class="fine">raus</span>' : '') + tag(p);
+        // genau eine Zeile unter „Chips“ (gleich hohe Fenster); eigener Einsatz direkt neben den Chips
+        const info = p => '<span class="pts">Chips: <b>' + s.chips[p] + '</b>' + (p === me && h && h.bets[p] ? ' <span class="pkbet">Einsatz ' + h.bets[p] + '</span>' : '') + '</span>' +
+          '<span class="pkrow">' + (h && h.put[p] ? '<span class="pkput">im Pot: <b>' + h.put[p] + '</b></span>' : '') + (h && h.folded[p] ? '<span class="pklast">Fold</span>' : '') +
+          (p !== me && !tv && h && h.bets[p] ? '<span class="pkbet">Einsatz ' + h.bets[p] + '</span>' : '') + (!s.chips[p] && !(h && h.put[p] && !h.folded[p]) ? '<span class="fine">raus</span>' : '') + (tv && p !== me ? '' : tag(p)) + '&#8203;</span>';
         // Tischansicht (pro Gerät umschaltbar): Karten und Chips liegen auf dem Tisch vor jedem Platz
-        const tv = LS.get('wiz.pkView') === 'table', under = tv && LS.get('wiz.pkUnder') === '1', onT = tv && typeof innerWidth === 'number' && innerWidth >= 700;
-        const seatList = aroundMe(s.order).map(p => xSeat(p, h && h.turn === p && s.phase === 'play', tv ? '<span class="pts">Chips: <b>' + s.chips[p] + '</b></span>' + (h && (h.put[p] || h.last[p]) ? '<span class="pkrow">' + (h.put[p] ? '<span class="pkput">im Pot: <b>' + h.put[p] + '</b></span>' : '') + (h.last[p] ? '<span class="pklast">' + esc(h.last[p]) + '</span>' : '') + '</span>' : '') + (!s.chips[p] && !(h && h.put[p] && !h.folded[p]) ? '<span class="fine">raus</span>' : '') : info(p), tv ? '' : cardsOf(p)));
+        const tv = LS.get('wiz.pkView') !== 'classic', pkU = LS.get('wiz.pkUnder'), under = tv && (pkU === '1' || pkU === '2'), faceT = !under || pkU === '2', onT = tv && typeof innerWidth === 'number' && innerWidth >= 700;
+        const seatList = aroundMe(s.order).map(p => xSeat(p, h && h.turn === p && s.phase === 'play', info(p), tv ? '' : cardsOf(p)));
         const seats = onT ? '' : seatList.join('');
         const chipStack = (amt, big) => { if (!amt) return ''; const D = [[1000, 'pkc-y'], [500, 'pkc-k'], [100, 'pkc-g'], [25, 'pkc-r'], [5, 'pkc-b'], [1, 'pkc-w']]; let r = amt, st = ''; D.forEach(([v, c]) => { let n = Math.floor(r / v); r -= n * v; n = Math.min(n, big ? 8 : 5); if (n) { let col = ''; for (let k = 0; k < n; k++) col += '<i class="' + c + '" style="bottom:' + (k * 3) + 'px"></i>'; st += '<span class="pkcol">' + col + '</span>'; } }); return '<span class="pkchips' + (big ? ' big' : '') + '">' + st + '<b>' + amt + '</b></span>'; };
         const now = Date.now(); if (U.pkR !== s.round + ':' + (s.g || 0)) { U.pkR = s.round + ':' + (s.g || 0); U.pkT = now; }
         if (tv && now - U.pkT < 700) setTimeout(requestRender, 720 - (now - U.pkT));
-        // Großer Bildschirm: Spielerfenster fest am Tischrand, genau hinter den Karten des Platzes
-        const seatsOnTable = () => { if (!onT) return ''; const ring = aroundMe(s.order), P = ring.length + (seated ? 1 : 0);
-          return ring.map((p, i) => { const ang = (90 + 360 * (seated ? i + 1 : i + 0.5) / P) * Math.PI / 180, cx = Math.cos(ang), cy = Math.sin(ang), x = 50 + 54 * cx, y = 50 + (51 + 12 * Math.abs(cx)) * cy; return '<div class="pkseat" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;--ox:' + cx.toFixed(3) + ';--oy:' + cy.toFixed(3) + '">' + seatList[i] + '</div>'; }).join(''); };
+        // Großer Bildschirm: Tisch als Stadion (Breite 1, Höhe 1/2,1). Alles liegt auf nach innen versetzten Randlinien,
+        // die Plätze gleichmäßig entlang des Randes – so folgen Chips, Karten und Einsätze jeder Kurve des Tischrands
+        // Tischgröße selbst ausrechnen: Breite bis an die Spielerfenster links und rechts (die sitzen am Bildschirmrand),
+        // Seitenverhältnis passt sich dem freien Platz an (1,9 bis 2,8), damit der Tisch so groß wie möglich wird
+        // Tischgröße nur aus der Bildschirmgröße (keine Messung der Anzeige → nichts kann sich gegenseitig hochschaukeln oder zittern)
+        let TA = 2.1, TWp = 0, MT = 96, MB = 20;
+        const HW = typeof handW === 'function' ? handW() : 80, HANDH = Math.round(HW * 1.5625) + 6;
+        if (onT) {
+          MT = 96; MB = under ? 8 : 20;
+          // unten: Hinweiszeilen, Knopfreihe, eigener Platz, Handkarten (oder gleich großer Freiraum)
+          const bottom = MB + 70 + 58 + 60 + HANDH + 50 + (under ? 14 : 0);
+          const aw = innerWidth - 24 - 2 * (128 + 12), ah = Math.max(200, innerHeight - 50 - MT - bottom);
+          TA = Math.max(1.9, Math.min(3.1, aw / ah));
+          TWp = Math.floor(Math.max(400, Math.min(aw, ah * TA)) * (typeof tableScale === 'function' ? tableScale() / 100 : 1));
+        }
+        const TH = 1 / TA, TR = TH / 2, TW = Math.max(400, TWp || 1000), px = v => v / TW, SF = Math.max(0.6, Math.min(1, TW / 1100)), pz = v => px(v * SF); // pz: wächst mit dem Tisch
+        // Kartengröße: nach Breite, aber auch so, dass oben Karten, Board mit Pot und unten die eigenen Karten übereinander passen
+        const PKB0 = 1.5 * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100, HP = TW * TH;
+        const CWP = Math.round(Math.max(22, Math.min(0.044 * TW, 62, (HP - 2 * (16 + 54 * SF) - 140) / (1.5625 * (2.35 + PKB0))))), CWU = CWP / TW;
+        const stad = ins => { const r = TR - ins, cxL = TR, cxR = 1 - TR, cy = TH / 2, sl = cxR - cxL, arc = Math.PI * r, len = 2 * sl + 2 * arc;
+          const at = t => { t = ((t % len) + len) % len; let a;
+            if (t < arc) { a = -Math.PI / 2 + t / r; return { x: cxR + r * Math.cos(a), y: cy + r * Math.sin(a), nx: Math.cos(a), ny: Math.sin(a) }; } t -= arc;
+            if (t < sl) return { x: cxR - t, y: cy + r, nx: 0, ny: 1 }; t -= sl;
+            if (t < arc) { a = Math.PI / 2 + t / r; return { x: cxL + r * Math.cos(a), y: cy + r * Math.sin(a), nx: Math.cos(a), ny: Math.sin(a) }; } t -= arc;
+            return { x: cxL + t, y: cy - r, nx: 0, ny: -1 }; };
+          return { at, len, bottom: arc + sl / 2 }; };
+        const pcs = q => onT && TWp ? 'left:' + Math.round(q.x * TW) + 'px;top:' + Math.round(q.y * TW) + 'px' : 'left:' + (q.x * 100).toFixed(2) + '%;top:' + (q.y / TH * 100).toFixed(2) + '%'; // ganze Pixel: scharf
+        // Anteil am Umfang für Platz i von P (0 = unten Mitte, im Uhrzeigersinn)
+        const frac = (i, P) => i / P;
+        const seatsOnTable = () => { if (!onT) return ''; const ring = aroundMe(s.order), P = ring.length + (seated ? 1 : 0), R0 = stad(0);
+          return ring.map((p, i) => { const q = R0.at(R0.bottom + R0.len * frac(seated ? i + 1 : i + 0.5, P)), m = Math.max(Math.abs(q.nx), Math.abs(q.ny)) || 1;
+            return '<div class="pkseat" style="' + pcs(q) + ';--ox:' + (q.nx / m).toFixed(3) + ';--oy:' + (q.ny / m).toFixed(3) + ';--gx:' + q.nx.toFixed(3) + ';--gy:' + q.ny.toFixed(3) + '">' + seatList[i] + '</div>'; }).join(''); };
+        // eigener Chipstapel vor jedem Platz: jede Chipsorte hat ihren festen Platz entlang des Randes
+        const CD = [[1000, 'pkc-y'], [500, 'pkc-k'], [100, 'pkc-g'], [25, 'pkc-r'], [5, 'pkc-b'], [1, 'pkc-w']];
+        const stackOf = (p, R, t0) => { let r = s.chips[p] || 0; const pv = (U.pkStk = U.pkStk || {}); let out = '';
+          // nur wenn jemand Chips dazubekommt, fallen neue Chips auf den Stapel; beim Setzen wird nur umgestapelt
+          const ck = 'c:' + p; if (pv[ck] == null || pv[ck].v !== r) pv[ck] = { v: r, up: pv[ck] != null && r > pv[ck].v, t: now }; const grow = pv[ck].up && now - pv[ck].t < 900;
+          // erst grob stückeln, dann große Chips wechseln, bis die Stapel nach etwas aussehen (gleicher Betrag = gleiche Stapel)
+          const cnt = CD.map(([v]) => { const n = Math.floor(r / v); r -= n * v; return n; }), BR = [2, 5, 4, 5, 5];
+          for (let g = 0; g < 60 && cnt.reduce((a, b) => a + b, 0) < 26; g++) { const k = cnt.findIndex((n, k2) => n > 0 && k2 < 5 && cnt[k2 + 1] + BR[k2] <= 10); if (k < 0) break; cnt[k]--; cnt[k + 1] += BR[k]; }
+          CD.forEach(([v, c], k) => { let n = Math.min(cnt[k], 10); const key = p + ':' + k, o0 = pv[key]; if (!o0 || o0.n !== n) pv[key] = { n, from: o0 ? Math.min(o0.n, n) : n, t: now }; const o = pv[key], age = now - o.t, was = age < 900 && grow ? o.from : n;
+            const q0 = R.at(t0), q = R.at(t0 + (k - 2.5) * pz(Math.abs(q0.ny) > 0.97 ? 24 : Math.abs(q0.nx) > 0.97 ? 30 : 17)); let col = '';
+            for (let j = 0; j < n; j++) col += '<i class="' + c + (j >= was ? ' nw' : '') + '" style="bottom:' + (j * 3.5 * SF).toFixed(1) + 'px' + (j >= was ? ';animation-delay:' + ((j - was) * 60 - age) + 'ms' : '') + '"></i>';
+            out += '<span class="pkstk" style="' + pcs(q) + ';z-index:' + (1 + Math.round(q.y / TH * 50)) + ';--sh:' + (n ? (n * 3.5 + 3.5) * SF : 0).toFixed(1) + 'px" title="' + v + 'er: ' + cnt[k] + '">' + col + '</span>'; });
+          return out; };
         const tableHTML = () => {
           const ring = [me].concat(aroundMe(s.order)).filter(p => s.order.indexOf(p) >= 0), P = ring.length, mineIn = s.order.indexOf(me) >= 0;
+          const cwU = CWU, Rs = stad(px(16) + pz(26)), stacks = onT ? ring.map((p, i) => s.chips[p] ? stackOf(p, Rs, Rs.bottom + Rs.len * frac(mineIn ? i : i + 0.5, P)) : '').join('') : '';
+          // Board senkrecht so legen, dass es mit Pot darunter zwischen die Karten oben und die eigenen Karten unten passt
+          const PKB = PKB0, bhh = cwU * 0.78125 * PKB;
+          const topY = px(16) + pz(54) + cwU * 1.5625 + pz(8), botY = TH - (px(16) + pz(54) + cwU * 1.5625 * 1.35) - pz(8);
+          const BCY = onT ? Math.max(topY + bhh, Math.min(0.41 * TH, (topY + botY) / 2 - px(70) / 2)) : 0.41 * TH;
+          let bets = '';
           const spots = ring.map((p, i) => {
             if (!h || !h.hole[p]) return '';
-            const ang = (90 + 360 * (mineIn ? i : i + 0.5) / P) * Math.PI / 180, nar = typeof innerWidth === 'number' && innerWidth < 700, x = 50 + (nar ? 32 : 41) * Math.cos(ang), y = 50 + (nar ? 36 : 33) * Math.sin(ang);
+            let qS = null, ang = (90 + 360 * (mineIn ? i : i + 0.5) / P) * Math.PI / 180, nar = typeof innerWidth === 'number' && innerWidth < 700, x = 50 + (nar ? 32 : 41) * Math.cos(ang), y = 50 + (nar ? 36 : 33) * Math.sin(ang);
+            if (onT) { // Karten zwischen Chipstapel und Mitte, Einsätze zwischen Karten und Mitte
+              const half = cwU * 1.5625 * (p === me ? 1.35 : 1) / 2, ci = px(16) + pz(54) + half, f = frac(mineIn ? i : i + 0.5, P), Rc = stad(ci), q = Rc.at(Rc.bottom + Rc.len * f);
+              ang = Math.atan2(q.ny, q.nx); x = q.x * 100; y = q.y / TH * 100; qS = q;
+              if (h.bets[p]) { const Rb = stad(ci + half + pz(20) + Math.abs(q.nx) * px(24)); let qb = Rb.at(Rb.bottom + Rb.len * f);
+                // Mitte (Board und Pot) frei halten: sonst neben die Karten legen
+                const pkb = PKB, bh = cwU * 0.78125 * pkb, bw = (5 * cwU * pkb + px(30)) / 2, cy0 = BCY;
+                const hit = Math.abs(qb.x - 0.5) < bw + px(40) && (qb.y > cy0 ? qb.y - px(14) < cy0 + bh + px(80) : qb.y + px(14) > cy0 - bh);
+                if (hit) { let tx = -q.ny, ty = q.nx; if (tx < 0) { tx = -tx; ty = -ty; } const d = cwU * 1.7 * (p === me ? 1.35 : 1) / 2 + px(38); qb = { x: q.x + tx * d, y: q.y + ty * d }; }
+                const pb = (U.pkBt = U.pkBt && Object.keys(U.pkBt).length < 300 ? U.pkBt : {}), bk = p + ':' + (s.round || 0) + ':' + h.street; if (!pb[bk] || pb[bk].v !== h.bets[p]) pb[bk] = { v: h.bets[p], t: now }; const ba = now - pb[bk].t;
+                bets += '<div class="pkbetT' + (ba < 400 ? ' nw" style="--bd:-' + ba + 'ms;' : '" style="') + pcs(qb) + '">' + chipStack(h.bets[p]) + '</div>'; }
+            }
             const open = h.shown[p] || (s.over && s.over.show && !h.folded[p]);
             // Karten zeigen zum jeweiligen Spieler, 75 % überlappend; beim Austeilen gleiten sie aus seiner Richtung herein
             const rot = (ang * 180 / Math.PI - 90).toFixed(1), ddx = (Math.cos(ang) * 70).toFixed(0), ddy = (Math.sin(ang) * 70).toFixed(0), dl = now - U.pkT < 700 ? '-' + (now - U.pkT) + 'ms' : null;
-            const cs = h.hole[p].map((c, k) => '<span class="tc">' + (open || h.up[p][k] || (p === me && !under) ? card(c, X) : back(X)) + '</span>').join('');
-            return '<div class="pkspot' + (p === me ? ' me' : '') + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;--ix:' + (-Math.cos(ang)).toFixed(3) + ';--iy:' + (-Math.sin(ang)).toFixed(3) + '"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + chipStack(h.bets[p] || 0) + (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + '</div>';
+            const cs = h.hole[p].map((c, k) => '<span class="tc">' + (open || h.up[p][k] || (p === me && faceT) ? card(c, X) : back(X)) + '</span>').join('');
+            return '<div class="pkspot' + (p === me ? ' me' : '') + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="' + (qS ? pcs(qS) : 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%') + ';--ix:' + (-Math.cos(ang)).toFixed(3) + ';--iy:' + (-Math.sin(ang)).toFixed(3) + '"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + (onT ? '' : chipStack(h.bets[p] || 0)) + (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + '</div>';
           }).join('');
           const slots = Array.from({ length: s.var === 'holdem' || s.var === 'omaha' ? 5 : Math.min(1, h ? h.board.length : 0) }, (_, k) => h && h.board[k] ? '<span class="tc">' + card(h.board[k], X) + '</span>' : '<span class="tc slot"></span>').join('');
-          return '<div class="pinme pktable"><div class="pkfelt"></div><div class="pkboardT">' + slots + '</div><div class="pkpotT">' + chipStack(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0, true) + '<span>Pot ' + (h ? potSum(s) : 0) + '</span></div>' + spots + seatsOnTable() + '</div>';
+          return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT">' + slots + '</div><div class="pkpotT">' + chipStack(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0, true) + '<span>Pot ' + (h ? potSum(s) : 0) + '</span></div>' + stacks + spots + bets + seatsOnTable() + '</div>';
         };
         const pot = h ? potSum(s) : 0;
         const sname = !h ? '' : s.var === 'draw' ? (h.phase === 'draw' ? 'Tauschen' : h.street === 0 ? 'Vor dem Tausch' : 'Nach dem Tausch') : s.var === 'stud' ? ['3rd Street', '4th Street', '5th Street', '6th Street', '7th Street'][h.street] : ['Preflop', 'Flop', 'Turn', 'River'][h.street];
         let center, status = '';
         if (s.phase === 'over' && !sumWait(s)) {
-          const o = s.over, back = {}; o.pots.forEach(r => { if (r.ret) back[r.ws[0]] = (back[r.ws[0]] || 0) + r.amt; }); const rows = s.order.filter(p => h.seat.indexOf(p) >= 0).map(p => ({ p: p, win: !!o.win[p], cells: [esc(pname(p)), h.folded[p] ? '<i>Fold</i>' : o.show ? mini(h.hole[p].map(c => '<span class="tc">' + card(c, X) + '</span>')) : '–', o.names[p] || '', o.win[p] ? (o.win[p] - (back[p] || 0) > 0 ? '<b>+' + (o.win[p] - (back[p] || 0)) + '</b>' : '') + (back[p] ? '<span class="fine"> ' + back[p] + ' zurück</span>' : '') : '', String(s.chips[p])] }));
+          const o = s.over, back = {}; o.pots.forEach(r => { if (r.ret) back[r.ws[0]] = (back[r.ws[0]] || 0) + r.amt; }); const rows = s.order.filter(p => h.seat.indexOf(p) >= 0).map(p => ({ p: p, win: !!o.win[p], cells: [esc(pname(p)), (h.folded[p] || !o.show) && !(p === me && h.hole[p] && h.hole[p].length) ? '–' : mini(h.hole[p].map(c => '<span class="tc">' + card(c, X) + '</span>')), h.folded[p] ? '<i>Fold</i>' : o.names[p] || '', o.win[p] ? (o.win[p] - (back[p] || 0) > 0 ? '<b>+' + (o.win[p] - (back[p] || 0)) + '</b>' + (Math.min(h.put[p] - (back[p] || 0), o.win[p] - (back[p] || 0)) > 0 ? ((x => '<span class="fine pkown" tabindex="0"> (<span class="s">' + x + '</span><span class="l">davon ' + x + ' selbst eingesetzt</span>)</span>')(Math.min(h.put[p] - (back[p] || 0), o.win[p] - (back[p] || 0)))) : '') : '') + (back[p] ? '<span class="fine"> ' + back[p] + ' zurück</span>' : '') : '', String(s.chips[p])] }));
           const title = s.winner ? xWin(s, me) : o.pots.filter(r => !r.ret).map(r => r.ws.map(xNm).join(' und ') + (r.ws.length > 1 ? ' teilen ' : (r.ws.indexOf(me) >= 0 && r.ws.length === 1 ? ' gewinnst ' : ' gewinnt ')) + r.amt).join(' · ');
           center = xSum(s, title, (h.board.length ? '<div class="pkboard">' + mini(h.board.map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</div>' : '') + xTable(['', 'Karten', 'Hand', 'Gewinn', 'Chips'], rows), 'Nächste Hand');
         } else {
-          const brd = h && h.board.length ? xSet(h.board, cw, c => card(c, X)) : '<div class="pkboard empty"></div>';
+          const brd = h && h.board.length ? '<div class="pkbrdC">' + xSet(h.board, Math.round(cw * 1.5 * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100), c => card(c, X)) + '</div>' : '<div class="pkboard empty"></div>';
           center = tv ? tableHTML() + '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>' : '<div class="pkpot"><span class="pkchip"></span> Pot: <b>' + pot + '</b></div>' + brd + '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>';
           if (s.phase === 'play' && h.turn && !myTurn) status = xNm(h.turn) + (h.phase === 'draw' ? ' tauscht …' : ' ist dran …');
         }
@@ -13593,17 +13725,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           let btns = '';
           if (myTurn && h.phase === 'bet') {
             const L = limits(s, me); if (!U.pkAmt || U.pkAmt < L.min || U.pkAmt > L.max) U.pkAmt = L.min;
-            btns += L.toCall ? xBtn('fold', 'Fold', '', 'ghost') + xBtn('call', s.chips[me] <= L.toCall ? 'All-in ' + (s.chips[me] + h.bets[me]) : 'Call ' + L.toCall) : xBtn('check', 'Check');
+            btns += L.toCall ? xBtn('fold', 'Fold', '', 'ghost') + xBtn('call', s.chips[me] <= L.toCall ? 'All-in ' + (s.chips[me] + h.bets[me]) : 'Call ' + L.toCall, '', 'primary') : xBtn('check', 'Check', '', 'primary');
             if (L.can) {
               const word = h.cur === 0 ? 'Bet' : 'Raise';
-              if (s.struct === 'fl') btns += xBtn('raise', word + ' ' + L.min, '', 'primary');
-              else btns += '<span class="pkamt">' + xBtn('amt', '−', ' data-v="-1"', 'small ghost') + '<output>' + U.pkAmt + '</output>' + xBtn('amt', '+', ' data-v="1"', 'small ghost') + xBtn('amt', '½ Pot', ' data-v="half"', 'small ghost') + xBtn('amt', 'Pot', ' data-v="pot"', 'small ghost') + xBtn('amt', 'Max', ' data-v="max"', 'small ghost') + '</span>' + xBtn('raise', (U.pkAmt >= s.chips[me] + h.bets[me] ? 'All-in ' : word + ' auf ') + U.pkAmt, '', 'primary');
+              if (s.struct === 'fl') btns += xBtn('raise', word + ' ' + L.min);
+              else btns += xBtn('raise', (U.pkAmt >= s.chips[me] + h.bets[me] ? 'All-in ' : word + ' auf ') + U.pkAmt) + '<span class="pkamt">' + xBtn('amt', '−', ' data-v="-1"', 'small ghost') + '<output>' + U.pkAmt + '</output>' + xBtn('amt', '+', ' data-v="1"', 'small ghost') + xBtn('amt', '½ Pot', ' data-v="half"', 'small ghost') + xBtn('amt', 'Pot', ' data-v="pot"', 'small ghost') + xBtn('amt', 'Max', ' data-v="max"', 'small ghost') + '</span>'; // Raise direkt rechts neben Call
             }
           }
           if (drawMode) { const n = Object.keys(U.pkSel || {}).filter(i => U.pkSel[i]).length; btns += xBtn('draw', n ? n + (n === 1 ? ' Karte tauschen' : ' Karten tauschen') : 'Keine tauschen', '', 'primary'); status = 'Tippe die Karten an, die du tauschen willst.'; }
           mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + (myBest && !h.folded[me] ? '<span class="pkhand">' + myBest + '</span>' : '')) +
             (tv && !drawMode && !under ? '' : xFan(hand.length, cw, k => ({ c: (h.folded[me] ? 'no' : '') + (drawMode && U.pkSel && U.pkSel[k] ? ' sel' : '') + (h.up[me][k] ? ' pkup' : ''), a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) })));
-          if (tv && !under) mine += '<div class="scbtns spacer"></div>';
+          if (tv && !under) mine += (onT ? '' : '<div class="scbtns spacer"></div>') + (onT ? '<div class="pkhsp" style="height:' + HANDH + 'px"></div>' : ''); // gleicher Platz wie für die Handkarten unten
         } else mine = seated ? xMe(me, false, info(me)) : specBar(s.order);
         return xMain(K, { cls: tv ? 'pktv' + (under ? ' pkund' : '') : s.felt ? 'felt' : '', chips: xBtn('view', tv ? '▭ Normale Ansicht' : '🂠 Tischansicht', '', 'small ghost') + '<span class="chip">' + VARS[s.var] + '</span><span class="chip">' + STRUCT[s.struct] + '</span><span class="chip">Hand ' + s.round + '</span>', seats: seats, center: center, status: status, mine: mine });
       },
