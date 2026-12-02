@@ -1588,7 +1588,7 @@ i.pkc-w{--chc:#e9e9e9}i.pkc-b{--chc:#2d6fd1}i.pkc-r{--chc:#d0322b}i.pkc-g{--chc:
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '03838645';
+var APP_V = '5a4e0656';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -6000,14 +6000,22 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function hcTrack(m) {
     const k = m.game; if (m.status !== 'playing' || ['uno', 'nomercy', 'allwild'].indexOf(k) < 0) return;
     const s = xState(k); if (!s || !s.hands || !s.order) return;
-    const id = k + '|' + m.g; if (!UI.hc || UI.hc.id !== id) UI.hc = { id, rows: [], last: '' };
+    const id = k + '|' + m.g; if (!UI.hc || UI.hc.id !== id) UI.hc = { id, rows: [], turns: 0, cur: null, nextAt: 0 };
     if (UI.hc.sent) return;
-    const tot = {}; s.order.forEach(p => { tot[p] = (s.hands[p] || []).length; });
-    const key = JSON.stringify(tot);
-    if (key !== UI.hc.last) { UI.hc.last = key; UI.hc.rows.push({ tot }); if (UI.hc.rows.length > 600) UI.hc.rows = UI.hc.rows.filter((r, i) => i % 2 === 0 || i === UI.hc.rows.length - 1); }
-    if (s.winner && !(m.hcs && m.hcs.id === id)) { UI.hc.sent = true; w(backend.update(gamePath(), { hcs: { id, rows: UI.hc.rows.map((r, i) => ({ tot: r.tot, n: i })) } })); }
+    const prev = (UI.hc.rows[UI.hc.rows.length - 1] || {}).tot || {}, tot = {};
+    // Ausgeschiedene behalten die Kartenzahl, mit der sie ausgeschieden sind
+    s.order.forEach(p => { tot[p] = s.out && s.out[p] ? ((s.outN || {})[p] != null ? s.outN[p] : prev[p] || 0) : (s.hands[p] || []).length; });
+    // Ein Punkt je Runde um den Tisch: nach so vielen Zügen, wie noch Leute mitspielen
+    const cur = s.order[s.turn], alive = s.order.filter(p => !(s.out || {})[p]).length || 1;
+    if (cur !== UI.hc.cur) { if (UI.hc.cur != null) UI.hc.turns++; UI.hc.cur = cur; }
+    if (!UI.hc.rows.length || UI.hc.turns >= UI.hc.nextAt || s.winner) {
+      if (UI.hc.rows.length && UI.hc.turns >= UI.hc.nextAt) UI.hc.nextAt = UI.hc.turns + alive; else if (!UI.hc.rows.length) UI.hc.nextAt = alive;
+      const last = UI.hc.rows[UI.hc.rows.length - 1];
+      if (s.winner && last && last.fin) last.tot = tot; else UI.hc.rows.push({ tot, fin: !!s.winner });
+    }
+    if (s.winner && !(m.hcs && m.hcs.id === id)) { UI.hc.sent = true; w(backend.update(gamePath(), { hcs: { id, rows: UI.hc.rows.map((r, i) => ({ tot: r.tot, n: i === 0 ? 'Start' : i })) } })); }
   }
-  const hcChart = (k, s) => { const h = S.meta && S.meta.hcs; return h && h.id === k + '|' + S.meta.g ? ptChart(s.order || [], h.rows, 'Kartenanzahl im Verlauf', true) : ''; };
+  const hcChart = (k, s) => { const h = S.meta && S.meta.hcs; return h && h.id === k + '|' + S.meta.g ? ptChart(s.order || [], h.rows, 'Kartenanzahl im Verlauf (waagerecht: Runden um den Tisch)', true) : ''; };
   function turnWatch() {
     const m = S.meta;
     if (!m || !S.code || !runsGame()) return;
@@ -11772,7 +11780,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       return got;
     }
     function kick(s, p) {
-      s.out[p] = true; s.outOrder = (s.outOrder || []).concat(p); s.draw = xShuffle(s.hands[p]).concat(s.draw); s.hands[p] = [];
+      s.out[p] = true; s.outN = Object.assign({}, s.outN, { [p]: s.hands[p].length }); s.outOrder = (s.outOrder || []).concat(p); s.draw = xShuffle(s.hands[p]).concat(s.draw); s.hands[p] = [];
       xLog(s, pname(p) + ' hat ' + s.rules.mercy + ' oder mehr Karten und scheidet aus.');
       const al = s.order.filter(q => !s.out[q] && !xDoneQ(s, q));
       if (al.length === 1) xEndPlaces(s, al[0]);
