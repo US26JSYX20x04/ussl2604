@@ -1565,6 +1565,12 @@ i.pkc-w{--chc:#e9e9e9}i.pkc-b{--chc:#2d6fd1}i.pkc-r{--chc:#d0322b}i.pkc-g{--chc:
 
 .sdie.hid .dq{font-weight:inherit;display:inline-block}
 .scspot.dc1 .sdie.hid .dq{transform:rotate(calc(-1 * var(--rot,0deg)))}
+
+.cardzoom{position:fixed;z-index:9999;pointer-events:none;display:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.55))}
+.cardzoom > .card{--cw:120px;width:var(--cw);margin:0!important;transform:none!important}
+.cardzoom.dz > .sdie{width:64px!important;height:64px!important;padding:9px!important;border-radius:12px!important;margin:0!important}
+.cardzoom.dz > .sdie.hid{font-size:1.6em}
+.summary .card,.histlist .card,.summary .sdie,.histlist .sdie{cursor:zoom-in}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1582,7 +1588,7 @@ i.pkc-w{--chc:#e9e9e9}i.pkc-b{--chc:#2d6fd1}i.pkc-r{--chc:#d0322b}i.pkc-g{--chc:
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'a8b238db';
+var APP_V = 'a650ee12';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -7448,6 +7454,23 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     cropSet('zoom', CR.zoom * (ev.deltaY < 0 ? (ev.shiftKey ? 1.005 : 1.02) : (ev.shiftKey ? 1 / 1.005 : 1 / 1.02)));
   }, { passive: false });
   window.addEventListener('resize', () => requestRender());
+  // Karten in Rundenübersicht und Spielverlauf beim Drüberfahren groß zeigen (als schwebende Kopie: nichts wird abgeschnitten, nichts verschiebt sich)
+  (() => {
+    let zEl = null, zSrc = null;
+    const hide = () => { if (zEl) zEl.style.display = 'none'; zSrc = null; };
+    const place = (x, y) => { if (!zEl) return; const w = zEl.offsetWidth, h = zEl.offsetHeight; let L = x + 18, T = y - h - 12; if (L + w > innerWidth - 6) L = x - w - 18; if (T < 6) T = Math.min(innerHeight - h - 6, y + 18); zEl.style.left = Math.max(6, L) + 'px'; zEl.style.top = Math.max(6, T) + 'px'; };
+    document.addEventListener('mousemove', e => {
+      const c = e.target && e.target.closest ? e.target.closest('.summary .card, .histlist .card, .summary .sdie, .histlist .sdie') : null;
+      if (!c) return hide();
+      if (c !== zSrc) {
+        zSrc = c; if (!zEl) { zEl = document.createElement('div'); zEl.className = 'cardzoom'; document.body.appendChild(zEl); }
+        const k = c.cloneNode(true); k.removeAttribute('style'); if (k.classList.contains('card')) k.style.setProperty('--cw', '120px');
+        zEl.className = 'cardzoom' + (c.classList.contains('sdie') ? ' dz' : ''); zEl.innerHTML = ''; zEl.appendChild(k); zEl.style.display = 'block';
+      }
+      place(e.clientX, e.clientY);
+    }, { passive: true });
+    document.addEventListener('mouseleave', hide); window.addEventListener('scroll', hide, true);
+  })();
   // PC: im Spiel gar nicht scrollen (verschobene Seite bringt die Kartenflüge durcheinander)
   // PC und Tablet (nicht Handy): im Spiel gar nicht scrollen
   const pcNoScroll = () => { const on = !!(document.querySelector('main.game') && !isPhone() && window.innerWidth > 600); document.documentElement.classList.toggle('noscr', on); return on; };
