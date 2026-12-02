@@ -1277,7 +1277,8 @@ table,.pts,.ss,.chip,.tag,.ptfly,.score,.lb{font-variant-numeric:lining-nums tab
 .meanbox .meant{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 /* Arschloch Standard: weiße Karten, Symbole und Zahlen rot oder schwarz */
 .card.gm-arschloch:not(.img) { --cbg: #fbfaf6; --halo: transparent; background: #fbfaf6; box-shadow: inset 0 0 0 1px #cfcac0, 0 1px 3px rgba(0,0,0,.25); }
-.card.gm-arschloch.s-x0:not(.img), .card.gm-arschloch.s-x1:not(.img) { --cfg: #1d1b22; color: #1d1b22; }
+.card.gm-arschloch.s-x0:not(.img) { --cfg: #1d1b22; color: #1d1b22; }
+.card.gm-arschloch.s-x1:not(.img) { --cfg: #1d1b22; color: #1d1b22; }
 .card.gm-arschloch.s-x2:not(.img), .card.gm-arschloch.s-x3:not(.img) { --cfg: #c41c28; color: #c41c28; }
 /* Arschloch Standard-Rückseite wie ein normales Kartendeck: weißer Rand, rotes Gittermuster */
 .card.back.cback { background: #fbfaf6 !important; box-shadow: inset 0 0 0 1px #cfcac0, 0 1px 3px rgba(0,0,0,.25); }
@@ -1512,6 +1513,58 @@ i.pkc-w{--chc:#e9e9e9}i.pkc-b{--chc:#2d6fd1}i.pkc-r{--chc:#d0322b}i.pkc-g{--chc:
 
 .nofx *,.nofx *::before,.nofx *::after{transition:none!important}
 .gm-poker.pktv .mine .scbtns.top{height:52px;min-height:52px;box-sizing:border-box;align-items:center}
+/* Schocken: Tischansicht wie beim Poker */
+@media (min-width:700px){.gm-schocken.sctv .center{padding-left:12px!important;padding-right:12px!important;justify-content:flex-start!important;position:relative}.gm-schocken.sctv .center > *{top:0!important}}
+.gm-schocken.sctv .seats{display:none}
+.sctable{margin-bottom:14px}
+.sctable .scmid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;z-index:2;text-align:center}
+.sctable .scmid .sdice.big{margin:8px 0 2px}
+.scspot{position:absolute;transform:translate(round(-50%,1px),round(-50%,1px));z-index:3;white-space:nowrap}
+.scspot.stk{transform:translate(-50%,-30%)}
+.scspot.dc{padding:4px 6px;border-radius:12px}
+.scspot.dc.turn{box-shadow:0 0 0 2px rgba(240,200,90,.7),0 0 18px rgba(240,200,90,.35)}
+.gm-schocken.sctv .pkseat .seat{width:128px!important;min-width:128px!important;max-width:128px!important;box-sizing:border-box;padding:4px 9px;gap:2px;display:block}
+.gm-schocken.sctv .pkseat .seat .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm-schocken.sctv .pkseat .seat .st{gap:6px}
+.scsumov{position:absolute;left:50%;top:110px;transform:translateX(-50%);z-index:8;max-height:calc(100vh - 200px);overflow:auto}
+.gm-schocken.sctv .ordn{display:none}
+
+.gm-schocken.sctv .center > .scsumov,.scsumov{position:fixed!important;left:50%!important;top:50%!important;background:#1d1a38;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:translate(-50%,-50%)!important;z-index:50;max-height:86vh;overflow:auto;max-width:min(720px,94vw)}
+.scsumov > *{background:#1d1a38!important;position:static!important;transform:none!important;margin:0!important;max-width:none!important}
+
+/* Arschloch-/Poker-Karten: gezeichnete Symbole, Zahlenbild, Bildkarten */
+.card .sv{display:inline-block;line-height:0}.card .sv svg{width:1em;height:1em;display:block}
+.ci .sv{font-size:.82em;margin-top:.08em}
+.card.gm-arschloch:not(.img){container-type:inline-size}
+.card .cm.art{display:block;font-size:0}
+.card .cm.art .pp{position:absolute;width:19%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.card .cm.art .pp.r{transform:translate(-50%,-50%) rotate(180deg)}
+.card .cm.art .pp.ace{width:46%}
+.card .cm.art .pp svg{width:100%;height:100%;display:block}
+.card .cm.art .face{position:absolute;left:17%;top:9%;width:66%;height:82%}
+.card .cm.sm1{display:none}
+@container (max-width:46px){.card .cm.art{display:none}.card .cm.sm1{display:grid}}
+
+.card.gm-arschloch:not(.img) .ci{font-size:calc(var(--cw, 72px) * .18 * var(--cidx, 1))}
+.card.gm-arschloch:not(.img) .ci.tl{top:5%;left:6.5%}.card.gm-arschloch:not(.img) .ci.br{bottom:5%;right:6.5%}
+.card .cm.art .pp{width:18%}
+.card .cm.art .face{left:20%;top:8%;width:60%;height:84%}
+@container (max-width:46px){.card.gm-arschloch:not(.img) .ci{font-size:calc(var(--cw, 72px) * .21 * var(--cidx, 1))}.card.gm-arschloch:not(.img) .ci.tl{top:8%;left:10%}.card.gm-arschloch:not(.img) .ci.br{bottom:8%;right:10%}}
+
+.scspot.dc1{transform:translate(round(-50%,1px),round(-50%,1px)) rotate(var(--rot,0deg));padding:2px;border-radius:9px}
+.scspot.dc1.turn{box-shadow:0 0 0 2px rgba(240,200,90,.7),0 0 14px rgba(240,200,90,.35)}
+.scspot.dc1.off{transform:translate(-50%,-50%)}
+.scspot.dc1 > span{display:block}
+.scspot.stk{transform:translate(-50%,-50%)}
+.sctable .scstat{margin:6px 0 0;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.sctable .scspot.dc1 .sdie,.sctable .scspot.dc1 .sdq{width:40px!important;height:40px!important;padding:6px!important;border-radius:9px!important}
+
+.sctable .scbtns.tvb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.gm-schocken.sctv .sctable{margin-bottom:8px}
+@media (min-width:700px){.gm-schocken.sctv .center{flex:0 0 auto!important;min-height:0!important}}
+
+.sdie.hid .dq{font-weight:inherit;display:inline-block}
+.scspot.dc1 .sdie.hid .dq{transform:rotate(calc(-1 * var(--rot,0deg)))}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1529,7 +1582,7 @@ i.pkc-w{--chc:#e9e9e9}i.pkc-b{--chc:#2d6fd1}i.pkc-r{--chc:#d0322b}i.pkc-g{--chc:
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '98c5e268';
+var APP_V = '185a93f4';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -4382,7 +4435,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const pick = k => src[k] !== undefined ? src[k] : (k === 'back' && g === 'skipbo' && x.sbBack && x.sbBack.own ? x.sbBack : x[k]);
     const su = pick('suits'), wz = pick('wiz') || {}, jz = pick('jes') || {}, b = pick('back') || {}, kk = pick('sb') || {};
     return {
-      cols: ((XG[g] && XG[g].cols) || []).map((d, i) => { const q = (Array.isArray(src.cols) && src.cols[i]) || {}; return { name: str(q.name, d[0], 14), color: col(q.color, d[1]), sym: symv(q.sym, d[2] || '') }; }),
+      cols: ((XG[g] && XG[g].cols) || []).map((d, i) => { const q = (Array.isArray(src.cols) && src.cols[i]) || {}; return { name: str(q.name, d[0], 14), color: col(String(q.color || '').toLowerCase() === '#3a3f4f' && d[1] === '#22202e' ? d[1] : q.color, d[1]), sym: symv(q.sym, d[2] || '') }; }),
       suits: DEF.suits.map((d, i) => { const q = (Array.isArray(su) && su[i]) || {}; return { name: str(q.name, d.name, 12), color: col(q.color, d.color), sym: g === 'wizard' ? symv(q.sym, d.sym) : ownSuits ? symv(q.sym, '') : '' }; }),
       wiz: { name: str(wz.name, DEF.wiz.name, 12), sym: symv(wz.sym, DEF.wiz.sym), color: col(wz.color, DEF.wiz.color) },
       jes: { name: str(jz.name, DEF.jes.name, 12), sym: symv(jz.sym, DEF.jes.sym), color: col(jz.color, DEF.jes.color) },
@@ -8679,9 +8732,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const tableScale = () => { const v = +LS.get('wiz.tscale'); return v >= 50 && v <= 200 ? v : 100; };
   const applyTableScale = () => { try { document.documentElement.style.setProperty('--tsc', String(tableScale() / 100)); } catch (e) { } };
   applyTableScale();
-  // Poker: Karten in der Mitte (Board) eigens skalierbar; 100 % = 1,5-fache Kartengröße
+  // Poker: Karten in der Mitte (Board) eigens skalierbar; 100 % = doppelte Kartengröße
   const pkBoardScale = () => { const v = +LS.get('wiz.pkbscale'); return v >= 50 && v <= 200 ? v : 100; };
-  const applyPkBoard = () => { try { document.documentElement.style.setProperty('--pkb', String(1.5 * pkBoardScale() / 100)); } catch (e) { } };
+  const applyPkBoard = () => { try { document.documentElement.style.setProperty('--pkb', String(2 * pkBoardScale() / 100)); } catch (e) { } };
   applyPkBoard();
   const applySeatScale = () => document.documentElement.style.setProperty('--seatz', String(seatScale() / 100));
   applySeatScale();
@@ -8827,9 +8880,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (fl.chips) cls.push('h1');
     if (fl.rim) cls.push('r1');
     if (o.cls) cls.push(o.cls);
-    const cs = o.sym ? '<i>' + sym(o.sym) + '</i>' : '';
+    const cs = o.symHTML ? '<i class="sv">' + o.symHTML + '</i>' : o.sym ? '<i>' + sym(o.sym) + '</i>' : '';
     if (key && X.D.txt[key] !== undefined) o = Object.assign({}, o, { label: X.D.txt[key] });
-    return '<span class="' + cls.join(' ') + '"' + (o.title ? ' title="' + esc(o.title) + '"' : '') + '><span class="ci tl"><b>' + txt + '</b>' + cs + '</span><span class="cm' + (o.label ? ' lb' : '') + (o.midSym && o.sym ? ' msym' : '') + '">' + (o.midSym && o.sym ? sym(o.sym) : txt) + '</span>' + (o.label ? '<span class="cn' + (o.label.length > 8 ? ' lg' : '') + (key && X.D.txt[key] ? ' own' : '') + '">' + esc(o.label) + '</span>' : '') + '<span class="ci br"><b>' + txt + '</b>' + cs + '</span></span>';
+    return '<span class="' + cls.join(' ') + '"' + (o.title ? ' title="' + esc(o.title) + '"' : '') + '><span class="ci tl"><b>' + txt + '</b>' + cs + '</span>' + (o.art && !(key && X.imgs[key]) ? '<span class="cm art">' + o.art + '</span><span class="cm msym sm1">' + (o.symHTML ? '<i class="sv">' + o.symHTML + '</i>' : sym(o.sym)) + '</span>' : '<span class="cm' + (o.label ? ' lb' : '') + (o.midSym && o.sym ? ' msym' : '') + '">' + (o.midSym && o.sym ? (o.symHTML ? '<i class="sv">' + o.symHTML + '</i>' : sym(o.sym)) : txt) + '</span>') + (o.label ? '<span class="cn' + (o.label.length > 8 ? ' lg' : '') + (key && X.D.txt[key] ? ' own' : '') + '">' + esc(o.label) + '</span>' : '') + '<span class="ci br"><b>' + txt + '</b>' + cs + '</span></span>';
   }
   const unoName = (c, D) => c === 'W' ? 'Farbwahl' : c === 'F' ? 'Farbwahl plus vier' : (D.games.uno.suits[SUITS.indexOf(c[0])] || { name: '?' }).name + ' ' + ({ S: 'Aussetzen', R: 'Richtungswechsel', D: 'plus zwei' }[c.slice(1)] || c.slice(1));
   const p10Name = (c, D) => c === 'W' ? 'Joker' : c === 'S' ? 'Aussetzen' : D.games.phase10.suits[SUITS.indexOf(c[0])].name + ' ' + c.slice(1);
@@ -10228,7 +10281,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Nur zeigen, was im aktuellen Spiel etwas bewirkt
     const noCards = game === 'schocken', noTrick = game === 'schocken' || game === 'poker';
     const xs = playing && XG[game] && typeof xState === 'function' ? xState(game) : null;
-    const tableOn = game === 'poker' ? LS.get('wiz.pkView') !== 'classic' || !!(xs ? xs.felt : st.pkFelt !== false) : game === 'schocken' ? !!(xs ? xs.felt !== false : st.scFelt !== false) : false;
+    const tableOn = game === 'poker' ? LS.get('wiz.pkView') !== 'classic' || !!(xs ? xs.felt : st.pkFelt !== false) : game === 'schocken' ? !!(xs ? xs.felt === true : st.scFelt === true) || LS.get('wiz.scView') === 'table' : false;
     const pkHand = !(game === 'poker' && LS.get('wiz.pkView') !== 'classic' && LS.get('wiz.pkUnder') !== '1' && LS.get('wiz.pkUnder') !== '2');
     let d = themePickHTML().replace('<span class="fine">nur auf diesem Gerät</span>', '') + (noCards ? '' : loc('cscale', 'Kartengröße', cardScale(), 5)) + (noCards || !pkHand ? '' : loc('hscale', 'Handkarten', handScale(), 5)) + loc('sscale', 'Spielerplätze', seatScale(), 5) + (tableOn ? loc('tscale', 'Tischgröße', tableScale(), 5) : '') + (game === 'poker' ? loc('pkbscale', 'Karten in der Mitte', pkBoardScale(), 5) : '') + (pileOn() && !noTrick ? midLoc() : '') + loc('zoom', 'Zoom gesamt', zoomLvl(), 5);
     if (!noTrick) d += '<button class="btn" data-act="pileTog">Gespielte Karten: ' + (pileOn() ? 'im Kreis übereinander (umschalten)' : 'nebeneinander (umschalten)') + '</button>';
@@ -11280,7 +11333,35 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const rtx = r => r === 1 ? 'J' : RT[r] || String(r), rnm = r => r === 1 ? 'Joker' : RW[r] || String(r);
     const colOf = id => Math.max(0, SU.indexOf(su(id)));
     // Arschloch: in der Kartenmitte das Farbsymbol (dick) statt der Zahl; die Zahl steht in den Ecken
-    const card = (id, X, o) => isJ(id) ? xCard(K, 'j1', 0, '★', X, Object.assign({ label: 'Joker', sym: '' }, o || {})) : xCard(K, String(id), colOf(id), rtx(rk(id)), X, Object.assign({ midSym: true }, o || {}));
+    // Gezeichnete Farbsymbole (Kreuz als Kleeblatt mit Stiel, klar anders als Pik), Zahlenkarten mit Symbolbild wie im echten Blatt, Bilder auf Bube/Dame/König
+    const SVGP = [
+      '<circle cx="50" cy="26" r="21"/><circle cx="25" cy="59" r="21"/><circle cx="75" cy="59" r="21"/><path d="M50 30 36 56h28z"/><path d="M44.5 50h11c0 20 5 32 17 45H27.5c12-13 17-25 17-45z"/>',
+      '<path d="M50 4C38 24 8 40 8 62c0 15 12 24 25 22 7-1 11-6 13-10-1 10-5 17-13 22h34c-8-5-12-12-13-22 2 4 6 9 13 10 13 2 25-7 25-22C92 40 62 24 50 4z"/>',
+      '<path d="M50 93C26 74 6 57 6 34 6 18 18 7 31 7c9 0 15 5 19 13 4-8 10-13 19-13 13 0 25 11 25 27 0 23-20 40-44 59z"/>',
+      '<path d="M50 3 88 50 50 97 12 50z"/>'];
+    const suitSvg = ci => '<svg viewBox="0 0 100 100" aria-hidden="true" fill="currentColor">' + SVGP[ci] + '</svg>';
+    const PIPS = { 2: [[50, 20], [50, 80]], 3: [[50, 20], [50, 50], [50, 80]], 4: [[36, 20], [64, 20], [36, 80], [64, 80]], 5: [[36, 20], [64, 20], [50, 50], [36, 80], [64, 80]],
+      6: [[36, 20], [64, 20], [36, 50], [64, 50], [36, 80], [64, 80]], 7: [[36, 20], [64, 20], [50, 35], [36, 50], [64, 50], [36, 80], [64, 80]],
+      8: [[36, 20], [64, 20], [50, 35], [36, 50], [64, 50], [50, 65], [36, 80], [64, 80]],
+      9: [[36, 19], [64, 19], [36, 39.5], [64, 39.5], [50, 50], [36, 60.5], [64, 60.5], [36, 81], [64, 81]],
+      10: [[36, 19], [64, 19], [50, 29.5], [36, 39.5], [64, 39.5], [36, 60.5], [64, 60.5], [50, 70.5], [36, 81], [64, 81]] };
+    const pipsOf = (r, ci) => { if (r === 14) return '<i class="pp ace" style="left:50%;top:50%">' + suitSvg(ci) + '</i>';
+      return (PIPS[r] || []).map(([x, y]) => '<i class="pp' + (y > 52 ? ' r' : '') + '" style="left:' + x + '%;top:' + y + '%">' + suitSvg(ci) + '</i>').join(''); };
+    // Bildkarten: eigene, einfache Zeichnung (oben und gespiegelt unten), Gewand je nach Rang, kleines Farbsymbol im Bild
+    const faceOf = (r, ci) => {
+      const robe = r === 13 ? '#b3262e' : r === 12 ? '#2a55a8' : '#7a4a9a', robe2 = r === 13 ? '#2a55a8' : r === 12 ? '#b3262e' : '#d39a1c', ink = ci >= 2 ? '#c41c28' : '#1d1b22';
+      const head = r === 13 ? '<path d="M21 13l2-8 4 5 3-7 3 7 4-5 2 8z" fill="#e0b324" stroke="#8a6a10" stroke-width=".6"/><path d="M23 21c1 9 13 9 14 0-2 5-12 5-14 0z" fill="#6b4a2b"/>'
+        : r === 12 ? '<path d="M22.5 13c2-4 13-4 15 0-3-1.5-12-1.5-15 0z" fill="#7a4a24"/><path d="M24 9l6-4 6 4-6-1z" fill="#e0b324"/>'
+        : '<path d="M19 13c3-7 19-7 22 0-6-2-16-2-22 0z" fill="' + robe2 + '"/><path d="M38 9c6-6 12-5 14-2-5 0-9 2-12 5z" fill="#c41c28"/><path d="M27 23c2 1 4 1 6 0" stroke="#6b4a2b" stroke-width="1.2" fill="none"/>';
+      const item = r === 13 ? '<path d="M47 10v34" stroke="#8a6a10" stroke-width="2"/><circle cx="47" cy="9" r="3" fill="#e0b324"/>'
+        : r === 12 ? '<path d="M13 44c0-6 1-10 3-12" stroke="#6b4a2b" stroke-width="1.4" fill="none"/><circle cx="16" cy="31" r="3.2" fill="#c41c28"/><circle cx="16" cy="31" r="1.2" fill="#e0b324"/>'
+        : '<path d="M48 6v38" stroke="#6b4a2b" stroke-width="1.6"/><path d="M48 8c5 1 7 4 7 8-3-2-5-3-7-3z" fill="#9aa3ad"/>';
+      const half = '<g><path d="M6 47c1-12 6-19 16-21h16c10 2 15 9 16 21z" fill="' + robe + '"/><path d="M22 26l8 9 8-9z" fill="' + robe2 + '"/><path d="M21 27c3 4 15 4 18 0" stroke="#e0b324" stroke-width="2" fill="none"/>' +
+        '<path d="M8 47c3-6 6-9 10-10M52 47c-3-6-6-9-10-10" stroke="#e0b324" stroke-width="1.2" fill="none"/>' + (r === 12 ? '<path d="M21 20c-2-10 4-15 9-15s11 5 9 15c3 6 2 12-1 14l-3-9-5-3-5 3-3 9c-3-2-4-8-1-14z" fill="#7a4a24"/>' : '') + '<ellipse cx="30" cy="18" rx="7" ry="8.5" fill="#f2d3b3" stroke="#7a5a3a" stroke-width=".5"/><circle cx="27.5" cy="17" r=".9" fill="#222"/><circle cx="32.5" cy="17" r=".9" fill="#222"/>' + head + item +
+        '<g transform="translate(5 3) scale(.1)" fill="' + ink + '">' + SVGP[ci] + '</g></g>';
+      return '<svg class="face" viewBox="0 0 60 94" preserveAspectRatio="none" aria-hidden="true"><rect x=".6" y=".6" width="58.8" height="92.8" rx="2" fill="#fffdf4" stroke="' + ink + '" stroke-width="1"/>' + half + '<g transform="rotate(180 30 47)">' + half + '</g><path d="M1 49 59 45" stroke="' + ink + '" stroke-width=".7"/></svg>';
+    };
+    const card = (id, X, o) => isJ(id) ? xCard(K, 'j1', 0, '★', X, Object.assign({ label: 'Joker', sym: '' }, o || {})) : xCard(K, String(id), colOf(id), rtx(rk(id)), X, Object.assign({ midSym: true, symHTML: suitSvg(colOf(id)), art: rk(id) >= 11 && rk(id) <= 13 ? faceOf(rk(id), colOf(id)) : pipsOf(rk(id), colOf(id)) }, o || {}));
     const ALL = []; SU.forEach(s => { for (let r = 2; r <= 14; r++) ALL.push(s + r); });
     const deckOf = s => { const d = ALL.filter(c => !s.skat || rk(c) >= 7).concat(s.joker ? Array.from({ length: s.jn || 2 }, (_, i) => 'j' + (i + 1)) : []); return s.dbl ? d.concat(d) : d; };
     const RANKS = s => s.skat ? [7, 8, 9, 10, 11, 12, 13, 14] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
@@ -11500,7 +11581,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     xgReg(K, {
       name: 'Arschloch', text: 'Für 3 bis 8: Karten loswerden, König werden – und bloß nicht das Arschloch.', min: 3, max: 16, rec: '3 bis 8, mit doppeltem Blatt bis 16', pre: 'ar',
-      cols: [['Kreuz', '#22202e', '♣'], ['Pik', '#3a3f4f', '♠'], ['Herz', '#c8402f', '♥'], ['Karo', '#d9682b', '♦']],
+      cols: [['Kreuz', '#22202e', '♣'], ['Pik', '#22202e', '♠'], ['Herz', '#c8402f', '♥'], ['Karo', '#d9682b', '♦']],
       cards: ALL.concat(['j1']), sample: ['c14', 'b13', 'a10', 'd7', 'c2'], colOf: colOf, label: (id, D) => isJ(id) ? 'Joker' : ((D && D.games && D.games[K] && D.games[K].cols[colOf(id)] || {}).name || '') + ' ' + rnm(rk(id)), card: card,
       def: { arRounds: 10, arSkat: true, arRevo: false, arDbl: false, arGuess: true, arGX: 0, arJoker: false, arJN: 2, arKeepAce: false, arStart: true, arPassOut: true, arBomb: true, arBombAce: false, arAceLast: false, arAces: false, arMore: false, arViceB: false }, nums: ['arRounds', 'arJN', 'arGX'], togs: ['arPassOut', 'arSkat', 'arRevo', 'arDbl', 'arGuess', 'arJoker', 'arKeepAce', 'arStart', 'arBomb', 'arBombAce', 'arAceLast', 'arAces', 'arMore', 'arViceB'],
       delay: s => s.phase === 'tax' && (s.tax || []).every(t => (s.taxSub || {})[s.order[t.from]]) ? 2000 : 900,
@@ -12863,7 +12944,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   (function () {
     const K = 'schocken', TOT = 13;
     const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
-    const die = (v, cls) => { v = +v; const ok = v >= 1 && v <= 6; return '<span class="sdie' + (ok ? '' : ' hid') + (cls ? ' ' + cls : '') + '" data-v="' + (ok ? v : '') + '">' + (ok ? PIPS[v].map(q => '<i style="grid-area:' + (Math.floor((q - 1) / 3) + 1) + '/' + ((q - 1) % 3 + 1) + '"></i>').join('') : '?') + '</span>'; };
+    const die = (v, cls) => { v = +v; const ok = v >= 1 && v <= 6; return '<span class="sdie' + (ok ? '' : ' hid') + (cls ? ' ' + cls : '') + '" data-v="' + (ok ? v : '') + '">' + (ok ? PIPS[v].map(q => '<i style="grid-area:' + (Math.floor((q - 1) / 3) + 1) + '/' + ((q - 1) % 3 + 1) + '"></i>').join('') : '<b class="dq">?</b>') + '</span>'; };
     const card = id => die(id);
     const roll1 = R => 1 + Math.floor((R || rnd)() * 6);
     // Wertung: Schock aus > Schock 6 … Schock 3 > Jennie (3 Deckel) > Schock doof > Straße (2) > einfacher Wurf (1)
@@ -13063,17 +13144,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       name: 'Schocken', text: 'Würfelspiel für 2 bis 8: Bis zu drei Würfe, Einsen sammeln – wer den schlechtesten Wurf hat, bekommt Deckel.', min: 2, max: 8, rec: '3 bis 8', pre: 'sc',
       cols: [['Würfel', '#f6f2e8', '']],
       cards: ['1', '2', '3', '4', '5', '6'], sample: ['1', '1', '6', '3', '5'], colOf: () => 0, label: id => 'Würfel ' + id, card: card,
-      def: { scFelt: true }, nums: [], togs: ['scFelt'],
+      def: { scFelt: false }, nums: [], togs: ['scFelt'],
       // Nach einem verdeckten Wurf erst würfeln, wenn dessen Würfel beim Spieler angekommen sind
       delay: s => { if (s.phase === 'play' && s.cur && s.cur.n === 0) { const pr = s.ti > 0 && s.res[s.rq[s.ti - 1]]; return pr && pr.cov ? 2300 : 1100; } return 1100; },
-      lobby: (st, h) => '<p class="fine">Gespielt wird nach den Regeln von schockfreunde.de: zwei Hälften mit je 13 Deckeln, bei verschiedenen Verlierern ein Finale. Wer am Ende verliert, hat das Spiel verloren.</p><h3>Tisch</h3>' + h.toggle('Pokertisch', 'Grüner Filz mit Holzrand in der Tischmitte.', 'scFelt', st.scFelt !== false),
+      lobby: (st, h) => '<p class="fine">Gespielt wird nach den Regeln von schockfreunde.de: zwei Hälften mit je 13 Deckeln, bei verschiedenen Verlierern ein Finale. Wer am Ende verliert, hat das Spiel verloren.</p><h3>Tisch</h3>' + h.toggle('Pokertisch', 'Grüner Filz mit Holzrand in der Tischmitte. (Die Tischansicht wie beim Poker schaltet jeder oben im Spiel selbst ein.)', 'scFelt', st.scFelt === true),
       create(seats, st) {
-        const s = { felt: !st || st.scFelt !== false, order: seats.slice(), half: 1, lost: [], scores: {}, winner: null, seq: 0, log: [], round: 0 };
+        const s = { felt: !!(st && st.scFelt === true), order: seats.slice(), half: 1, lost: [], scores: {}, winner: null, seq: 0, log: [], round: 0 };
         seats.forEach(p => { s.scores[p] = 0; });
         startHalf(s, seats[Math.floor(rnd() * seats.length)]);
         return s;
       },
       act(a, d, s, me) {
+        if (a === 'view') { if (typeof LS !== 'undefined') LS.set('wiz.scView', LS.get('wiz.scView') === 'table' ? 'classic' : 'table'); if (typeof requestRender === 'function') requestRender(); return; }
         if (a === 'next') { if (!canDeal('x' + s.round)) return; return next(s); }
         if (a === 'keep') { const i = +d.i, c = s.cur; if (curP(s) !== me || c.n < 1 || c.k[i]) return; const U = UI.x; U.keep = U.keep || {}; U.keep[i] = !U.keep[i]; return; }
         if (a === 'roll' && curP(s) !== me) {
@@ -13116,7 +13198,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         U.busyTo = blindOn ? U.blind.t + BL + 150 : flyOn ? U.flyEnd : 0;
         // Vorher: wo lagen die Würfel in der Mitte (für das Hinüberlegen ins Spielerfenster)?
         const oldC = {}, had = new Set(); let cenR = null;
-        if (dom) { dom.querySelectorAll('[data-cd]').forEach(e => { oldC[e.dataset.cd] = e.getBoundingClientRect(); }); dom.querySelectorAll('[data-sd]').forEach(e => had.add(e.dataset.sd)); const ce = dom.querySelector('.center'); if (ce) { const r = ce.getBoundingClientRect(); cenR = { left: r.left + r.width / 2 - 30, top: r.top + Math.min(160, r.height / 2) - 30, width: 60, height: 60 }; } }
+        if (dom) { dom.querySelectorAll('[data-cd]').forEach(e => { oldC[e.dataset.cd] = e.getBoundingClientRect(); }); dom.querySelectorAll('[data-sd]').forEach(e => had.add(e.dataset.sd)); const ce = dom.querySelector('.scmid .sdice.big') || dom.querySelector('.center'); if (ce) { const r = ce.getBoundingClientRect(); cenR = { left: r.left + r.width / 2 - 30, top: r.top + Math.min(160, r.height / 2) - 30, width: 60, height: 60 }; } }
         // Schütteln: bleibt über mehrere Neuzeichnungen hinweg flüssig (negative Verzögerung)
         const rk = s.round + ':' + s.ti + ':' + c.n; if (U.rk !== rk) { U.rk = rk; U.rkT = now; }
         const shkAt = t => now - t < 750 ? ' rolled" style="animation-delay:-' + (now - t) + 'ms' : '';
@@ -13151,12 +13233,42 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             if (h) slots.push(h);
           });
           while (slots.length < 3) slots.push('<span class="sdie slot"></span>');
-          return '<div class="scd">' + slots.join('') + '</div>';
+          return slotsOnly ? slots : '<div class="scd">' + slots.join('') + '</div>';
         };
+        let slotsOnly = false;
+        const diceSlots = p => { slotsOnly = true; try { const r = diceOf(p); return Array.isArray(r) ? r : null; } finally { slotsOnly = false; } };
         const sideTxt = () => '';
         const chipTxt = p => '<span class="pts">Deckel: <b>' + (CH[p] || 0) + '</b></span>' + (halbzeit(p) ? '<i class="schzm" title="Halbzeit: hat die 1. Hälfte verloren"></i>' : '') + sideTxt(p);
         const side = p => '<div class="scx">' + stack(CH[p] || 0, halbzeit(p), '', p) + diceOf(p) + '</div>';
-        const seats = aroundMe(s.order).map(p => xSeat(p, cp === p, chipTxt(p), side(p))).join('');
+        // Tischansicht (wie beim Poker, pro Gerät): Plätze fest am Tischrand, Deckelstapel und Würfel jedes Spielers vor ihm auf dem Tisch
+        const tvS = typeof LS !== 'undefined' && LS.get('wiz.scView') === 'table', onT = tvS && typeof innerWidth === 'number' && innerWidth >= 700;
+        let tvBtns = '';
+        let seats = onT ? '' : aroundMe(s.order).map(p => xSeat(p, cp === p, chipTxt(p), side(p))).join('');
+        const tableOf = mid => {
+          const MT = 92, bottom = 14 + 66 + 20, aw = innerWidth - 24 - 2 * (128 + 12), ah = Math.max(220, innerHeight - 50 - MT - bottom);
+          const TA = Math.max(1.9, Math.min(3.1, aw / ah)), TW = Math.floor(Math.max(420, Math.min(aw, ah * TA)) * (typeof tableScale === 'function' ? tableScale() / 100 : 1)), TH = 1 / TA, TR = TH / 2, px = v => v / TW;
+          const stad = ins => { const r = TR - ins, cxL = TR, cxR = 1 - TR, cy = TH / 2, sl = cxR - cxL, arc = Math.PI * r, len = 2 * sl + 2 * arc;
+            const at = t => { t = ((t % len) + len) % len; let a;
+              if (t < arc) { a = -Math.PI / 2 + t / r; return { x: cxR + r * Math.cos(a), y: cy + r * Math.sin(a), nx: Math.cos(a), ny: Math.sin(a) }; } t -= arc;
+              if (t < sl) return { x: cxR - t, y: cy + r, nx: 0, ny: 1 }; t -= sl;
+              if (t < arc) { a = Math.PI / 2 + t / r; return { x: cxL + r * Math.cos(a), y: cy + r * Math.sin(a), nx: Math.cos(a), ny: Math.sin(a) }; } t -= arc;
+              return { x: cxL + t, y: cy - r, nx: 0, ny: -1 }; };
+            return { at, len, bottom: arc + sl / 2 }; };
+          const pcs = q => 'left:' + Math.round(q.x * TW) + 'px;top:' + Math.round(q.y * TW) + 'px';
+          const others = aroundMe(s.order), ring = seated ? [me].concat(others) : others, P = Math.max(1, ring.length);
+          // Würfel einzeln nah am Rand entlang der Kurve (zum Spieler gedreht), daneben der Deckelstapel
+          const R0 = stad(0), Rd = stad(px(16 + 32)), sp = px(47);
+          let out = '';
+          ring.forEach((p, i) => { const f = (seated ? i : i + 0.5) / P, t0 = Rd.bottom + Rd.len * f, ds = diceSlots(p);
+            const rot = q => (Math.atan2(q.ny, q.nx) * 180 / Math.PI - 90).toFixed(1);
+            if (ds) ds.forEach((h, k) => { const q = Rd.at(t0 - (k - 1) * sp); out += '<div class="scspot dc1' + (cp === p ? ' turn' : '') + '" style="' + pcs(q) + ';--rot:' + rot(q) + 'deg">' + h + '</div>'; });
+            else { const q = Rd.at(t0); out += '<div class="scspot dc1 off" style="' + pcs(q) + '">' + diceOf(p) + '</div>'; }
+            const qs = Rd.at(t0 - 2.35 * sp); out += '<div class="scspot stk" style="' + pcs(qs) + '">' + stack(CH[p] || 0, halbzeit(p), '', p) + '</div>';
+            if (p !== me) { const q = R0.at(R0.bottom + R0.len * f), m = Math.max(Math.abs(q.nx), Math.abs(q.ny)) || 1;
+              out += '<div class="pkseat" style="' + pcs(q) + ';--ox:' + (q.nx / m).toFixed(3) + ';--oy:' + (q.ny / m).toFixed(3) + ';--gx:' + q.nx.toFixed(3) + ';--gy:' + q.ny.toFixed(3) + '">' + xSeat(p, cp === p, chipTxt(p), '') + '</div>'; }
+          });
+          return '<div class="pktable sctable" style="width:' + TW + 'px;max-width:none;aspect-ratio:' + TA.toFixed(3) + ';margin-top:' + MT + 'px"><div class="pkfelt"></div><div class="scmid">' + mid + '</div>' + out + '</div>';
+        };
         const phase = s.half === 3 ? 'Finale' : s.half + '. Hälfte';
         let center, status = '';
         if (sumOn) {
@@ -13184,15 +13296,28 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         // Nachher: neu ins Spielerfenster gelegte Würfel fliegen aus der Mitte dorthin
         if (wake < Infinity) { clearTimeout(U.scT); U.scT = setTimeout(requestRender, wake); }
         const vk = s.seq + ':' + blindOn + ':' + rvN; const flyNow = U.vk !== vk; U.vk = vk;
-        if (dom && flyNow && (Object.keys(oldC).length || cenR)) setTimeout(() => {
+        // Würfel fliegen aus der Mitte an ihren Platz: vor dem ersten Zeichnen starten (kein Aufblitzen am Ziel) und bei
+        // einem Neuzeichnen während des Flugs an derselben Stelle weiterfliegen
+        const FLY = 520, flyT = (U.flyT = U.flyT || {});
+        Object.keys(flyT).forEach(k => { if (now - flyT[k].t > FLY) delete flyT[k]; });
+        if (dom && ((flyNow && (Object.keys(oldC).length || cenR)) || Object.keys(flyT).length)) (typeof queueMicrotask === 'function' ? queueMicrotask : f => setTimeout(f, 0))(() => { // direkt nach dem Einsetzen, noch vor dem Zeichnen
           const m = document.querySelector('main.gm-schocken'); if (!m) return;
+          const t1 = Date.now();
           m.querySelectorAll('[data-sd]').forEach(el => {
-            if (had.has(el.dataset.sd)) return;
-            const i = el.dataset.sd.split(':')[1], from = oldC[i] || cenR; if (!from || !el.animate) return;
-            const to = el.getBoundingClientRect(), dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
-            try { el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.5)' }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.3,.7,.3,1)' }); } catch (e) { }
+            if (!el.animate) return;
+            const key = el.dataset.sd; let f = flyT[key];
+            if (!f) {
+              if (!flyNow || had.has(key)) return;
+              const i = key.split(':')[1], from = oldC[i] || cenR; if (!from) return;
+              const to = el.getBoundingClientRect(), dx0 = from.left + from.width / 2 - (to.left + to.width / 2), dy0 = from.top + from.height / 2 - (to.top + to.height / 2);
+              // Tischansicht: der Würfel liegt gedreht – Flugweg in seine eigene (gedrehte) Richtung umrechnen
+              const spEl = el.closest('.dc1'), rot = spEl ? (parseFloat(spEl.style.getPropertyValue('--rot')) || 0) * Math.PI / 180 : 0;
+              f = flyT[key] = { t: t1, dx: dx0 * Math.cos(rot) + dy0 * Math.sin(rot), dy: -dx0 * Math.sin(rot) + dy0 * Math.cos(rot) };
+            }
+            if (t1 - f.t >= FLY) return;
+            try { const a = el.animate([{ transform: 'translate(' + f.dx + 'px,' + f.dy + 'px) scale(1.5)' }, { transform: 'none' }], { duration: FLY, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }); a.currentTime = t1 - f.t; } catch (e) { }
           });
-        }, 0);
+        });
         // Deckel fliegen zum Verlierer der Runde (aus der Mitte bzw. vom Stapel des Besten)
         if (chipOn) U.chipR = rkey;
         if (chipOn && U.discK !== rkey) { U.discK = rkey; if (dom && s.over.give > 0) U.discFly = { to: s.over.worst, n: s.over.give, from: s.over.from === 'best' ? s.over.best : null }; }
@@ -13203,7 +13328,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const sr = (src || ce).getBoundingClientRect(), sx = sr.left + sr.width / 2, sy = src ? sr.top + sr.height / 3 : sr.top + Math.min(140, sr.height / 3);
           const ds = [...tgt.querySelectorAll('i[data-dk]')].slice(-f.n);
           // wie bei den Wizard-Punkten: rotes „+x“ über dem Spieler, der die Deckel bekommt
-          { const seat = m.querySelector('.seats [data-p="' + (window.CSS && CSS.escape ? CSS.escape(f.to) : f.to) + '"]') || (f.to === S.pid ? m.querySelector('.mebar') : null);
+          { const seat = m.querySelector('.seat[data-p="' + (window.CSS && CSS.escape ? CSS.escape(f.to) : f.to) + '"]') || (f.to === S.pid ? m.querySelector('.mebar') : null);
             if (seat) setTimeout(() => { const r = seat.getBoundingClientRect(), fe = document.createElement('div'); fe.className = 'ptfly bad'; fe.textContent = '+' + f.n; fe.style.left = (r.left + r.width / 2) + 'px'; fe.style.top = (r.top + Math.min(r.height / 2, 40)) + 'px'; document.body.appendChild(fe); setTimeout(() => fe.remove(), 2600); }, 450 + f.n * 90); }
           ds.forEach((el, k) => { const r = el.getBoundingClientRect(); try { el.animate([{ transform: 'translate(' + (sx - r.left - r.width / 2) + 'px,' + (sy - r.top - r.height / 2) + 'px)', opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: 650, delay: k * 90, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }); } catch (e) { } });
         }, 0); }
@@ -13217,10 +13342,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             if (c.n >= 1 && !c.must) btns += xBtn('stop', 'Fertig');
           }
           if (!btns && !s.winner) btns = xBtn('roll', '🎲 Würfeln', '', 'ghost');
-          mine = '<div class="scbtns top">' + btns + '</div>' + xMe(me, myTurn, chipTxt(me) + stack(CH[me] || 0, halbzeit(me), 'mine', me), '<div class="scx">' + diceOf(me) + '</div>') + '<div class="scbtns spacer"></div>';
+          if (onT) tvBtns = btns; // Tischansicht: Knöpfe in die Tischmitte, eigenes Fenster direkt unter den Tisch
+          mine = (onT ? '' : '<div class="scbtns top">' + btns + '</div>') + xMe(me, myTurn, chipTxt(me) + (onT ? '' : stack(CH[me] || 0, halbzeit(me), 'mine', me)), onT ? '' : '<div class="scx">' + diceOf(me) + '</div>') + (onT ? '' : '<div class="scbtns spacer"></div>');
         } else mine = specBar(s.order);
         const outN = s.order.filter(p => inGame(s, p) && pl.indexOf(p) < 0).length;
-        return xMain(K, { cls: s.felt !== false ? 'felt' : '', chips: '<span class="chip">' + phase + '</span><span class="chip">Mitte: ' + POT + '</span>' + (outN && s.phase === 'play' ? '<span class="chip">' + outN + ' raus</span>' : '') + ((s.dh || []).length > 2 ? '<button class="btn small" data-act="modal" data-m="score">📈 Deckel</button>' : ''), seats: seats, center: center, status: status, mine: mine });
+        if (onT) { const m0 = center; center = tableOf(sumOn ? '<div class="scpot">' + stack(POT, false, 'big') + '</div>' : m0 + (status ? '<p class="scstat">' + status + '</p>' : '') + (tvBtns ? '<div class="scbtns tvb">' + tvBtns + '</div>' : '')) + (sumOn ? '<div class="scsumov">' + m0 + '</div>' : ''); if (!sumOn) status = ''; }
+        return xMain(K, { cls: (onT ? 'sctv' : s.felt === true ? 'felt' : ''), chips: xBtn('view', tvS ? '▭ Normale Ansicht' : '🂠 Tischansicht', '', 'small ghost') + '<span class="chip">' + phase + '</span><span class="chip">Mitte: ' + POT + '</span>' + (outN && s.phase === 'play' ? '<span class="chip">' + outN + ' raus</span>' : '') + ((s.dh || []).length > 2 ? '<button class="btn small" data-act="modal" data-m="score">📈 Deckel</button>' : ''), seats: seats, center: center, status: status, mine: mine });
       },
       rules: '<h3>Ziel</h3><p>Nicht verlieren: Wer am Ende einer Hälfte alle 13 Deckel hat, verliert sie. Verliert jemand beide Hälften, hat er das Spiel verloren; sonst spielen die beiden Hälften-Verlierer ein Finale.</p><h3>Eine Runde</h3><p>Reihum hat jeder bis zu drei Würfe mit drei Würfeln. Nach jedem Wurf kannst du Würfel herauslegen (antippen) und mit den übrigen weiterwürfeln. Herausgelegte Würfel bleiben liegen. Wer die Runde beginnt, legt mit seiner Anzahl Würfe fest, wie oft die anderen höchstens werfen dürfen. Der letzte erlaubte Wurf bleibt verdeckt – auch für dich – und wird erst aufgedeckt, wenn alle gewürfelt haben. Herausgelegte Würfel bleiben sichtbar.</p><h3>Sechsen drehen</h3><p>Hast du in einem Wurf zwei Sechsen, darfst du sie zu einer Eins drehen (drei Sechsen zu zwei Einsen) und würfelst den Rest neu. Das geht nicht beim letzten erlaubten Wurf.</p><h3>Wertung</h3><p>Von hoch nach niedrig: <b>Schock aus</b> (1-1-1, alle Deckel, die Hälfte endet), <b>Schock 6 bis Schock 3</b> (1-1-6 … 1-1-3, so viele Deckel wie die dritte Zahl), <b>Jennie</b> (drei gleiche, 3 Deckel), <b>Schock doof</b> (1-1-2, 2 Deckel), <b>Straße</b> (z. B. 4-5-6, 2 Deckel), dann einfache Würfe absteigend gelesen (z. B. 6-5-3, 1 Deckel). Jennie und Straße zählen nur, wenn alle drei Würfel in einem Wurf fielen; ein Schock darf über mehrere Würfe gesammelt werden. Bei Gleichstand gewinnt, wer weniger Würfe brauchte, dann wer früher dran war.</p><h3>Deckel</h3><p>Wer den schlechtesten Wurf hat, bekommt so viele Deckel, wie der beste Wurf wert ist – zuerst aus der Mitte. Ist die Mitte leer, gibt der Beste seine Deckel an den Schlechtesten ab, und nur noch wer Deckel hat, spielt mit. Der Verlierer einer Runde beginnt die nächste.</p>'
     });
@@ -13581,7 +13708,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     xgReg(K, {
       name: 'Poker', text: "Für 2 bis 8: Texas Hold'em, Omaha, Five Card Draw oder Seven Card Stud – No-Limit, Pot-Limit oder Limit, als Turnier bis einer alle Chips hat.", min: 2, max: 8, rec: '3 bis 8', pre: 'pk',
-      cols: [['Kreuz', '#22202e', '♣'], ['Pik', '#3a3f4f', '♠'], ['Herz', '#c8402f', '♥'], ['Karo', '#d9682b', '♦']],
+      cols: [['Kreuz', '#22202e', '♣'], ['Pik', '#22202e', '♠'], ['Herz', '#c8402f', '♥'], ['Karo', '#d9682b', '♦']],
       cards: ALL, sample: ['a14', 'b13', 'c12', 'd11', 'a10'], colOf: colOf, label: (id, D) => ((D && D.games && D.games[K] && D.games[K].cols[colOf(id)] || {}).name || '') + ' ' + RS[rk(id)], card: card,
       def: { pkVar: 'holdem', pkStruct: 'nl', pkChips: 1000, pkLvl: 10, pkFelt: true }, nums: ['pkChips', 'pkLvl'], togs: ['pkFelt'], vals: { pkVar: Object.keys(VARS), pkStruct: Object.keys(STRUCT) },
       delay: s => s.phase === 'over' ? 0 : 1000,
@@ -13647,7 +13774,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         }
         const TH = 1 / TA, TR = TH / 2, TW = Math.max(400, TWp || 1000), px = v => v / TW, SF = Math.max(0.6, Math.min(1, TW / 1100)), pz = v => px(v * SF); // pz: wächst mit dem Tisch
         // Kartengröße: nach Breite, aber auch so, dass oben Karten, Board mit Pot und unten die eigenen Karten übereinander passen
-        const PKB0 = 1.5 * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100, HP = TW * TH;
+        const PKB0 = 1.5, HP = TW * TH; // Platz fürs Board bei der Kartengröße der Spieler (das Board selbst wird unten eigens bemessen)
         const CWP = Math.round(Math.max(22, Math.min(0.044 * TW, 62, (HP - 2 * (16 + 54 * SF) - 140) / (1.5625 * (2.35 + PKB0))))), CWU = CWP / TW;
         const stad = ins => { const r = TR - ins, cxL = TR, cxR = 1 - TR, cy = TH / 2, sl = cxR - cxL, arc = Math.PI * r, len = 2 * sl + 2 * arc;
           const at = t => { t = ((t % len) + len) % len; let a;
@@ -13679,8 +13806,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const ring = [me].concat(aroundMe(s.order)).filter(p => s.order.indexOf(p) >= 0), P = ring.length, mineIn = s.order.indexOf(me) >= 0;
           const cwU = CWU, Rs = stad(px(16) + pz(26)), stacks = onT ? ring.map((p, i) => s.chips[p] ? stackOf(p, Rs, Rs.bottom + Rs.len * frac(mineIn ? i : i + 0.5, P)) : '').join('') : '';
           // Board senkrecht so legen, dass es mit Pot darunter zwischen die Karten oben und die eigenen Karten unten passt
-          const PKB = PKB0, bhh = cwU * 0.78125 * PKB;
           const topY = px(16) + pz(54) + cwU * 1.5625 + pz(8), botY = TH - (px(16) + pz(54) + cwU * 1.5625 * 1.35) - pz(8);
+          // Board so groß, wie es zwischen die Karten oben und unten (mit Pot darunter) und in die Breite passt; Regler im Menü skaliert zusätzlich
+          const bcwU = Math.max(cwU * 1.2, Math.min(0.56 / 5.4, ((botY - topY) - px(70) - pz(10)) / 1.5625, px(110))) * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100;
+          const PKB = onT ? bcwU / cwU : PKB0, bhh = cwU * 0.78125 * PKB;
           const BCY = onT ? Math.max(topY + bhh, Math.min(0.41 * TH, (topY + botY) / 2 - px(70) / 2)) : 0.41 * TH;
           let bets = '';
           const spots = ring.map((p, i) => {
@@ -13704,7 +13833,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             return '<div class="pkspot' + (p === me ? ' me' : '') + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="' + (qS ? pcs(qS) : 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%') + ';--ix:' + (-Math.cos(ang)).toFixed(3) + ';--iy:' + (-Math.sin(ang)).toFixed(3) + '"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + (onT ? '' : chipStack(h.bets[p] || 0)) + (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + '</div>';
           }).join('');
           const slots = Array.from({ length: s.var === 'holdem' || s.var === 'omaha' ? 5 : Math.min(1, h ? h.board.length : 0) }, (_, k) => h && h.board[k] ? '<span class="tc">' + card(h.board[k], X) + '</span>' : '<span class="tc slot"></span>').join('');
-          return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT">' + slots + '</div><div class="pkpotT">' + chipStack(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0, true) + '<span>Pot ' + (h ? potSum(s) : 0) + '</span></div>' + stacks + spots + bets + seatsOnTable() + '</div>';
+          return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkb:' + PKB.toFixed(3) + ';--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT">' + slots + '</div><div class="pkpotT">' + chipStack(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0, true) + '<span>Pot ' + (h ? potSum(s) : 0) + '</span></div>' + stacks + spots + bets + seatsOnTable() + '</div>';
         };
         const pot = h ? potSum(s) : 0;
         const sname = !h ? '' : s.var === 'draw' ? (h.phase === 'draw' ? 'Tauschen' : h.street === 0 ? 'Vor dem Tausch' : 'Nach dem Tausch') : s.var === 'stud' ? ['3rd Street', '4th Street', '5th Street', '6th Street', '7th Street'][h.street] : ['Preflop', 'Flop', 'Turn', 'River'][h.street];
@@ -13714,7 +13843,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const title = s.winner ? xWin(s, me) : o.pots.filter(r => !r.ret).map(r => r.ws.map(xNm).join(' und ') + (r.ws.length > 1 ? ' teilen ' : (r.ws.indexOf(me) >= 0 && r.ws.length === 1 ? ' gewinnst ' : ' gewinnt ')) + r.amt).join(' · ');
           center = xSum(s, title, (h.board.length ? '<div class="pkboard">' + mini(h.board.map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</div>' : '') + xTable(['', 'Karten', 'Hand', 'Gewinn', 'Chips'], rows), 'Nächste Hand');
         } else {
-          const brd = h && h.board.length ? '<div class="pkbrdC">' + xSet(h.board, Math.round(cw * 1.5 * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100), c => card(c, X)) + '</div>' : '<div class="pkboard empty"></div>';
+          const brd = h && h.board.length ? '<div class="pkbrdC">' + xSet(h.board, Math.round(cw * 2 * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100), c => card(c, X)) + '</div>' : '<div class="pkboard empty"></div>';
           center = tv ? tableHTML() + '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>' : '<div class="pkpot"><span class="pkchip"></span> Pot: <b>' + pot + '</b></div>' + brd + '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>';
           if (s.phase === 'play' && h.turn && !myTurn) status = xNm(h.turn) + (h.phase === 'draw' ? ' tauscht …' : ' ist dran …');
         }
