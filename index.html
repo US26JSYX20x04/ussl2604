@@ -1582,6 +1582,21 @@ i.pkc-w{--chc:#e9e9e9}i.pkc-b{--chc:#2d6fd1}i.pkc-r{--chc:#d0322b}i.pkc-g{--chc:
 
 @media (min-width:700px){.game.round .seats > .seat .gebs{display:flex;gap:4px;position:absolute;top:0;right:12px;transform:translateY(-55%);z-index:2}
 .game.round .seats > .seat .gebs .tag{background:#1f1a3a;box-shadow:0 0 0 2px #15122a;margin:0}}
+
+.namefld{position:relative;flex:1 1 180px;max-width:320px;display:flex}
+.namerow .namefld input{flex:1 1 auto;max-width:none;width:100%;padding-right:44px}
+.dicebtn{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:1.25rem;line-height:1;padding:4px 6px;border-radius:8px;cursor:pointer;opacity:.85}
+.dicebtn:hover{opacity:1;background:rgba(255,255,255,.08)}
+.lobfoot .ghost + .ghost{margin-left:0}
+.lbfold{cursor:pointer;user-select:none}
+.lbfold .fchev{display:inline-block;width:1em;color:var(--brass)}
+.lbpanel.folded .lbfold{margin-bottom:0}
+.sheet.keysm{max-width:720px}
+.keysl{margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px 16px}
+.keysl .kitem{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
+.keysl dt{margin:0 0 4px}
+.keysl dd{margin:0;font-size:14px;line-height:1.35;opacity:.9}
+.keysl kbd{display:inline-block;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-weight:700}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1599,7 +1614,7 @@ i.pkc-w{--chc:#e9e9e9}i.pkc-b{--chc:#2d6fd1}i.pkc-r{--chc:#d0322b}i.pkc-g{--chc:
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'f059ad7f';
+var APP_V = 'a3f18881';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -3593,7 +3608,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Verbindungsdiagnose: was beim Verbinden passiert (wird bei Problemen angezeigt)
   const DIAG = { log: [], st: '', t0: 0, ice: '', loc: {}, rem: {}, sel: '', cb: null };
   if (typeof window !== 'undefined') window.WIZ_DIAG = DIAG;
-  function dgStart() { DIAG.log = []; DIAG.t0 = Date.now(); DIAG.st = ''; DIAG.ice = ''; DIAG.loc = {}; DIAG.rem = {}; DIAG.sel = ''; DIAG.log.push('0.0 s  ' + dgHead()); }
+  function dgStart() { if (DIAG.log.length) DIAG.log.push('------------------'); DIAG.t0 = Date.now(); DIAG.st = ''; DIAG.ice = ''; DIAG.loc = {}; DIAG.rem = {}; DIAG.sel = ''; DIAG.log.push('0.0 s  ' + dgHead()); }
   // Kopfzeile jedes Protokolls: Version, WLAN-Hilfe und Gerät/Browser
   function dgHead() {
     const ua = navigator.userAgent || '', br = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
@@ -3602,7 +3617,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const nc = navigator.connection || {}, net = nc.type ? ' · Netz: ' + ({ wifi: 'WLAN', cellular: 'Mobilfunk', ethernet: 'Kabel', none: 'keins' }[nc.type] || nc.type) : '';
     return 'Version ' + APP_V + ' · WLAN-Hilfe: ' + lan + ' · ' + br + ' auf ' + os + net;
   }
-  function dg(st) { if (!DIAG.t0) DIAG.t0 = Date.now(); if (!DIAG.log.length && st.indexOf('Version ') !== 0) DIAG.log.push('0.0 s  ' + dgHead()); DIAG.st = st; DIAG.log.push(((Date.now() - DIAG.t0) / 1000).toFixed(1) + ' s  ' + st); if (DIAG.log.length > 60) DIAG.log.shift(); try { console.info('[Verbindung] ' + st); } catch (e) { } if (typeof DIAG.cb === 'function') DIAG.cb(); }
+  function dg(st) { if (!DIAG.t0) DIAG.t0 = Date.now(); if (!DIAG.log.length && st.indexOf('Version ') !== 0) DIAG.log.push('0.0 s  ' + dgHead()); DIAG.st = st; DIAG.log.push(((Date.now() - DIAG.t0) / 1000).toFixed(1) + ' s  ' + st); while (DIAG.log.length > 300) DIAG.log.shift(); try { console.info('[Verbindung] ' + st); } catch (e) { } if (typeof DIAG.cb === 'function') DIAG.cb(); }
   DIAG.dg = dg;
   const candKind = c => { const m = / typ (\w+)/.exec(c || ''); const t = m ? m[1] : '?'; return t === 'host' ? (/ [0-9a-f-]+\.local /i.test(c) ? 'WLAN (verschlüsselt)' : 'WLAN') : t === 'srflx' || t === 'prflx' ? 'Internet' : t === 'relay' ? 'Umleitung' : t; };
   // Verbindung beobachten: welche Wege (WLAN direkt, Internet, Umleitungsserver) gefunden wurden und welcher am Ende genommen wird
@@ -4087,7 +4102,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const to = setTimeout(() => { if (!opened) { try { peer.destroy(); } catch (e) { if (typeof __kw === 'function') __kw(e); } rej(new Error('Der Vermittlungsdienst antwortet nicht. Bitte später erneut versuchen.')); } }, 15000);
         peer.on('open', () => { opened = true; clearTimeout(to); linkUp = true; hooks.onLink(true); hooks.onPresence(presenceList()); res(); });
         peer.on('connection', hostWire);
-        peer.on('disconnected', () => { if (!closed) setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, 2000); });
+        peer.on('disconnected', () => { if (!closed) setTimeout(() => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, 2000); });
         peer.on('error', e => {
           if (!opened) { clearTimeout(to); if (e.type !== 'unavailable-id') { try { peer.destroy(); } catch (x) { if (typeof __kw === 'function') __kw(x); } } const err = new Error(e.type === 'unavailable-id' ? 'Dieser Raumcode ist gerade vergeben.' : 'Verbindung fehlgeschlagen (' + (e.type || 'Fehler') + ').'); err.type = e.type; rej(err); }
           else if (e.type === 'unavailable-id' && role === 'host') demote();
@@ -4106,7 +4121,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const first = { pending: false };
       peer = new root.Peer(undefined, peerOpts());
       peer.on('open', () => clientConnect(first));
-      peer.on('disconnected', () => { if (!closed) setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, 2000); });
+      peer.on('disconnected', () => { if (!closed) setTimeout(() => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, 2000); });
       peer.on('error', e => { if (e.type === 'peer-unavailable' && conn && conn._fail) conn._fail(new Error('Raum nicht erreichbar.')); });
     }
     
@@ -4128,7 +4143,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (hooks.onPromote) hooks.onPromote(!!ho);
       });
       p2.on('connection', hostWire);
-      p2.on('disconnected', () => { if (!closed) setTimeout(() => { try { if (!p2.destroyed) p2.reconnect(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, 2000); });
+      p2.on('disconnected', () => { if (!closed) setTimeout(() => { try { if (p2 && !p2.destroyed) p2.reconnect(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, 2000); });
       p2.on('error', e => {
         if (!ok) {
           clearTimeout(to);
@@ -4240,7 +4255,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         }, 60000);
         const res0 = first.res, rej0 = first.rej; first.res = v => { clearTimeout(all); res0(v); }; first.rej = e => { clearTimeout(all); rej0(e); };
         peer.on('open', () => { opened = true; clearTimeout(to); dg('Beim Vermittlungsdienst angemeldet'); clientConnect(first); });
-        peer.on('disconnected', () => { if (!closed) setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, 2000); });
+        peer.on('disconnected', () => { if (!closed) setTimeout(() => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, 2000); });
         peer.on('error', e => {
           if (e.type === 'peer-unavailable') {
             if (conn && conn._fail) conn._fail(new Error('Raum nicht gefunden. Stimmt der Code, und hat der Ersteller die Seite offen?'));
@@ -4679,7 +4694,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const cardSort = (x, y) => { const r = c => c === 'XH' ? -3 : c === 'XF' ? -2 : c === 'XB' ? -1 : c === 'XD' ? 1000 : E.isSpec(c) ? 950 : E.isJes(c) ? 0 : E.isWiz(c) ? 900 : (SUITS.indexOf(c[0]) + 1) * 20 + E.valOf(c); return r(x) - r(y); };
 
   
-  const AV_PRESETS = ['🧙', '🧝', '🧛', '🧚', '🦹', '🤴', '👸', '🃏', '🐉', '🦉', '🦊', '🐈', '🐺', '🐸', '🦄', '🦇', '🌙', '⭐', '🔥', '🍀', '👑', '🗝️', '🎲', '🔮'];
+  const AV_PRESETS = ['🧙', '🧙‍♀️', '🧝', '🧛', '🧚', '🦹', '🥷', '🤴', '👸', '🏴‍☠️', '🤖', '👽', '👻', '👺', '🃏', '🂡', '🎲', '♠️', '♥️', '♦️', '♣️', '🐉', '🦖', '🦉', '🐦‍⬛', '🦊', '🐈', '🐺', '🐻', '🐼', '🐨', '🐯', '🦁', '🐵', '🐸', '🦄', '🦓', '🦙', '🦥', '🦦', '🦫', '🦡', '🦔', '🐹', '🐑', '🐔', '🐧', '🦆', '🦩', '🦜', '🕊️', '🐊', '🦎', '🐙', '🪼', '🐳', '🦈', '🐌', '🦇', '🐆', '🌵', '🍄', '🍪', '🥨', '🥔', '🥒', '🌙', '⭐', '🔥', '🍀', '👑', '🗝️', '🔮', '🏆', '💎', '🚀'];
   const avKind = av => typeof av !== 'string' || !av ? '' : av.indexOf('data:') === 0 ? (av.length < 40000 && DATA_RE.test(av) ? 'img' : '') : av.length <= 8 ? 'emo' : '';
   const cssId = id => String(id).replace(/[^A-Za-z0-9_-]/g, '_');
   function avHTML(av, name, seed, key, extra) {
@@ -4830,7 +4845,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const players = () => Object.entries((S.meta && S.meta.players) || {}).filter(e => e[1]).map(e => Object.assign({ id: e[0] }, e[1], e[1].name ? { name: String(e[1].name).slice(0, nameMax()) } : {})).sort((a, b) => (a.at || 0) - (b.at || 0));
   const pname = id => { const p = (S.meta && S.meta.players && S.meta.players[id]) || (S.meta && S.meta.watchers && S.meta.watchers[id]); return p && p.name ? String(p.name).slice(0, nameMax()) : 'Jemand'; };
   // Höchstlänge der Namen: legt die Spielleitung in der Lobby fest (4–16, Standard 8); längere Namen werden in der Anzeige gekürzt
-  const nameMax = () => { const v = +((S.meta && S.meta.settings) || {}).nameMax; return v >= 4 && v <= 16 ? Math.round(v) : 8; };
+  const nameMax = () => { const v = +((S.meta && S.meta.settings) || {}).nameMax; return v >= 4 && v <= 16 ? Math.round(v) : 14; };
   const isBot = id => { if (UI.probe) return id === UI.probe; const p = S.meta && S.meta.players && S.meta.players[id]; return !!(p && (p.bot || p.auto)); };
   const isRealBot = id => { const p = S.meta && S.meta.players && S.meta.players[id]; return !!(p && p.bot); };
   // „Ein Gerät für mehrere“: Mitspieler, die am Gerät der Spielleitung mitspielen (Gerät wird weitergegeben)
@@ -4857,7 +4872,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   const seatCap = () => Math.max(2, Math.min(18, settings().seats || 6));
   const cap0 = seatCap;
-  const settings = () => Object.assign({ seats: 6, nameMax: 8, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'wizard', sbStock: 0, sbTeam: false, unoCall: true, unoPlaces: true, unoPVote: true, unoJump: false, unoChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, unoHand: 7, unoD2: 8, unoD4: 4, unoS: 2, unoR: 2, unoW: 4, unoTill: false, unoDbl: true, unoStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {});
+  const settings = () => Object.assign({ specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'wizard', sbStock: 0, sbTeam: false, unoCall: true, unoPlaces: true, unoPVote: true, unoJump: false, unoChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, unoHand: 7, unoD2: 8, unoD4: 4, unoS: 2, unoR: 2, unoW: 4, unoTill: false, unoDbl: true, unoStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {});
   
   function plan(P, st) {
     if (st.mono) return { ok: P === 3 || P === 4, start: 4, max: 12, total: st.rounds ? Math.min(st.rounds, 12) : 12 };
@@ -5210,7 +5225,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       }
       else if (k === 'watchers') { if (!known || !own(k, v, q => q === asg) || !okAll(v)) return false; }
       else if (k === 'sreq') { if (!known || !own(k, v)) return false; const e = v[pid]; if (e !== null && !(e && typeof e === 'object' && typeof e.id === 'string' && /^[a-z0-9]{4,12}$/.test(e.id) && JSON.stringify(e).length <= 300)) return false; }
-      else if (k === 'emo') { if (!known || (S.meta && S.meta.settings && S.meta.settings.emoOff) || (!(m.players && m.players[pid]) && !(m.settings && m.settings.specEmo)) || !own(k, v) || !Object.keys(v).every(q => v[q] === null || (v[q] && typeof v[q] === 'object' && typeof v[q].t === 'number' && ((typeof v[q].e === 'string' && v[q].e.length <= 8) || (typeof v[q].q === 'string' && v[q].q.length <= 8 && Number.isInteger(v[q].i) && v[q].i >= 0 && v[q].i < 40))))) return false; }
+      else if (k === 'emo') { if (!known || (S.meta && S.meta.settings && S.meta.settings.emoOff) || (!(m.players && m.players[pid]) && !(m.settings && m.settings.specEmo !== false)) || !own(k, v) || !Object.keys(v).every(q => v[q] === null || (v[q] && typeof v[q] === 'object' && typeof v[q].t === 'number' && ((typeof v[q].e === 'string' && v[q].e.length <= 8) || (typeof v[q].q === 'string' && v[q].q.length <= 8 && Number.isInteger(v[q].i) && v[q].i >= 0 && v[q].i < 40 && (v[q].to == null || (typeof v[q].to === 'string' && v[q].to.length <= 64 && !!(m.players && m.players[v[q].to])))))))) return false; }
       else if (k === 'assign') { if (!asg || !own(k, v, q => q === asg) || v[pid] !== undefined) return false; }
       else if (k === 'host') {
         const away = !(online || []).includes(m.host);
@@ -5346,10 +5361,25 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function newMeta(code) {
     return { code, host: S.pid, status: 'lobby', g: 0, at: Date.now(), rid: genId(), designId: 'default', settings: { variant: 'hidden', blind: true, rounds: 0, botMin: 15 }, players: { [S.pid]: { name: S.name, av: S.av, at: Date.now() } } };
   }
+  // Zufallsnamen für die Startseite (Würfel im Namensfeld): Eigenschaft + Figur, das Bild passt zur Figur
+  const RN_A = ['Flink', 'Schlau', 'Wild', 'Still', 'Kühn', 'Lustig', 'Listig', 'Tapfer', 'Fix', 'Cool', 'Gierig', 'Glücklich', 'Mutig', 'Frech', 'Weis', 'Rot', 'Blau', 'Golden', 'Müd', 'Hungrig', 'Verpeilt', 'Grummelig', 'Gemütlich', 'Flauschig', 'Wackelig', 'Schusselig', 'Pfiffig', 'Gerissen', 'Heimlich', 'Lässig', 'Pummelig', 'Zappelig', 'Verrückt', 'Schläfrig', 'Kichernd', 'Bluffend', 'Zockend', 'Glitzernd', 'Nervös', 'Stur'];
+  // Figur: [Geschlecht (m/f/n), Bild]
+  const RN_B = { Ass: ['n', '🂡'], Dame: ['f', '👸'], Bube: ['m', '🤴'], Joker: ['m', '🃏'], Krähe: ['f', '🐦‍⬛'], Eule: ['f', '🦉'], Fuchs: ['m', '🦊'], Katze: ['f', '🐈'], Möwe: ['f', '🕊️'], Biber: ['m', '🦫'], Hexe: ['f', '🧙‍♀️'], Pirat: ['m', '🏴‍☠️'], Zauberer: ['m', '🧙'], Würfel: ['m', '🎲'], Kobold: ['m', '👺'], Otter: ['m', '🦦'], Dachs: ['m', '🦡'], Luchs: ['m', '🐆'], Igel: ['m', '🦔'], Pinguin: ['m', '🐧'], Faultier: ['n', '🦥'], Lama: ['n', '🦙'], Einhorn: ['n', '🦄'], Drache: ['m', '🐉'], Frosch: ['m', '🐸'], Krake: ['m', '🐙'], Panda: ['m', '🐼'], Koala: ['m', '🐨'], Hamster: ['m', '🐹'], Schnecke: ['f', '🐌'], Ente: ['f', '🦆'], Wal: ['m', '🐳'], Hai: ['m', '🦈'], Tiger: ['m', '🐯'], Löwe: ['m', '🦁'], Wolf: ['m', '🐺'], Bär: ['m', '🐻'], Affe: ['m', '🐵'], Gespenst: ['n', '👻'], Roboter: ['m', '🤖'], Alien: ['m', '👽'], Ninja: ['m', '🥷'], Vampir: ['m', '🧛'], Fee: ['f', '🧚'], Elfe: ['f', '🧝'], Kaktus: ['m', '🌵'], Keks: ['m', '🍪'], Kartoffel: ['f', '🥔'], Gurke: ['f', '🥒'], Brezel: ['f', '🥨'], Pilz: ['m', '🍄'], Dino: ['m', '🦖'], Chamäleon: ['n', '🦎'], Flamingo: ['m', '🦩'], Papagei: ['m', '🦜'], Qualle: ['f', '🪼'], Zebra: ['n', '🦓'], Schaf: ['n', '🐑'], Huhn: ['n', '🐔'], Krokodil: ['n', '🐊'] };
+  const rndOf = a => a[Math.floor(Math.random() * a.length)];
+  function rndNameAv() {
+    const keys = Object.keys(RN_B);
+    for (let i = 0; i < 40; i++) {
+      const b = rndOf(keys), st = rndOf(RN_A), g = RN_B[b][0];
+      const adj = /end$/.test(st) ? st + (g === 'm' ? 'er' : g === 'n' ? 'es' : 'e') : /e$/.test(st) ? st + (g === 'm' ? 'r' : g === 'n' ? 's' : '') : st + (g === 'm' ? 'er' : g === 'n' ? 'es' : 'e');
+      const n = adj + ' ' + b; if (n.length <= 14) return { name: n, av: RN_B[b][1] };
+    }
+    return { name: 'Kartenhai', av: '🦈' };
+  }
+  const rndName = () => rndNameAv().name;
   function needName() {
     S.name = S.name.trim().slice(0, 16);
     if (!S.name) { S.err = 'Bitte gib zuerst deinen Namen ein.'; render(); return true; }
-    LS.set('wiz.name', S.name);
+    LS.set('wiz.name', S.name); if (S.av && !LS.get('wiz.av') && avKind(S.av) === 'emo') LS.set('wiz.av', S.av);
     return false;
   }
   
@@ -5373,7 +5403,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     S.busy = true; S.err = ''; render();
     try {
       let code;
-      if (S.mode === 'peer') {
+      const want = String(S.joinCode || '').trim().toUpperCase();
+      if (/^[A-Z0-9]{4,6}$/.test(want)) {
+        // Code aus dem Feld „Raumcode“ übernehmen
+        code = want;
+        if (S.mode === 'peer') { try { await backend.host(code, false); } catch (e) { backend.leave(); if (e.type === 'unavailable-id') throw new Error('Der Raumcode ' + code + ' ist gerade vergeben. Tritt bei oder lösche den Code für einen neuen Raum.'); throw e; } }
+        else if (await backend.get('games/' + code)) throw new Error('Den Raum ' + code + ' gibt es schon. Tritt bei oder lösche den Code für einen neuen Raum.');
+      } else if (S.mode === 'peer') {
         for (let i = 0; ; i++) {
           code = genCode();
           try { await backend.host(code, false); break; } catch (e) { backend.leave(); if (e.type !== 'unavailable-id' || i > 3) throw e; }
@@ -5457,7 +5493,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     ['luck', '🍀', 'Glück gehabt', ['Glück gehabt!', 'Da war aber viel Glück dabei …', 'Das nennt man wohl Anfängerglück.', 'Schwein gehabt!', 'Purer Zufall, gib es zu.', 'Das Glück ist mit den Dummen – äh, Tüchtigen.', 'Mehr Glück als Verstand!', 'Na, da hat jemand ein Hufeisen in der Tasche.']],
     ['mean', '😈', 'Gemein!', ['Das war gemein!', 'Wie kannst du nur?!', 'Das merk ich mir …', 'Rache ist süß – warte nur ab.', 'Autsch. Unnötig!', 'Das gibt Ärger!', 'Frechheit!', 'Und ich dachte, wir sind Freunde.', 'Das war ein Foul!']],
     ['wish', '🤞', 'Viel Glück', ['Viel Glück!', 'Auf eine gute Runde!', 'Möge das beste Blatt gewinnen.', 'Toi, toi, toi!', 'Hals- und Beinbruch!', 'Ich drück dir die Daumen – ein bisschen.', 'Auf geht’s!', 'Viel Spaß euch!']],
-    ['hurry', '⏳', 'Mach hinne', ['Mach mal hinne!', 'Wir werden hier alt …', 'Schläfst du schon?', 'Heute noch?', 'Die Karten werden nicht besser vom Anschauen.', 'Tick, tack, tick, tack …', 'Ich hol mir schon mal einen Kaffee.', 'Kein Stress … aber schon ein bisschen.', 'Hallo? Jemand da?']],
+    ['hurry', '⏳', 'Mach hinne', ['Mach mal hinne!', 'Wir werden hier alt …', 'Schläfst du schon?', 'Heute noch?', 'Die Karten werden nicht besser vom Anschauen.', 'Tick, tack, tick, tack …', 'Ich hol mir schon mal einen Kaffee.', 'Kein Stress … aber schon ein bisschen.', 'Hallo? Jemand da?'], ['Heute noch, {n}?', '{n}, mach mal hinne!', 'Schläfst du schon, {n}?', 'Hallo {n}? Jemand zu Hause?', '{n}, wir werden hier alt …', 'Erde an {n}!', '{n}, die Karten werden nicht besser vom Anschauen.', 'Tick, tack, {n} …', '{n}, ich hol mir schon mal einen Kaffee.', 'Lass dir ruhig Zeit, {n} … aber nicht zu viel.']],
     ['wait', '🤔', 'Moment', ['Moment, ich überlege.', 'Gib mir eine Sekunde.', 'Gleich, gleich …', 'Schwierige Entscheidung!', 'Lass mich kurz rechnen.', 'Nicht drängeln, ich denke nach.', 'Hmm …', 'Das will gut überlegt sein.']],
     ['sorry', '🙏', 'Sorry', ['Sorry!', 'Ups, das war keine Absicht.', 'Tut mir leid – fast.', 'Nimm es nicht persönlich.', 'Das musste leider sein.', 'Entschuldigung, falsche Karte erwischt.', 'Ich mach es wieder gut. Vielleicht.', 'Mein Fehler!']],
     ['ohno', '😱', 'Oh nein', ['Oh nein!', 'Das darf doch nicht wahr sein …', 'Na toll.', 'Das lief nicht nach Plan.', 'Warum immer ich?', 'Katastrophe!', 'Das tat weh.', 'Ich will meine Mama.', 'Und plötzlich war alles vorbei.']],
@@ -5470,6 +5506,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     ['bye', '👋', 'Tschüss', ['Tschüss!', 'Gute Nacht zusammen!', 'Bis zum nächsten Mal!', 'Danke fürs Spielen!', 'War schön mit euch.', 'Ich mach Schluss für heute.', 'Ciao!']]
   ];
   const qmFind = k => QMSG.find(x => x[0] === k);
+  // Sprüche mit Namen ({n}): Nummern hinter den normalen Sprüchen, Name der Person, an die sich der Spruch richtet
+  const qmText = (q, i, to) => i < q[3].length ? q[3][i] : q[4] && q[4][i - q[3].length] && to ? q[4][i - q[3].length].replace(/\{n\}/g, pname(to)) : null;
   // Auswahl-Leiste: unten über der eigenen Hand, Reiter Emojis/Sprüche, eigene Stummschaltung
   function emoPanel() {
     const b = $('#emobar'); if (!b) return;
@@ -5562,7 +5600,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const k = [['1 – 9, 0', 'Handkarte 1 bis 10 von links wählen (bei Kartenbestätigung: noch einmal drücken oder Enter zum Legen)'], ['← / →', 'Auswahl in der Hand verschieben'], ['Enter', 'Gewählte Karte legen bzw. bestätigen'],
       ['1 – 9, 0 bei der Ansage', 'Tipp einstellen (Zahlenknöpfe: sofort abgeben)'], ['↑ / ↓', 'Tipp am Schieberegler erhöhen oder verringern'], ['Enter bei der Ansage', 'Tipp am Schieberegler abgeben'],
       ['Leertaste', 'Nächste Runde austeilen (wenn der Knopf da ist)'], ['E', 'Emojis öffnen'], ['S', 'Sprüche öffnen'], ['Esc', 'Emojis/Sprüche schließen']];
-    return '<p class="fine">Nur mit Tastatur (PC/Laptop). In Eingabefeldern und bei offenem Menü sind die Kürzel aus.</p><div class="tablewrap"><table class="keyst"><tbody>' + k.map(x => '<tr><th scope="row"><kbd>' + esc(x[0]) + '</kbd></th><td>' + esc(x[1]) + '</td></tr>').join('') + '</tbody></table></div>';
+    return '<p class="fine">Nur mit Tastatur (PC/Laptop). In Eingabefeldern und bei offenem Menü sind die Kürzel aus.</p><dl class="keysl">' + k.map(x => '<div class="kitem"><dt><kbd>' + esc(x[0]) + '</kbd></dt><dd>' + esc(x[1]) + '</dd></div>').join('') + '</dl>';
   }
   function kbMark(hand) { document.querySelectorAll('.hc.kbf').forEach(e => e.classList.remove('kbf')); const e = hand[UI.kbI]; if (e) e.classList.add('kbf'); }
   // Vollbild (wo der Browser es erlaubt)
@@ -5584,7 +5622,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const emoMute = () => { const v = LS.get('wiz.emomute'); return v === 'qm' || v === 'all' ? v : ''; };
   const emoOff = () => !!(S.meta && S.meta.settings && S.meta.settings.emoOff);
   // Darf dieses Gerät senden? Mitspieler immer, Zuschauer nur, wenn die Spielleitung es erlaubt
-  const emoMay = () => !!(S.meta && S.pid && (S.joined || (S.meta.settings && S.meta.settings.specEmo && S.meta.watchers && S.meta.watchers[S.pid])));
+  const emoMay = () => !!(S.meta && S.pid && (S.joined || (S.meta.settings && S.meta.settings.specEmo !== false && S.meta.watchers && S.meta.watchers[S.pid])));
   const emoName = p => esc(pname(p)) + (S.meta && S.meta.players && S.meta.players[p] ? '' : ' 👀');
   const histMsgOn = () => LS.get('wiz.histmsg') !== '0';
   function emoLogAdd(meta, line) {
@@ -5630,7 +5668,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     UI.emoSeen = UI.emoSeen || {};
     Object.keys(em).forEach(p => {
       const x = em[p];
-      const q = x && x.q && EMOS.indexOf(x.e) < 0 ? qmFind(x.q) : null, txt = q && Number.isInteger(x.i) ? q[3][x.i] : null;
+      const q = x && x.q && EMOS.indexOf(x.e) < 0 ? qmFind(x.q) : null, txt = q && Number.isInteger(x.i) ? qmText(q, x.i, x.to) : null;
       if (!x || (EMOS.indexOf(x.e) < 0 && !txt) || !(x.t > (UI.emoSeen[p] || 0))) return;
       UI.emoSeen[p] = x.t;
       if (quiet || (meta.settings && meta.settings.emoOff)) return;
@@ -6228,9 +6266,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const lbFmt = v => (Math.round((+v || 0) * 100) / 100).toLocaleString('de-DE');
   function lbHTML(full) {
     const lb = S.meta && S.meta.lb, sec = full === 'lobby';
-    const open = sec ? '<section class="panel lbpanel"><h2 class="tishead">Rangliste der Sitzung' : '<div class="lbpanel"><p class="fine lbcount">', close = sec ? '</section>' : '</div>';
+    const fold = sec && LS.get('wiz.lbFold') === '1';
+    const open = sec ? '<section class="panel lbpanel' + (fold ? ' folded' : '') + '"><h2 class="tishead lbfold" role="button" tabindex="0" aria-expanded="' + !fold + '" data-act="lbFold"><span class="fchev">' + (fold ? '▸' : '▾') + '</span> Rangliste der Sitzung' : '<div class="lbpanel"><p class="fine lbcount">', close = sec ? '</section>' : '</div>';
     const head = n => open + (sec ? (n ? ' <small>' + n + (n === 1 ? ' Partie' : ' Partien') + '</small>' : '') + '</h2>' : (n ? n + (n === 1 ? ' Partie' : ' Partien') : '') + '</p>');
-    if (!lb || lb.v !== 2 || !lb.p || !lb.n) return head(0) + '<p class="fine">Noch keine Partie beendet. Nach jeder beendeten Partie werden hier Siege und Punkte gesammelt.</p>' + close;
+    if (!lb || lb.v !== 2 || !lb.p || !lb.n) return head(0) + (fold ? '' : '<p class="fine">Noch keine Partie beendet. Nach jeder beendeten Partie werden hier Siege und Punkte gesammelt.</p>') + close;
+    if (fold) return head(lb.n) + close;
     const games = Object.keys(lb.gn || {}).filter(k => lb.gn[k] > 0 && GAMES[k]);
     const tab = UI.lbTab && UI.lbTab !== 'all' && games.indexOf(UI.lbTab) >= 0 ? UI.lbTab : 'all', cnt = tab === 'all' ? lb.n : lb.gn[tab];
     const rows = Object.keys(lb.p).map(id => { const o = lb.p[id] || {}, st = tab === 'all' ? o.all : o.g && o.g[tab]; return st && st.n ? { id, name: o.name, bot: o.bot, w: +st.w || 0, pts: +st.pts || 0, n: +st.n || 0 } : null; })
@@ -6684,6 +6724,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   
   const A = {
     create: () => createRoom(),
+    rndName: () => { let r; do r = rndNameAv(); while (r.name === S.name); S.name = r.name; LS.set('wiz.name', r.name); if (avKind(S.av) !== 'img') { S.av = r.av; LS.set('wiz.av', r.av); } render(); },
     join: () => joinRoom(S.joinCode),
     copy() {
       const link = /^https?:/.test(location.protocol) && S.mode === 'peer' ? location.href.split('#')[0] + '#raum-' + S.code : S.code;
@@ -6793,6 +6834,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     tflTog() { LS.set('wiz.tflash', flashOn() ? '0' : '1'); if (flashOn()) turnFlash(); renderModal(true); },
     sigTog() { LS.set('wiz.sig', sigOn() ? '0' : '1'); titleMark(myTurnNow() && document.hidden); toast(sigOn() ? 'Ist dein Tab im Hintergrund, zeigt der Titel „● Du bist dran“, sobald du am Zug bist.' : 'Hinweis im Tab-Titel aus.'); renderModal(true); },
     sndTog() { LS.set('wiz.snd', sndOn() ? '0' : '1'); if (sndOn()) { audioCtx(); beep(); } toast(sndOn() ? 'Ton an: Ist dein Tab im Hintergrund, hörst du einen kurzen Ton, wenn du dran bist.' : 'Ton aus.'); renderModal(true); },
+    lbFold() { LS.set('wiz.lbFold', LS.get('wiz.lbFold') === '1' ? '0' : '1'); render(); },
     lbReset() { if (!isHost()) return; confirmBox('Rangliste zurücksetzen? Alle Punkte und Siege werden für alle gelöscht.', 'Zurücksetzen', () => w(backend.update(gamePath(), { lb: null }))); },
     lbTab(el) { UI.lbTab = el.dataset.v || 'all'; render(); renderModal(true); },
     pileTog() { LS.set('wiz.pile', pileOn() ? '0' : '1'); layoutPile(); renderModal(true); },
@@ -7110,10 +7152,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       emoClose();
       if (!q || !emoMay() || emoOff() || now - (UI.emoAt || 0) < 1200) return;
       UI.qmLast = UI.qmLast || {};
-      let i = Math.floor(Math.random() * q[3].length);
-      if (q[3].length > 1 && i === UI.qmLast[q[0]]) i = (i + 1 + Math.floor(Math.random() * (q[3].length - 1))) % q[3].length;
+      // Wer ist gerade dran? Genau eine andere Person → auch Sprüche mit Namen möglich
+      const tw = S.meta && S.meta.status === 'playing' && S.meta.tw, others = tw && Array.isArray(tw.ps) ? tw.ps.filter(p => p !== S.pid) : [];
+      const to = q[4] && others.length === 1 ? others[0] : null, n = q[3].length + (to ? q[4].length : 0);
+      let i = Math.floor(Math.random() * n);
+      if (n > 1 && i === UI.qmLast[q[0]]) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
       UI.qmLast[q[0]] = i; UI.emoAt = now; emoCool();
-      w(backend.update(gamePath(), { emo: { [S.pid]: { e: null, q: q[0], i: i, t: now } } }));
+      w(backend.update(gamePath(), { emo: { [S.pid]: Object.assign({ e: null, q: q[0], i: i, t: now }, i >= q[3].length ? { to: to } : {}) } }));
     },
     takeHost() { confirmBox('Spielleitung übernehmen? Du teilst dann die Karten aus und änderst die Einstellungen.', 'Übernehmen', () => w(backend.update(gamePath(), { host: S.pid }))); },
     bid(el) {
@@ -8638,7 +8683,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return '<details class="turnbox"' + (UI.turnOpen ? ' open' : '') + '><summary>Verbindungsprobleme (z. B. mit Handys)?</summary><p class="fine">Klappt der Beitritt nicht, blockiert meist das Netz die direkte Verbindung. Ein TURN-Server leitet die Daten dann weiter. Trage auf <b>allen</b> Geräten dieselben Zugangsdaten ein (z. B. kostenloses Konto bei metered.ca / Open Relay).' + (t.urls ? ' <b>Aktiv.</b>' : '') + '</p>' +
       '<input id="turn-u" type="text" autocomplete="off" placeholder="turn:server:80 turns:server:443" value="' + esc(t.urls || '') + '"><input id="turn-n" type="text" autocomplete="off" placeholder="Benutzername" value="' + esc(t.username || '') + '"><input id="turn-p" type="text" autocomplete="off" placeholder="Passwort" value="' + esc(t.credential || '') + '">' +
       '<p><button class="btn small" data-act="turnSave">Speichern</button> ' + (t.urls ? '<button class="btn small ghost" data-act="turnDel">Entfernen</button>' : '') + '</p>' +
-      '<p><button class="btn small primary" data-act="iceTest">Verbindung testen</button> <button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll</button></p>' + lanBox() + '</details>';
+      lanBox() + '</details>';
   }
   const lanBox = () => '<p class="fine">Klappt es im <b>selben WLAN</b> nicht? Die WLAN-Hilfe fragt einmal nach dem Mikrofon (es wird nie benutzt). Danach finden sich die Geräte direkt. Am besten beim Host einschalten, notfalls auch beim Beitretenden.</p><p>' +
     (UI.lanOn ? '<span class="tag gold">WLAN-Hilfe an</span>' : '<button class="btn small" data-act="lanHelp">📶 WLAN-Hilfe einschalten</button>') + '</p>';
@@ -8650,7 +8695,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       '<p class="fine">Version ' + esc(APP_V) + '</p>';
   }
   function homeHTML(X) {
-    const fan = ['a13', 'Z1', 'c7', 'N1', 'd1'].map((c, i) => '<span class="fc" style="--i:' + (i - 2) + '">' + cardHTML(c, X) + '</span>').join('');
+    const fan = ['a10', 'a11', 'a12', 'a13', 'a14'].map((c, i) => '<span class="fc" style="--i:' + (i - 2) + '">' + (XG.poker ? XG.poker.card(c, X) : cardHTML(c, X)) + '</span>').join('');
     let how;
     if (S.mode === 'claude') how = '<h2>So spielt ihr zusammen</h2><ol><li>Du erstellst einen Raum und nennst den anderen den Raumcode.</li><li>Alle öffnen diese Seite, tragen ihren Namen ein und treten mit dem Code bei.</li><li>Die Spielleitung stellt Variante, Rundenzahl und Kartendesign ein und startet.</li></ol><p class="fine">Mitspielen kann, wer diese Seite öffnen und bearbeiten darf.</p>';
     else if (S.mode === 'peer') how = '<h2>So spielt ihr zusammen</h2><ol><li>Du erstellst einen Raum und schickst den anderen den Einladungslink oder den Raumcode.</li><li>Alle öffnen dieselbe Seite und treten bei. Die Geräte verbinden sich direkt miteinander.</li><li>Wer den Raum erstellt hat, lässt die Seite bis zum Spielende geöffnet. Dieser Browser hält den Spielstand.</li></ol>' + (isApp() ? '' : '<p class="instlink"><button class="btn small" data-act="modal" data-m="install">📲 Als App auf den Home-Bildschirm</button></p>');
@@ -8658,12 +8703,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const dis = S.busy || S.mode === 'none' ? ' disabled' : '';
     return '<main class="home">' + banner() +
       '<header class="brand"><div class="fan" aria-hidden="true">' + fan + '</div><h1>Kartenrunde</h1><p class="sub">Dreizehn Kartenspiele, online zusammen von verschiedenen Orten.</p></header>' +
-      '<section class="panel start"><label for="in-name">Dein Name und dein Bild</label><div class="namerow"><button class="avbtn" data-act="modal" data-m="avatar" aria-label="Dein Bild wählen">' + avHTML(S.av, S.name, 'me', 'me', ' big') + '</button><input id="in-name" type="text" maxlength="16" autocomplete="off" placeholder="z. B. Kai" value="' + esc(S.name) + '"><button class="btn small" data-act="modal" data-m="avatar">Bild wählen</button></div>' +
+      '<section class="panel start"><label for="in-name">Dein Name und dein Bild</label><div class="namerow"><button class="avbtn" data-act="modal" data-m="avatar" aria-label="Dein Bild wählen">' + avHTML(S.av, S.name, 'me', 'me', ' big') + '</button><span class="namefld"><input id="in-name" type="text" maxlength="16" autocomplete="off" placeholder="Dein Name" value="' + esc(S.name) + '"><button class="dicebtn" data-act="rndName" title="Zufälliger Name" aria-label="Zufälliger Name">🎲</button></span><button class="btn small" data-act="modal" data-m="avatar">Bild wählen</button></div>' +
       '<div class="startrow"><button class="btn primary" data-act="create"' + dis + '>' + (S.busy ? 'Einen Moment …' : 'Neuen Raum erstellen') + '</button>' +
       '<div class="joinbox"><label class="vh" for="in-code">Raumcode</label><input id="in-code" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Raumcode" value="' + esc(S.joinCode) + '"><button class="btn" data-act="join"' + dis + '>Beitreten</button></div></div>' +
       (S.busy && DIAG.st ? '<p class="fine dgline">' + esc(DIAG.st) + ' (' + Math.round((Date.now() - DIAG.t0) / 1000) + ' s)</p>' : '') +
       (S.err ? '<p class="err" role="alert">' + esc(S.err) + '</p>' + (DIAG.log.length ? '<p><button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll anzeigen</button></p>' : '') : '') + '</section>' +
-      '<section class="how">' + how + (S.mode === 'peer' ? turnBox() : '') + '<p><button class="btn small" data-act="modal" data-m="menu">☰ Menü</button> <button class="btn small" data-act="modal" data-m="theme">Farben anpassen</button> <button class="btn small" data-act="hardReload">🔄 Neu laden (neueste Version)</button> <button class="btn small" data-act="viewTog">Ansicht im Spiel: ' + (viewRound() ? 'um den Tisch' : 'alle oben') + '</button></p></section></main>';
+      '<section class="how">' + (S.mode === 'peer' ? '<p class="howtools"><button class="btn small" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>📶 ' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button> <button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll</button></p>' : '') + how + (S.mode === 'peer' ? turnBox() : '') + '<p><button class="btn small" data-act="modal" data-m="menu">☰ Menü</button> <button class="btn small" data-act="modal" data-m="theme">Farben anpassen</button> <button class="btn small" data-act="hardReload">🔄 Neu laden (neueste Version)</button></p></section></main>';
   }
 
   function avatar(p, extra) { const pl = S.meta && S.meta.players && S.meta.players[p]; return avHTML(pl && pl.av, pname(p), p, p, extra); }
@@ -8736,7 +8781,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const hd = host ? '' : ' disabled';
     return '<main class="lobby">' + banner() +
       '<header class="lobhead"><div class="codebox"><span class="eyebrow">Raumcode</span><span class="code">' + esc(S.code) + '</span><span class="fine codever">Version ' + esc(APP_V) + '</span></div>' +
-      '<div class="headbtns">' + (host ? '<button class="btn primary" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten</button>' : '') + '<button class="btn" data-act="copy">' + (S.mode === 'peer' && /^https?:/.test(location.protocol) ? 'Einladungslink kopieren' : 'Code kopieren') + '</button>' + (S.mode === 'peer' ? '<button class="btn ghost" data-act="modal" data-m="diag" title="Verbindung testen und Protokoll">📶 Verbindung</button>' : '') + '<button class="btn ghost" data-act="leave">Verlassen</button></div></header>' +
+      '<div class="headbtns">' + (host ? '<button class="btn primary" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten</button>' : '') + '<button class="btn" data-act="copy">' + (S.mode === 'peer' && /^https?:/.test(location.protocol) ? 'Einladungslink kopieren' : 'Code kopieren') + '</button>' + (S.mode === 'peer' ? '<button class="btn ghost" data-act="modal" data-m="diag" title="Verbindung testen und Protokoll">📶 Verbindung</button>' : '') + '<button class="btn ghost" data-act="modal" data-m="menu">☰ Menü</button></div></header>' +
       '<div class="lobgrid"><section class="panel">' + (host ? stepper('Plätze am Tisch', 'seats', cap, 1, 2, 18) + stepper('Namen höchstens', 'nameMax', nameMax() + ' Zeichen', 1, 4, 16) : '') +
       (host ? '<button class="btn small addbot" data-act="addBot"' + (ps.length >= cap ? ' disabled' : '') + '>Computergegner hinzufügen</button><button class="btn small addbot" data-act="addLocal"' + (ps.length >= cap ? ' disabled' : '') +  ' title="Spielt an diesem Gerät mit – das Gerät wird vor jedem Zug weitergegeben">Mitspieler an diesem Gerät</button>' + toggle('Bots mit Charakter', st.botCharOff ? 'Aus: Alle Computergegner spielen genau auf ihrer Stufe.' : 'Der erste Computergegner spielt immer am stärksten; die anderen bekommen zufällig eine Eigenschaft' + (charGame() ? ' (mutig, vorsichtig …)' : '') + ' und greifen ab und zu daneben.', 'botCharOff', !st.botCharOff) : '') +
       (host ? '<div class="tlrow">' + toggle('Zugzeit begrenzen', st.tlOn ? 'Wer länger als ' + tlSec() + ' Sekunden braucht, bekommt einen Computerzug. Alle sehen die Restzeit.' : 'Aus: Jeder hat so viel Zeit, wie er braucht.', 'tlOn', !!st.tlOn) + (st.tlOn ? stepper('Zeit je Zug', 'tlSec', tlSec() + ' s', 15, 15, 300) : '') + '</div>' : st.tlOn ? '<p class="fine">Zugzeit: ' + tlSec() + ' Sekunden, danach spielt der Computer den Zug.</p>' : '') +
@@ -8767,7 +8812,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       '<div class="lsep"></div><h3>Karten</h3><div class="designrow"><div class="sample gm-' + game + '">' + sample + '</div><div class="designctl"><label for="lob-design">Design am Tisch</label><select id="lob-design"' + hd + '>' + dOpts + '</select><button class="btn small" data-act="modal" data-m="editor">' + (host ? 'Karten bearbeiten' : 'Karten ansehen') + '</button></div></div>' +
       '</section></div></div>' +
       '<footer class="lobfoot">' + (host ? '<button class="btn primary big" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten' + '</button>' + (sb ? (!canStart ? '<span class="fine">Für ' + GI.name + ' braucht ihr ' + GI.min + ' bis ' + GI.max + ' am Tisch.</span>' : '') : ps.length < 2 ? '<span class="fine">Ihr braucht mindestens zwei am Tisch. Offiziell spielt man zu dritt bis zu sechst.</span>' : ps.length < 3 ? '<span class="fine">Zu zweit geht es, offiziell spielt man zu dritt bis zu sechst.</span>' : '') : '<span class="waitline">Warte auf ' + esc(pname(m.host)) + ' …</span>') +
-      '<button class="btn ghost" data-act="modal" data-m="theme">Farben anpassen</button></footer></main>';
+      '<button class="btn ghost" data-act="modal" data-m="theme">Farben anpassen</button><button class="btn ghost" data-act="leave">Verlassen</button></footer></main>';
   }
 
   function trumpChip(c, X) {
@@ -10333,7 +10378,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (playing) l += '<div class="animctl"><b>Kartenset</b><select id="lob-design"><option value="default">Standard</option>' + S.designs.map(d => '<option value="' + esc(d.id) + '"' + (S.meta.designId === d.id ? ' selected' : '') + '>' + esc(normDesign(d.data).name) + '</option>').join('') + '</select></div>';
       else l += '<button class="btn" data-act="modal" data-m="editor">Karten bearbeiten</button>';
       l += '<div class="animctl"><b>Emojis und Sprüche für alle</b><button class="btn small" data-act="tog" data-k="emoOff">' + (st.emoOff ? 'einschalten' : 'ausschalten') + '</button></div>';
-      if (!st.emoOff) l += '<div class="animctl"><b>Zuschauer dürfen Emojis und Sprüche senden</b><button class="btn small" data-act="tog" data-k="specEmo">' + (st.specEmo ? 'ausschalten' : 'einschalten') + '</button></div>';
+      if (!st.emoOff) l += '<div class="animctl"><b>Emojis und Sprüche für Zuschauer</b><button class="btn small" data-act="tog" data-k="specEmo">' + (st.specEmo ? 'ausschalten' : 'einschalten') + '</button></div>';
       l += '<button class="btn" data-act="tog" data-k="spec">Kartenansicht für Zuschauer ' + (st.spec !== true ? 'einschalten' : 'ausschalten') + '</button>';
       l += '<div class="animctl"><b>Ziehanimation</b><button class="btn small" data-act="tog" data-k="anim">' + (st.anim === false ? 'einschalten' : 'ausschalten') + '</button>' + (st.anim === false ? '' : '<button class="btn small" data-act="setv" data-k="animMode" data-v="' + (st.animMode === 'all' ? 'seq' : 'all') + '">' + (st.animMode === 'all' ? 'gleichzeitig → nacheinander' : 'nacheinander → gleichzeitig') + '</button>' + stepBtns('animMs', 50, 100, 1500, Math.max(100, Math.min(1500, st.animMs || 350)), ' ms') + stepBtns('animMax', 1, 1, 30, Math.max(1, Math.min(30, st.animMax || 6)), ' s', 'höchstens ')) + '</div>';
       l += '<div class="animctl"><b>Gelegte Karten überlappen</b>' + stepBtns('overlap', 5, 0, 80, Math.max(0, Math.min(80, st.overlap || 0)), ' %') + '</div>';
@@ -10592,7 +10637,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     else if (S.modal === 'lb') { title = 'Rangliste der Sitzung'; body = lbHTML(true); cls += ' mid'; }
     else if (S.modal === 'rules') { title = 'Regeln'; body = '<div class="rules">' + (RULESET[S.meta && S.meta.status === 'playing' ? (S.meta.game || 'wizard') : settings().game] || RULES) + '</div>'; }
     else if (S.modal === 'menu') { title = 'Menü'; body = menuHTML(); cls += ' narrow'; }
-    else if (S.modal === 'keys') { title = 'Tastenkürzel'; body = keysHTML(); cls += ' narrow'; }
+    else if (S.modal === 'keys') { title = 'Tastenkürzel'; body = keysHTML(); cls += ' mid keysm'; }
     else if (S.modal === 'diag') { title = 'Verbindungsprotokoll'; body = diagHTML(); cls += ' mid'; }
     else if (S.modal === 'install') { title = 'Als App auf den Home-Bildschirm'; body = installHTML(); cls += ' narrow'; }
     else if (S.modal === 'avatar') { title = 'Dein Bild'; body = avatarModalHTML(); cls += ' mid'; }
@@ -14252,8 +14297,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (last && Date.now() - (last.at || 0) > 12 * 3600 * 1000) last = null;
     const code = hm ? hm[1].toUpperCase() : last ? last.code : null;
     if (code) S.joinCode = code;
+    const hadName = !!S.name; if (!hadName) { const r = rndNameAv(); S.name = r.name; if (!S.av) S.av = r.av; }
     render();
-    if (code && S.name && S.mode !== 'none' && (hm || last)) joinRoom(code, S.mode === 'peer' && !!last && last.code === code && !!last.host);
+    if (code && hadName && S.mode !== 'none' && (hm || last)) joinRoom(code, S.mode === 'peer' && !!last && last.code === code && !!last.host);
   }
   boot();
 })();
