@@ -1872,6 +1872,10 @@ body.lite .thrstain{display:none}
 html.mblur .summary{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 
 .throwtgt.throwany{left:0;top:0;width:100vw;height:100vh;z-index:119;border:0;border-radius:0;background:rgba(232,196,104,.04);animation:none;cursor:crosshair}
+
+/* Zielen: nur die Spielerplätze leicht umranden, nichts blinken oder abdunkeln */
+.throwtgt{background:transparent !important;animation:none !important;border:2px solid rgba(232,196,104,.55) !important;box-shadow:0 0 10px rgba(232,196,104,.25);font-size:0 !important;color:transparent}
+.throwtgt.throwany{border:0 !important;box-shadow:none;background:transparent !important}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1889,7 +1893,7 @@ html.mblur .summary{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'e78317a2';
+var APP_V = '9f4dc1f0';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6058,7 +6062,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!on) { UI.throwE = null; return; }
     const ids = (S.meta && S.meta.order || []).filter(q => q !== S.pid && S.meta.players && S.meta.players[q]);
     { const mg = document.querySelector('main.game'); if (mg) { const t = document.createElement('button'); t.className = 'throwtgt throwany'; t.dataset.act = 'throwAt'; t.dataset.p = ''; t.setAttribute('aria-label', UI.throwE + ' irgendwohin werfen'); document.body.appendChild(t); } }
-    ids.forEach(q => { const el = seatOf(q); if (!el) return; const r = el.getBoundingClientRect(), t = document.createElement('button'); t.className = 'throwtgt'; t.dataset.act = 'throwAt'; t.dataset.p = q; t.setAttribute('aria-label', UI.throwE + ' auf ' + pname(q) + ' werfen'); t.textContent = '🎯'; t.style.left = r.left + 'px'; t.style.top = r.top + 'px'; t.style.width = r.width + 'px'; t.style.height = r.height + 'px'; document.body.appendChild(t); });
+    ids.forEach(q => { const el = seatOf(q); if (!el) return; const r = el.getBoundingClientRect(), t = document.createElement('button'); t.className = 'throwtgt'; t.dataset.act = 'throwAt'; t.dataset.p = q; t.setAttribute('aria-label', UI.throwE + ' auf ' + pname(q) + ' werfen'); t.style.left = r.left + 'px'; t.style.top = r.top + 'px'; t.style.width = r.width + 'px'; t.style.height = r.height + 'px'; document.body.appendChild(t); });
     toast(UI.throwE + ' – tippe auf einen Platz oder irgendwohin (Esc bricht ab).');
   }
   function emoBubble(p, html, isQm, isSpec, bare) {
