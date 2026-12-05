@@ -1852,6 +1852,24 @@ button.mspick:hover .card{outline:3px solid var(--brass-2,#c9a646)}
 
 #emobar .emotabs button:not(.on) .tl{display:none}
 #emobar .emotabs{flex-wrap:nowrap;white-space:nowrap}
+
+.thrstain{position:fixed;z-index:60;pointer-events:none;opacity:.8;mix-blend-mode:normal;animation:thrstain 15s ease-in forwards;border-radius:46% 54% 38% 62%/55% 41% 59% 45%}
+.thrstain.tom{--c:rgba(214,38,26,.78);background:radial-gradient(circle at 50% 50%,rgba(255,95,60,.85) 0 18%,transparent 19%),radial-gradient(circle at 18% 22%,var(--c) 0 9%,transparent 10%),radial-gradient(circle at 86% 30%,var(--c) 0 7%,transparent 8%),radial-gradient(circle at 78% 82%,var(--c) 0 10%,transparent 11%),radial-gradient(circle at 12% 74%,var(--c) 0 6%,transparent 7%),radial-gradient(circle at 50% 8%,var(--c) 0 5%,transparent 6%),radial-gradient(ellipse 34% 30% at 50% 50%,var(--c) 0 100%,transparent 101%)}
+.thrstain.egg{--c:rgba(255,250,232,.8);background:radial-gradient(circle at 46% 48%,#ffbf1f 0 13%,#ffd75a 14% 15%,transparent 16%),radial-gradient(circle at 20% 28%,var(--c) 0 8%,transparent 9%),radial-gradient(circle at 84% 36%,var(--c) 0 7%,transparent 8%),radial-gradient(circle at 70% 84%,var(--c) 0 9%,transparent 10%),radial-gradient(circle at 16% 70%,var(--c) 0 5%,transparent 6%),radial-gradient(ellipse 36% 28% at 50% 50%,var(--c) 0 100%,transparent 101%)}
+.thrstain::after{content:'';position:absolute;left:47%;top:62%;width:9%;border-radius:0 0 50% 50%;background:var(--c);animation:thrdrip 5s ease-in forwards}
+@keyframes thrstain{0%{opacity:0;scale:.3}3%{opacity:.85;scale:1.12}7%{scale:1}75%{opacity:.75}100%{opacity:0}}
+@keyframes thrdrip{from{height:0}to{height:42%}}
+body.lite .thrstain{display:none}
+
+.thrflies{position:fixed;z-index:132;width:0;height:0;pointer-events:none;animation:thrfl 6s linear forwards}
+.thrflies i{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#111;box-shadow:-3px -2px 0 -1px rgba(220,230,255,.8),3px -2px 0 -1px rgba(220,230,255,.8);animation:thrfly 1.2s linear infinite}
+@keyframes thrfly{from{transform:rotate(0) translateX(var(--r)) rotate(0)}50%{transform:rotate(180deg) translateX(calc(var(--r) * .7)) translateY(-5px)}to{transform:rotate(360deg) translateX(var(--r))}}
+@keyframes thrfl{0%,85%{opacity:1}100%{opacity:0}}
+.throwsplat.miss{opacity:.8;font-size:2.2rem}
+
+/* Rundenübersicht so durchsichtig wie das Menü */
+.summary,.game.round .center.sumover .summary{background:rgba(27,24,61,var(--mop,.8)) !important}
+html.mblur .summary{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1869,7 +1887,7 @@ button.mspick:hover .card{outline:3px solid var(--brass-2,#c9a646)}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '45b8c619';
+var APP_V = '183fb9f8';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5144,7 +5162,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   const seatCap = () => Math.max(2, Math.min(18, settings().seats || 6));
   const cap0 = seatCap;
-  const settings = () => Object.assign({ emoCd: 6, specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {}, (() => { const g = S.meta && S.meta.settings && S.meta.settings.game, m = g && (window.__OLDG || []).find(x => x[0] === g); return m ? { game: m[1] } : {}; })());
+  const OLDG_MAP = (() => { const o = Object.create(null); (window.__OLDG || []).forEach(x => { o[x[0]] = x[1]; }); return o; })();
+  const settings = () => Object.assign({ emoCd: 6, specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {}, (() => { const g = S.meta && S.meta.settings && S.meta.settings.game; return g && OLDG_MAP[g] ? { game: OLDG_MAP[g] } : null; })());
   
   function plan(P, st) {
     if (st.mono) return { ok: P === 3 || P === 4, start: 4, max: 12, total: st.rounds ? Math.min(st.rounds, 12) : 12 };
@@ -5784,7 +5803,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     ['spot', '🎯', 'Punktlandung', ['Punktlandung!', 'Genau getroffen!', 'Wie angesagt – so gemacht.', 'Volltreffer!', 'Präzisionsarbeit.', 'Auf den Punkt!', 'Kein Stich zu viel, keiner zu wenig.', '„Ein Zauberer kommt nie zu spät … er trifft genau dann ein, wann er es beabsichtigt.“', '„Ich liebe es, wenn ein Plan funktioniert.“', '„Elementar, mein lieber Watson.“', '„Flawless Victory!“', '„Headshot!“', '„Ich bin Iron Man.“', '„Job’s done!“', '„Perfekt!“', '„Bullseye!“', '„Wie bestellt.“', '„Genau so vorhergesehen ich es habe.“', '„Ziel erfasst.“', '„Chemistry is the study of change.“', 'Punkt, Satz und Sieg.', 'Den Nagel auf den Kopf getroffen.', 'Ins Schwarze getroffen.', '180!!!!!!!!']],
     ['haha', '😂', 'Haha', ['Haha!', 'Ich lach mich schlapp!', 'Der war gut!', 'Hihi.', 'Ich kann nicht mehr!', 'Das hab ich kommen sehen!', 'Köstlich!', 'Danke für die Unterhaltung!', '„Ha-ha!“', '„Bazinga!“', '„Warum so ernst?“', '„Chantal, heul leise!“', '„Banana!“', '„Muahahaha!“', '„Hehehe. Lustig das ist.“', '„Yeah, bitch! Magnets!“', '„Hello there!“', '„Mach dich nicht lächerlich, Chantal.“', '„Humor ist, wenn man trotzdem lacht.“', '„Wer den Schaden hat, braucht für den Spott nicht zu sorgen.“', '„Schadenfreude ist die schönste Freude.“', '„Lachen ist die beste Medizin.“', '„Wer zuletzt lacht, hat\'s nicht eher verstanden.“']],
     ['thx', '🙌', 'Thx', ['Danke!', 'Merci!', 'Lieb von dir!', 'Das vergesse ich dir nie.', 'Danke für die Vorlage!', 'Gern wieder!', 'Du bist ein Schatz.', '„Ich bin Groot.“', '„Ich glaube, das ist der Beginn einer wunderbaren Freundschaft.“', '„Ihr habt uns das Leben gerettet! Wir sind euch ewig dankbar!“', '„Praise the Sun!“', '„Du hast was gut bei mir.“', '„Nie war so vielen von so wenigen so viel zu verdanken.“', '„Einem geschenkten Gaul schaut man nicht ins Maul.“', '„Eine Hand wäscht die andere.“', 'Danke für die Blumen!']],
-    ['brb', '☕', 'AFK', ['Bin gleich zurück!', 'Kurze Pause, bin gleich wieder da.', 'Muss kurz weg – nicht schummeln!', 'Hol mir schnell was zu trinken.', 'Zwei Minuten!', 'Bin sofort wieder da.', '„Ich komme wieder.“', '„E.T. nach Hause telefonieren.“', '„Bleiben Sie dran! Nur ein kurzer Werbespot.“', '„AFK“', '„Bin in der Küche!“', '„Ich muss mal für kleine Hobbits.“', '„Zurück ich gleich bin. Schummeln ihr nicht dürft.“', '„Erst die Arbeit, dann das Vergnügen.“', '„Der Klügere kippt nach.“', 'Bin kurz Schokolade holen.', '„Ohne Mampf kein Kampf.“']],
+    ['brb', '☕', 'AFK', ['Bin gleich zurück!', 'Kurze Pause, bin gleich wieder da.', 'Muss kurz weg – nicht schummeln!', 'Hol mir schnell was zu trinken.', 'Zwei Minuten!', 'Bin sofort wieder da.', '„Ich komme wieder.“', '„E.T. nach Hause telefonieren.“', '„Bleiben Sie dran! Nur ein kurzer Werbespot.“', '„AFK“', '„Bin in der Küche!“', '„Ich muss mal für kleine Hobbits.“', '„Zurück ich gleich bin. Schummeln ihr nicht dürft.“', '„Erst die Arbeit, dann das Vergnügen.“', '„Der Klügere kippt nach.“', 'Bin kurz Schokolade holen.', '„Ohne Mampf kein Kampf.“', 'Pizza ist da!']],
     ['again', '🔁', 'Revanche', ['Revanche!', 'Noch eine Runde!', 'Das schreit nach Rache.', 'Einmal geht noch.', 'Das zählt nicht, nochmal!', 'Wer traut sich noch eine Runde?', '„Rache ist ein Gericht, das am besten kalt serviert wird.“', '„Und täglich grüßt das Murmeltier.“', '„Continue? 10 … 9 … 8 …“', '„Noch eine Runde wir spielen.“', '„Vorbei es nicht ist.“', '„Begonnen der Klonkrieg hat.“', '„Nehmt alles, gebt nichts zurück!“', '„Der Krieg ist der Vater aller Dinge.“', '„Gewinnen ist nicht alles. Es ist das Einzige.“', 'Neues Spiel, neues Glück.', '„Rache ist ein Gericht, das man kalt serviert.“', '„Einmal ist keinmal.“']],
     ['bye', '👋', 'Tschüss', ['Tschüss!', 'Gute Nacht zusammen!', 'Bis zum nächsten Mal!', 'Danke fürs Spielen!', 'War schön mit euch.', 'Ich mach Schluss für heute.', 'Ciao!', '„Lebe lang und in Frieden.“', '„Ich habe fertig!“', '„Ich bin ein Star – holt mich hier raus!“', '„Gehen ich muss. Wiederkommen ich werde.“', '„Gute Nacht euch. Schlafen ich jetzt werde.“', '„Hasta la vista, baby.“', '„I have spoken.“', '„Yabba dabba doo!“', '„Ich geh dann mal Quallen fischen!“', '„Gute Nacht, Gary!“', '„Ich bin dann mal ganz offiziell weg.“', '„Always look on the bright side of life!“', '„Peace among worlds!“', '„Das Spiel ist aus.“', '„Ich bin ein Berliner.“', '„Man sieht sich immer zweimal im Leben.“', '„Wenn\'s am schönsten ist, soll man gehen.“', 'Man sieht sich!', '„Aufhören, wenn\'s am schönsten ist.“']]
   ];
@@ -5974,15 +5993,22 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Platz-Element eines Spielers (eigener Platz: eigene Leiste)
   const seatOf = p => document.querySelector('main.game .seats [data-p="' + (window.CSS && CSS.escape ? CSS.escape(p) : p) + '"]') || (p === S.pid ? document.querySelector('main.game .mebar') || document.querySelector('main.game section.mine') || document.querySelector('main.game .hand') : null);
   // Wurf: Emoji fliegt im Bogen vom Werfer zum Ziel und zerplatzt dort
-  function throwFly(from, to, e, fx, fy) {
+  function throwFly(from, to, e, fx, fy, miss) {
     if (document.hidden) return;   // unsichtbarer Tab: nur Verlauf, keine Animation
-    const a = seatOf(from), b = seatOf(to); if (!b) return;
-    const rb = b.getBoundingClientRect(), ra = a ? a.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight, width: 0, height: 0 };
-    const x0 = ra.left + ra.width / 2, y0 = ra.top + ra.height / 2, ok = v => typeof v === 'number' && v >= 0 && v <= 1, x1 = rb.left + rb.width * (ok(fx) ? fx : 0.15 + Math.random() * 0.7), y1 = rb.top + rb.height * (ok(fy) ? fy : 0.2 + Math.random() * 0.6);
+    const a = seatOf(from); let b = seatOf(to); if (!b) return;
+    const ra = a ? a.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight, width: 0, height: 0 };
+    // Eigentor: landet beim Werfer selbst
+    if (miss === 's' && a) b = a;
+    const rb = b.getBoundingClientRect();
+    const x0 = ra.left + ra.width / 2, y0 = ra.top + ra.height / 2, ok = v => typeof v === 'number' && v >= 0 && v <= 1;
+    let x1 = rb.left + rb.width * (ok(fx) ? fx : 0.15 + Math.random() * 0.7), y1 = rb.top + rb.height * (ok(fy) ? fy : 0.2 + Math.random() * 0.6);
+    // Daneben: knapp am Platz vorbei Richtung Tischmitte
+    let onTable = false;
+    if (miss === 'm') { const tb = document.querySelector('main.game .table, main.game .pile, main.game .center') || null, tr = tb ? tb.getBoundingClientRect() : null, cx = tr && tr.width ? tr.left + tr.width / 2 : window.innerWidth / 2, cy = tr && tr.height ? tr.top + tr.height / 2 : window.innerHeight / 2, k = 0.35 + Math.random() * 0.2; x1 = x1 + (cx - x1) * k + (Math.random() - .5) * 40; y1 = y1 + (cy - y1) * k + (Math.random() - .5) * 40; onTable = true; }
     const f = document.createElement('div'); f.className = 'throwf'; f.textContent = e; f.style.left = x0 + 'px'; f.style.top = y0 + 'px'; document.body.appendChild(f);
     const dx = x1 - x0, dy = y1 - y0, dist = Math.hypot(dx, dy), N = 20, kf = [];
     const zap = e === '⚡', boom = e === '🥏', spin = e === '🥇' || e === '🃏';
-    const lift = zap ? 0 : Math.min(160, Math.max(30, dist * 0.22)), ms = zap ? 160 : (UI.lite ? 450 : Math.round(Math.min(900, 420 + dist * 0.5))) * (boom ? 1.8 : 1);
+    const lift = zap ? 0 : miss === 's' ? Math.max(220, dist * 0.6 + 200) : Math.min(160, Math.max(30, dist * 0.22)), ms = zap ? 160 : (UI.lite ? 450 : Math.round(Math.min(900, 420 + dist * 0.5))) * (boom ? 1.8 : 1);
     for (let k = 0; k <= N; k++) {
       const t = k / N, u = boom ? (t < .5 ? t * 2 : 2 - t * 2) : t, side = boom ? Math.sin(Math.PI * t) * 90 : 0;
       const nx = dist ? -dy / dist : 0, ny = dist ? dx / dist : 0;
@@ -5997,10 +6023,32 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       f.remove(); if (boom) return;
       const sp = document.createElement('div'); sp.className = 'throwsplat' + ({ '🐟': ' slide', '🥧': ' slide', '🍌': ' slide', '🎲': ' roll', '👑': ' stay', '💤': ' stay' }[e] || ''); sp.textContent = e === '💣' ? '💥' : e; sp.style.left = x1 + 'px'; sp.style.top = y1 + 'px'; document.body.appendChild(sp);
       if (parts) parts.concat(parts).forEach((q, k) => { const p = document.createElement('div'); p.className = 'thrpart'; p.textContent = q; p.style.left = x1 + 'px'; p.style.top = y1 + 'px'; document.body.appendChild(p); const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 60; p.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * r).toFixed(0) + 'px), calc(-50% + ' + (Math.sin(a) * r + 30).toFixed(0) + 'px)) scale(.9) rotate(' + (k * 47) + 'deg)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }); setTimeout(() => p.remove(), 950); });
+      if (e === '🍅' || e === '🥚') thrStain(onTable ? null : b, x1, y1, e === '🍅' ? 'tom' : 'egg');
+      if (e === '💩') thrFlies(onTable ? null : b, x1, y1);
+      if (onTable) { sp.classList.add('miss'); setTimeout(() => sp.remove(), 1400); return; }
       if (zap) { b.classList.add('zapped'); setTimeout(() => b.classList.remove('zapped'), 500); }
       b.classList.remove('hitby'); void b.offsetWidth; b.classList.add('hitby'); const life = /stay/.test(sp.className) ? 3000 : 1400; setTimeout(() => { sp.remove(); b.classList.remove('hitby'); }, life);
     };
     an.onfinish = done; setTimeout(() => { if (f.isConnected) done(); }, ms + 300);
+  }
+  // Flecken von Tomate und Ei: bleiben eine Weile am getroffenen Platz und verblassen dann
+  function thrStain(seat, x, y, kind) {
+    if (UI.lite) return;
+    const r = seat ? seat.getBoundingClientRect() : { left: x - 40, top: y - 40, right: x + 40, bottom: y + 40, width: 120 }, d = document.createElement('div');
+    d.className = 'thrstain ' + kind; d.setAttribute('aria-hidden', 'true');
+    const sz = Math.round(Math.max(34, Math.min(70, r.width * 0.28)));
+    d.style.left = Math.max(r.left, Math.min(r.right - sz, x - sz / 2)) + 'px'; d.style.top = Math.max(r.top, Math.min(r.bottom - sz, y - sz / 2)) + 'px';
+    d.style.width = d.style.height = sz + 'px'; d.style.transform = 'rotate(' + Math.round(Math.random() * 360) + 'deg)';
+    const old = document.querySelectorAll('.thrstain'); if (old.length >= 8) old[0].remove();
+    document.body.appendChild(d); setTimeout(() => d.remove(), 15000);
+  }
+  // 💩: ein paar Fliegen kreisen über der Stelle
+  function thrFlies(seat, x, y) {
+    if (UI.lite) return;
+    const box = document.createElement('div'); box.className = 'thrflies'; box.setAttribute('aria-hidden', 'true');
+    box.style.left = x + 'px'; box.style.top = (y - 18) + 'px';
+    for (let i = 0; i < 3; i++) { const f = document.createElement('i'); f.style.animationDelay = (-i * 0.45) + 's'; f.style.animationDuration = (1.1 + i * 0.35) + 's'; f.style.setProperty('--r', (14 + i * 7) + 'px'); box.appendChild(f); }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 6000);
   }
   function throwMode(on) {
     document.body.classList.toggle('throwing', !!on);
@@ -6062,7 +6110,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (sp && p !== S.pid && !specMsgOn()) return;
       // Bild vor Sprüchen nur, wenn die Spielleitung es eingeschaltet hat
       const ico = !chat && meta.settings && meta.settings.qmIco ? q && q[1] : '';
-      if (thr) { emoLogAdd(meta, '\u0002' + x.e + ' ' + nm + ' → ' + pname(x.to)); throwFly(p, x.to, x.e, x.fx, x.fy); return; }
+      if (thr) { const ms = x.x === 's' || x.x === 'm' ? x.x : null; emoLogAdd(meta, '\u0002' + x.e + ' ' + nm + ' → ' + pname(x.to) + (ms === 'm' ? ' (daneben)' : ms === 's' ? ' (Eigentor!)' : '')); throwFly(p, x.to, x.e, x.fx, x.fy, ms); return; }
       emoLogAdd(meta, (chat ? '\u0003' : '\u0002') + (txt ? (ico ? ico + ' ' : '') + nm + ': ' + txt : x.e + ' ' + nm));
       const ico2 = chat ? '✏️' : ico;
       emoBubble(p, txt ? (ico2 ? '<b>' + ico2 + '</b>' : '') + '<span><i>' + emoName(p) + '</i>' + esc(txt) + '</span>' : '<b>' + x.e + '</b><span>' + emoName(p) + '</span>', !!txt, sp,
@@ -7580,7 +7628,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       throwMode(false);
       if (!e || !to || !S.meta || !S.meta.players[to] || to === S.pid || !emoMay() || emoOff()) return;
       if (now - (UI.emoAt || 0) < emoCdMs()) { toast('Kurz warten …'); return; }
-      UI.emoAt = now; emoCool(); w(backend.update(gamePath(), { emo: { [S.pid]: Object.assign({ e: e, to: to, q: null, i: null, c: null, t: now }, fx != null ? { fx: fx, fy: fy } : {}) } }));
+      UI.emoAt = now; emoCool(); const rr = Math.random(), ms = rr < 0.02 ? 's' : rr < 0.12 ? 'm' : null; w(backend.update(gamePath(), { emo: { [S.pid]: Object.assign({ e: e, to: to, q: null, i: null, c: null, t: now, x: ms }, fx != null ? { fx: fx, fy: fy } : {}) } }));
     },
     emo(el) {
       const e = el.dataset.e, now = Date.now();
@@ -8996,7 +9044,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     else if (!S.meta) html = '<main class="home"><p class="wait">Verbinde mit Raum ' + esc(S.code) + ' …</p></main>';
     else if (gated(S.meta)) html = '<main class="home">' + banner() + '<section class="panel start"><h2>Raum ' + esc(S.code) + '</h2><p class="wait">Warte, bis die Spielleitung (' + esc(pname(S.meta.host)) + ') deinen Beitritt erlaubt …</p><p class="fine">Die Spielleitung sieht oben eine Zeile „Möchte beitreten“ mit dem Knopf „Erlauben“.</p><p><button class="btn ghost" data-act="leaveReq">Abbrechen</button> <button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll</button></p></section></main>';
     else if (S.meta.status === 'playing') {
-      { const m = (window.__OLDG || []).find(x => x[0] === S.meta.game); if (m) S.meta.game = m[1]; }
+      if (OLDG_MAP[S.meta.game]) S.meta.game = OLDG_MAP[S.meta.game];
       // Rundenende: erst 3 s den Tisch mit der letzten Karte zeigen; klappt das in einem Spiel nicht, sofort die Auswertung
       const build = () => XG[S.meta.game] ? xgHTML(X) : S.meta.game === 'stapel' ? stapelHTML(X) : S.meta.game === 'mau' ? mauHTML(X) : S.meta.game === 'phasen' ? p10HTML(X) : S.meta.game === 'hexstich' ? witHTML(X) : gameHTML(X);
       try { html = build(); } catch (e) { if (!UI.sumNow) { UI.sumNow = true; try { html = build(); } finally { UI.sumNow = false; } if (typeof __kw === 'function') __kw(e); } else throw e; }
@@ -9585,7 +9633,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const g = (S.meta && S.meta.game) || settings().game, known = !!(GAMES[g] || (typeof XG !== 'undefined' && XG[g]));
     if (!UI.waitT0) UI.waitT0 = Date.now();
     const long = Date.now() - UI.waitT0 > 6000;
-    if (long && !UI.waitTick) UI.waitTick = setTimeout(() => { UI.waitTick = null; try { render(); } catch (e) { } }, 1500);
+    // einmal nach 6 s neu zeichnen, damit der Hinweis erscheint – danach kein weiteres Neuzeichnen
+    if (!long && !UI.waitTick) UI.waitTick = setTimeout(() => { UI.waitTick = null; try { render(); } catch (e) { } }, UI.waitT0 + 6100 - Date.now());
     const hint = !known ? '<p class="wait">Dieses Spiel kennt deine Version noch nicht. Bitte neu laden.</p>' : long ? '<p class="wait small">Dauert ungewöhnlich lange. Wahrscheinlich hat jemand eine ältere Version: bitte alle neu laden.</p>' : '';
     return '<main class="home"><p class="wait">Die Karten werden ausgeteilt …</p>' + hint + '<p><button class="btn" data-act="reloadPage">Neu laden</button></p></main>';
   }
@@ -10466,7 +10515,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // Größten bisher nötigen Abstand behalten (gleiches Spiel, gleiche Fenstergröße): wächst ein oberer Platz kurz, springt die Mitte nicht hin und her
       { const nk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()); if (UI.needK !== nk) { UI.needK = nk; UI.needMax = 0; } UI.needMax = Math.max(UI.needMax || 0, need); need = UI.needMax; }
       ce.classList.toggle('sumover', !!sum);
-      if (sum) { ce.style.paddingLeft = ce.style.paddingRight = '12px'; ce.style.setProperty('--cdy', '0px'); return; }
+      if (sum) {
+        // Auswertung zwischen die seitlichen Plätze setzen, wenn dort genug Platz ist; sonst wie bisher fast volle Breite
+        const side = Math.max(0, ...bs.filter(b => b.y + b.h > ct && (b.x + b.w < mr.width * 0.3 || b.x > mr.width * 0.7)).map(b => b.x + b.w < mr.width / 2 ? b.x + b.w : mr.width - b.x)) + 10;
+        const pad = mr.width - 2 * side >= 380 ? side : 12;
+        ce.style.paddingLeft = ce.style.paddingRight = pad + 'px';
+        // obere Plätze in der Mitte nicht überdecken
+        const top = Math.max(0, ...bs.filter(b => b.x + b.w > pad && b.x < mr.width - pad && b.y + b.h / 2 < cy).map(b => b.y + b.h - ct + 8));
+        if (top > 0 && mr.height - ct - top >= 260) ce.style.paddingTop = top + 'px';
+        ce.style.setProperty('--cdy', '0px'); return;
+      }
       ce.style.paddingLeft = ce.style.paddingRight = cl + 'px';
       
       ce.style.setProperty('--cdy', '0px');
@@ -10738,9 +10796,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     S.pre = preIs(card) ? null : { c: card, k: preKey() };
     render();
   }
-  // Vorauswahl wird erst 2 s nach Zugbeginn gespielt – so lange lässt sie sich noch zurücknehmen
+  // Vorauswahl wird erst 1 s nach Zugbeginn gespielt – so lange lässt sie sich noch zurücknehmen
   function preWait() {
-    if (!S.pre.at) S.pre.at = Date.now() + 2000;
+    if (!S.pre.at) S.pre.at = Date.now() + 1000;
     const left = S.pre.at - Date.now();
     if (left > 0) { clearTimeout(UI.preT); UI.preT = setTimeout(preTick, left + 20); return true; }
     return false;
