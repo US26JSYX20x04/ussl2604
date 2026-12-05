@@ -1763,6 +1763,9 @@ main.game.gm-poker .mebar .ss .pts{order:2}
 .menu .animctl .steps output{font-size:1rem;min-width:3.6em;font-weight:700}
 .menu .animctl .steps .rb{width:28px;height:28px;font-size:.95rem}
 .menu .animctl.mrow > b{flex-basis:8em}
+/* Schärfe bei krummer Windows-Skalierung (z. B. 125 %): Mittelung ohne Verschiebung per transform (vermeidet halbe Pixel) */
+section.mine > .bidbar{left:0;right:0;margin-left:auto;margin-right:auto;width:calc(100% - 24px);max-width:520px;transform:none}
+body{text-rendering:optimizeLegibility}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1780,7 +1783,7 @@ main.game.gm-poker .mebar .ss .pts{order:2}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'aa5aef63';
+var APP_V = '9fbf4bcd';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -10082,10 +10085,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     {
       // Größte Kartengröße (bis zur normalen), bei der jede Karte des Kreises und der Text darunter zwischen die Plätze passen.
       // Geprüft wird jede Kartenposition einzeln (nicht das umschließende Rechteck) und mehrere Höhen – die beste gewinnt.
-      const ce = tr.closest('.center'), me = main.querySelector('section.mine'), mr = main.getBoundingClientRect();
-      const meTop = Math.min(window.innerHeight, me && me.getClientRects().length ? me.getBoundingClientRect().top : window.innerHeight);
-      const tb = (main.querySelector('.topbar') || main).getBoundingClientRect().bottom, cxm = mr.left + mr.width / 2;
-      const seatsR = Array.from(main.querySelectorAll('.seats > .seat')).map(e => e.getBoundingClientRect());
+      const ce = tr.closest('.center'), me = main.querySelector('section.mine'), mr = main.getBoundingClientRect().zz;
+      const meTop = Math.min((window.innerHeight / appZ()), me && me.getClientRects().length ? me.getBoundingClientRect().zz.top : (window.innerHeight / appZ()));
+      const tb = (main.querySelector('.topbar') || main).getBoundingClientRect().zz.bottom, cxm = mr.left + mr.width / 2;
+      const seatsR = Array.from(main.querySelectorAll('.seats > .seat')).map(e => e.getBoundingClientRect().zz);
       // Feste Reserve für eine Hinweiszeile („… bekommt den Stich“) – so ändert sich die Kartengröße nicht, wenn der Text kommt und geht
       const other = 34;
       const clash = (x0, y0, x1, y1) => y0 < tb + 4 || y1 > meTop - 4 || x0 < mr.left + 4 || x1 > mr.right - 4 || seatsR.some(b => b.right > x0 - 6 && b.left < x1 + 6 && b.bottom > y0 - 6 && b.top < y1 + 6);
@@ -10100,7 +10103,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // Ziel: eigener Wert aus dem Menü oder automatisch bis 180 % (füllt die Mitte)
       // Bei jedem Spielstart neu: automatisch so groß wie möglich (bis 180 %), die eigene Anpassung wird danach relativ angewendet
       const T = 1.8, m0 = S.meta || {};
-      const fk = P + ':' + window.innerWidth + 'x' + window.innerHeight + ':' + cwb + ':' + (m0.game || '') + ':' + (m0.g || ''), pf = UI.pileFit;
+      const fk = P + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()) + ':' + cwb + ':' + (m0.game || '') + ':' + (m0.g || ''), pf = UI.pileFit;
       let keep = null;
       if (pf && pf.k === fk) { G = pileGeo(P, pf.v); if (fits(pf.f, pf.cy)) keep = pf; }
       if (!(keep && keep.f >= T - 0.001)) for (const v of [0]) { // immer die kompakte Anordnung – breitere Varianten ließen die Karten auf breiten Bildschirmen auseinanderfallen
@@ -10139,7 +10142,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     tr.style.width = W + 'px'; tr.style.height = H + 'px';
     // waagerecht genau in die Mitte des Tisches (auch wenn der Kreis breiter ist als die Spalte zwischen den Plätzen)
     tr.style.left = '0px';
-    { const mr = main.getBoundingClientRect(), rb = tr.getBoundingClientRect(); tr.style.left = Math.round(mr.left + mr.width / 2 - (rb.left + rb.width / 2)) + 'px'; }
+    { const mr = main.getBoundingClientRect().zz, rb = tr.getBoundingClientRect().zz; tr.style.left = Math.round(mr.left + mr.width / 2 - (rb.left + rb.width / 2)) + 'px'; }
   }
   // Ankerelement der Tischmitte: Ablagestapel bzw. Stich (nicht Hinweistexte)
   function pinAnchor(kids) { return kids.find(k => k.classList.contains('pinme')) || kids.find(k => k.tagName !== 'P' && !k.classList.contains('status') && !k.classList.contains('summary') && !k.classList.contains('dealdeck') && !k.classList.contains('pendnote')) || null; }
@@ -10151,29 +10154,32 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (ce.querySelector('.summary')) return;
     const kids = [...ce.children].filter(k => k.offsetHeight && getComputedStyle(k).position !== 'absolute'), an = pinAnchor(kids);
     if (!kids.length || !an) return;
-    const cr = ce.getBoundingClientRect(), ab = an.getBoundingClientRect();
-    const r0 = Math.min.apply(null, kids.map(k => k.getBoundingClientRect().top)), r1 = Math.max.apply(null, kids.map(k => k.getBoundingClientRect().bottom));
+    const cr = ce.getBoundingClientRect().zz, ab = an.getBoundingClientRect().zz;
+    const r0 = Math.min.apply(null, kids.map(k => k.getBoundingClientRect().zz.top)), r1 = Math.max.apply(null, kids.map(k => k.getBoundingClientRect().zz.bottom));
     let dy = (cr.top + cr.bottom) / 2 - (ab.top + ab.bottom) / 2;
     dy = Math.max(cr.top + 4 - r0, Math.min(cr.bottom - 4 - r1, dy));
     ce.style.setProperty('--cdy', Math.round(dy) + 'px');
   }
+  // „Zoom gesamt“ (CSS-zoom auf #app): Messwerte (getBoundingClientRect) sind dann in Bildschirm-Pixeln, Positionen (style.left/top, offsetWidth) in Seiten-Pixeln – .zz rechnet Messwerte in Seiten-Pixel um
+  const appZ = () => { const a = document.getElementById('app'), z = a ? parseFloat(a.style.zoom) : NaN; return z > 0 ? z : 1; };
+  try { Object.defineProperty(DOMRect.prototype, 'zz', { configurable: true, get() { const z = appZ(); return z === 1 ? this : { left: this.left / z, right: this.right / z, top: this.top / z, bottom: this.bottom / z, width: this.width / z, height: this.height / z, x: this.x / z, y: this.y / z }; } }); } catch (e) { }
   function layoutRound() {
     const main = $('main.game');
     if (!main) return;
     const seats = Array.from(main.querySelectorAll('.seats > .seat'));
-    const on = viewRound() && seats.length && window.innerWidth >= 720 && window.innerHeight >= 520;
+    const on = viewRound() && seats.length && (window.innerWidth / appZ()) >= 720 && (window.innerHeight / appZ()) >= 520;
     main.classList.toggle('round', !!on);
     if (!on) { UI.lrSig = ''; seats.forEach(el => { el.style.left = el.style.top = ''; }); return; }
     
     {
       const ce0 = main.querySelector('.center'), mine0 = main.querySelector('section.mine'), tb0 = main.querySelector('.topbar');
-      const sig = [window.innerWidth, window.innerHeight, window.scrollY, seats.length, main.offsetWidth, tb0 ? tb0.offsetHeight : 0, mine0 ? mine0.offsetHeight + ':' + mine0.offsetTop : '',
+      const sig = [(window.innerWidth / appZ()), (window.innerHeight / appZ()), window.scrollY, seats.length, main.offsetWidth, tb0 ? tb0.offsetHeight : 0, mine0 ? mine0.offsetHeight + ':' + mine0.offsetTop : '',
         seats.map(el => el.offsetWidth + 'x' + el.offsetHeight).join(','), ce0 ? (ce0.querySelector('.summary') ? 'S' : '') + [...ce0.children].map(k => k.offsetHeight).join(',') : ''].join('|');
       if (sig === UI.lrSig && seats.every(el => el.style.left)) return;
       UI.lrSig = sig;
     }
     seats.forEach(el => { el.style.left = el.style.top = ''; });
-    const top = (main.querySelector('.topbar') || main).getBoundingClientRect().bottom, mine = main.querySelector('section.mine'), bot = mine ? mine.getBoundingClientRect().top : window.innerHeight, mr = main.getBoundingClientRect();
+    const top = (main.querySelector('.topbar') || main).getBoundingClientRect().zz.bottom, mine = main.querySelector('section.mine'), bot = mine ? mine.getBoundingClientRect().zz.top : (window.innerHeight / appZ()), mr = main.getBoundingClientRect().zz;
     const sw = Math.max(200, Math.max.apply(null, seats.map(el => el.offsetWidth)) || 200), sh = Math.max.apply(null, seats.map(el => el.offsetHeight)) || 70;
     const cx = mr.width / 2, cy = (top - mr.top) + (bot - top) / 2, rx = Math.max(60, mr.width / 2 - sw / 2 - 10), ry = Math.max(40, (bot - top) / 2 - sh / 2 - 6), n = seats.length;
     seats.forEach((el, i) => {
@@ -10211,7 +10217,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const kw = Math.max(120, ...[...ce.children].filter(k => k.offsetWidth && k.tagName !== 'P').map(k => k.offsetWidth)), lo = mr.width / 2 - kw / 2 - 10, hi = mr.width / 2 + kw / 2 + 10;
       bs.forEach(b => { if (b.y + b.h / 2 < cy && b.x + b.w > Math.max(cl, lo) && b.x < Math.min(mr.width - cl, hi)) need = Math.max(need, b.y + b.h - ct + 10); });
       // Größten bisher nötigen Abstand behalten (gleiches Spiel, gleiche Fenstergröße): wächst ein oberer Platz kurz, springt die Mitte nicht hin und her
-      { const nk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + window.innerWidth + 'x' + window.innerHeight; if (UI.needK !== nk) { UI.needK = nk; UI.needMax = 0; } UI.needMax = Math.max(UI.needMax || 0, need); need = UI.needMax; }
+      { const nk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()); if (UI.needK !== nk) { UI.needK = nk; UI.needMax = 0; } UI.needMax = Math.max(UI.needMax || 0, need); need = UI.needMax; }
       ce.classList.toggle('sumover', !!sum);
       if (sum) { ce.style.paddingLeft = ce.style.paddingRight = '12px'; ce.style.setProperty('--cdy', '0px'); return; }
       ce.style.paddingLeft = ce.style.paddingRight = cl + 'px';
@@ -10219,11 +10225,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       ce.style.setProperty('--cdy', '0px');
       const kids = [...ce.children].filter(k => k.offsetHeight);
       if (kids.length) {
-        const r0 = Math.min.apply(null, kids.map(k => k.getBoundingClientRect().top)), r1 = Math.max.apply(null, kids.map(k => k.getBoundingClientRect().bottom));
+        const r0 = Math.min.apply(null, kids.map(k => k.getBoundingClientRect().zz.top)), r1 = Math.max.apply(null, kids.map(k => k.getBoundingClientRect().zz.bottom));
         // Nicht den ganzen Block mitteln, sondern Stapel/Stich: so wandert er nicht, wenn darunter Text dazukommt oder wegfällt
-        const an = pinAnchor(kids), ab = an && an.getBoundingClientRect();
+        const an = pinAnchor(kids), ab = an && an.getBoundingClientRect().zz;
         // Kreis-Ansicht: an die Höhe setzen, bei der die Karten am größten Platz finden
-        const cr = ce.getBoundingClientRect(), want = an && an.classList.contains('pile') && UI.pileCy ? UI.pileCy : mr.top + cy;
+        const cr = ce.getBoundingClientRect().zz, want = an && an.classList.contains('pile') && UI.pileCy ? UI.pileCy : mr.top + cy;
         let dy = want - (ab ? (ab.top + ab.bottom) / 2 : (r0 + r1) / 2);
         // Kreis-Ansicht: Lage ist schon so berechnet, dass nichts überdeckt wird – genau dort hinsetzen
         if (!(an && an.classList.contains('pile') && UI.pileCy)) dy = Math.max(cr.top + (need > 0 ? need : 0) - r0, Math.min(cr.bottom - 6 - r1, dy));
@@ -13772,7 +13778,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         let tvBtns = '';
         let seats = onT ? '' : aroundMe(s.order).map(p => xSeat(p, cp === p, chipTxt(p), side(p))).join('');
         const tableOf = mid => {
-          const MT = 92, bottom = 14 + 66 + 20, aw = innerWidth - 24 - 2 * (128 + 12), ah = Math.max(220, innerHeight - 50 - MT - bottom);
+          const MT = 92, bottom = 14 + 66 + 20, aw = (innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24 - 2 * (128 + 12), ah = Math.max(220, (innerHeight / (typeof appZ === 'function' ? appZ() : 1)) - 50 - MT - bottom);
           const TA = Math.max(1.9, Math.min(3.1, aw / ah)), TW = Math.floor(Math.max(420, Math.min(aw, ah * TA)) * (typeof tableScale === 'function' ? tableScale() / 100 : 1)), TH = 1 / TA, TR = TH / 2, px = v => v / TW;
           const stad = ins => { const r = TR - ins, cxL = TR, cxR = 1 - TR, cy = TH / 2, sl = cxR - cxL, arc = Math.PI * r, len = 2 * sl + 2 * arc;
             const at = t => { t = ((t % len) + len) % len; let a;
@@ -14295,7 +14301,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           MT = 96; MB = under ? 8 : 20;
           // unten: Hinweiszeilen, Knopfreihe, eigener Platz, Handkarten (oder gleich großer Freiraum)
           const bottom = MB + 70 + 58 + 60 + HANDH + 50 + (under ? 14 : 0);
-          const aw = innerWidth - 24 - 2 * (128 + 12), ah = Math.max(200, innerHeight - 50 - MT - bottom);
+          const aw = (innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24 - 2 * (128 + 12), ah = Math.max(200, (innerHeight / (typeof appZ === 'function' ? appZ() : 1)) - 50 - MT - bottom);
           TA = Math.max(1.9, Math.min(3.1, aw / ah));
           TWp = Math.floor(Math.max(400, Math.min(aw, ah * TA)) * (typeof tableScale === 'function' ? tableScale() / 100 : 1));
         }
