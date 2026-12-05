@@ -1881,6 +1881,51 @@ html.mblur .summary{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .sheet{background:rgba(27,24,61,var(--mop,.8)) !important}
 html.mblur .sheet{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #modal .scrim{background:rgba(8,6,24,.25)}
+
+.thrfreeze{position:fixed;z-index:61;pointer-events:none;border-radius:14px;background:linear-gradient(135deg,rgba(190,230,255,.35),rgba(120,180,240,.18) 50%,rgba(220,245,255,.38));box-shadow:inset 0 0 0 2px rgba(220,245,255,.85),inset 0 0 18px rgba(200,235,255,.7),0 0 12px rgba(150,210,255,.45);backdrop-filter:saturate(.4) brightness(1.1);-webkit-backdrop-filter:saturate(.4) brightness(1.1);animation:thrfrz 5s ease-in forwards}
+.thrfreeze.spot{border-radius:50%}
+.thrfreeze i{position:absolute;font-style:normal;color:rgba(235,250,255,.95);font-size:1.1rem;text-shadow:0 0 6px #9ad4ff}
+@keyframes thrfrz{0%{opacity:0;transform:scale(1.04)}6%{opacity:1;transform:scale(1)}80%{opacity:.9}100%{opacity:0}}
+
+/* Treffer-Effekte */
+.thrfx{position:fixed;z-index:62;pointer-events:none;border-radius:14px}
+.thrlabel{position:fixed;z-index:133;pointer-events:none;transform:translate(-50%,-50%);font-weight:800;font-size:1rem;color:#fff;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6);white-space:nowrap;animation:thrlab 1.8s ease-out forwards}
+.thrlabel.good{color:#ffe27a}.thrlabel.big{font-size:1.35rem}
+@keyframes thrlab{0%{opacity:0;margin-top:6px;scale:.6}15%{opacity:1;scale:1.1}25%{scale:1}80%{opacity:1}100%{opacity:0;margin-top:-28px}}
+.thrfx.nose{border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a80,#e01515 55%,#a00 100%);box-shadow:0 1px 3px rgba(0,0,0,.5);animation:thrpop 4s ease-out forwards}
+@keyframes thrpop{0%{transform:scale(0)}8%{transform:scale(1.25)}14%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
+.thrfx.petals i{position:absolute;top:-6px;width:10px;height:7px;border-radius:60% 0 60% 0;background:#d6264a;animation:thrpetal 3.4s ease-in forwards}
+.thrfx.petals i:nth-child(1){left:10%;animation-delay:.0s}.thrfx.petals i:nth-child(2){left:28%;animation-delay:.4s}.thrfx.petals i:nth-child(3){left:45%;animation-delay:.15s}.thrfx.petals i:nth-child(4){left:62%;animation-delay:.6s}.thrfx.petals i:nth-child(5){left:78%;animation-delay:.25s}.thrfx.petals i:nth-child(6){left:90%;animation-delay:.8s}
+@keyframes thrpetal{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}50%{transform:translate(12px,55%) rotate(160deg)}100%{transform:translate(-8px,110px) rotate(320deg);opacity:0}}
+.thrfx.cream{border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 30%,#fff 0 55%,#f3e6d0 80%);box-shadow:0 2px 4px rgba(0,0,0,.3);animation:thrcream 6s ease-in forwards}
+.thrfx.cream::after{content:'';position:absolute;left:44%;top:80%;width:14%;border-radius:0 0 50% 50%;background:#fff;animation:thrdrip 4s ease-in forwards}
+@keyframes thrcream{0%{transform:scale(0)}6%{transform:scale(1.15)}10%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.thrfx.goldglow{box-shadow:0 0 0 2px #ffd54a,0 0 24px 6px rgba(255,210,70,.6);animation:thrglow 1.8s ease-out forwards}
+.thrfx.greenglow{box-shadow:0 0 0 2px #5fd36a,0 0 24px 6px rgba(80,210,100,.55);animation:thrglow 1.8s ease-out forwards}
+@keyframes thrglow{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.throwsplat.sway{animation:thrsway 2.6s ease-in-out forwards}
+@keyframes thrsway{0%{transform:translate(-50%,-50%) scale(1.3)}10%{transform:translate(-50%,-60%) rotate(-8deg) scale(1)}35%{transform:translate(-50%,-70%) rotate(8deg)}60%{transform:translate(-50%,-65%) rotate(-6deg)}85%{transform:translate(-50%,-72%) rotate(5deg) scale(1.05)}100%{transform:translate(-50%,-72%) scale(1.25)}}
+.throwsplat.stick{animation:thrstick 3s ease-out forwards}
+@keyframes thrstick{0%{transform:translate(-50%,-50%) rotate(-60deg) scale(1.2)}8%{transform:translate(-50%,-50%) rotate(28deg) scale(1)}12%{transform:translate(-50%,-50%) rotate(22deg)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(22deg)}}
+.thrfx.foam{background:radial-gradient(circle 9px at 8% 6px,#fffbe8 98%,transparent),radial-gradient(circle 11px at 22% 4px,#fffbe8 98%,transparent),radial-gradient(circle 8px at 37% 7px,#fff8dc 98%,transparent),radial-gradient(circle 12px at 53% 3px,#fffbe8 98%,transparent),radial-gradient(circle 9px at 68% 6px,#fff8dc 98%,transparent),radial-gradient(circle 11px at 83% 4px,#fffbe8 98%,transparent),radial-gradient(circle 8px at 95% 6px,#fff8dc 98%,transparent),linear-gradient(180deg,rgba(255,250,225,.8) 0 10px,rgba(240,190,60,.22) 11px 60%,transparent 90%);animation:thrfoam 3s ease-in forwards}
+@keyframes thrfoam{0%{opacity:0;transform:translateY(-12px)}10%{opacity:1;transform:none}70%{opacity:.9}100%{opacity:0;transform:translateY(8px)}}
+.thrfx.stink{background:rgba(120,190,60,.22);box-shadow:inset 0 0 22px rgba(110,180,50,.55);animation:thrglow 3.5s ease-in-out forwards}
+.thrfx.holes{background:radial-gradient(circle 7px at 14% 32%,rgba(10,8,25,.85) 98%,transparent),radial-gradient(circle 9px at 33% 64%,rgba(10,8,25,.85) 98%,transparent),radial-gradient(circle 6px at 52% 26%,rgba(10,8,25,.85) 98%,transparent),radial-gradient(circle 8px at 70% 72%,rgba(10,8,25,.85) 98%,transparent),radial-gradient(circle 5px at 86% 34%,rgba(10,8,25,.85) 98%,transparent),radial-gradient(circle 4px at 44% 84%,rgba(10,8,25,.85) 98%,transparent),rgba(255,210,80,.18);animation:thrglow 3.5s ease-in-out forwards}
+.slip{animation:thrslip .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes thrslip{0%{transform:none}25%{transform:translateX(36px) rotate(4deg)}55%{transform:translateX(-14px) rotate(-2deg)}80%{transform:translateX(5px)}100%{transform:none}}
+.thrfx.soot{background:radial-gradient(ellipse at 50% 50%,rgba(15,12,10,.82) 30%,rgba(25,20,15,.6) 60%,transparent 80%);filter:blur(1px);animation:thrsoot 3s ease-in forwards}
+@keyframes thrsoot{0%{opacity:0;transform:scale(.6)}8%{opacity:1;transform:scale(1.05)}70%{opacity:.9}100%{opacity:0}}
+.thrfx.shock{backdrop-filter:grayscale(1) contrast(1.4);-webkit-backdrop-filter:grayscale(1) contrast(1.4);background:rgba(255,255,255,.08);animation:thrglow .9s steps(6) forwards}
+.zapshake{animation:thrzap .5s linear}
+@keyframes thrzap{0%,100%{transform:none}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-1px)}60%{transform:translate(-2px,-1px)}80%{transform:translate(2px,1px)}}
+.thrfx.rainbow{background:linear-gradient(90deg,rgba(255,0,0,.25),rgba(255,165,0,.25),rgba(255,255,0,.25),rgba(0,200,0,.25),rgba(0,120,255,.25),rgba(140,0,255,.25),rgba(255,0,0,.25));background-size:200% 100%;animation:thrrb 2.5s linear forwards}
+@keyframes thrrb{0%{opacity:0;background-position:0 0}12%{opacity:1}85%{opacity:1}100%{opacity:0;background-position:-200% 0}}
+.thrfx.sleep{border-radius:50%;overflow:visible}
+.thrfx.sleep b{position:absolute;inset:0;display:grid;place-items:center;font-size:1.3em;animation:thrglow 20s ease-in forwards}
+.thrfx.sleep i{position:absolute;right:-6px;top:-4px;font-style:normal;font-weight:800;color:#bcd2ff;text-shadow:0 0 4px #000;animation:thrz 2.4s ease-out infinite}
+.thrfx.sleep i:nth-of-type(2){animation-delay:.8s}.thrfx.sleep i:nth-of-type(3){animation-delay:1.6s;font-size:1.2em}
+@keyframes thrz{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(14px,-26px) scale(1.1)}}
+body.lite .thrfx,body.lite .thrlabel{display:none}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1898,7 +1943,7 @@ html.mblur .sheet{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '6c127c21';
+var APP_V = 'faa42f20';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6014,7 +6059,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!el && k === 'cd' && p === S.pid) el = document.querySelector('main.game section.mine .hand, main.game .hand');
     return el && el.getBoundingClientRect().width ? el : null;
   }
-  function throwFly(from, to, e, fx, fy, miss, any, ak) {
+  function throwFly(from, to, e, fx, fy, miss, any, ak, seed) {
     if (document.hidden) return;   // unsichtbarer Tab: nur Verlauf, keine Animation
     const a = seatOf(from); let b = to ? seatOf(to) : (any === 2 && document.querySelector('main.game .summary')) || document.querySelector('main.game'); if (!b) return;
     const ra = a ? a.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight, width: 0, height: 0 };
@@ -6040,14 +6085,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       kf.push({ transform: 'translate(calc(-50% + ' + x.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px)) scale(' + sc.toFixed(2) + ') ' + rot });
     }
     const an = f.animate(kf, { duration: ms, easing: 'linear', fill: 'forwards' });
+    // Frisbee: der Werfer kann sie auf dem Rückweg fangen
+    if (boom && from === S.pid) { f.style.pointerEvents = 'auto'; f.style.cursor = 'pointer'; f.addEventListener('pointerdown', ev => { ev.stopPropagation(); const r = f.getBoundingClientRect(); f.remove(); thrLabel(r.left + r.width / 2, r.top, 'Gefangen!', 'good'); }, { once: true }); }
     if (e === '🌈') { const t0 = performance.now(); const tr = setInterval(() => { if (!f.isConnected) return clearInterval(tr); const t = Math.min(1, (performance.now() - t0) / ms), d = document.createElement('div'); d.className = 'thrtrail'; d.style.left = (x0 + dx * t) + 'px'; d.style.top = (y0 + dy * t - lift * 4 * t * (1 - t)) + 'px'; d.style.background = 'hsl(' + (Date.now() / 3 % 360) + ',90%,60%)'; document.body.appendChild(d); setTimeout(() => d.remove(), 700); }, 45); }
     const parts = { '🎉': ['🎊', '✨', '🟥', '🟨', '🟦', '🟩'], '💦': ['💧', '💧', '💧', '💧'], '💣': ['💥', '🔥', '💨', '✨'], '🥚': null }[e];
     const done = () => {
       f.remove(); if (boom) return;
-      const sp = document.createElement('div'); sp.className = 'throwsplat' + ({ '🐟': ' slide', '🥧': ' slide', '🍌': ' slide', '🎲': ' roll', '👑': ' stay', '💤': ' stay' }[e] || ''); sp.textContent = e === '💣' ? '💥' : e; sp.style.left = x1 + 'px'; sp.style.top = y1 + 'px'; document.body.appendChild(sp);
+      const sp = document.createElement('div'); sp.className = 'throwsplat' + ({ '🐟': ' slide', '🥧': ' slide', '🍌': ' slide', '🎲': ' roll', '👑': ' stay', '💤': ' stay', '🥇': ' stay', '🃏': ' stick', '🎈': ' stay sway' }[e] || ''); sp.textContent = e === '💣' ? '💥' : e; sp.style.left = x1 + 'px'; sp.style.top = y1 + 'px'; document.body.appendChild(sp);
       if (parts) parts.concat(parts).forEach((q, k) => { const p = document.createElement('div'); p.className = 'thrpart'; p.textContent = q; p.style.left = x1 + 'px'; p.style.top = y1 + 'px'; document.body.appendChild(p); const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 60; p.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * r).toFixed(0) + 'px), calc(-50% + ' + (Math.sin(a) * r + 30).toFixed(0) + 'px)) scale(.9) rotate(' + (k * 47) + 'deg)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }); setTimeout(() => p.remove(), 950); });
       if (e === '🍅' || e === '🥚') thrStain(onTable ? null : b, x1, y1, e === '🍅' ? 'tom' : 'egg');
       if (e === '💩') thrFlies(onTable ? null : b, x1, y1);
+      if (e === '🧊') thrFreeze(onTable || !to ? null : b, x1, y1);
+      try { thrFx(e, onTable || !to ? null : b, x1, y1, seed || 0, sp); } catch (er) { if (typeof __kw === 'function') __kw(er); }
       if (onTable) { sp.classList.add('miss'); setTimeout(() => sp.remove(), 1400); return; }
       if (zap) { b.classList.add('zapped'); setTimeout(() => b.classList.remove('zapped'), 500); }
       b.classList.remove('hitby'); void b.offsetWidth; b.classList.add('hitby'); const life = /stay/.test(sp.className) ? 3000 : 1400; setTimeout(() => { sp.remove(); b.classList.remove('hitby'); }, life);
@@ -6064,6 +6113,50 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     d.style.width = d.style.height = sz + 'px'; d.style.transform = 'rotate(' + Math.round(Math.random() * 360) + 'deg)';
     const old = document.querySelectorAll('.thrstain'); if (old.length >= 8) old[0].remove();
     document.body.appendChild(d); setTimeout(() => d.remove(), 15000);
+  }
+  // ---- Treffer-Effekte (ohne Töne) ----
+  function thrBox(rect, cls, ms, html) { const d = document.createElement('div'); d.className = 'thrfx ' + cls; d.setAttribute('aria-hidden', 'true'); d.style.left = rect.left + 'px'; d.style.top = rect.top + 'px'; d.style.width = rect.width + 'px'; d.style.height = rect.height + 'px'; if (html) d.innerHTML = html; document.body.appendChild(d); setTimeout(() => d.remove(), ms); return d; }
+  function thrLabel(x, y, txt, cls) { const d = document.createElement('div'); d.className = 'thrlabel ' + (cls || ''); d.textContent = txt; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+  function thrRain(rect, chars, n, mode) {
+    for (let i = 0; i < n; i++) { const p = document.createElement('div'); p.className = 'thrpart'; p.textContent = chars[i % chars.length]; const x = rect.left + Math.random() * rect.width, y = mode === 'up' ? rect.top + rect.height * (0.3 + Math.random() * 0.6) : rect.top - 10 + Math.random() * rect.height * 0.3; p.style.left = x + 'px'; p.style.top = y + 'px'; document.body.appendChild(p);
+      const dy = mode === 'up' ? -(50 + Math.random() * 60) : rect.height * (0.6 + Math.random() * 0.5), dx = (Math.random() - .5) * 40, dur = 1400 + Math.random() * 1200;
+      p.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'translate(calc(-50% + ' + dx.toFixed(0) + 'px), calc(-50% + ' + dy.toFixed(0) + 'px)) rotate(' + Math.round((Math.random() - .5) * 300) + 'deg)', opacity: 0 }], { duration: dur, delay: Math.random() * 500, easing: 'ease-in-out', fill: 'both' }); setTimeout(() => p.remove(), dur + 600); }
+  }
+  function thrFx(e, seat, x, y, seed, sp) {
+    if (UI.lite) return;
+    const R = seat ? seat.getBoundingClientRect() : { left: x - 50, top: y - 40, width: 100, height: 80, right: x + 50, bottom: y + 40 };
+    const avEl = seat && seat.querySelector('.av'), AV = avEl && avEl.getBoundingClientRect().width ? avEl.getBoundingClientRect() : null;
+    const cls = c => { if (!seat) return; seat.classList.remove(c); void seat.offsetWidth; seat.classList.add(c); setTimeout(() => seat.classList.remove(c), 1600); };
+    switch (e) {
+      case '🤡': if (AV) thrBox({ left: AV.left + AV.width * 0.32, top: AV.top + AV.height * 0.42, width: AV.width * 0.36, height: AV.width * 0.36 }, 'nose', 4000); thrLabel(x, y - 20, 'Tröööt!'); break;
+      case '💐': thrRain(R, ['🌸', '🌼', '🌸'], 10, 'down'); break;
+      case '🌹': thrRain(R, ['🌹'], 2, 'down'); thrBox(R, 'petals', 3500, '<i></i><i></i><i></i><i></i><i></i><i></i>'); break;
+      case '🍰': thrBox({ left: x - 26, top: R.top - 4, width: 52, height: 26 }, 'cream', 6000); break;
+      case '⭐': thrBox(R, 'goldglow', 1800); thrRain(R, ['✨', '⭐', '✨'], 9, 'up'); break;
+      case '❤️': thrRain(R, ['❤️', '💕', '❤️'], 8, 'up'); break;
+      case '🎈': setTimeout(() => { if (sp && sp.isConnected) sp.remove(); thrLabel(x, y - 10, 'Peng!'); thrRain({ left: x - 25, top: y - 25, width: 50, height: 50 }, ['💥', '·'], 4, 'up'); }, 2600); break;
+      case '🍀': thrBox(R, 'greenglow', 1800); thrLabel(x, y - 20, '+Glück', 'good'); break;
+      case '🏆': thrLabel(R.left + R.width / 2, R.top - 6, '🎺 Sieger!', 'good big'); break;
+      case '🍪': thrRain({ left: x - 25, top: y, width: 50, height: 40 }, ['·', '•', '·'], 10, 'down'); if (sp) { sp.textContent = '🍪'; setTimeout(() => { sp.style.clipPath = 'circle(48% at 30% 60%)'; }, 500); } break;
+      case '🍻': thrBox(R, 'foam', 3000); thrLabel(x, y - 20, 'Prost!'); break;
+      case '🧦': thrBox(R, 'stink', 3500); thrRain(R, ['💨', '💨'], 6, 'up'); break;
+      case '🧀': thrBox(R, 'holes', 3500); break;
+      case '🍌': cls('slip'); break;
+      case '🎲': setTimeout(() => thrLabel(x + 50, y - 10, '🎲 ' + ((Math.abs(seed | 0) % 6) + 1), 'big'), 1000); break;
+      case '💣': thrBox(R, 'soot', 3000); break;
+      case '⚡': thrBox(R, 'shock', 900); cls('zapshake'); break;
+      case '🌈': thrBox(R, 'rainbow', 2500); break;
+      case '💤': { const d = thrBox(AV || R, 'sleep', 20000, '<b>😴</b><i>z</i><i>z</i><i>Z</i>'); if (seat && seat.dataset.p === S.pid || (seat && seat.classList.contains('mebar'))) { const off = () => { d.remove(); document.removeEventListener('pointerdown', off, true); }; setTimeout(() => document.addEventListener('pointerdown', off, true), 300); } break; }
+    }
+  }
+  // 🧊: getroffener Platz friert kurz ein (Eisrand, bläulich, Eisblumen); sonst ein Eisfleck an der Stelle
+  function thrFreeze(seat, x, y) {
+    if (UI.lite) return;
+    const r = seat ? seat.getBoundingClientRect() : { left: x - 45, top: y - 45, width: 90, height: 90 }, d = document.createElement('div');
+    d.className = 'thrfreeze' + (seat ? '' : ' spot'); d.setAttribute('aria-hidden', 'true');
+    d.style.left = r.left + 'px'; d.style.top = r.top + 'px'; d.style.width = r.width + 'px'; d.style.height = r.height + 'px';
+    d.innerHTML = '<i style="left:6%;top:10%">❄</i><i style="right:8%;top:18%">❄</i><i style="left:40%;bottom:6%">❄</i>';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 5000);
   }
   // 💩: ein paar Fliegen kreisen über der Stelle
   function thrFlies(seat, x, y) {
@@ -6138,7 +6231,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (sp && p !== S.pid && !specMsgOn()) return;
       // Bild vor Sprüchen nur, wenn die Spielleitung es eingeschaltet hat
       const ico = !chat && meta.settings && meta.settings.qmIco ? q && q[1] : '';
-      if (thr) { const ms = x.x === 's' || x.x === 'm' ? x.x : null; emoLogAdd(meta, '\u0002' + x.e + ' ' + nm + ' → ' + (x.to ? pname(x.to) : x.a === 2 ? 'Auswertung' : 'Tisch') + (ms === 'm' ? ' (daneben)' : ms === 's' ? ' (Eigentor!)' : '')); throwFly(p, x.to, x.e, x.fx, x.fy, ms, x.a, typeof x.k === 'string' ? x.k : null); return; }
+      if (thr) { const ms = x.x === 's' || x.x === 'm' ? x.x : null; emoLogAdd(meta, '\u0002' + x.e + ' ' + nm + ' → ' + (x.to ? pname(x.to) : x.a === 2 ? 'Auswertung' : 'Tisch') + (ms === 'm' ? ' (daneben)' : ms === 's' ? ' (Eigentor!)' : '')); throwFly(p, x.to, x.e, x.fx, x.fy, ms, x.a, typeof x.k === 'string' ? x.k : null, x.t); return; }
       emoLogAdd(meta, (chat ? '\u0003' : '\u0002') + (txt ? (ico ? ico + ' ' : '') + nm + ': ' + txt : x.e + ' ' + nm));
       const ico2 = chat ? '✏️' : ico;
       emoBubble(p, txt ? (ico2 ? '<b>' + ico2 + '</b>' : '') + '<span><i>' + emoName(p) + '</i>' + esc(txt) + '</span>' : '<b>' + x.e + '</b><span>' + emoName(p) + '</span>', !!txt, sp,
