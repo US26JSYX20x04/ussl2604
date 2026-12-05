@@ -1869,7 +1869,7 @@ button.mspick:hover .card{outline:3px solid var(--brass-2,#c9a646)}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '649f16a7';
+var APP_V = '45b8c619';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5765,7 +5765,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     render();
   }
   // Wurf-Reaktionen: fliegen gezielt auf einen Sitzplatz
-  const THROW_G = [['Klassiker', ['🍅', '🥚', '🤡', '💐', '🌹', '🍰', '💩', '🧊', '⭐', '❤️', '🎈']], ['Freundlich', ['🎉', '🍀', '🏆', '👑', '🍪', '🍻']], ['Frech', ['🧦', '🐟', '🥧', '💦', '🍌', '🧀']], ['Spiel', ['🃏', '🎲', '🪙', '💣']], ['Spezial', ['⚡', '🪃', '🌈', '💤']]];
+  const THROW_G = [['Klassiker', ['🍅', '🥚', '🤡', '💐', '🌹', '🍰', '💩', '🧊', '⭐', '❤️', '🎈']], ['Freundlich', ['🎉', '🍀', '🏆', '👑', '🍪', '🍻']], ['Frech', ['🧦', '🐟', '🥧', '💦', '🍌', '🧀']], ['Spiel', ['🃏', '🎲', '🥇', '💣']], ['Spezial', ['⚡', '🥏', '🌈', '💤']]];
   const THROWS = [].concat(...THROW_G.map(g => g[1]));
   const EMOS = ['👍', '👎', '😂', '🤣', '😮', '😱', '😢', '😭', '😡', '🤬', '🎉', '🥳', '❤️', '😍', '🤔', '🧐', '👏', '🙌', '🙈', '😎', '😏', '😇', '😈', '🤡', '😴', '🥱', '🤯', '🥶', '🥵', '🤞', '🙏', '💪', '🔥', '💀', '👀', '🍀', '🎯', '🏆', '💩', '🍿', '☕', '🍻', '👋', '🤭', '😵', '🤷'];
   // Kurznachrichten: Man wählt eine Vorauswahl, gezeigt wird zufällig einer der hinterlegten Texte.
@@ -5981,7 +5981,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const x0 = ra.left + ra.width / 2, y0 = ra.top + ra.height / 2, ok = v => typeof v === 'number' && v >= 0 && v <= 1, x1 = rb.left + rb.width * (ok(fx) ? fx : 0.15 + Math.random() * 0.7), y1 = rb.top + rb.height * (ok(fy) ? fy : 0.2 + Math.random() * 0.6);
     const f = document.createElement('div'); f.className = 'throwf'; f.textContent = e; f.style.left = x0 + 'px'; f.style.top = y0 + 'px'; document.body.appendChild(f);
     const dx = x1 - x0, dy = y1 - y0, dist = Math.hypot(dx, dy), N = 20, kf = [];
-    const zap = e === '⚡', boom = e === '🪃', spin = e === '🪙' || e === '🃏';
+    const zap = e === '⚡', boom = e === '🥏', spin = e === '🥇' || e === '🃏';
     const lift = zap ? 0 : Math.min(160, Math.max(30, dist * 0.22)), ms = zap ? 160 : (UI.lite ? 450 : Math.round(Math.min(900, 420 + dist * 0.5))) * (boom ? 1.8 : 1);
     for (let k = 0; k <= N; k++) {
       const t = k / N, u = boom ? (t < .5 ? t * 2 : 2 - t * 2) : t, side = boom ? Math.sin(Math.PI * t) * 90 : 0;
