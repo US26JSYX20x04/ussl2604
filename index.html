@@ -1766,6 +1766,92 @@ main.game.gm-poker .mebar .ss .pts{order:2}
 /* Schärfe bei krummer Windows-Skalierung (z. B. 125 %): Mittelung ohne Verschiebung per transform (vermeidet halbe Pixel) */
 section.mine > .bidbar{left:0;right:0;margin-left:auto;margin-right:auto;width:calc(100% - 24px);max-width:520px;transform:none}
 body{text-rendering:optimizeLegibility}
+/* Touch-Geräte: größere Tippflächen für kleine Knöpfe */
+@media (pointer:coarse){
+  #emobar .emos .emotabs button,#emobar .emos .emohbtn button{min-height:34px;min-width:34px}
+  #emobar .emos .emolist.qms .qmb{min-height:34px}
+  .lobby .btn.small,.seatrow .btn.small,.plist .btn.small{min-height:32px}
+  .menu .btn.mswb{min-height:34px;min-width:48px}
+  .menu .animctl .steps .rb{width:34px;height:34px}
+}
+/* Wortspione: −/+ beim Hinweisgeben mittig */
+.cnclue .steps{display:inline-flex;align-items:center;gap:6px}
+.cnclue .steps .rb{display:inline-flex;align-items:center;justify-content:center;padding:0;width:36px;height:36px;line-height:1;font-size:1.2rem;min-width:0}
+
+/* Wurf-Reaktionen */
+#emobar .emos .emothrow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;width:100%;padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+#emobar .emos .emothrow .fine{width:100%;font-size:.78rem;opacity:.75;text-align:left}
+#emobar .emos .emothrow button{font-size:1.15rem;padding:2px 4px;border-radius:8px}
+#emobar .emos .emothrow button.on{background:rgba(232,196,104,.25)}
+.throwtgt{position:fixed;z-index:120;border:2px dashed var(--brass-2,#c9a646);border-radius:14px;background:rgba(232,196,104,.12);font-size:1.6rem;cursor:crosshair;animation:tgtpulse 1s ease-in-out infinite alternate}
+@keyframes tgtpulse{from{background:rgba(232,196,104,.06)}to{background:rgba(232,196,104,.22)}}
+.throwf{position:fixed;z-index:130;font-size:2.2rem;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.throwsplat{position:fixed;z-index:130;font-size:3rem;pointer-events:none;transform:translate(-50%,-50%);animation:splat 1.4s ease-out forwards}
+@keyframes splat{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}15%{transform:translate(-50%,-50%) scale(1.6) rotate(-12deg)}35%{transform:translate(-50%,-50%) scale(1.25) rotate(8deg)}80%{opacity:1}100%{transform:translate(-50%,-30%) scale(1.2);opacity:0}}
+.hitby{animation:hitshake .5s ease-in-out}
+@keyframes hitshake{0%,100%{translate:0}20%{translate:-6px 0}40%{translate:5px 0}60%{translate:-4px 0}80%{translate:2px 0}}
+
+/* Übungsmodus */
+section.mine .hc.tipcard{outline:3px solid #5fd38d;outline-offset:2px;border-radius:10px;box-shadow:0 0 18px rgba(95,211,141,.65);z-index:3}
+#tipbox{position:fixed;z-index:60;transform:translateX(-50%);max-width:min(92vw,560px);padding:6px 14px;border-radius:12px;background:rgba(20,60,40,.92);border:1px solid #5fd38d;color:#e9fff1;font-weight:600;font-size:.92rem;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+/* Hornochsen */
+.oxrows{display:flex;flex-direction:column;gap:6px;align-items:center}
+.oxrow{display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:10px;border:1px solid transparent}
+.oxrow.pick{border-color:var(--brass-2,#c9a646);background:rgba(232,196,104,.10);cursor:pointer}
+.oxrow.pick:hover{background:rgba(232,196,104,.22)}
+.oxn{display:flex;flex-direction:column;align-items:center;min-width:2.2em;font-weight:700;opacity:.85}
+.oxn small{font-weight:400;font-size:.75rem}
+.oxc .card.slot.sixth{opacity:.55;border-color:#a2433b;color:#e57b72;display:flex;align-items:center;justify-content:center;font-weight:700}
+.oxc.six{margin-left:4px}
+/* Fünf Würfel */
+.fwdice{display:flex;gap:10px;justify-content:center;margin:6px 0}
+.fwd{background:none;border:0;padding:4px;border-radius:14px;cursor:pointer}
+.fwd.held{outline:3px solid var(--brass-2,#c9a646);outline-offset:2px;transform:translateY(-6px)}
+.fwbtns{display:flex;justify-content:center;gap:8px;margin:6px 0}
+.fwsheet table{font-size:.88rem}
+.fwsheet td,.fwsheet th{padding:3px 8px;text-align:center}
+.fwsheet th[scope=row]{text-align:left;font-weight:600}
+.fwsheet tr.sub td,.fwsheet tr.sub th{border-top:1px solid var(--line);font-weight:700}
+.fwsheet th.cur{color:var(--brass-2,#c9a646)}
+.fwsheet td.dim{opacity:.4}
+.fwopt{min-width:2.6em;padding:2px 6px;border-radius:8px;border:1px solid #5fd38d;background:rgba(95,211,141,.15);color:inherit;font-weight:700;cursor:pointer}
+.fwopt.zero{border-color:var(--line);background:transparent;opacity:.7}
+/* Mäxchen */
+.mxcup{display:flex;gap:10px;justify-content:center;align-items:center;min-height:64px;margin:6px 0}
+.mxbecher{font-size:3rem;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.mxann{text-align:center;font-size:1.15rem;margin:4px 0}
+.mxl{letter-spacing:-2px}
+/* Gemeinsame Mission */
+.mstasks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;--cw:64px}
+.mspick{background:none;border:0;padding:0;cursor:pointer}
+button.mspick:hover .card{outline:3px solid var(--brass-2,#c9a646)}
+.msts{display:inline-flex;gap:3px;align-items:center;--cw:26px}
+.mstask.done{opacity:.45;filter:grayscale(.6)}
+.mssig{display:inline-flex;flex-direction:column;align-items:center;font-size:.65rem;opacity:.9}
+.mscmd{font-size:.85rem;font-weight:700;color:var(--brass-2,#c9a646);white-space:nowrap}
+.errtab{width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:6px}
+.errtab th{text-align:left;font-weight:600;padding:2px 8px 2px 0;width:42%;vertical-align:top;opacity:.85}
+.errtab td{padding:2px 0;word-break:break-word}
+.errtab tr+tr th,.errtab tr+tr td{border-top:1px solid var(--line)}
+.errtxt{width:100%;box-sizing:border-box;font:12px/1.4 monospace;background:rgba(255,255,255,.06);color:inherit;border:1px solid var(--line);border-radius:8px;padding:6px}
+
+#emobar .emos .thrlist{width:100%;display:flex;flex-direction:column;gap:.35rem}
+#emobar .emos .thrg>div{display:flex;flex-wrap:wrap;gap:.15rem}
+#emobar .emos .thrg button{font-size:1.5rem;background:none;border:0;padding:.2rem;border-radius:.4rem;cursor:pointer;min-width:2.2rem}
+#emobar .emos .thrg button.on,#emobar .emos .thrg button:hover{background:rgba(255,255,255,.15)}
+.thrpart{position:fixed;z-index:131;font-size:1.1rem;pointer-events:none}
+.thrtrail{position:fixed;z-index:129;width:10px;height:10px;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:thrtr .7s ease-out forwards}
+@keyframes thrtr{to{opacity:0;transform:translate(-50%,-50%) scale(.3)}}
+.throwsplat.slide{animation:splat 1.4s ease-out forwards,thrslide 1.4s ease-in forwards}
+@keyframes thrslide{to{margin-top:40px}}
+.throwsplat.roll{animation:thrroll 1.4s ease-out forwards}
+@keyframes thrroll{0%{transform:translate(-50%,-50%) rotate(0)}70%{transform:translate(calc(-50% + 50px),-50%) rotate(540deg);opacity:1}100%{transform:translate(calc(-50% + 55px),-50%) rotate(560deg);opacity:0}}
+.throwsplat.stay{animation:thrstay 3s ease-out forwards}
+@keyframes thrstay{0%{transform:translate(-50%,-50%) scale(1.6)}15%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+.zapped{filter:brightness(2.2) saturate(.3);transition:filter .1s}
+
+#emobar .emotabs button:not(.on) .tl{display:none}
+#emobar .emotabs{flex-wrap:nowrap;white-space:nowrap}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1783,9 +1869,12 @@ body{text-rendering:optimizeLegibility}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '9fbf4bcd';
+var APP_V = '649f16a7';
+// Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
+var __errs = [];
+try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
-var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
+var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; __errs.push(new Date().toLocaleTimeString() + ' (abgefangen) ' + m); if (__errs.length > 20) __errs.shift(); console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
 "__WKES__";
 (function (root) {
@@ -3823,6 +3912,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return PEER_SRC.reduce((p, src) => p.catch(() => root.Peer ? undefined : tryOne(src)), Promise.reject(new Error('start')))
       .catch(() => { throw new Error('Die Verbindungsbibliothek konnte nicht geladen werden. Bist du online?'); });
   }
+  // Umstellung alter Spiel-Kennungen in gespeicherten Daten (Räume, Einstellungen) auf die neuen neutralen Kennungen
+  (function () {
+    try {
+      const map = window.__OLDG = atob('bm9pcHN0cm93OnNlbWFuZWRvYyxyZWtvamxsYTpkbGl3bGxhLHNvbG5lZGFuZzp5Y3JlbW9uLGxsZXVkYnJhZjpzYXhldCxuZWRpdXJkOnNkaXVyZCxyZWhjc3JyZWg6aXR1bWxhZCxmZWlyYjpyZXR0ZWxldm9sLG5ldGFyaXA6Z25pa2xsdWtzLGhjc3VhdDpvYmFjLGhjaXRzeGVoOnNlaGN0aXcsbmVzYWhwOjAxZXNhaHAsdWFtOm9udSxsZXBhdHM6b2JwaWtzLGhjaXRzOmRyYXppdw==').split('').reverse().join('').split(',').map(x => x.split(':'));
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i); if (!k || k.indexOf('wiz.') !== 0) continue;
+        let v = localStorage.getItem(k), v0 = v; if (!v || v.indexOf('"') < 0) continue;
+        map.forEach(([o, n]) => { v = v.split('"' + o + '"').join('"' + n + '"'); });
+        if (v !== v0) localStorage.setItem(k, v);
+      }
+    } catch (e) { }
+  })();
   const HOST_KEY = 'wiz.hoststore';
   // Kleiner IndexedDB-Speicher für große Daten (Kartensets); localStorage ist auf wenige MB begrenzt.
   const IDB = (() => {
@@ -3884,7 +3985,6 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     
     const KEY = [83, 17, 201, 94, 7, 166, 240, 61, 129, 33, 12, 77, 190, 5, 222, 148];
     const xorS = (u8) => { for (let i = 0; i < u8.length; i++) u8[i] ^= KEY[i % 16] ^ (i * 31 & 255); return u8; };
-    const enc = str => { const b = xorS(new TextEncoder().encode(str)); let o = ''; for (let i = 0; i < b.length; i += 8192) o += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(o); };
     const dec = str => { const bin = atob(str), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder().decode(xorS(b)); };
     const secret = msg => ((msg.t === 'd' || msg.t === 'x') && String(msg.p || '').indexOf('games/') === 0) || (msg.t === 'op' && msg.op && String(msg.op.p || '').indexOf('games/') === 0);
     const pack = msg => msg;
@@ -4660,8 +4760,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const GAME_KEYS = ['stich', 'hexstich', 'stapel', 'mau', 'phasen'];
   
   const XG = {}, XPRE = {}, XDEF = {}, VAL_KEYS = { animMode: ['seq', 'all'] };
-  const SET_KEYS = { emoCd: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { chatOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
-  const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'poker', 'werwolf', 'wortspion'];
+  const SET_KEYS = { emoCd: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
+  const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'maexchen', 'poker', 'werwolf', 'wortspion'];
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
   const xKey = k => { const m = /^([a-z]{2})_([A-Za-z0-9]+)$/.exec(k || ''), g = m && XPRE[m[1]]; return g ? { g, id: m[2] } : null; };
   const CARD_KEY = { test: k => CARD_RE.test(k) || (x => !!x && XG[x.g].cards.indexOf(x.id) >= 0)(xKey(k)) };
@@ -5044,7 +5144,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   const seatCap = () => Math.max(2, Math.min(18, settings().seats || 6));
   const cap0 = seatCap;
-  const settings = () => Object.assign({ emoCd: 6, specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {});
+  const settings = () => Object.assign({ emoCd: 6, specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {}, (() => { const g = S.meta && S.meta.settings && S.meta.settings.game, m = g && (window.__OLDG || []).find(x => x[0] === g); return m ? { game: m[1] } : {}; })());
   
   function plan(P, st) {
     if (st.mono) return { ok: P === 3 || P === 4, start: 4, max: 12, total: st.rounds ? Math.min(st.rounds, 12) : 12 };
@@ -5073,7 +5173,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const charGame = () => { const m = S.meta || {}; return ['poker', 'stich', 'schocken'].indexOf((m.status === 'playing' ? m.game : (m.settings || {}).game) || 'stich') >= 0; };
   const charMap = () => { const o = {}; Object.keys((S.meta && S.meta.players) || {}).forEach(q => { const c = botChar(q); if (c) o[q] = c; }); return o; };
   // Stufe für einen Zug: mit kleiner Wahrscheinlichkeit eine Stufe schwächer (innerhalb von 2,5 s gleich, damit ein Zug einheitlich bleibt)
-  const botLevel = id => { const L = botLevel0(id), c = botChar(id); if (!c || L <= 1) return L; return (hash32(id + '|' + Math.floor(Date.now() / 2500)) % 1000) / 1000 < c.slip ? L - 1 : L; };
+  const botLevel = id => { if (UI.tipping) return 2; return botLevel1(id); };
+  const botLevel1 = id => { const L = botLevel0(id), c = botChar(id); if (!c || L <= 1) return L; return (hash32(id + '|' + Math.floor(Date.now() / 2500)) % 1000) / 1000 < c.slip ? L - 1 : L; };
 
   
   const ndMemo = new WeakMap(), NOIMG = Object.freeze({}); let ndDef = null;
@@ -5116,7 +5217,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Aktionen, die nie über den Host laufen (Menüs, Editor, Beitritt, Bestätigungsdialoge …)
   // Nur diese Aktionen sind Spielzüge: Bei Mitspielern laufen sie über die Spielleitung, und nur diese führt die Spielleitung für andere aus.
   const FWD_YES = /^(xg|prePlay|p10LayMan|cardAs|wolfPick|cloudSet|hexeGive|jugGive|bid|pick|card|next|mauCard|mauDbl|mauGo|mauColor|mauDraw|mauPass|mauCall|mauVote|mauCatch|mauChal|p10Pick|p10Draw|p10Pile|p10Sel|p10Lay|p10Hit|p10Next|witToggle|witPass|witCard|witNext|sbSrc|sbBuild|sbDisc|sbPass)$/;
-  const FWD_NO = /^(rnDice|cnSel|cnDel|cnCheck|cnForce|cnRetry|modal|closeModal|confirmYes|confTog|leave|leaveReq|copy|emo|qmsg|emoTab|chatSend|histChat|emoPinTog|emoMove|tblView|mopStep|mblurTog|emoFixTog|specMsgTog|emoMuteSet|offRetry|install|hsShow|addLocal|fsTog|fanTog|edgeTog|cmpSet|hsortCycle|histMsg|emoToggle|optInfo|viewTog|specView|rename|renameSave|zoom|create|join|watch|sit|seat|selfPlay|takeHost|giveHost|kick|assign|unwatchOther|reqOk|reqNo|setOk|setNo|turnSave|theme.*|crop.*|persp.*|ed[A-Z].*|av[A-Z].*|num.*)$/;
+  const FWD_NO = /^(rnDice|cnSel|cnDel|cnCheck|cnForce|cnRetry|modal|closeModal|confirmYes|confTog|leave|leaveReq|copy|emo|qmsg|emoTab|chatSend|histChat|emoPinTog|emoMove|throwPick|throwAt|tblView|errCopy|reloadPage|mopStep|mblurTog|emoFixTog|specMsgTog|emoMuteSet|offRetry|install|hsShow|addLocal|fsTog|fanTog|edgeTog|cmpSet|hsortCycle|histMsg|emoToggle|optInfo|viewTog|specView|rename|renameSave|zoom|create|join|watch|sit|seat|selfPlay|takeHost|giveHost|kick|assign|unwatchOther|reqOk|reqNo|setOk|setNo|turnSave|theme.*|crop.*|persp.*|ed[A-Z].*|av[A-Z].*|num.*)$/;
   const UI_S = ['sel', 'sbSel', 'mauPick', 'mauAsk', 'mauTwo', 'p10Sel', 'witSel'], UI_U = ['x', 'bidV'];
   function uiSnap() { const o = { s: {}, u: {} }; UI_S.forEach(k => { o.s[k] = S[k] === undefined ? null : clone(S[k]); }); UI_U.forEach(k => { o.u[k] = UI[k] === undefined ? null : clone(UI[k]); }); return o; }
   // Von Mitspielern mitgeschickte Auswahl nur in erwarteter Form übernehmen (Typ und Größe begrenzt).
@@ -5403,7 +5504,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       }
       else if (k === 'watchers') { if (!known || !own(k, v, q => q === asg) || !okAll(v)) return false; }
       else if (k === 'sreq') { if (!known || !own(k, v)) return false; const e = v[pid]; if (e !== null && !(e && typeof e === 'object' && typeof e.id === 'string' && /^[a-z0-9]{4,12}$/.test(e.id) && JSON.stringify(e).length <= 300)) return false; }
-      else if (k === 'emo') { if (!known || (S.meta && S.meta.settings && S.meta.settings.emoOff) || (!(m.players && m.players[pid]) && !(m.settings && m.settings.specEmo !== false)) || !own(k, v) || !Object.keys(v).every(q => v[q] === null || (v[q] && typeof v[q] === 'object' && typeof v[q].t === 'number' && ((typeof v[q].e === 'string' && v[q].e.length <= 8) || (typeof v[q].c === 'string' && v[q].c.length >= 1 && v[q].c.length <= 200 && !(m.settings && m.settings.chatOff)) || (typeof v[q].q === 'string' && v[q].q.length <= 8 && Number.isInteger(v[q].i) && v[q].i >= 0 && v[q].i < 100 && (v[q].to == null || (typeof v[q].to === 'string' && v[q].to.length <= 64 && !!(m.players && m.players[v[q].to])))))))) return false; }
+      else if (k === 'emo') { if (!known || (S.meta && S.meta.settings && S.meta.settings.emoOff) || (!(m.players && m.players[pid]) && !(m.settings && m.settings.specEmo !== false)) || !own(k, v) || !Object.keys(v).every(q => v[q] === null || (v[q] && typeof v[q] === 'object' && typeof v[q].t === 'number' && ((typeof v[q].e === 'string' && v[q].e.length <= 8 && (v[q].to == null || (!(m.settings && m.settings.throwOff) && typeof v[q].to === 'string' && v[q].to.length <= 64 && !!(m.players && m.players[v[q].to]) && v[q].to !== q))) || (typeof v[q].c === 'string' && v[q].c.length >= 1 && v[q].c.length <= 200 && !(m.settings && m.settings.chatOff)) || (typeof v[q].q === 'string' && v[q].q.length <= 8 && Number.isInteger(v[q].i) && v[q].i >= 0 && v[q].i < 100 && (v[q].to == null || (typeof v[q].to === 'string' && v[q].to.length <= 64 && !!(m.players && m.players[v[q].to])))))))) return false; }
       else if (k === 'assign') { if (!asg || !own(k, v, q => q === asg) || v[pid] !== undefined) return false; }
       else if (k === 'host') {
         const away = !(online || []).includes(m.host);
@@ -5663,6 +5764,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     clearTimeout(UI.botT); UI.botT = null; setBusy(null); titleMark(false); syncWake();
     render();
   }
+  // Wurf-Reaktionen: fliegen gezielt auf einen Sitzplatz
+  const THROW_G = [['Klassiker', ['🍅', '🥚', '🤡', '💐', '🌹', '🍰', '💩', '🧊', '⭐', '❤️', '🎈']], ['Freundlich', ['🎉', '🍀', '🏆', '👑', '🍪', '🍻']], ['Frech', ['🧦', '🐟', '🥧', '💦', '🍌', '🧀']], ['Spiel', ['🃏', '🎲', '🪙', '💣']], ['Spezial', ['⚡', '🪃', '🌈', '💤']]];
+  const THROWS = [].concat(...THROW_G.map(g => g[1]));
   const EMOS = ['👍', '👎', '😂', '🤣', '😮', '😱', '😢', '😭', '😡', '🤬', '🎉', '🥳', '❤️', '😍', '🤔', '🧐', '👏', '🙌', '🙈', '😎', '😏', '😇', '😈', '🤡', '😴', '🥱', '🤯', '🥶', '🥵', '🤞', '🙏', '💪', '🔥', '💀', '👀', '🍀', '🎯', '🏆', '💩', '🍿', '☕', '🍻', '👋', '🤭', '😵', '🤷'];
   // Kurznachrichten: Man wählt eine Vorauswahl, gezeigt wird zufällig einer der hinterlegten Texte.
   // Verschickt wird nur Kennung und Nummer (kein freier Text), die Texte stehen hier.
@@ -5698,7 +5802,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const qmText = (q, i, to) => i < q[3].length ? q[3][i] : q[4] && q[4][i - q[3].length] && to ? q[4][i - q[3].length].replace(/\{n\}/g, pname(to)) : null;
   // Auswahl-Leiste: unten über der eigenen Hand, Reiter Emojis/Sprüche, eigene Stummschaltung
   const chatOff = () => !!(S.meta && S.meta.settings && S.meta.settings.chatOff);
-  const emoTabCur = () => { const t = LS.get('wiz.emotab'); return t === 'emo' || (t === 'chat' && !chatOff()) ? t : 'qm'; };
+  const throwOff = () => !!(S.meta && S.meta.settings && S.meta.settings.throwOff);
+  const emoTabCur = () => { const t = LS.get('wiz.emotab'); return t === 'emo' || (t === 'thr' && !throwOff()) || (t === 'chat' && !chatOff()) ? t : 'qm'; };
   // Chat-Liste im Reiter „Chat“: die letzten eigenen und fremden Nachrichten
   const qmListHTML = () => QMSG.map(q => '<button class="qmb" data-act="qmsg" data-q="' + q[0] + '" title="Zufälliger Spruch: ' + esc(q[2]) + '">' + q[1] + ' ' + esc(q[2]) + '</button>').join('');
   // Fenster immer so hoch wie mit den Sprüchen (je Fensterbreite einmal gemessen)
@@ -5719,8 +5824,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function emoPanel() {
     const b = $('#emobar'); if (!b) return;
     const tab = emoTabCur(), mu = emoMute();
-    const list = tab === 'chat' ? '<div class="chatin"><textarea id="chat-in" rows="3" maxlength="200" autocomplete="off" placeholder="Nachricht schreiben …" aria-label="Nachricht"></textarea><button class="btn small primary" data-act="chatSend">Senden</button></div>' : tab === 'qm' ? qmListHTML() : EMOS.map(e => '<button data-act="emo" data-e="' + e + '" aria-label="' + e + ' senden">' + e + '</button>').join('');
-    b.querySelector('.emos').innerHTML = '<div class="emohead"><span class="emotabs"><button class="' + (tab === 'emo' ? 'on' : '') + '" data-act="emoTab" data-t="emo">😊 Emojis</button><button class="' + (tab === 'qm' ? 'on' : '') + '" data-act="emoTab" data-t="qm">💬 Sprüche</button>' + (chatOff() ? '' : '<button class="' + (tab === 'chat' ? 'on' : '') + '" data-act="emoTab" data-t="chat">✏️ Chat</button>') + '</span><span class="emohbtn">' + (emoSideOk() ? '<button class="emomv" data-act="emoMove" data-d="-1"' + (emoPos() === 'l' ? ' disabled' : '') + ' title="Fenster nach links" aria-label="Fenster nach links">‹</button><button class="emomv" data-act="emoMove" data-d="1"' + (emoPos() === 'r' ? ' disabled' : '') + ' title="Fenster nach rechts" aria-label="Fenster nach rechts">›</button>' : '') + '<button class="emofix' + (emoFix() ? ' on' : '') + '" data-act="emoFixTog" title="' + (emoFix() ? 'Fenster bleibt immer offen' : 'Fenster immer anzeigen') + '" aria-pressed="' + emoFix() + '">🔒</button><button class="emopin' + (emoPin() ? ' on' : '') + '" data-act="emoPinTog" title="' + (emoPin() ? 'Fenster bleibt nach dem Senden offen' : 'Fenster schließt nach dem Senden') + '" aria-pressed="' + emoPin() + '">📌</button>' + (emoFix() ? '' : '<button class="emox" data-act="emoToggle" aria-label="Schließen">✕</button>') + '</span></div>' +
+    const list = tab === 'chat' ? '<div class="chatin"><textarea id="chat-in" rows="3" maxlength="200" autocomplete="off" placeholder="Nachricht schreiben …" aria-label="Nachricht"></textarea><button class="btn small primary" data-act="chatSend">Senden</button></div>' : tab === 'qm' ? qmListHTML() : tab === 'thr' ? ((S.joined || (S.meta && S.meta.players && S.meta.players[S.pid])) && S.meta && S.meta.status === 'playing' ? '<div class="thrlist"><div class="thrg"><div>' + THROWS.map(e => '<button data-act="throwPick" data-e="' + e + '" aria-label="' + e + ' werfen"' + (UI.throwE === e ? ' class="on"' : '') + '>' + e + '</button>').join('') + '</div></div><p class="fine">Antippen, dann auf einen Platz tippen.</p></div>' : '<p class="fine">Werfen geht nur als Mitspieler während eines Spiels.</p>') : EMOS.map(e => '<button data-act="emo" data-e="' + e + '" aria-label="' + e + ' senden">' + e + '</button>').join('');
+    b.querySelector('.emos').innerHTML = '<div class="emohead"><span class="emotabs"><button class="' + (tab === 'emo' ? 'on' : '') + '" data-act="emoTab" data-t="emo" title="Emojis">😊<span class="tl"> Emojis</span></button>' + (throwOff() ? '' : '<button class="' + (tab === 'thr' ? 'on' : '') + '" data-act="emoTab" data-t="thr" title="Werfen">🎯<span class="tl"> Werfen</span></button>') + '<button class="' + (tab === 'qm' ? 'on' : '') + '" data-act="emoTab" data-t="qm" title="Sprüche">💬<span class="tl"> Sprüche</span></button>' + (chatOff() ? '' : '<button class="' + (tab === 'chat' ? 'on' : '') + '" data-act="emoTab" data-t="chat" title="Chat">✏️<span class="tl"> Chat</span></button>') + '</span><span class="emohbtn">' + (emoSideOk() ? '<button class="emomv" data-act="emoMove" data-d="-1"' + (emoPos() === 'l' ? ' disabled' : '') + ' title="Fenster nach links" aria-label="Fenster nach links">‹</button><button class="emomv" data-act="emoMove" data-d="1"' + (emoPos() === 'r' ? ' disabled' : '') + ' title="Fenster nach rechts" aria-label="Fenster nach rechts">›</button>' : '') + '<button class="emofix' + (emoFix() ? ' on' : '') + '" data-act="emoFixTog" title="' + (emoFix() ? 'Fenster bleibt immer offen' : 'Fenster immer anzeigen') + '" aria-pressed="' + emoFix() + '">🔒</button><button class="emopin' + (emoPin() ? ' on' : '') + '" data-act="emoPinTog" title="' + (emoPin() ? 'Fenster bleibt nach dem Senden offen' : 'Fenster schließt nach dem Senden') + '" aria-pressed="' + emoPin() + '">📌</button>' + (emoFix() ? '' : '<button class="emox" data-act="emoToggle" aria-label="Schließen">✕</button>') + '</span></div>' +
       '<div class="emolist' + (tab === 'qm' ? ' qms' : tab === 'chat' ? ' chats' : '') + '">' + list + '</div>' + (mu ? '<p class="fine emomu">Nachrichten anderer: ' + (mu === 'all' ? 'ausgeblendet' : 'nur Emojis') + ' (änderbar im Menü)</p>' : '');
   }
   function chatFocus() { const i = $('#chat-in'); if (!i) return; if (matchMedia('(pointer:fine)').matches) i.focus(); }
@@ -5866,6 +5971,45 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Sprechblase am Spielerfenster der Person (eigene: über der eigenen Leiste); sonst in der Mitte
   // Nachrichten von Zuschauern: eigene Einstellung (Standard an)
   const specMsgOn = () => LS.get('wiz.emospec') !== '0';
+  // Platz-Element eines Spielers (eigener Platz: eigene Leiste)
+  const seatOf = p => document.querySelector('main.game .seats [data-p="' + (window.CSS && CSS.escape ? CSS.escape(p) : p) + '"]') || (p === S.pid ? document.querySelector('main.game .mebar') || document.querySelector('main.game section.mine') || document.querySelector('main.game .hand') : null);
+  // Wurf: Emoji fliegt im Bogen vom Werfer zum Ziel und zerplatzt dort
+  function throwFly(from, to, e, fx, fy) {
+    if (document.hidden) return;   // unsichtbarer Tab: nur Verlauf, keine Animation
+    const a = seatOf(from), b = seatOf(to); if (!b) return;
+    const rb = b.getBoundingClientRect(), ra = a ? a.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight, width: 0, height: 0 };
+    const x0 = ra.left + ra.width / 2, y0 = ra.top + ra.height / 2, ok = v => typeof v === 'number' && v >= 0 && v <= 1, x1 = rb.left + rb.width * (ok(fx) ? fx : 0.15 + Math.random() * 0.7), y1 = rb.top + rb.height * (ok(fy) ? fy : 0.2 + Math.random() * 0.6);
+    const f = document.createElement('div'); f.className = 'throwf'; f.textContent = e; f.style.left = x0 + 'px'; f.style.top = y0 + 'px'; document.body.appendChild(f);
+    const dx = x1 - x0, dy = y1 - y0, dist = Math.hypot(dx, dy), N = 20, kf = [];
+    const zap = e === '⚡', boom = e === '🪃', spin = e === '🪙' || e === '🃏';
+    const lift = zap ? 0 : Math.min(160, Math.max(30, dist * 0.22)), ms = zap ? 160 : (UI.lite ? 450 : Math.round(Math.min(900, 420 + dist * 0.5))) * (boom ? 1.8 : 1);
+    for (let k = 0; k <= N; k++) {
+      const t = k / N, u = boom ? (t < .5 ? t * 2 : 2 - t * 2) : t, side = boom ? Math.sin(Math.PI * t) * 90 : 0;
+      const nx = dist ? -dy / dist : 0, ny = dist ? dx / dist : 0;
+      const x = dx * u + nx * side, y = dy * u + ny * side - lift * 4 * u * (1 - u), sc = zap ? 1.2 : 0.7 + 0.5 * Math.sin(Math.PI * u) + 0.3 * u;
+      const rot = spin ? 'rotateY(' + Math.round(1080 * t) + 'deg)' : 'rotate(' + Math.round((boom ? 1080 : 360) * t) + 'deg)';
+      kf.push({ transform: 'translate(calc(-50% + ' + x.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px)) scale(' + sc.toFixed(2) + ') ' + rot });
+    }
+    const an = f.animate(kf, { duration: ms, easing: 'linear', fill: 'forwards' });
+    if (e === '🌈') { const t0 = performance.now(); const tr = setInterval(() => { if (!f.isConnected) return clearInterval(tr); const t = Math.min(1, (performance.now() - t0) / ms), d = document.createElement('div'); d.className = 'thrtrail'; d.style.left = (x0 + dx * t) + 'px'; d.style.top = (y0 + dy * t - lift * 4 * t * (1 - t)) + 'px'; d.style.background = 'hsl(' + (Date.now() / 3 % 360) + ',90%,60%)'; document.body.appendChild(d); setTimeout(() => d.remove(), 700); }, 45); }
+    const parts = { '🎉': ['🎊', '✨', '🟥', '🟨', '🟦', '🟩'], '💦': ['💧', '💧', '💧', '💧'], '💣': ['💥', '🔥', '💨', '✨'], '🥚': null }[e];
+    const done = () => {
+      f.remove(); if (boom) return;
+      const sp = document.createElement('div'); sp.className = 'throwsplat' + ({ '🐟': ' slide', '🥧': ' slide', '🍌': ' slide', '🎲': ' roll', '👑': ' stay', '💤': ' stay' }[e] || ''); sp.textContent = e === '💣' ? '💥' : e; sp.style.left = x1 + 'px'; sp.style.top = y1 + 'px'; document.body.appendChild(sp);
+      if (parts) parts.concat(parts).forEach((q, k) => { const p = document.createElement('div'); p.className = 'thrpart'; p.textContent = q; p.style.left = x1 + 'px'; p.style.top = y1 + 'px'; document.body.appendChild(p); const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 60; p.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * r).toFixed(0) + 'px), calc(-50% + ' + (Math.sin(a) * r + 30).toFixed(0) + 'px)) scale(.9) rotate(' + (k * 47) + 'deg)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }); setTimeout(() => p.remove(), 950); });
+      if (zap) { b.classList.add('zapped'); setTimeout(() => b.classList.remove('zapped'), 500); }
+      b.classList.remove('hitby'); void b.offsetWidth; b.classList.add('hitby'); const life = /stay/.test(sp.className) ? 3000 : 1400; setTimeout(() => { sp.remove(); b.classList.remove('hitby'); }, life);
+    };
+    an.onfinish = done; setTimeout(() => { if (f.isConnected) done(); }, ms + 300);
+  }
+  function throwMode(on) {
+    document.body.classList.toggle('throwing', !!on);
+    document.querySelectorAll('.throwtgt').forEach(x => x.remove());
+    if (!on) { UI.throwE = null; return; }
+    const ids = (S.meta && S.meta.order || []).filter(q => q !== S.pid && S.meta.players && S.meta.players[q]);
+    ids.forEach(q => { const el = seatOf(q); if (!el) return; const r = el.getBoundingClientRect(), t = document.createElement('button'); t.className = 'throwtgt'; t.dataset.act = 'throwAt'; t.dataset.p = q; t.setAttribute('aria-label', UI.throwE + ' auf ' + pname(q) + ' werfen'); t.textContent = '🎯'; t.style.left = r.left + 'px'; t.style.top = r.top + 'px'; t.style.width = r.width + 'px'; t.style.height = r.height + 'px'; document.body.appendChild(t); });
+    toast(UI.throwE + ' – tippe auf einen Platz (Esc bricht ab).');
+  }
   function emoBubble(p, html, isQm, isSpec, bare) {
     const box = $('#emofly'), b = document.createElement('div');
     b.className = 'emobub' + (isQm ? ' qm' : ''); b.innerHTML = html;
@@ -5908,7 +6052,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (x && typeof x.c === 'string' && x.c && meta.settings && meta.settings.chatOff) { UI.emoSeen[p] = Math.max(UI.emoSeen[p] || 0, x.t || 0); return; }
       const chat = x && typeof x.c === 'string' && x.c ? x.c.slice(0, 200) : null;
       const q = !chat && x && x.q && EMOS.indexOf(x.e) < 0 ? qmFind(x.q) : null, txt = chat || (q && Number.isInteger(x.i) ? qmText(q, x.i, x.to) : null);
-      if (!x || (EMOS.indexOf(x.e) < 0 && !txt) || !(x.t > (UI.emoSeen[p] || 0))) return;
+      const thr = !txt && x && !(meta.settings && meta.settings.throwOff) && THROWS.indexOf(x.e) >= 0 && typeof x.to === 'string' && meta.players && meta.players[x.to];
+      if (!x || (EMOS.indexOf(x.e) < 0 && !txt && !thr) || !(x.t > (UI.emoSeen[p] || 0))) return;
       UI.emoSeen[p] = x.t;
       if (quiet || (meta.settings && meta.settings.emoOff)) return;
       const mu = p === S.pid ? '' : emoMute();
@@ -5917,6 +6062,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (sp && p !== S.pid && !specMsgOn()) return;
       // Bild vor Sprüchen nur, wenn die Spielleitung es eingeschaltet hat
       const ico = !chat && meta.settings && meta.settings.qmIco ? q && q[1] : '';
+      if (thr) { emoLogAdd(meta, '\u0002' + x.e + ' ' + nm + ' → ' + pname(x.to)); throwFly(p, x.to, x.e, x.fx, x.fy); return; }
       emoLogAdd(meta, (chat ? '\u0003' : '\u0002') + (txt ? (ico ? ico + ' ' : '') + nm + ': ' + txt : x.e + ' ' + nm));
       const ico2 = chat ? '✏️' : ico;
       emoBubble(p, txt ? (ico2 ? '<b>' + ico2 + '</b>' : '') + '<span><i>' + emoName(p) + '</i>' + esc(txt) + '</span>' : '<b>' + x.e + '</b><span>' + emoName(p) + '</span>', !!txt, sp,
@@ -6694,7 +6840,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function xgWrite(kind, r) { if (!r || typeof r !== 'object') return; if (r.$upd) w(backend.update(xPath(kind), r.$upd)); else w(backend.set(xPath(kind), r)); }
   function xgHTML(X) {
     const k = S.meta.game, s = xState(k);
-    if (!s) return WAIT_HTML;
+    if (!s) return waitHTML();
     UI.ordX = Array.isArray(s.order) ? s.order : null;
     if (UI.xgId !== k + s.g) { UI.xgId = k + s.g; UI.x = {}; }
     
@@ -6937,7 +7083,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       s3 => { const info = { level: botLevel(who), rd: s3.rd, d: E.deriveRound(s3.rd, s3.variant), pid: who, open }; return { v: phase === 'bid' ? E.botBidL(info, rnd) : E.botPlayL(info, rnd) }; });
   }
   function nextBotAction() {
-    if (!runsGame()) return null;
+    if (!runsGame() && !UI.tipping) return null;
     if (S.meta && S.meta.game === 'stapel') return sbBotAction();
     if (S.meta && S.meta.game && S.meta.game !== 'stich') return otherBotAction(S.meta.game);
     const c = ctx();
@@ -7030,6 +7176,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         render();
       });
     },
+    reloadPage() { try { location.reload(); } catch (e) { } },
+    errCopy() { const t = errReport().map(g => '## ' + g[0] + '\n' + g[1].map(r => r[0] + ': ' + r[1]).join('\n')).join('\n\n'); try { navigator.clipboard.writeText(t).then(() => toast('Fehleranalyse kopiert – füge sie in deine Nachricht ein.'), () => { UI.errTxt = t; renderModal(true); }); } catch (e) { UI.errTxt = t; renderModal(true); } },
     diagCopy() { const t = 'Version ' + APP_V + ' · ' + navigator.userAgent + '\n' + DIAG.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Protokoll kopiert – du kannst es mir schicken.'), () => toast('Kopieren ging nicht. Mach bitte einen Screenshot.')); } catch (e) { toast('Kopieren ging nicht. Mach bitte einen Screenshot.'); } },
     turnSave() {
       const v = id => (($('#' + id) || {}).value || '').trim(), u = v('turn-u');
@@ -7384,14 +7532,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     mopStep(el) { LS.set('wiz.mop', String(Math.max(30, Math.min(100, menuOp() + (+el.dataset.d || 0))))); applyMop(); renderModal(true); },
     viewTog() { LS.set('wiz.view', viewRound() ? 'row' : 'round'); renderModal(true); render(); },
     specView() { LS.set('wiz.specview', specAtSeat() ? 'bottom' : 'seat'); renderModal(true); render(); },
-    themeSet(el) { const t = themeGet(); t[el.dataset.k] = el.value; LS.set('wiz.theme', JSON.stringify(t)); themeKeep(t); applyTheme(); },
     themeOwnUse() { const t = themeOwn(); if (!t) return; LS.set('wiz.theme', JSON.stringify(t)); applyTheme(); renderModal(true); },
     themeExport() { const cs = getComputedStyle(document.documentElement), t = {}; THEME_KEYS.forEach(k => { t[k[0]] = themeGet()[k[0]] || cs.getPropertyValue('--' + k[0]).trim(); }); saveFile('kartenrunde-spieltisch.json', JSON.stringify({ format: 'kartenrunde-spieltisch', version: 1, colors: t }), 'Spieltisch-Design gespeichert.'); },
     themeImport() { const f = $('#th-import'); if (f) { f.value = ''; f.click(); } },
     themeReset() { LS.del('wiz.theme'); applyTheme(); renderModal(true); },
     themePreset(el) { const p = THEMES[el.dataset.v]; if (!p) return; LS.set('wiz.theme', JSON.stringify(p.c)); applyTheme(); renderModal(true); },
     confTog() { LS.set('wiz.conf', confOn() ? '0' : '1'); UI.cfKey = null; renderModal(true); render(); },
-    confStd() { LS.del('wiz.conf'); UI.cfKey = null; renderModal(true); render(); },
     watch() { if (UI.wAdd) UI.wAdd[S.code] = 0; if (!S.joined || !S.meta || S.meta.status !== 'lobby') return; S.watch = true; S.joined = false; w(backend.update(gamePath(), { players: { [S.pid]: null } })); render(); },
     unwatch() {
       if (S.joined || !S.meta || S.meta.status !== 'lobby' || players().length >= seatCap()) { if (players().length >= seatCap()) toast('Der Tisch ist voll.'); return; }
@@ -7401,13 +7547,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     },
     emoToggle(el) {
       const b = $('#emobar'); if (!b) return;
-      const t = el && el.dataset && ['qm', 'emo', 'chat'].indexOf(el.dataset.t) >= 0 ? el.dataset.t : null, cur = emoTabCur();
+      const t = el && el.dataset && ['qm', 'emo', 'chat', 'thr'].indexOf(el.dataset.t) >= 0 ? el.dataset.t : null, cur = emoTabCur();
       if (b.classList.contains('open') && (!t || t === cur)) { if (emoFix()) return; emoClose(); return; }
       if (emoOff()) { toast('Die Spielleitung hat Emojis und Sprüche ausgeschaltet.'); return; }
       if (t) LS.set('wiz.emotab', t);
       emoPanel(); b.classList.add('open'); emoPlace(); chatFocus();
     },
-    emoTab(el) { LS.set('wiz.emotab', ['emo', 'chat'].indexOf(el.dataset.t) >= 0 ? el.dataset.t : 'qm'); emoPanel(); emoPlace(); chatFocus(); },
+    emoTab(el) { LS.set('wiz.emotab', ['emo', 'chat', 'thr'].indexOf(el.dataset.t) >= 0 ? el.dataset.t : 'qm'); emoPanel(); emoPlace(); chatFocus(); },
     chatSend() {
       const i = $('#chat-in'), txt = i ? i.value.replace(/\s+/g, ' ').trim().slice(0, 200) : '', now = Date.now();
       if (!txt || !emoMay() || emoOff() || chatOff()) return;
@@ -7426,6 +7572,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     emoMove(el) { const o = ['l', 'c', 'r'], i = Math.max(0, Math.min(2, o.indexOf(emoPos()) + (+el.dataset.d || 0))); LS.set('wiz.emopos', o[i]); UI.emoQH = null; emoPanel(); emoPlace(); },
     emoFixTog() { LS.set('wiz.emofix', emoFix() ? '0' : '1'); emoPanel(); emoPlace(); if (S.modal) renderModal(true); },
     emoPinTog() { LS.set('wiz.emopin', emoPin() ? '0' : '1'); emoPanel(); emoPlace(); },
+    throwPick(el) { clearTimeout(UI.throwT); UI.throwT = setTimeout(() => throwMode(false), 10000); const e = el.dataset.e; if (THROWS.indexOf(e) < 0 || !emoMay() || emoOff() || throwOff()) return; if (UI.throwE === e) { throwMode(false); emoPanel(); return; } UI.throwE = e; if (!emoPin() && !emoFix()) emoClose(); throwMode(true); },
+    throwAt(el, ev) {
+      const e = UI.throwE, to = el.dataset.p, now = Date.now();
+      // angetippte Stelle im Spielerfenster (Anteil 0…1), sonst zufällig
+      let fx = null, fy = null; try { const r = el.getBoundingClientRect(); if (ev && typeof ev.clientX === 'number' && ev.clientX && r.width) { fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 100) / 100; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 100) / 100; } } catch (x) { }
+      throwMode(false);
+      if (!e || !to || !S.meta || !S.meta.players[to] || to === S.pid || !emoMay() || emoOff()) return;
+      if (now - (UI.emoAt || 0) < emoCdMs()) { toast('Kurz warten …'); return; }
+      UI.emoAt = now; emoCool(); w(backend.update(gamePath(), { emo: { [S.pid]: Object.assign({ e: e, to: to, q: null, i: null, c: null, t: now }, fx != null ? { fx: fx, fy: fy } : {}) } }));
+    },
     emo(el) {
       const e = el.dataset.e, now = Date.now();
       if (!emoPin()) emoClose();
@@ -7643,7 +7799,6 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     cropAllSet2() { CR.allSet2 = !CR.allSet2; renderCrop(); },
     cropAllScope(el) { CR.allAll = el.dataset.v === '1'; renderCrop(); },
     cropFrameSet(el) { LS.set('wiz.cropframe', el.dataset.v); renderCrop(); },
-    cropBig() { LS.set('wiz.cropbig', LS.get('wiz.cropbig') === '0' ? '1' : '0'); renderCrop(); },
     cropCancel() { cropEnd(null); },
     cropRot(el) { CR.rot = (CR.rot + (+el.dataset.d || 1) + 4) % 4; CR.ox = 0; CR.oy = 0; cropDraw(); },
     cropReset() { Object.assign(CR, CROP0()); renderCrop(); },
@@ -7699,7 +7854,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const curGame = () => (S.meta && S.meta.status === 'playing' && S.meta.game) || 'stich';
   
   // Stichkarten im Kreis: Standard an, auf dem Handy aus – jeder kann es im Menü für sich umstellen
-  const pileOn = () => { const v = LS.get('wiz.pile'); return v === '1' ? true : v === '0' ? false : !(isPhone() || window.innerWidth <= 600); };
+  const pileOn = () => { const v = LS.get('wiz.pile'); return v === '1' ? true : v === '0' ? false : !(isPhone() || (window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) <= 600); };
   const isPhone = () => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } };
   const confOn = () => { const v = LS.get('wiz.conf'); return v === '1' ? true : v === '0' ? false : isPhone(); };
   function cardTap(el) {
@@ -7808,6 +7963,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     else if (t.dataset.per) edPer(t);
     else if (t.dataset.ed) edChange(t, false);
   });
+  // Werfen: Esc oder Klick neben die Ziele bricht ab; nach 10 s ohne Wahl ebenfalls
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.body.classList.contains('throwing')) { ev.stopPropagation(); throwMode(false); } }, true);
+  document.addEventListener('pointerdown', ev => { if (document.body.classList.contains('throwing') && !(ev.target.closest && (ev.target.closest('.throwtgt') || ev.target.closest('[data-act=throwPick]')))) throwMode(false); }, true);
   document.addEventListener('keydown', ev => { if (ev.target && ev.target.id === 'chat-in') { ev.stopPropagation(); if (ev.key === 'Enter') { ev.preventDefault(); A.chatSend(); } else if (ev.key === 'Escape') emoClose(); return; } }, true);
   document.addEventListener('keydown', ev => {
     const kt = ev.target;
@@ -8064,17 +8222,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   
   const SRC_M = 0.05;
   let cropLast = null;
-  function cropSource() {
-    const W = CR.W, H = CR.H, mx = Math.round(W * SRC_M), my = Math.round(H * SRC_M);
-    const c = document.createElement('canvas'); c.width = W + 2 * mx; c.height = H + 2 * my;
-    const cx = c.getContext('2d'); cx.fillStyle = CR.fill; cx.fillRect(0, 0, c.width, c.height); cropPaint(cx, mx, my, true);
-    for (const q of [0.82, 0.7, 0.55]) {
-      let d = c.toDataURL('image/webp', q);
-      if (d.indexOf('data:image/webp') !== 0) d = c.toDataURL('image/jpeg', q);
-      if (d.length <= 230000) return { d, br: CR.br, ct: CR.ct, sa: CR.sa, m: SRC_M };
-    }
-    return null;
-  }
+
   function cropEnd(result) { clearTimeout(CR.shT); clearTimeout(CR.pvT); clearTimeout(UI.crHT); const r = CR.res; CR.on = false; CR.res = null; CR.src = null; CR.src0 = null; CR.base = null; CR.drag = null; CR.pmode = false; UI.crH = null; renderCrop(); if (r) r(result); }
   
   const cropParams = () => ({ zoom: CR.zoom, ox: CR.ox, oy: CR.oy, rot: CR.rot, ang: CR.ang, fx: CR.fx, fy: CR.fy, br: CR.br, ct: CR.ct, sa: CR.sa, sh: CR.sh || 0, rg: CR.rg || 100, gg: CR.gg || 100, bg: CR.bg || 100, bk: CR.bk || 0 });
@@ -8848,11 +8996,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     else if (!S.meta) html = '<main class="home"><p class="wait">Verbinde mit Raum ' + esc(S.code) + ' …</p></main>';
     else if (gated(S.meta)) html = '<main class="home">' + banner() + '<section class="panel start"><h2>Raum ' + esc(S.code) + '</h2><p class="wait">Warte, bis die Spielleitung (' + esc(pname(S.meta.host)) + ') deinen Beitritt erlaubt …</p><p class="fine">Die Spielleitung sieht oben eine Zeile „Möchte beitreten“ mit dem Knopf „Erlauben“.</p><p><button class="btn ghost" data-act="leaveReq">Abbrechen</button> <button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll</button></p></section></main>';
     else if (S.meta.status === 'playing') {
+      { const m = (window.__OLDG || []).find(x => x[0] === S.meta.game); if (m) S.meta.game = m[1]; }
       // Rundenende: erst 3 s den Tisch mit der letzten Karte zeigen; klappt das in einem Spiel nicht, sofort die Auswertung
       const build = () => XG[S.meta.game] ? xgHTML(X) : S.meta.game === 'stapel' ? stapelHTML(X) : S.meta.game === 'mau' ? mauHTML(X) : S.meta.game === 'phasen' ? p10HTML(X) : S.meta.game === 'hexstich' ? witHTML(X) : gameHTML(X);
       try { html = build(); } catch (e) { if (!UI.sumNow) { UI.sumNow = true; try { html = build(); } finally { UI.sumNow = false; } if (typeof __kw === 'function') __kw(e); } else throw e; }
     }
     else html = lobbyHTML(X);
+    if (typeof html !== 'string' || html.indexOf('data-act="reloadPage"') < 0) UI.waitT0 = 0;
     
     // Aufdecken/Zudecken (z. B. Tauschkarten): vorher merken, welche Karten verdeckt waren
     const faceWas = {}; root.querySelectorAll('main.game [data-mk]').forEach(el => { const c = el.querySelector('.card'); if (c) faceWas[el.dataset.mk] = c.classList.contains('back'); });
@@ -8873,12 +9023,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     try { autoPickSeats(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
     fitNames(root);
     alignTags(root);
+    try { tipApply(); } catch (e) { }
     const eb = $('#emobar');
     if (eb) { eb.hidden = !(S.code && emoMay()); if (eb.hidden) eb.classList.remove('open'); }
     try { emoPlace(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
     // Bildschirmrand leuchtet, wenn ich dran bin; Kompaktmodus fürs Handy
     edgeSync();
-    document.body.classList.toggle('compact', !!root.querySelector('main.game') && (cmpMode() === 'on' || (cmpMode() === 'auto' && (window.innerWidth <= 600 || isPhone()))));
+    document.body.classList.toggle('compact', !!root.querySelector('main.game') && (cmpMode() === 'on' || (cmpMode() === 'auto' && ((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) <= 600 || isPhone()))));
     try { ptFlyCheck(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
 
     renderModal(false);
@@ -9007,6 +9158,34 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   const lanBox = () => '<p class="fine">Klappt es im <b>selben WLAN</b> nicht? Die WLAN-Hilfe fragt einmal nach dem Mikrofon (es wird nie benutzt). Danach finden sich die Geräte direkt. Am besten beim Host einschalten, notfalls auch beim Beitretenden.</p><p>' +
     (UI.lanOn ? '<span class="tag gold">WLAN-Hilfe an</span>' : '<button class="btn small" data-act="lanHelp">📶 WLAN-Hilfe einschalten</button>') + '</p>';
+  // ---- Fehleranalyse: alle wichtigen Angaben zur aktuellen Lage auf einen Blick (und zum Kopieren) ----
+  function errReport() {
+    const ua = navigator.userAgent, br = (ua.match(/(Edg|OPR|Firefox|Chrome|CriOS|FxiOS|Version)\/([\d.]+)/g) || []).join(' ');
+    const os = /Windows NT 10/.test(ua) ? 'Windows 10/11' : /Windows/.test(ua) ? 'Windows' : /iPhone|iPad/.test(ua) ? 'iOS/iPadOS' : /Mac OS X/.test(ua) ? (navigator.maxTouchPoints > 1 ? 'iPadOS (Desktop-Modus)' : 'macOS') : /Android/.test(ua) ? 'Android' : /Linux/.test(ua) ? 'Linux' : '?';
+    const m = S.meta, st = m ? settings() : {}, vv = window.visualViewport, app = document.getElementById('app');
+    let lsBytes = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); lsBytes += (k.length + (localStorage.getItem(k) || '').length) * 2; } } catch (e) { lsBytes = -1; }
+    const sz = k => { const v = +LS.get('wiz.' + k); return v ? v + ' %' : 'Standard'; };
+    const players = m && m.players ? Object.keys(m.players) : [], bots = players.filter(p => m.players[p].bot).length;
+    const vers = UI.peerV ? Object.keys(UI.peerV).map(p => pname(p) + ' ' + (UI.peerV[p] || '?')).join(', ') : '';
+    const mem = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : '–';
+    const pm = q => { try { return matchMedia(q).matches; } catch (e) { return false; } };
+    const appR = app ? app.getBoundingClientRect() : null;
+    return [
+      ['Seite', [['Version', APP_V], ['Adresse', location.protocol + '//' + location.host + location.pathname], ['Geöffnet als', pm('(display-mode: standalone)') ? 'App (Home-Bildschirm)' : 'Browser-Tab'], ['Zeit', new Date().toLocaleString('de-DE')]]],
+      ['Gerät und Browser', [['Browser', br || ua], ['System', os], ['Sprache', navigator.language], ['Bildschirm', screen.width + ' × ' + screen.height + ' (Pixeldichte ' + window.devicePixelRatio + ', Windows-Skalierung ca. ' + Math.round(window.devicePixelRatio * 100) + ' %)'], ['Fenster', window.innerWidth + ' × ' + window.innerHeight + (vv ? ' · Browser-Zoom/Pinch ' + Math.round(vv.scale * 100) + ' %' : '')], ['Bedienung', (pm('(pointer: coarse)') ? 'Touch' : 'Maus') + (navigator.maxTouchPoints ? ' · ' + navigator.maxTouchPoints + ' Touchpunkte' : '')], ['Wenig Bewegung gewünscht', pm('(prefers-reduced-motion: reduce)') ? 'ja' : 'nein'], ['Speicher (Seite)', mem], ['Browser-Speicher belegt', lsBytes >= 0 ? Math.round(lsBytes / 1024) + ' KB' : 'nicht verfügbar']]],
+      ['Darstellung', [['Zoom gesamt', sz('zoom')], ['gemessener Zoom-Faktor', (typeof rectZ === 'function' ? rectZ() : 1).toFixed(3) + ' (eingestellt ' + appZ().toFixed(2) + ')'], ['Handkarten', sz('hscale')], ['Karten in der Mitte', sz('cscale')], ['Spielerplätze', sz('sscale')], ['Eigener Spielerplatz', sz('mescale')], ['Gegner-Karten', sz('occscale')], ['Nachrichten', sz('msgscale')], ['Fenster und Menüs', sz('uiscale')], ['Tischgröße', sz('tscale')], ['Ansicht', viewRound() ? 'um den Tisch' : 'alle oben'], ['Gespielte Karten', pileOn() ? 'im Kreis' : 'nebeneinander'], ['Kompakte Fenster', cmpMode()], ['Leistungsmodus', UI.lite ? 'an' : 'aus'], ['Vollbild', document.fullscreenElement ? 'an' : 'aus'], ['Spielbereich', appR ? Math.round(appR.width) + ' × ' + Math.round(appR.height) : '–']]],
+      ['Raum und Spiel', [['Raum', S.code || '–'], ['Rolle', !S.code ? '–' : isHost() ? 'Spielleitung' : S.joined ? 'Mitspieler' : 'Zuschauer'], ['Verbindungsart', S.mode || '–'], ['Online', navigator.onLine ? 'ja' : 'nein'], ['Spiel', m ? (GAMES[m.status === 'playing' ? m.game : st.game] || {}).name || m.game || '–' : '–'], ['Status', m ? m.status : '–'], ['Personen', players.length + (bots ? ' (davon ' + bots + ' Computer)' : '')], ['Zuschauer', m && m.watchers ? Object.keys(m.watchers).length : 0], ['Computer spielt für mich', m && m.players && m.players[S.pid] && m.players[S.pid].auto ? 'ja' : 'nein'], ['Versionen der anderen', vers || '–'], ['Übungsmodus', st.tips ? 'an' : 'aus'], ['Originalnamen', brandOn() ? 'an' : 'aus']]],
+      ['Letzte Spielaktionen', (() => { let l = []; try { l = histLines(); } catch (e) { l = []; } l = l.map(t => typeof t === 'string' ? t : t && (t.t || t.s) || '').map(t => logTxt(t).replace(/<[^>]+>/g, '')).filter(t => t && t[0] !== '\u0002' && t[0] !== '\u0003').slice(-10); return l.length ? l.map((t, i) => [String(i + 1), t]) : [['–', 'noch keine']]; })()],
+      ['Letzte Fehler', __errs.length ? __errs.slice(-10).map((e, i) => [String(i + 1), e]) : [['–', 'keine Fehler aufgezeichnet']]],
+      ['Verbindungsprotokoll (letzte Einträge)', (DIAG.log || []).slice(-8).map((l, i) => [String(i + 1), l]).concat((DIAG.log || []).length ? [] : [['–', 'leer']])]
+    ];
+  }
+  function errHTML() {
+    const rep = errReport();
+    return '<p class="fine">Diese Angaben helfen, Fehler zu finden. Kopiere sie und schick sie mit deiner Beschreibung (was hast du gemacht, was ist passiert?). Persönliche Daten wie Karten oder Nachrichten sind nicht enthalten.</p>' +
+      '<p><button class="btn primary" data-act="errCopy">📋 Alles kopieren</button></p>' + (UI.errTxt ? '<textarea class="errtxt" readonly rows="8">' + esc(UI.errTxt) + '</textarea><p class="fine">Kopieren war nicht möglich – markiere den Text oben und kopiere ihn selbst.</p>' : '') +
+      rep.map(g => '<h4 class="msub">' + esc(g[0]) + '</h4><table class="errtab">' + g[1].map(r => '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(String(r[1])) + '</td></tr>').join('') + '</table>').join('');
+  }
   function diagHTML() {
     const lines = DIAG.log.length ? DIAG.log.map(l => esc(l)).join('\n') : 'Noch nichts aufgezeichnet. Tritt einem Raum bei oder starte den Test.';
     return '<p class="fine">Zeigt, was beim Verbinden passiert. „WLAN“ = Geräte direkt im selben Netz, „Internet“ = über die öffentliche Adresse, „Umleitung“ = über einen Umleitungsserver (TURN).</p>' +
@@ -9197,7 +9376,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   applyMeScale();
   // Handkarten unabhängig von „Karten in der Mitte“: allgemeinen Kartenfaktor herausrechnen, nur die Handkartengröße zählt
   const handW = cw => Math.round((cw || cardW()) * 100 / cardScale() * handScale() / 100);
-  function cardW() { const wv = window.innerWidth; return Math.round((wv < 480 ? 56 : wv < 900 ? 68 : 80) * cardScale() / 100); }
+  function cardW() { const wv = (window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)); return Math.round((wv < 480 ? 56 : wv < 900 ? 68 : 80) * cardScale() / 100); }
 
   // Vorschau: Liegt schon eine Karte im laufenden Stich und ich habe noch nicht gelegt, werden Karten, die ich gleich nicht legen darf, schon jetzt ausgegraut
   function pvTrick(tr, me) { return !!(tr && tr.length && !tr.some(x => x.p === me)); }
@@ -9210,9 +9389,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const myTurn = (d.phase === 'play' && d.turn === me && !lt) || !!giveAct;
     const pv = !myTurn && d.phase === 'play' && d.cur && pvTrick(d.cur.cards, me);
     const legal = giveAct ? cards.slice() : myTurn || pv ? E.legalCards(cards, d.cur.cards.map(x => x.c), d.mono) : [];
-    const W = Math.min(window.innerWidth - 24, 1000), cw = handW();
+    const W = Math.min((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24, 1000), cw = handW();
     
-    const maxPer = (window.innerWidth <= 600 || isPhone()) ? 10 : 15;
+    const maxPer = ((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) <= 600 || isPhone()) ? 10 : 15;
     let per = n > maxPer ? Math.ceil(n / Math.ceil(n / maxPer)) : n, step = Math.min(cw + 6, (W - cw) / Math.max(1, per - 1));
     if (step < cw * 0.45 && per > 8) { per = Math.ceil(per / 2); step = Math.min(cw + 6, (W - cw) / Math.max(1, per - 1)); }
     let rows = '', row = '';
@@ -9237,7 +9416,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   function gameHTML(X) {
     const c = ctx();
-    if (!c || !c.d) return '<main class="home"><p class="wait">Die Karten werden ausgeteilt …</p></main>';
+    if (!c || !c.d) return waitHTML();
     const d = c.d, m = c.m, me = c.me, P = d.P;
     const lt = lingerTrick(c);
     const mi = m.order.indexOf(me);
@@ -9265,7 +9444,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       }
     }
     if (showTrick && !(d.phase === 'done' && !lt)) {
-      const tw = Math.min(cardW(), Math.floor((Math.min(window.innerWidth - 24, 760) - (P - 1) * 8) / P));
+      const tw = Math.min(cardW(), Math.floor((Math.min((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24, 760) - (P - 1) * 8) / P));
       center = '<div class="trick tap" data-act="lastTrick" title="Antippen: letzten Stich ansehen" style="--cw:' + tw + 'px">' + showTrick.cards.map((pl, i) => '<div class="tc' + (showTrick.winner === pl.p ? ' win' : '') + (isNewPlay(c, showTrick, i) ? ' new' : '') + '" data-p="' + esc(pl.p) + '">' + (pl.r === 'XA' ? cardHTML('XA', X, { lbl: 'als ' + cardName(pl.c, X.D) }) : cardHTML(pl.c, X)) + '<span class="who">' + nm(pl.p) + '</span></div>').join('') + (showTrick.cards.length ? '' : '<div class="tc ph"><span class="card slot"></span><span class="who">&nbsp;</span></div>') + '</div>';
       if (lt) status = lt.bomb ? '<b>Bombe:</b> Diesen Stich bekommt niemand. ' + nm(lt.winner) + ' ' + (lt.winner === me ? 'spielst' : 'spielt') + ' an.' : '<b>' + nm(lt.winner) + '</b> ' + (lt.winner === me ? 'bekommst' : 'bekommt') + ' den Stich.';
       const ch = !lt && d.phase === 'play' && d.turn === me && S.sel && (d.left[me] || []).indexOf(S.sel) >= 0 ? wizChoice(d, S.sel) : null;
@@ -9390,9 +9569,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   function fanHTML(n, cw, btn) {
     cw = handW(cw);
-    const W = Math.min(window.innerWidth - 24, 1000);
+    const W = Math.min((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24, 1000);
     
-    const maxPer = (window.innerWidth <= 600 || isPhone()) ? 10 : 15;
+    const maxPer = ((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) <= 600 || isPhone()) ? 10 : 15;
     let per = n > maxPer ? Math.ceil(n / Math.ceil(n / maxPer)) : n, step = Math.min(cw + 6, (W - cw) / Math.max(1, per - 1));
     if (step < cw * 0.45 && per > 8) { per = Math.ceil(per / 2); step = Math.min(cw + 6, (W - cw) / Math.max(1, per - 1)); }
     let rows = '', row = '';
@@ -9402,7 +9581,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     return '<div class="hand" style="--cw:' + cw + 'px">' + rows + '</div>';
   }
-  const WAIT_HTML = '<main class="home"><p class="wait">Die Karten werden ausgeteilt …</p></main>';
+  function waitHTML() {
+    const g = (S.meta && S.meta.game) || settings().game, known = !!(GAMES[g] || (typeof XG !== 'undefined' && XG[g]));
+    if (!UI.waitT0) UI.waitT0 = Date.now();
+    const long = Date.now() - UI.waitT0 > 6000;
+    if (long && !UI.waitTick) UI.waitTick = setTimeout(() => { UI.waitTick = null; try { render(); } catch (e) { } }, 1500);
+    const hint = !known ? '<p class="wait">Dieses Spiel kennt deine Version noch nicht. Bitte neu laden.</p>' : long ? '<p class="wait small">Dauert ungewöhnlich lange. Wahrscheinlich hat jemand eine ältere Version: bitte alle neu laden.</p>' : '';
+    return '<main class="home"><p class="wait">Die Karten werden ausgeteilt …</p>' + hint + '<p><button class="btn" data-act="reloadPage">Neu laden</button></p></main>';
+  }
   const aroundMe = order => { const mi = order.indexOf(S.pid); return mi >= 0 ? order.slice(mi + 1).concat(order.slice(0, mi)) : order.slice(); };
   const dzTags = p => { const z = UI.dz; return !z ? '' : (z.st === p ? '<span class="tag' + (z.ng ? '' : ' gold') + ' geb" title="Beginnt diese Runde"><span class="tgl">Startspieler</span><span class="tgs">StartSp.</span></span>' : '') + (z.d === p ? '<span class="tag geb" title="Gibt in dieser Runde">Geber</span>' : ''); };
   const seatTags = p => dzTags(p) + (S.meta.players[p] && S.meta.players[p].auto ? '<span class="tag dim">PC spielt</span>' : offline(p) ? '<span class="tag dim">offline</span>' : '');
@@ -9754,11 +9940,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function placeDeck(main, cen, dk) {
     // Stapel in die Mitte aller Spieler: zwischen den oberen Plätzen und dem eigenen Bereich; Text der Tischmitte ist währenddessen ausgeblendet
     dk.style.position = 'absolute'; dk.style.margin = '0';
-    const op = dk.offsetParent || document.body, o = op.getBoundingClientRect(), c = cen.getBoundingClientRect();
+    const op = dk.offsetParent || document.body, o = op.getBoundingClientRect().zz, c = cen.getBoundingClientRect().zz;
     const cx = c.left + c.width / 2, half = 60;
-    const me = main.querySelector('section.mine'), meTop = me && me.getClientRects().length ? me.getBoundingClientRect().top : c.bottom;
+    const me = main.querySelector('section.mine'), meTop = me && me.getClientRects().length ? me.getBoundingClientRect().zz.top : c.bottom;
     let top = c.top + 4;
-    main.querySelectorAll('.seats > .seat').forEach(e => { const r = e.getBoundingClientRect(); if (r.right > cx - half && r.left < cx + half && r.bottom < (c.top + meTop) / 2 + 40) top = Math.max(top, r.bottom + 8); });
+    main.querySelectorAll('.seats > .seat').forEach(e => { const r = e.getBoundingClientRect().zz; if (r.right > cx - half && r.left < cx + half && r.bottom < (c.top + meTop) / 2 + 40) top = Math.max(top, r.bottom + 8); });
     const bot = Math.min(meTop, c.bottom) - 8, R = 1.5625;
     const cw = Math.max(46, Math.min(96, Math.floor((bot - top) / R))), h = cw * R;
     dk.style.setProperty('--cw', cw + 'px');
@@ -9783,7 +9969,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       for (let k = 0; k < n; k++) {
         const box = document.createElement('div');
         box.className = 'flyc gm-' + g; box.innerHTML = backHTML(X, g);
-        box.style.left = (ax - 23 + (k - n / 2) * 5) + 'px'; box.style.top = (ay - 34) + 'px';
+        const fz = appZ(); if (fz !== 1) { box.style.width = (46 * fz) + 'px'; box.style.setProperty('--cw', (46 * fz) + 'px'); }
+        box.style.left = (ax - 23 * fz + (k - n / 2) * 5) + 'px'; box.style.top = (ay - 34 * fz) + 'px';
         layer.appendChild(box);
         const an = box.animate([{ transform: 'translate(0,0) scale(.75)', opacity: .9 }, { transform: 'translate(' + (bx - ax) / 2 + 'px,' + ((by - ay) / 2 - 40) + 'px) scale(1)', opacity: 1, offset: .5 }, { transform: 'translate(' + (bx - ax) + 'px,' + (by - ay) + 'px) scale(.75)', opacity: .9 }], { duration: per, delay: k * gap, easing: 'ease-in-out', fill: 'both' });
         an.onfinish = () => box.remove();
@@ -9988,6 +10175,64 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   
   
+  // ---- Übungsmodus: Tipps mit der Computer-Logik (Stufe „mittel“), von der Spielleitung für alle einschaltbar ----
+  // Der Computerzug wird nur probeweise berechnet: Schreibzugriffe werden abgefangen und ausgewertet, nicht gesendet.
+  // aktueller Spielstand der laufenden Partie (alle Spiele, die ihn als ein Dokument mit „kind“ führen)
+  const tipState = () => { const m = S.meta; if (!m) return null; const r = (S.rounds || []).find(x => x.data && x.data.kind === m.game && x.data.g === m.g); return r ? r.data : null; };
+  function tipCompute() {
+    const m = S.meta; if (!m || m.status !== 'playing' || !settings().tips || !S.joined || !m.players || !m.players[S.pid]) return null;
+    const me = S.pid, kind = m.game, sx = tipState();
+    if (XG[kind] && typeof XG[kind].tip === 'function' && sx) { try { const t = XG[kind].tip(sx, me); if (t !== undefined) return t; } catch (e) { return null; } }
+    const cap = [], bu = backend.update, bs = backend.set;
+    UI.tipping = true; UI.probe = me;
+    let act = null;
+    try {
+      act = nextBotAction();
+      if (act && typeof act.run === 'function') { backend.update = (p, d) => { cap.push(d); return Promise.resolve(); }; backend.set = (p, d) => { cap.push(d); return Promise.resolve(); }; act.run(); }
+    } catch (e) { act = null; }
+    finally { backend.update = bu; backend.set = bs; UI.tipping = false; UI.probe = null; }
+    if (!act || !cap.length) return null;
+    const tip = { cards: [], txt: '' };
+    // Karten, die ich laut Vorschlag ausspiele (Stichspiele: {p, c}) oder die aus meiner Hand verschwinden (andere Spiele)
+    const walk = o => { if (!o || typeof o !== 'object') return; if (o.p === me && o.c != null) tip.cards.push(o.c); if (o.pass && Array.isArray(o.pass[me])) { o.pass[me].forEach(c => tip.cards.push(c)); tip.txt = tip.txt || 'Diese Karten weitergeben'; } Object.keys(o).forEach(k => { if (k !== 'hands' && k !== 'pass') walk(o[k]); }); };
+    cap.forEach(d => {
+      walk(d);
+      if (d && d.bids && typeof d.bids[me] === 'number') tip.txt = d.bids[me] + (d.bids[me] === 1 ? ' Stich' : ' Stiche') + ' ansagen';
+      const ns = d && d.$upd ? Object.assign({}, sx || {}, d.$upd) : d;
+      if (sx && ns && ns.hands && sx.hands && Array.isArray(sx.hands[me]) && Array.isArray(ns.hands[me])) {
+        const left = ns.hands[me].slice(); sx.hands[me].forEach(c => { const i = left.indexOf(c); if (i >= 0) left.splice(i, 1); else tip.cards.push(c); });
+      }
+      if (sx && ns && Array.isArray(ns.log) && (ns.seq || 0) > (sx.seq || 0)) {
+        const n = Math.min(ns.log.length, (ns.seq || 0) - (sx.seq || 0)), nm = pname(me);
+        const t = ns.log.slice(-n).map(x => typeof x === 'string' ? x : x && (x.t || x.s) || '').map(x => String(x).split('\u0001')[0].replace(/x:[\[\"].*$/, '').trim()).filter(x => x && x.indexOf(nm) === 0 && !/gewinnt den Stich|bekommt den Stich|ist vorbei|ist fertig/.test(x)).join(' ');
+        if (t && !tip.txt) tip.txt = 'Vorschlag – ' + t;
+      }
+    });
+    tip.cards = tip.cards.filter((c, i, a) => a.indexOf(c) === i);
+    if (!tip.cards.length && !tip.txt) return null;
+    return tip;
+  }
+  function tipApply() {
+    const old = document.querySelectorAll('.tipcard'); old.forEach(e => e.classList.remove('tipcard'));
+    let box = document.getElementById('tipbox');
+    const m = S.meta; if (!m || m.status !== 'playing' || !settings().tips || !document.querySelector('main.game')) { if (box) box.remove(); UI.tipK = null; return; }
+    // nur neu rechnen, wenn sich der Spielstand geändert hat
+    const k = (S.rounds || []).length + '|' + m.g + '|' + JSON.stringify((S.rounds || []).map(r => r && r.data && (r.data.seq || r.data.playCount || '')).slice(-2)) + '|' + JSON.stringify(Object.keys(((S.rounds || []).slice(-1)[0] || {}).data || {}).length) + '|' + JSON.stringify(((S.rounds || []).slice(-1)[0] || {}).data || null).length;
+    if (UI.tipK !== k || UI.tipR === undefined) { UI.tipK = k; UI.tipR = tipCompute(); }
+    const t = UI.tipR;
+    if (!t) { if (box) box.remove(); return; }
+    // Karten markieren
+    const kind = m.game, sx = tipState(), hand = sx && sx.hands && Array.isArray(sx.hands[S.pid]) ? sx.hands[S.pid] : null;
+    const els = [...document.querySelectorAll('main.game section.mine .hc, main.game section.mine [data-c], main.game section.mine [data-i]')];
+    let marked = 0;
+    t.cards.forEach(c => { const i = hand ? hand.indexOf(c) : -1; els.forEach(e => { if (e.dataset.c === String(c) || (e.dataset.c || '').split('|')[0] === String(c) || (i >= 0 && e.dataset.i === String(i))) { (e.classList.contains('hc') ? e : e.closest('.hc') || e).classList.add('tipcard'); marked++; } }); });
+    const txt = t.txt || (marked ? (t.cards.length > 1 ? 'Diese Karten wären sinnvoll.' : 'Diese Karte wäre sinnvoll.') : '');
+    if (!txt) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement('div'); box.id = 'tipbox'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
+    box.textContent = rb('💡 Tipp: ' + txt);
+    const me = document.querySelector('main.game .mebar'), r = me && me.getBoundingClientRect();
+    box.style.left = (r ? r.left + r.width / 2 : window.innerWidth / 2) + 'px'; box.style.top = Math.max(60, (r ? r.top : window.innerHeight - 120) - 44) + 'px';
+  }
   function alignTags(root) {
     
     const rows = [...root.querySelectorAll('.gm-passt .seat .pnrow')]; rows.forEach(r => r.style.removeProperty('--pcw'));
@@ -10000,7 +10245,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (tags.length && mi) { const t = tags[tags.length - 1]; t.style.marginRight = ''; jobs.push([t, mi]); }
     });
     const ds = jobs.map(([t, mi]) => mi.getBoundingClientRect().right - t.getBoundingClientRect().right);
-    jobs.forEach(([t], i) => { if (Math.abs(ds[i]) > 0.5) t.style.marginRight = (-ds[i]) + 'px'; });
+    jobs.forEach(([t], i) => { const zr = t.offsetWidth ? t.getBoundingClientRect().width / t.offsetWidth : 1, d = ds[i] / (zr || 1); if (Math.abs(d) > 0.5) t.style.marginRight = (-d) + 'px'; });
   }
   // Gekürzte Namen („..“): beim Drüberfahren oder Antippen den vollen Namen zeigen
   (function () {
@@ -10162,7 +10407,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   // „Zoom gesamt“ (CSS-zoom auf #app): Messwerte (getBoundingClientRect) sind dann in Bildschirm-Pixeln, Positionen (style.left/top, offsetWidth) in Seiten-Pixeln – .zz rechnet Messwerte in Seiten-Pixel um
   const appZ = () => { const a = document.getElementById('app'), z = a ? parseFloat(a.style.zoom) : NaN; return z > 0 ? z : 1; };
-  try { Object.defineProperty(DOMRect.prototype, 'zz', { configurable: true, get() { const z = appZ(); return z === 1 ? this : { left: this.left / z, right: this.right / z, top: this.top / z, bottom: this.bottom / z, width: this.width / z, height: this.height / z, x: this.x / z, y: this.y / z }; } }); } catch (e) { }
+  // Ältere Browser liefern Messwerte im gezoomten Bereich schon in Seiten-Pixeln: tatsächlichen Faktor messen statt annehmen
+  const rectZ = () => { const t = performance.now(); if (UI.rzT && t - UI.rzT < 200) return UI.rzV; const a = document.getElementById('app'), z = appZ(); let v = z; if (a && z !== 1 && a.offsetWidth) { const r = a.getBoundingClientRect().width / a.offsetWidth; v = Math.abs(r - 1) < 0.02 ? 1 : r; } UI.rzT = t; UI.rzV = v; return v; };
+  try { Object.defineProperty(DOMRect.prototype, 'zz', { configurable: true, get() { const z = rectZ(); return z === 1 ? this : { left: this.left / z, right: this.right / z, top: this.top / z, bottom: this.bottom / z, width: this.width / z, height: this.height / z, x: this.x / z, y: this.y / z }; } }); } catch (e) { }
   function layoutRound() {
     const main = $('main.game');
     if (!main) return;
@@ -10329,14 +10576,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const wChip0 = () => { const n = Object.keys((S.meta && S.meta.watchers) || {}).filter(k => S.meta.watchers[k] && !(S.meta.players || {})[k]).length; return n ? '<button class="btn small ghost wchip" data-act="modal" data-m="menu" aria-label="' + n + ' Zuschauer, ' + (settings().spec !== true ? 'sehen keine Karten' : 'sehen alle Karten') + '">👁 ' + n + '<span class="wtx"> · ' + (settings().spec !== true ? 'Karten verdeckt' : 'sehen Karten') + '</span></button>' : ''; };
   
   
-  const tbMob = () => window.innerWidth <= 600 || isPhone();
+  const tbMob = () => (window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) <= 600 || isPhone();
   const tbCls = () => tbMob() && LS.get('wiz.tbc') !== '0' ? ' tbc' : '';
   const tbTog = () => !tbMob() ? '' : '<button class="tbtog" data-act="tbTog" aria-label="' + (tbCls() ? 'Leiste ausklappen' : 'Leiste einklappen') + '">' + (tbCls() ? '▸' : '▾') + '</button>';
   const topbarHTML = (title, chips) => '<header class="topbar' + tbCls() + '"><div class="tb1">' + tbTog() + '<span class="rnd">' + title + '</span>' + String(chips || '').replace(/<span class="chip">(?=(Runde|Durchgang|Stiche|Phase|Ziel|Gnade ab)\b)/g, '<span class="chip keep">') + '</div><div class="tb3">' + wChip() + '<button class="btn small" data-act="modal" data-m="score">Stand</button>' + (S.joined ? '<button class="btn small emotb" data-act="emoToggle" aria-label="Emoji senden">😊</button>' : '') + '<button class="btn small" data-act="modal" data-m="menu" aria-label="Menü">Menü</button></div></header>';
 
   function mauHTML(X) {
     const s = xState('mau');
-    if (!s) return WAIT_HTML;
+    if (!s) return waitHTML();
     const me = S.pid, seated = s.order.indexOf(me) >= 0, cur = s.order[s.turn], myTurn = seated && xTurn(s), pend = s.pend || 0;
     const nm = p => p === me ? 'Du' : esc(pname(p));
     const seats = aroundMe(s.order).map(p => { const n = (s.hands[p] || []).length; return '<div class="seat' + (cur === p && !s.winner ? ' turn' : '') + (offline(p) ? ' off' : '') + '" data-p="' + esc(p) + '"><div class="st">' + ordNum(p) + avatar(p) + '<span class="nm">' + esc(pname(p)) + '</span>' + (s.done && s.done[p] ? '<span class="tag gold">' + s.done[p] + '. Platz</span>' : n === 1 ? '<span class="tag gold">⁅ut⁆</span>' : '') + seatTags(p) + minisHTML(n) + '</div></div>'; }).join('');
@@ -10415,7 +10662,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   function p10HTML(X) {
     const s = xState('phasen');
-    if (!s) return WAIT_HTML;
+    if (!s) return waitHTML();
     UI.dz = typeof s.dealer === 'number' ? { d: s.order[s.dealer], st: s.order[(s.dealer + 1) % s.order.length], ng: s.round > 1 } : null;
     const choosing = PT.choosing(s);
     // Auswahl gilt nur für den laufenden Zug – sonst wirkte eine alte Auswahl wie eine vorgewählte Karte
@@ -10534,7 +10781,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   function witHTML(X) {
     const c = wctx();
-    if (!c) return WAIT_HTML;
+    if (!c) return waitHTML();
     const d = c.d, m = c.m, me = c.me, P = d.P, lt = lingerTrick(c);
     const nm = p => p === me ? 'Du' : esc(pname(p));
     
@@ -10565,7 +10812,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       }
     } else {
       const showTrick = lt || d.cur;
-      const tw = Math.min(cardW(), Math.floor((Math.min(window.innerWidth - 24, 760) - (P - 1) * 8) / P));
+      const tw = Math.min(cardW(), Math.floor((Math.min((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24, 760) - (P - 1) * 8) / P));
       center = '<div class="trick tap" data-act="lastTrick" title="Antippen: letzten Stich ansehen" style="--cw:' + tw + 'px">' + showTrick.cards.map((pl, i) => '<div class="tc' + (showTrick.winner === pl.p ? ' win' : '') + (isNewPlay(c, showTrick, i) ? ' new' : '') + '" data-p="' + esc(pl.p) + '">' + witCardHTML(pl.c, X) + '<span class="who">' + nm(pl.p) + '</span></div>').join('') + (showTrick.cards.length ? '' : '<div class="tc ph"><span class="card slot"></span><span class="who">&nbsp;</span></div>') + '</div>';
       if (lt) status = '<b>' + nm(lt.winner) + '</b> ' + (lt.winner === me ? 'bekommst' : 'bekommt') + ' den Stich.';
       else if (d.turn === me) status = '';  // wer dran ist, zeigt der orange Rahmen – der Text kostete Platz in der Tischmitte
@@ -10594,7 +10841,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   function stapelHTML(X) {
     const s = sbState();
-    if (!s) return '<main class="home"><p class="wait">Die Karten werden ausgeteilt …</p></main>';
+    if (!s) return waitHTML();
     const me = S.pid, mi = s.order.indexOf(me), seated = mi >= 0, cur = s.order[s.turn], myTurn = seated && sbMyTurn(s);
     const others = seated ? s.order.slice(mi + 1).concat(s.order.slice(0, mi)) : s.order.slice();
     const sel = myTurn ? S.sbSel : null, selCard = sel ? K.srcCard(s, me, sel) : undefined;
@@ -10611,7 +10858,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         minisHTML(hand.length) + '</div>' +
         '<div class="sbrow"><span class="sbstock" title="Spielerstapel">' + pBtn('stock', 0, tinyTop(stock)) + '<b>' + stock.length + '</b></span><span class="sbdiscs" title="Ablagestapel">' + K.PILES.map(i => pBtn('disc', i, tinyTop(s.disc[p][i]))).join('') + '</span></div></div>';
     }).join('');
-    const W = Math.min(window.innerWidth - 24, 760), cw = Math.min(cardW(), Math.floor((W - 40) / 5));
+    const W = Math.min((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24, 760), cw = Math.min(cardW(), Math.floor((W - 40) / 5));
     let center, status;
     if (s.winner && !sumWait(s)) {
       const wt = K.teamOf(s, s.winner), hasT = !!s.tot, tv = p => hasT ? s.tot[p] || 0 : -(s.stock[p] || []).length;
@@ -10712,13 +10959,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     h = h.replace(/<button class="btn" data-act="([A-Za-z]+)"((?: data-[a-z0-9-]+="[^"]*")*)>([^<:]+): ([^<(]+?) \(([^)<]*)\)<\/button>/g, (m, act, attrs, lab, val, hint) => {
       const v = val.trim(), sw = v === 'an' || v === 'aus', on = v === 'an';
       const plainHint = /^(ein|aus)schalten$|^(ein|aus)blenden$|^beenden$|^wechseln$|^umschalten$|^ändern$|^immer offen lassen$/.test(hint.trim());
-      return '<div class="animctl mrow"><b>' + lab.replace(/^\S+ (?=Leistungsmodus)/, '') + (plainHint ? '' : '<small class="mhint">' + hint + '</small>') + '</b><button class="btn small mval' + (sw ? ' mswb' : '') + '" data-act="' + act + '"' + attrs + ' aria-pressed="' + (sw ? on : '') + '">' + (sw ? swHTML(on) : v + ' <span class="mchg">⇄</span>') + '</button></div>';
+      return '<div class="animctl mrow"><b>' + lab.replace(/^\S+ (?=Leistungsmodus)/, '') + (plainHint ? '' : '<small class="mhint">' + hint + '</small>') + '</b><button class="btn small mval' + (sw ? ' mswb' : '') + '" data-act="' + act + '"' + attrs + (sw ? ' aria-pressed="' + on + '" aria-label="' + lab.replace(/"/g, '') + '"' : ' aria-label="' + lab.replace(/"/g, '') + ': ' + v.replace(/"/g, '') + ' (ändern)"') + '>' + (sw ? swHTML(on) : v + ' <span class="mchg">⇄</span>') + '</button></div>';
     });
     // b) kleine Ein/Aus-Knöpfe in Zeilen
     h = h.replace(/<button class="btn small" data-act="([A-Za-z]+)"((?: data-[a-z0-9-]+="[^"]*")*)>(einschalten|ausschalten|erlauben|verbieten)<\/button>/g, (m, act, attrs, t) => {
       const on = t === 'ausschalten' || t === 'verbieten';
       return '<button class="btn small mval mswb" data-act="' + act + '"' + attrs + ' aria-pressed="' + on + '" title="' + t[0].toUpperCase() + t.slice(1) + '">' + swHTML(on) + '</button>';
     });
+    // Schalter ohne eigenen Text: Bezeichnung der Zeile als Namen für Bildschirmleser
+    h = h.replace(/<b>([^<]+)<\/b>((?:(?!<\/div>).)*?)<button class="btn small mval mswb"(?![^>]*aria-label)/g, (m, lab, mid) => '<b>' + lab + '</b>' + mid + '<button aria-label="' + lab.replace(/"/g, '') + '" class="btn small mval mswb"');
     return h;
   }
   function menuHTML() {
@@ -10752,6 +11001,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       let l = '';
       l += msub('Ablauf');
       l += '<div class="animctl"><b>Zugzeit</b><button class="btn small" data-act="tog" data-k="tlOn">' + (st.tlOn ? 'ausschalten' : 'einschalten') + '</button>' + (st.tlOn ? stepBtns('tlSec', 15, 15, 300, tlSec(), ' s') : '') + '</div>';
+      l += '<div class="animctl"><b>Übungsmodus: Tipps für alle<small class="mhint">zeigt, welche Karte oder Ansage der Computer wählen würde</small></b><button class="btn small" data-act="tog" data-k="tips">' + (st.tips ? 'ausschalten' : 'einschalten') + '</button></div>';
       l += '<div class="animctl"><b>Hinweis „Du bist dran!“ für alle</b><button class="btn small" data-act="tog" data-k="tfOn">' + (st.tfOn ? 'ausschalten' : 'einschalten') + '</button></div>';
       l += msub('Computergegner');
       l += '<div class="animctl"><b>Computer überlegt mindestens</b>' + stepBtns('botMin', 5, 0, 50, botMinTxt(), '') + '</div>';
@@ -10778,6 +11028,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       l += '<div class="animctl"><b>Kartenansicht für Zuschauer</b><button class="btn small" data-act="tog" data-k="spec">' + (st.spec !== true ? 'einschalten' : 'ausschalten') + '</button></div>';
       l += msub('Nachrichten');
       l += '<div class="animctl"><b>Emojis und Sprüche für alle</b><button class="btn small" data-act="tog" data-k="emoOff">' + (st.emoOff ? 'einschalten' : 'ausschalten') + '</button></div>';
+      if (!st.emoOff) l += '<div class="animctl"><b>Gegenstände auf Plätze werfen</b><button class="btn small" data-act="tog" data-k="throwOff">' + (st.throwOff ? 'erlauben' : 'verbieten') + '</button></div>';
       if (!st.emoOff) l += '<div class="animctl"><b>Selbst geschriebene Nachrichten (Chat)</b><button class="btn small" data-act="tog" data-k="chatOff">' + (st.chatOff ? 'erlauben' : 'verbieten') + '</button></div>';
       if (!st.emoOff) l += '<div class="animctl"><b>Wartezeit zwischen Nachrichten</b>' + stepBtns('emoCd', 1, 0, 30, emoCdTxt(), '') + '</div>';
       if (!st.emoOff) l += '<div class="animctl"><b>Bilder vor Sprüchen</b><button class="btn small" data-act="tog" data-k="qmIco">' + (st.qmIco ? 'ausschalten' : 'einschalten') + '</button></div>';
@@ -10798,6 +11049,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     u += '<button class="btn" data-act="liteTog">Leistungsmodus: ' + (UI.lite ? 'an (ausschalten)' : 'aus (einschalten)') + '</button>';
     u += '<button class="btn" data-act="hardReload">🔄 Seite neu laden (neueste Version holen)</button>';
     if (S.mode === 'peer') u += '<button class="btn" data-act="modal" data-m="diag">📶 Verbindung testen und Protokoll</button>';
+    u += '<button class="btn" data-act="modal" data-m="fehler">🩺 Fehleranalyse (Infos für Fehlermeldungen)</button>';
     if (!isApp()) u += '<button class="btn" data-act="modal" data-m="install">📲 Zum Home-Bildschirm hinzufügen</button>';
     u += '<p class="fine">Version dieser Seite: <b>' + esc(APP_V) + '</b> – auf allen Geräten muss dieselbe stehen.</p>';
     h += sec('Bedienung <small>nur auf diesem Gerät</small>', subClean(u));
@@ -10805,7 +11057,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     h += sec('Nachrichten <small>nur auf diesem Gerät</small>', '<button class="btn" data-act="emoFixTog">Nachrichtenfenster: ' + (emoFix() ? 'immer offen (ändern)' : 'nur bei Bedarf (immer offen lassen)') + '</button>' + '<div class="animctl"><b>Nachrichten von anderen</b>' + [['', 'Alles'], ['qm', 'Nur Emojis'], ['all', 'Nichts']].map(x => '<button class="btn small' + (emoMute() === x[0] ? ' on' : '') + '" data-act="emoMuteSet" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + '<button class="btn" data-act="specMsgTog">Nachrichten von Zuschauern: ' + (specMsgOn() ? 'an (ausblenden)' : 'aus (einblenden)') + '</button>');
     // 4. Darstellung (nur dieses Gerät)
     // Nur zeigen, was im aktuellen Spiel etwas bewirkt
-    const noCards = ['schocken', 'werwolf', 'wortspion'].indexOf(game) >= 0, noTrick = ['stich', 'hexstich', 'druiden', 'piraten', 'farbduell'].indexOf(game) < 0; // Kreis der gespielten Karten gibt es nur bei Stichspielen
+    const noCards = ['schocken', 'werwolf', 'wortspion'].indexOf(game) >= 0, noTrick = ['stich', 'hexstich', 'druiden', 'piraten', 'farbduell', 'mission'].indexOf(game) < 0; // Kreis der gespielten Karten gibt es nur bei Stichspielen
     const xs = playing && XG[game] && typeof xState === 'function' ? xState(game) : null;
     const tableOn = game === 'poker' ? LS.get('wiz.pkView') !== 'classic' || !!(xs ? xs.felt : st.pkFelt !== false) : game === 'schocken' ? !!(xs ? xs.felt === true : st.scFelt === true) || LS.get('wiz.scView') === 'table' : false;
     const pkHand = !(game === 'poker' && LS.get('wiz.pkView') !== 'classic' && LS.get('wiz.pkUnder') !== '1' && LS.get('wiz.pkUnder') !== '2');
@@ -11040,6 +11292,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     else if (S.modal === 'menu') { title = 'Menü'; body = menuHTML(); cls += ' narrow menusheet'; }
     else if (S.modal === 'keys') { title = 'Tastenkürzel'; body = keysHTML(); cls += ' mid keysm'; }
     else if (S.modal === 'diag') { title = 'Verbindungsprotokoll'; body = diagHTML(); cls += ' mid'; }
+    else if (S.modal === 'fehler') { title = 'Fehleranalyse'; body = errHTML(); cls += ' mid'; }
     else if (S.modal === 'install') { title = 'Als App auf den Home-Bildschirm'; body = installHTML(); cls += ' narrow'; }
     else if (S.modal === 'avatar') { title = 'Dein Bild'; body = avatarModalHTML(); cls += ' mid'; }
     else if (S.modal === 'rename') {
@@ -11444,7 +11697,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   
   function xTrick(s, cardFn, P) {
     const live = s.trick.length ? s.trick : null, show = live || (s.last ? s.last.cards : []), win = live ? null : s.last && s.last.win;
-    const tw = Math.min(cardW(), Math.floor((Math.min(window.innerWidth - 24, 760) - (P - 1) * 8) / P));
+    const tw = Math.min(cardW(), Math.floor((Math.min((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24, 760) - (P - 1) * 8) / P));
     return '<div class="trick tap" data-act="lastTrick" title="Antippen: letzten Stich ansehen" style="--cw:' + tw + 'px">' + show.map(pl => '<div class="tc' + (win === pl.p ? ' win' : '') + '" data-p="' + esc(pl.p) + '">' + cardFn(pl.c, pl) + '<span class="who">' + esc(pname(pl.p)) + '</span></div>').join('') + '</div>';
   }
   const xTrickDelay = s => (s.trick && !s.trick.length && s.last ? 2300 : 900);
@@ -12755,7 +13008,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const s = xClone(s0);
       s.hands[p].splice(i, 1); s.disp[p][c[0]].push(c); s.lm = { p: p, to: c[0] };
       const n = drawOne(s, p); s.got = { p: p, n: n };
-      xLog(s, xc(pname(p) + ': „Passt nicht!“ – ' + tn(c) + ' in die Auslage' + (n ? ', zieht eine Karte.' : '.'), c));
+      xLog(s, xc(pname(p) + ': „⁅pc⁆“ – ' + tn(c) + ' in die Auslage' + (n ? ', zieht eine Karte.' : '.'), c));
       next(s); return s;
     }
     
@@ -12876,7 +13129,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         } else mine = specBar(s.order);
         return xMain(K, { chips: '<span class="chip">Runde ' + s.round + ' · bis ' + s.goal + ' Punkte</span>', seats: seats, center: center, status: status, mine: mine });
       },
-      rules: '<h3>Ziel</h3><p>Sammle die meisten Punkte. Das Spiel endet, sobald nach einer Runde jemand 50 Punkte (einstellbar) hat.</p><h3>Dein Zug</h3><p>Du legst immer genau eine Karte:</p><p><b>„Passt!“</b> – eine passende Karte (gleiche Farbe oder gleiche Zahl) aus der Hand oder von oben aus deiner Auslage auf den Ablagestapel. Du ziehst nicht nach.</p><p><b>„Passt nicht!“</b> – eine Handkarte, die nicht passt, in deine Auslage (gleiche Farben übereinander). Danach ziehst du eine Karte nach.</p><h3>Pflicht</h3><p>Liegt oben in deiner Auslage eine Karte, die auf den Ablagestapel passt, darfst du nichts auslegen: Du musst eine passende Karte aus Hand oder Auslage auf den Ablagestapel legen. Verdeckte Karten in der Auslage sind sicher.</p><h3>Joker</h3><p>Passt auf alles, darf aber nie in die Auslage. Wer ihn legt, wünscht sich von der nächsten Person eine Farbe oder Zahl. Hat sie den Wunsch oben in der Auslage, muss sie ihn erfüllen (aus Hand oder Auslage) oder einen weiteren Joker legen. Sonst darf sie den Wunsch aus der Hand erfüllen oder eine nicht gewünschte Karte auslegen. Solange der Joker oben liegt, gilt der Wunsch für die Nächsten weiter.</p><h3>Rundenende</h3><p>Die Runde endet, wenn jemand seine letzte Handkarte auf den Ablagestapel legt. Jede Person zählt alle Karten ihrer Auslage als Pluspunkte und zieht ihre Handkarten ab (Joker auf der Hand: −10). Wer die Runde beendet hat, beginnt die nächste.</p>'
+      rules: '<h3>Ziel</h3><p>Sammle die meisten Punkte. Das Spiel endet, sobald nach einer Runde jemand 50 Punkte (einstellbar) hat.</p><h3>Dein Zug</h3><p>Du legst immer genau eine Karte:</p><p><b>„Passt!“</b> – eine passende Karte (gleiche Farbe oder gleiche Zahl) aus der Hand oder von oben aus deiner Auslage auf den Ablagestapel. Du ziehst nicht nach.</p><p><b>„⁅pc⁆“</b> – eine Handkarte, die nicht passt, in deine Auslage (gleiche Farben übereinander). Danach ziehst du eine Karte nach.</p><h3>Pflicht</h3><p>Liegt oben in deiner Auslage eine Karte, die auf den Ablagestapel passt, darfst du nichts auslegen: Du musst eine passende Karte aus Hand oder Auslage auf den Ablagestapel legen. Verdeckte Karten in der Auslage sind sicher.</p><h3>Joker</h3><p>Passt auf alles, darf aber nie in die Auslage. Wer ihn legt, wünscht sich von der nächsten Person eine Farbe oder Zahl. Hat sie den Wunsch oben in der Auslage, muss sie ihn erfüllen (aus Hand oder Auslage) oder einen weiteren Joker legen. Sonst darf sie den Wunsch aus der Hand erfüllen oder eine nicht gewünschte Karte auslegen. Solange der Joker oben liegt, gilt der Wunsch für die Nächsten weiter.</p><h3>Rundenende</h3><p>Die Runde endet, wenn jemand seine letzte Handkarte auf den Ablagestapel legt. Jede Person zählt alle Karten ihrer Auslage als Pluspunkte und zieht ihre Handkarten ab (Joker auf der Hand: −10). Wer die Runde beendet hat, beginnt die nächste.</p>'
     });
   })();
 
@@ -13466,7 +13719,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         }
         const mineHTML = seated ? xMe(me, myTurn, '<span class="pts">Gesamt: <b>' + s.scores[me] + ' P</b></span>' + (s.tausch === me ? '<span class="tag gold">⁅cc⁆</span>' : '')) + '<div class="cbmine" style="--cw:' + handW(cw) + 'px">' + holdHTML(me, true) + row(me, '', !s.over && (pk || myTurn) ? 'own' : null) + '</div>' : specBar(s.order);
         
-        const col = LS.get('wiz.cbcol') === '1', lay = window.innerWidth <= 600 ? '<button class="btn small ghost cblay" data-act="cbLay">' + (col ? '2 je Zeile' : 'Untereinander') + '</button>' : '';
+        const col = LS.get('wiz.cbcol') === '1', lay = (window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) <= 600 ? '<button class="btn small ghost cblay" data-act="cbLay">' + (col ? '2 je Zeile' : 'Untereinander') + '</button>' : '';
         return xMain(K, { cls: col ? 'cbcol' : '', chips: '<span class="chip">Runde ' + s.round + '</span><span class="chip">bis ' + s.goal + '</span>' + lay, seats: seats, center: center, status: status, mine: mineHTML });
       },
       rules: '<h3>Ziel</h3><p>Am Ende einer Runde die wenigsten Punkte in der eigenen Auslage haben. Karten zählen ihren Wert (0 bis 13).</p><h3>Vorbereitung</h3><p>Jeder hat vier verdeckte Karten und sieht sich einmalig zwei davon an. Danach bleiben sie verdeckt.</p><h3>Dein Zug</h3><ul><li><b>Vom Stapel ziehen:</b> Du siehst die Karte und wirfst sie ab, ersetzt damit eigene Karten oder führst ihre Aktion aus.</li><li><b>Ablage nehmen:</b> Die oberste Karte der Ablage ersetzt eigene Karten.</li><li><b>⁅cc⁆ ansagen:</b> Alle anderen sind noch genau einmal dran, dann wird aufgedeckt.</li></ul><p>Ist der Stapel aufgebraucht, endet die Runde (oder die Ablage wird neu gemischt, je nach Einstellung).</p><h3>Mehrere gleiche Karten</h3><p>Du kannst zwei, drei oder vier Karten mit demselben Wert auf einmal gegen die eine neue Karte tauschen. Irrst du dich, bleiben die gezeigten Karten liegen, die neue Karte kommt auf die Ablage und dein Zug verfällt.</p><h3>Aktionskarten</h3><p>Nur direkt nach dem Ziehen vom Stapel: <b>7 und 8 Peek</b> – eine eigene Karte ansehen. <b>9 und 10 Spy</b> – eine fremde Karte ansehen. <b>11 und 12 Swap</b> – eine eigene Karte ungesehen mit einer fremden tauschen.</p><h3>Wertung</h3><p>Wer die niedrigste Summe hat, bekommt 0 Punkte, alle anderen ihre Summe. Hat der ⁅cc⁆-Ansager nicht die niedrigste Summe, bekommt er Strafpunkte zusätzlich (in der Lobby einstellbar, üblich 5); bei Gleichstand gewinnt er. <b>Kamikaze</b> (abschaltbar): Wer genau 12, 12, 13, 13 hat, gewinnt die Runde, alle anderen bekommen 50 Punkte.</p><p>Ist die Option <b>Runde endet bei leerem Stapel</b> an, wird nicht neu gemischt, sondern sofort aufgedeckt.</p>'
@@ -13774,7 +14027,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const chipTxt = p => '<span class="pts">Deckel: <b>' + (CH[p] || 0) + '</b></span>' + (halbzeit(p) ? '<i class="schzm" title="Halbzeit: hat die 1. Hälfte verloren"></i>' : '') + sideTxt(p);
         const side = p => '<div class="scx">' + stack(CH[p] || 0, halbzeit(p), '', p) + diceOf(p) + '</div>';
         // Tischansicht (wie beim Poker, pro Gerät): Plätze fest am Tischrand, Deckelstapel und Würfel jedes Spielers vor ihm auf dem Tisch
-        const tvS = typeof LS !== 'undefined' && LS.get('wiz.scView') === 'table', onT = tvS && typeof innerWidth === 'number' && innerWidth >= 700;
+        const tvS = typeof LS !== 'undefined' && LS.get('wiz.scView') === 'table', onT = tvS && typeof innerWidth === 'number' && (innerWidth / (typeof appZ === 'function' ? appZ() : 1)) >= 700;
         let tvBtns = '';
         let seats = onT ? '' : aroundMe(s.order).map(p => xSeat(p, cp === p, chipTxt(p), side(p))).join('');
         const tableOf = mid => {
@@ -14284,7 +14537,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           '<span class="pkrow">' + (h && h.put[p] ? '<span class="pkput">im Pot: <b>' + h.put[p] + '</b></span>' : '') + (h && h.folded[p] ? '<span class="pklast">Fold</span>' : '') +
           (p !== me && !tv && h && h.bets[p] ? '<span class="pkbet">Einsatz ' + h.bets[p] + '</span>' : '') + (!s.chips[p] && !(h && h.put[p] && !h.folded[p]) ? '<span class="fine">raus</span>' : '') + (tv && p !== me ? '' : tag(p)) + '&#8203;</span>';
         // Tischansicht (pro Gerät umschaltbar): Karten und Chips liegen auf dem Tisch vor jedem Platz
-        const tv = LS.get('wiz.pkView') !== 'classic', pkU = LS.get('wiz.pkUnder'), under = tv && (pkU === '1' || pkU === '2'), faceT = !under || pkU === '2', onT = tv && typeof innerWidth === 'number' && innerWidth >= 700;
+        const tv = LS.get('wiz.pkView') !== 'classic', pkU = LS.get('wiz.pkUnder'), under = tv && (pkU === '1' || pkU === '2'), faceT = !under || pkU === '2', onT = tv && typeof innerWidth === 'number' && (innerWidth / (typeof appZ === 'function' ? appZ() : 1)) >= 700;
         const seatList = aroundMe(s.order).map(p => xSeat(p, h && h.turn === p && s.phase === 'play', info(p), tv ? '' : cardsOf(p)));
         const seats = onT ? '' : seatList.join('');
         const chipStack = (amt, big) => { if (!amt) return ''; const D = [[1000, 'pkc-y'], [500, 'pkc-k'], [100, 'pkc-g'], [25, 'pkc-r'], [5, 'pkc-b'], [1, 'pkc-w']]; let r = amt, st = ''; D.forEach(([v, c]) => { let n = Math.floor(r / v); r -= n * v; n = Math.min(n, big ? 8 : 5); if (n) { let col = ''; for (let k = 0; k < n; k++) col += '<i class="' + c + '" style="bottom:' + (k * 3) + 'px"></i>'; st += '<span class="pkcol">' + col + '</span>'; } }); return '<span class="pkchips' + (big ? ' big' : '') + '">' + st + '<b>' + amt + '</b></span>'; };
@@ -14347,7 +14600,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           let bets = '';
           const spots = ring.map((p, i) => {
             if (!h || !h.hole[p]) return '';
-            let qS = null, ang = (90 + 360 * (mineIn ? i : i + 0.5) / P) * Math.PI / 180, nar = typeof innerWidth === 'number' && innerWidth < 700, x = 50 + (nar ? 32 : 41) * Math.cos(ang), y = 50 + (nar ? 36 : 33) * Math.sin(ang);
+            let qS = null, ang = (90 + 360 * (mineIn ? i : i + 0.5) / P) * Math.PI / 180, nar = typeof innerWidth === 'number' && (innerWidth / (typeof appZ === 'function' ? appZ() : 1)) < 700, x = 50 + (nar ? 32 : 41) * Math.cos(ang), y = 50 + (nar ? 36 : 33) * Math.sin(ang);
             if (onT) { // Karten zwischen Chipstapel und Mitte, Einsätze zwischen Karten und Mitte
               const half = cwU * 1.5625 * (p === me ? 1.35 : 1) / 2, ci = px(16) + pz(54) + half, f = frac(mineIn ? i : i + 0.5, P), Rc = stad(ci), q = Rc.at(Rc.bottom + Rc.len * f);
               ang = Math.atan2(q.ny, q.nx); x = q.x * 100; y = q.y / TH * 100; qS = q;
@@ -15030,10 +15283,541 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     });
   })();
 
+
+  // ---- Hornochsen: alle wählen gleichzeitig eine Karte; wer die sechste Karte einer Reihe legt, kassiert die Reihe ----
+  (function () {
+    const K = 'ochsen';
+    const heads = c => c === 55 ? 7 : c % 11 === 0 ? 5 : c % 10 === 0 ? 3 : c % 5 === 0 ? 2 : 1;
+    const colOf = id => ({ 1: 0, 2: 1, 3: 2, 5: 3, 7: 4 })[heads(+id)];
+    const card = (id, X, o) => xCard(K, String(id), colOf(id), String(id), X, Object.assign({ label: '🐂'.repeat(heads(+id)), title: 'Karte ' + id + ' – ' + heads(+id) + (heads(+id) === 1 ? ' Hornochse' : ' Hornochsen') }, o || {}));
+    const rowHeads = r => r.reduce((a, c) => a + heads(c), 0);
+    const goalOf = st => Math.max(20, Math.min(200, +(st && st.oxGoal) || 66));
+    function deal(s) {
+      const d = xShuffle(Array.from({ length: 104 }, (x, i) => i + 1));
+      s.hands = {}; s.order.forEach(p => { s.hands[p] = d.splice(0, 10).sort((a, b) => a - b); });
+      s.rows = [0, 1, 2, 3].map(() => [d.pop()]); s.rows.sort((a, b) => a[0] - b[0]);
+      s.sel = {}; s.order.forEach(p => { s.sel[p] = null; });
+      s.got = {}; s.order.forEach(p => { s.got[p] = []; });
+      s.rev = null; s.pick = null; s.over = null; s.trickNo = 1;
+    }
+    // Zielreihe: Reihe mit dem größten Endwert unter der Karte (-1: Karte ist kleiner als alle Reihenenden)
+    const target = (s, c) => { let bi = -1; s.rows.forEach((r, i) => { const e = r[r.length - 1]; if (e < c && (bi < 0 || e > s.rows[bi][s.rows[bi].length - 1])) bi = i; }); return bi; };
+    function take(s, p, i, c) {
+      const r = s.rows[i], h = rowHeads(r);
+      s.got[p] = s.got[p].concat(r); s.rows[i] = [c];
+      xLog(s, xc(pname(p) + ' nimmt Reihe ' + (i + 1) + ': ' + h + (h === 1 ? ' Hornochse' : ' Hornochsen') + '.', r));
+    }
+    // aufgedeckte Karten der Reihe nach einsortieren; hält an, wenn jemand eine Reihe wählen muss
+    function resolve(s) {
+      while (s.rev && s.rev.length) {
+        const x = s.rev[0], t = target(s, x.c);
+        if (t < 0) { s.pick = x.p; return s; }
+        if (s.rows[t].length >= 5) take(s, x.p, t, x.c); else s.rows[t].push(x.c);
+        s.rev.shift();
+      }
+      s.rev = null; s.pick = null;
+      s.order.forEach(p => { s.sel[p] = null; });
+      if (!s.hands[s.order[0]].length) endRound(s); else s.trickNo++;
+      s.seq++;
+      return s;
+    }
+    function endRound(s) {
+      const pen = {}; s.order.forEach(p => { pen[p] = rowHeads(s.got[p]); s.scores[p] += pen[p]; });
+      s.over = { pen: pen };
+      (s.hist = s.hist || []).push({ n: s.round, tot: Object.assign({}, s.scores) });
+      if (s.order.some(p => s.scores[p] >= s.goal)) { const lo = Math.min.apply(null, s.order.map(p => s.scores[p])); s.winners = s.order.filter(p => s.scores[p] === lo); s.winner = s.winners[0]; }
+      xLog(s, 'Runde ' + s.round + ' ist vorbei.');
+    }
+    function choose(s0, p, c) {
+      if (s0.over || s0.rev || s0.sel[p] != null || (s0.hands[p] || []).indexOf(c) < 0) return null;
+      const s = xClone(s0); s.hands[p].splice(s.hands[p].indexOf(c), 1); s.sel[p] = c; s.seq++;
+      if (s.order.every(q => s.sel[q] != null)) {
+        s.rev = s.order.map(q => ({ p: q, c: s.sel[q] })).sort((a, b) => a.c - b.c);
+        xLog(s, xc('Aufgedeckt: ' + s.rev.map(x => pname(x.p) + ' ' + x.c).join(', ') + '.', s.rev.map(x => x.c)));
+        s.shown = s.rev.slice();
+        return resolve(s);
+      }
+      return s;
+    }
+    function pickRow(s0, p, i) {
+      if (s0.pick !== p || !s0.rev || !s0.rows[i]) return null;
+      const s = xClone(s0), x = s.rev.shift(); take(s, p, i, x.c); s.pick = null;
+      return resolve(s);
+    }
+    function botCard(s, p, L) {
+      const h = s.hands[p];
+      if (L <= 1) return h[Math.floor(rnd() * h.length)];
+      // Karte, die mit kleinem Abstand in eine Reihe mit Platz passt; sonst die kleinste (kleine Reihe nehmen) oder die mit wenig Risiko
+      let best = null, bs = 1e9;
+      h.forEach(c => {
+        const t = target(s, c); let sc;
+        if (t < 0) sc = 60 + Math.min.apply(null, s.rows.map(rowHeads)) * 6;
+        else { const r = s.rows[t], gap = c - r[r.length - 1]; sc = r.length >= 5 ? 100 + rowHeads(r) * 10 : gap + r.length * 8 + (r.length === 4 ? 25 : 0); }
+        sc += heads(c) * 0.5;
+        if (sc < bs) { bs = sc; best = c; }
+      });
+      return best;
+    }
+    const minRow = s => { let bi = 0; s.rows.forEach((r, i) => { if (rowHeads(r) < rowHeads(s.rows[bi])) bi = i; }); return bi; };
+    if (typeof VIEWS !== 'undefined') VIEWS[K] = (s, me) => {
+      if (!s || s.over) return s;
+      const v = hideDeck(s); v.hands = maskOthers(s.hands, me);
+      if (!s.rev) { v.sel = {}; Object.keys(s.sel || {}).forEach(p => { v.sel[p] = p === me || s.sel[p] == null ? s.sel[p] : -1; }); }
+      return v;
+    };
+    xgReg(K, {
+      name: '⁅ox⁆', text: 'Alle wählen gleichzeitig eine Karte – wer eine Reihe voll macht, kassiert Hornochsen. Für 2 bis 10.', min: 2, max: 10, rec: '3 bis 10', pre: 'ox',
+      cols: [['1 Hornochse', '#6f7d8c'], ['2 Hornochsen', '#3f6f8f'], ['3 Hornochsen', '#b08a2a'], ['5 Hornochsen', '#a2433b'], ['7 Hornochsen', '#6b3f8f']],
+      cards: Array.from({ length: 104 }, (x, i) => String(i + 1)), sample: ['5', '11', '55', '20', '7'],
+      colOf: colOf, label: id => 'Karte ' + id + ' (' + heads(+id) + ' 🐂)', card: card,
+      def: { oxGoal: 66 }, nums: ['oxGoal'],
+      lobby: (st, h) => '<h3>Spielende</h3>' + h.stepper('Hornochsen bis zum Ende', 'oxGoal', goalOf(st), 2, 20, 200) + '<p class="fine">Hat jemand diese Zahl erreicht, gewinnt, wer die wenigsten Hornochsen gesammelt hat.</p>',
+      create(seats, st) { const s = { order: seats.slice(), round: 1, scores: {}, goal: goalOf(st), winner: null, log: [], seq: 0, hist: [] }; seats.forEach(p => { s.scores[p] = 0; }); deal(s); return s; },
+      act(a, d, s, me) {
+        if (a === 'next') { if (!canDeal('x' + s.round) || !s.over || s.winner) return; const n = xClone(s); n.round++; deal(n); n.seq++; return n; }
+        if (a === 'c') { const c = (s.hands[me] || [])[+d.i]; if (c === undefined) return; if (s.sel[me] != null) { toast('Du hast schon eine Karte gewählt.'); return; } return choose(s, me, c); }
+        if (a === 'row') return pickRow(s, me, +d.r);
+      },
+      bot(s, isB, lvl) {
+        if (s.over || s.winner) return null;
+        if (s.pick) return isB(s.pick) ? pickRow(s, s.pick, lvl(s.pick) <= 1 ? Math.floor(rnd() * 4) : minRow(s)) : null;
+        if (s.rev) return null;
+        const p = s.order.find(q => isB(q) && s.sel[q] == null && (s.hands[q] || []).length);
+        return p ? choose(s, p, botCard(s, p, lvl(p))) : null;
+      },
+      delay: s => s.pick ? 1200 : 700,
+      score: s => '<p class="fine">Wenige Hornochsen sind gut. Spielende ab ' + s.goal + '.</p>' + xTable(['Platz', 'Hornochsen'], s.order.slice().sort((a, b) => s.scores[a] - s.scores[b]).map((p, i) => ({ p: p, win: (s.winners || []).indexOf(p) >= 0, cells: [(i + 1) + '. ' + xNm(p), String(s.scores[p])] }))),
+      html(X, s, me) {
+        const seated = s.order.indexOf(me) >= 0, cw = cardW(), waitSel = !s.over && !s.rev;
+        const seats = aroundMe(s.order).map(p => xSeat(p, waitSel ? s.sel[p] == null : s.pick === p, minisHTML((s.hands[p] || []).length) + (waitSel && s.sel[p] != null ? '<span class="tag gold">✓ gewählt</span>' : '') + '<span>Runde: <b>🐂 ' + rowHeads(s.got[p] || []) + '</b></span><span class="pts">Gesamt: <b>' + s.scores[p] + '</b></span>')).join('');
+        let center, status = '';
+        if (s.over && !sumWait(s)) center = xSum(s, s.winner ? (s.winners.length > 1 ? 'Es gewinnen ' + s.winners.map(xNm).join(' und ') : xWin(s, me)) : 'Runde ' + s.round + ' ist gespielt', xTable(['', 'Diese Runde', 'Gesamt'], s.order.slice().sort((a, b) => s.scores[a] - s.scores[b]).map(p => ({ p: p, win: (s.winners || []).indexOf(p) >= 0, cells: [xNm(p), '🐂 ' + s.over.pen[p], String(s.scores[p])] }))));
+        else {
+          const zf = typeof appZ === 'function' ? appZ() : 1, rcw = Math.max(34, Math.min(cw, Math.floor((window.innerWidth / zf - 120) / 7), Math.floor((window.innerHeight / zf) * 0.42 / 4 / 1.56)));
+          const canPick = s.pick === me;
+          center = '<div class="oxrows" style="--cw:' + rcw + 'px">' + s.rows.map((r, i) => '<div class="oxrow' + (canPick ? ' pick' : '') + '"' + (canPick ? ' data-act="xg" data-a="row" data-r="' + i + '" role="button" tabindex="0"' : '') + '><span class="oxn">' + (i + 1) + '<small>🐂' + rowHeads(r) + '</small></span>' + r.map(c => '<span class="oxc">' + card(c, X) + '</span>').join('') + Array.from({ length: 5 - r.length }, (x, k) => '<span class="oxc"><span class="card slot' + (k === 4 - r.length ? ' sixth' : '') + '"></span></span>').join('') + '<span class="oxc six"><span class="card slot sixth">6</span></span></div>').join('') + '</div>';
+          if (s.rev && s.rev.length) center += '<p class="xlog">Als Nächstes: ' + s.rev.map(x => xNm(x.p) + ' <b>' + x.c + '</b>').join(' · ') + '</p>';
+          status = canPick ? '<b>Deine ' + s.rev[0].c + ' ist kleiner als alle Reihen.</b> Tippe die Reihe an, die du nimmst.' : s.pick ? xNm(s.pick) + ' wählt eine Reihe …' : !seated ? 'Alle wählen eine Karte …' : s.sel[me] != null ? 'Warte auf ' + s.order.filter(q => s.sel[q] == null).map(xNm).join(', ') + ' …' : '<b>Wähle eine Karte.</b> Alle legen gleichzeitig.';
+        }
+        let mine;
+        if (seated) {
+          const hand = s.hands[me] || [], can = !s.over && !s.rev && s.sel[me] == null;
+          mine = xMe(me, can || s.pick === me, (s.sel[me] != null && !s.rev ? '<span>gewählt: <b>' + s.sel[me] + '</b></span>' : '') + '<span>Runde: <b>🐂 ' + rowHeads(s.got[me] || []) + '</b></span><span class="pts">Gesamt: <b>' + s.scores[me] + '</b></span>') + xFan(hand.length, cw, k => ({ c: can ? 'ok' : '', a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) }));
+        } else mine = specBar(s.order);
+        return xMain(K, { chips: '<span class="chip">Runde ' + s.round + '</span><span class="chip">Zug ' + Math.min(10, s.trickNo || 1) + '/10</span><span class="chip">bis ' + s.goal + ' 🐂</span>', seats: seats, center: center, status: status, mine: mine });
+      },
+      rules: '<h3>Ziel</h3><p>Möglichst wenige Hornochsen sammeln. Hat jemand am Rundenende die eingestellte Zahl erreicht (üblich 66), gewinnt, wer die wenigsten hat.</p><h3>Karten</h3><p>104 Karten, jede Zahl einmal. Die Hornochsen auf einer Karte zählen Minuspunkte: die 55 hat 7, Schnapszahlen (11, 22 …) 5, Zehner 3, Fünfer 2, alle anderen 1.</p><h3>Ablauf</h3><p>Jeder bekommt 10 Karten, in der Mitte liegen 4 Reihen mit je einer Karte. In jedem Zug wählen alle gleichzeitig eine Karte. Dann werden sie aufgedeckt und von der kleinsten zur größten einsortiert: Jede Karte kommt an die Reihe, deren letzte Karte am nächsten darunter liegt.</p><p>Wäre sie die <b>sechste Karte</b> einer Reihe, nimmt man die fünf Karten der Reihe und die eigene Karte beginnt die Reihe neu. Ist die Karte <b>kleiner als alle Reihenenden</b>, wählt man eine Reihe, nimmt sie und beginnt sie mit der eigenen Karte neu.</p><p>Nach 10 Zügen werden die Hornochsen der genommenen Karten gezählt.</p>'
+    });
+  })();
+
+  // ---- Fünf Würfel: 13 Runden, bis zu drei Würfe, jede Zeile des Blocks einmal ausfüllen ----
+  (function () {
+    const K = 'fuenf';
+    const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+    const die = (v, cls) => { v = +v; const ok = v >= 1 && v <= 6; return '<span class="sdie' + (ok ? '' : ' hid') + (cls ? ' ' + cls : '') + '" data-v="' + (ok ? v : '') + '">' + (ok ? PIPS[v].map(q => '<i style="grid-area:' + (Math.floor((q - 1) / 3) + 1) + '/' + ((q - 1) % 3 + 1) + '"></i>').join('') : '?') + '</span>'; };
+    const CATS = [['1', 'Einser'], ['2', 'Zweier'], ['3', 'Dreier'], ['4', 'Vierer'], ['5', 'Fünfer'], ['6', 'Sechser'], ['p3', 'Dreierpasch'], ['p4', 'Viererpasch'], ['fh', 'Full House'], ['ks', 'Kleine Straße'], ['gs', 'Große Straße'], ['f5', 'Fünf Gleiche'], ['ch', 'Chance']];
+    const UP = ['1', '2', '3', '4', '5', '6'];
+    const cnt = d => { const c = [0, 0, 0, 0, 0, 0, 0]; d.forEach(x => c[x]++); return c; };
+    const sum = d => d.reduce((a, b) => a + b, 0);
+    const run = d => { const u = new Set(d); let best = 0, cur = 0; for (let v = 1; v <= 6; v++) { cur = u.has(v) ? cur + 1 : 0; best = Math.max(best, cur); } return best; };
+    function val(cat, d) {
+      const c = cnt(d), mx = Math.max.apply(null, c);
+      if (UP.indexOf(cat) >= 0) return c[+cat] * +cat;
+      if (cat === 'p3') return mx >= 3 ? sum(d) : 0;
+      if (cat === 'p4') return mx >= 4 ? sum(d) : 0;
+      if (cat === 'fh') return (c.indexOf(3) > 0 && c.indexOf(2) > 0) || mx === 5 ? 25 : 0;
+      if (cat === 'ks') return run(d) >= 4 ? 30 : 0;
+      if (cat === 'gs') return run(d) >= 5 ? 40 : 0;
+      if (cat === 'f5') return mx === 5 ? 50 : 0;
+      if (cat === 'ch') return sum(d);
+      return 0;
+    }
+    const upSum = sh => UP.reduce((a, k) => a + (sh[k] || 0), 0);
+    const bonus = sh => upSum(sh) >= 63 ? 35 : 0;
+    const total = sh => CATS.reduce((a, k) => a + (sh[k[0]] || 0), 0) + bonus(sh) + (sh.xb || 0);
+    const roll1 = () => 1 + Math.floor(rnd() * 6);
+    const fresh = () => ({ d: [0, 0, 0, 0, 0], k: [false, false, false, false, false], n: 0 });
+    function doRoll(s0, p, keep) {
+      if (s0.winner || s0.order[s0.turn] !== p || s0.cur.n >= 3) return null;
+      const s = xClone(s0), c = s.cur;
+      if (c.n > 0 && keep) c.k = [0, 1, 2, 3, 4].map(i => !!keep[i]);
+      if (c.n > 0 && c.k.every(x => x)) return null;
+      c.d = c.d.map((v, i) => c.n > 0 && c.k[i] ? v : roll1()); c.n++; s.seq++;
+      return s;
+    }
+    function score(s0, p, cat) {
+      if (s0.winner || s0.order[s0.turn] !== p || s0.cur.n < 1) return null;
+      const sh0 = s0.sheet[p]; if (!CATS.some(x => x[0] === cat) || sh0[cat] != null) return null;
+      const s = xClone(s0), sh = s.sheet[p], d = s.cur.d, v = val(cat, d);
+      // weitere fünf Gleiche: 50 Extrapunkte, wenn die Zeile schon mit 50 gefüllt ist
+      if (cnt(d).indexOf(5) > 0 && sh.f5 === 50) sh.xb = (sh.xb || 0) + 50;
+      sh[cat] = v;
+      xLog(s, xc(pname(p) + ': ' + CATS.find(x => x[0] === cat)[1] + ' – ' + v + ' Punkte.', d.slice()));
+      s.cur = fresh();
+      let t = s.turn;
+      t = (t + 1) % s.order.length;
+      if (t === 0) s.round++;
+      s.turn = t;
+      if (s.order.every(q => CATS.every(x => s.sheet[q][x[0]] != null))) {
+        const tot = {}; s.order.forEach(q => { tot[q] = total(s.sheet[q]); });
+        const hi = Math.max.apply(null, s.order.map(q => tot[q]));
+        s.winners = s.order.filter(q => tot[q] === hi); s.winner = s.winners[0]; s.over = { tot: tot };
+        s.scores = tot;
+      }
+      return s;
+    }
+    // Computer: Würfel halten nach Ziel, am Ende beste Zeile wählen
+    const exp = { '1': 2, '2': 5, '3': 8, '4': 11, '5': 14, '6': 17, p3: 18, p4: 8, fh: 14, ks: 18, gs: 12, f5: 8, ch: 22 };
+    function bestCat(sh, d, L) {
+      const open = CATS.map(x => x[0]).filter(k => sh[k] == null);
+      if (L <= 1) { const pos = open.filter(k => val(k, d) > 0); const pool = pos.length ? pos : open; return pool[Math.floor(rnd() * pool.length)]; }
+      let bk = open[0], bs = -1e9;
+      open.forEach(k => { let v = val(k, d), sc = v - exp[k]; if (UP.indexOf(k) >= 0 && v >= 3 * +k) sc += 6; if (k === 'ch' && open.length > 3) sc -= 6; if (k === 'f5' && !v) sc -= 4; if (sc > bs) { bs = sc; bk = k; } });
+      return bk;
+    }
+    function holdFor(sh, d, L) {
+      if (L <= 1) return d.map(() => rnd() < 0.4);
+      const c = cnt(d), open = k => sh[k] == null;
+      if (run(d) >= 4 && (open('gs') || open('ks'))) { const u = new Set(); return d.map(v => { const inRun = (() => { for (let a = 1; a <= 3; a++) { let ok = true; for (let b = a; b < a + 4; b++) if (!d.includes(b)) ok = false; if (ok && v >= a && v < a + 4) return true; } return false; })(); if (inRun && !u.has(v)) { u.add(v); return true; } return false; }); }
+      let bv = 0, bc = 0; for (let v = 6; v >= 1; v--) { const w = c[v] + (open(String(v)) ? 0.6 : 0); if (w > bc) { bc = w; bv = v; } }
+      if (c[bv] >= 3 && c.indexOf(2) > 0 && open('fh')) return d.map(() => true);
+      return d.map(v => v === bv);
+    }
+    function botMove(s, p, L) {
+      const c = s.cur, sh = s.sheet[p];
+      if (c.n === 0) return doRoll(s, p, null);
+      if (c.n < 3) {
+        const keep = holdFor(sh, c.d, L), done = keep.every(x => x) || (L > 1 && CATS.some(k => sh[k[0]] == null && ['gs', 'f5', 'fh'].indexOf(k[0]) >= 0 && val(k[0], c.d) > 0));
+        if (!done) return doRoll(s, p, keep);
+      }
+      return score(s, p, bestCat(sh, c.d, L));
+    }
+    xgReg(K, {
+      name: '⁅fw⁆', text: 'Würfelspiel für 1 bis 8: Bis zu drei Würfe pro Zug, jede Zeile des Blocks einmal ausfüllen – Pasch, Full House, Straße.', min: 1, max: 8, rec: '2 bis 6', pre: 'fw',
+      cols: [['Würfel', '#f6f2e8', '']],
+      cards: ['1', '2', '3', '4', '5', '6'], sample: ['1', '6', '3', '5', '2'], colOf: () => 0, label: id => 'Würfel ' + id, card: id => die(id),
+      def: {}, nums: [], togs: [],
+      delay: () => 900,
+      lobby: () => '<p class="fine">13 Runden. In jeder Runde bis zu drei Würfe, danach muss eine freie Zeile ausgefüllt werden (notfalls mit 0).</p>',
+      create(seats) { const s = { order: seats.slice(), turn: 0, round: 1, sheet: {}, cur: fresh(), scores: {}, winner: null, log: [], seq: 0 }; seats.forEach(p => { s.sheet[p] = {}; s.scores[p] = 0; }); return s; },
+      act(a, d, s, me) {
+        const U = UI.x;
+        if (a === 'keep') { if (s.order[s.turn] !== me || s.cur.n < 1 || s.cur.n >= 3) return; U.keep = U.keep || s.cur.k.slice(); const i = +d.i; U.keep[i] = !U.keep[i]; return; }
+        if (a === 'roll') { const n = doRoll(s, me, U.keep || s.cur.k); UI.x = {}; return n; }
+        if (a === 'cat') { const n = score(s, me, d.k); UI.x = {}; return n; }
+      },
+      bot(s, isB, lvl) { if (s.winner) return null; const p = s.order[s.turn]; return isB(p) ? botMove(s, p, lvl(p)) : null; },
+      tip(s, me) {
+        if (s.winner || s.order[s.turn] !== me) return null; const c = s.cur, sh = s.sheet[me];
+        if (c.n === 0) return { cards: [], txt: 'Würfle.' };
+        const cat = bestCat(sh, c.d, 2), nmC = CATS.find(x => x[0] === cat)[1];
+        if (c.n >= 3) return { cards: [], txt: nmC + ' eintragen (' + val(cat, c.d) + ' Punkte).' };
+        const k = holdFor(sh, c.d, 2), keepV = c.d.filter((v, i) => k[i]);
+        return { cards: [], txt: (k.every(x => x) ? 'Behalten und ' + nmC + ' eintragen (' + val(cat, c.d) + ').' : keepV.length ? 'Halte ' + keepV.join(', ') + ' und würfle nochmal.' : 'Alles nochmal würfeln.') };
+      },
+      score: s => xTable(['Platz', 'Punkte'], s.order.slice().sort((a, b) => total(s.sheet[b]) - total(s.sheet[a])).map((p, i) => ({ p: p, win: (s.winners || []).indexOf(p) >= 0, cells: [(i + 1) + '. ' + xNm(p), String(total(s.sheet[p]))] }))),
+      html(X, s, me) {
+        const U = UI.x, seated = s.order.indexOf(me) >= 0, cur = s.order[s.turn], myTurn = seated && !s.winner && cur === me, c = s.cur;
+        const keep = myTurn && U.keep ? U.keep : c.k;
+        const seats = aroundMe(s.order).map(p => xSeat(p, !s.winner && cur === p, '<span class="pts">Punkte: <b>' + total(s.sheet[p]) + '</b></span>')).join('');
+        let center, status = '';
+        const sheetT = () => {
+          const P = s.order;
+          const row = (k, nm) => '<tr><th scope="row">' + nm + '</th>' + P.map(p => { const v = s.sheet[p][k]; if (v != null) return '<td>' + v + '</td>'; if (myTurn && p === me && c.n > 0) { const pv = val(k, c.d); return '<td><button class="fwopt' + (pv ? '' : ' zero') + '" data-act="xg" data-a="cat" data-k="' + k + '" title="' + nm + ' eintragen">' + pv + '</button></td>'; } return '<td class="dim">–</td>'; }).join('') + '</tr>';
+          return '<div class="tablewrap fwsheet"><table><thead><tr><th></th>' + P.map(p => '<th scope="col"' + (p === cur && !s.winner ? ' class="cur"' : '') + '>' + xNm(p) + '</th>').join('') + '</tr></thead><tbody>' +
+            CATS.slice(0, 6).map(x => row(x[0], x[1])).join('') + '<tr class="sub"><th scope="row">Oben (Bonus ab 63)</th>' + P.map(p => '<td>' + upSum(s.sheet[p]) + (bonus(s.sheet[p]) ? ' +35' : '') + '</td>').join('') + '</tr>' +
+            CATS.slice(6).map(x => row(x[0], x[1])).join('') + '<tr class="sub"><th scope="row">Gesamt</th>' + P.map(p => '<td><b>' + total(s.sheet[p]) + '</b></td>').join('') + '</tr></tbody></table></div>';
+        };
+        if (s.winner && !sumWait(s)) center = xSum(s, s.winners.length > 1 ? 'Es gewinnen ' + s.winners.map(xNm).join(' und ') : xWin(s, me), sheetT());
+        else {
+          const dice = c.n ? c.d.map((v, i) => myTurn && c.n < 3 ? '<button class="fwd' + (keep[i] ? ' held' : '') + '" data-act="xg" data-a="keep" data-i="' + i + '" aria-pressed="' + !!keep[i] + '" title="' + (keep[i] ? 'Würfel liegen lassen' : 'Würfel halten') + '">' + die(v) + '</button>' : '<span class="fwd' + (c.k[i] ? ' held' : '') + '">' + die(v) + '</span>').join('') : '<span class="fine">Noch nicht gewürfelt.</span>';
+          center = '<div class="fwdice">' + dice + '</div>' + (myTurn ? '<div class="fwbtns">' + (c.n < 3 ? xBtn('roll', c.n ? 'Nochmal würfeln (' + (3 - c.n) + ')' : 'Würfeln', '', 'primary') : '') + '</div>' : '') + sheetT();
+          status = myTurn ? (c.n === 0 ? '<b>Du bist dran.</b> Würfle.' : c.n < 3 ? 'Tippe Würfel an, um sie zu halten, oder trage eine Zeile ein.' : '<b>Trage eine Zeile ein.</b>') : xNm(cur) + ' ist dran (Wurf ' + c.n + ' von 3) …';
+          status = '<span class="chip">Runde ' + Math.min(13, s.round) + '/13</span> ' + status;
+        }
+        const mine = seated ? xMe(me, myTurn, '<span class="pts">Punkte: <b>' + total(s.sheet[me]) + '</b></span>') : specBar(s.order);
+        return xMain(K, { chips: '<span class="chip">Runde ' + Math.min(13, s.round) + '/13</span>', seats: seats, center: center, status: status, mine: mine });
+      },
+      rules: '<h3>Ziel</h3><p>Nach 13 Runden die meisten Punkte haben.</p><h3>Dein Zug</h3><p>Du würfelst mit fünf Würfeln bis zu dreimal. Vor dem zweiten und dritten Wurf tippst du die Würfel an, die liegen bleiben sollen. Danach trägst du das Ergebnis in eine freie Zeile ein – passt keine, trägst du in einer Zeile 0 ein.</p><h3>Zeilen</h3><p><b>Einser bis Sechser:</b> Summe der passenden Würfel. Ab 63 Punkten oben gibt es 35 Bonuspunkte.<br><b>Dreierpasch / Viererpasch:</b> mindestens drei bzw. vier Gleiche – Summe aller Würfel.<br><b>Full House:</b> drei Gleiche und zwei Gleiche – 25.<br><b>Kleine Straße:</b> vier in Folge – 30. <b>Große Straße:</b> fünf in Folge – 40.<br><b>Fünf Gleiche:</b> 50; jedes weitere Mal 50 Extrapunkte, wenn die Zeile schon mit 50 gefüllt ist.<br><b>Chance:</b> Summe aller Würfel.</p>'
+    });
+  })();
+
+  // ---- Mäxchen: verdeckt würfeln, ansagen (gern geflunkert) – glauben oder anzweifeln ----
+  (function () {
+    const K = 'maexchen';
+    const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+    const die = (v, cls) => { v = +v; const ok = v >= 1 && v <= 6; return '<span class="sdie' + (ok ? '' : ' hid') + (cls ? ' ' + cls : '') + '" data-v="' + (ok ? v : '') + '">' + (ok ? PIPS[v].map(q => '<i style="grid-area:' + (Math.floor((q - 1) / 3) + 1) + '/' + ((q - 1) % 3 + 1) + '"></i>').join('') : '?') + '</span>'; };
+    // Rangfolge: 31 … 65, dann Pasch 11 … 66, dann Mäxchen (21)
+    const RANK = [31, 32, 41, 42, 43, 51, 52, 53, 54, 61, 62, 63, 64, 65, 11, 22, 33, 44, 55, 66, 21];
+    const valOf = d => { const a = Math.max(d[0], d[1]), b = Math.min(d[0], d[1]); return a === 2 && b === 1 ? 21 : a * 10 + b; };
+    const rk = v => RANK.indexOf(v);
+    const nm = v => v === 21 ? 'Mäxchen' : v % 11 === 0 ? 'Pasch ' + (v / 11) : String(v);
+    // Wahrscheinlichkeit, mit einem Wurf mindestens v zu erreichen (36 gleich wahrscheinliche Würfe)
+    const P_AT_LEAST = (() => { const n = {}; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) { const v = valOf([a, b]); n[v] = (n[v] || 0) + 1; } const o = {}; RANK.forEach((v, i) => { o[v] = RANK.slice(i).reduce((s, x) => s + n[x], 0) / 36; }); return o; })();
+    const alive = s => s.order.filter(p => s.lives[p] > 0);
+    const curP = s => s.order[s.turn];
+    function startRound(s, starter) {
+      s.turn = s.order.indexOf(starter); s.cup = null; s.ann = null; s.annBy = null; s.phase = 'roll'; s.rev = null; s.seq++;
+    }
+    function roll(s0, p) {
+      if (s0.winner || s0.phase !== 'roll' || curP(s0) !== p) return null;
+      const s = xClone(s0); s.cup = { d: [1 + Math.floor(rnd() * 6), 1 + Math.floor(rnd() * 6)], by: p }; s.phase = 'announce'; s.rev = null; s.seq++;
+      return s;
+    }
+    function announce(s0, p, v) {
+      if (s0.winner || s0.phase !== 'announce' || curP(s0) !== p || rk(v) < 0 || (s0.ann != null && rk(v) <= rk(s0.ann))) return null;
+      const s = xClone(s0); s.ann = v; s.annBy = p; s.phase = 'decide';
+      s.turn = s.order.indexOf(alive(s)[(alive(s).indexOf(p) + 1) % alive(s).length]);
+      xLog(s, pname(p) + ' sagt ' + nm(v) + ' an.');
+      return s;
+    }
+    function lose(s, p, n) {
+      s.lives[p] = Math.max(0, s.lives[p] - n);
+      if (!s.lives[p]) { (s.outOrder = s.outOrder || []).push(p); xLog(s, pname(p) + ' ist raus.'); }
+    }
+    function decide(s0, p, doubt) {
+      if (s0.winner || s0.phase !== 'decide' || curP(s0) !== p) return null;
+      const s = xClone(s0);
+      if (!doubt) { s.phase = 'roll'; xLog(s, pname(p) + ' glaubt es und würfelt weiter.'); s.seq++; return s; }
+      const real = valOf(s.cup.d), liar = rk(real) < rk(s.ann), loser = liar ? s.annBy : p, n = s.ann === 21 ? 2 : 1;
+      s.rev = { d: s.cup.d.slice(), ann: s.ann, by: s.annBy, doubter: p, loser: loser, n: n };
+      xLog(s, xc(pname(p) + ' zweifelt: unter dem Becher ' + nm(real) + ' – ' + pname(loser) + (n > 1 ? ' verliert 2 Leben.' : ' verliert ein Leben.'), s.cup.d.slice()));
+      lose(s, loser, n);
+      const al = alive(s);
+      if (al.length <= 1) { s.winner = al[0] || p; s.winners = [s.winner]; s.phase = 'end'; s.ranks = [s.winner].concat((s.outOrder || []).slice().reverse()); s.seq++; return s; }
+      // Wer verloren hat, fängt an (sonst der Nächste)
+      startRound(s, s.lives[loser] > 0 ? loser : nextAlive(s, loser));
+      s.cup = null; s.phase = 'roll';
+      return s;
+    }
+    const nextAlive = (s, p) => { const O = s.order, i = O.indexOf(p); for (let k = 1; k <= O.length; k++) { const q = O[(i + k) % O.length]; if (s.lives[q] > 0) return q; } return p; };
+    function botMove(s, p, L) {
+      if (s.phase === 'roll') return roll(s, p);
+      if (s.phase === 'announce') {
+        const real = valOf(s.cup.d), need = s.ann == null ? -1 : rk(s.ann);
+        if (rk(real) > need) {
+          // ehrlich ansagen, manchmal etwas hochstapeln
+          const up = L > 1 && rk(real) < 6 && rnd() < 0.25 ? Math.min(RANK.length - 1, rk(real) + 1 + Math.floor(rnd() * 3)) : rk(real);
+          return announce(s, p, RANK[up]);
+        }
+        const step = L <= 1 ? 1 + Math.floor(rnd() * 3) : 1 + (rnd() < 0.3 ? 1 : 0);
+        return announce(s, p, RANK[Math.min(RANK.length - 1, need + step)]);
+      }
+      if (s.phase === 'decide') {
+        const pr = P_AT_LEAST[s.ann], thr = L <= 1 ? 0.5 * rnd() + 0.2 : 0.42;
+        return decide(s, p, pr < thr || s.ann === 21 && rnd() < 0.55);
+      }
+      return null;
+    }
+    if (typeof VIEWS !== 'undefined') VIEWS[K] = (s, me) => { if (!s || !s.cup || s.cup.by === me || s.winner) return s; const v = Object.assign({}, s); v.cup = Object.assign({}, s.cup, { d: [-1, -1] }); return v; };
+    xgReg(K, {
+      name: 'Mäxchen', text: 'Würfel-Bluffspiel für 2 bis 10: verdeckt würfeln, ansagen, flunkern – glauben oder anzweifeln.', min: 2, max: 10, rec: '3 bis 8', pre: 'mx',
+      cols: [['Würfel', '#f6f2e8', '']],
+      cards: ['1', '2', '3', '4', '5', '6'], sample: ['2', '1', '6', '6', '3'], colOf: () => 0, label: id => 'Würfel ' + id, card: id => die(id),
+      def: { mxLives: 3 }, nums: ['mxLives'],
+      delay: s => s.rev && s.phase === 'roll' ? 2400 : 1200,
+      lobby: (st, h) => '<h3>Leben</h3>' + h.stepper('Leben pro Person', 'mxLives', Math.max(1, Math.min(9, +st.mxLives || 3)), 1, 1, 9) + '<p class="fine">Wer alle Leben verloren hat, ist raus. Wer übrig bleibt, gewinnt.</p>',
+      create(seats, st) { const L = Math.max(1, Math.min(9, +(st && st.mxLives) || 3)), s = { order: seats.slice(), lives: {}, lives0: L, winner: null, log: [], seq: 0, round: 1 }; seats.forEach(p => { s.lives[p] = L; }); startRound(s, seats[Math.floor(rnd() * seats.length)]); return s; },
+      act(a, d, s, me) {
+        if (a === 'roll') return roll(s, me);
+        if (a === 'ann') return announce(s, me, +d.v);
+        if (a === 'trust') return decide(s, me, false);
+        if (a === 'doubt') return decide(s, me, true);
+      },
+      bot(s, isB, lvl) { if (s.winner) return null; const p = curP(s); return isB(p) ? botMove(s, p, lvl(p)) : null; },
+      tip(s, me) {
+        if (s.winner || curP(s) !== me) return null;
+        if (s.phase === 'decide') { const pr = Math.round(P_AT_LEAST[s.ann] * 100); return { cards: [], txt: 'Einen Wurf von mindestens ' + nm(s.ann) + ' gibt es in ' + pr + ' % der Fälle – ' + (pr < 42 ? 'eher anzweifeln.' : 'eher glauben.') }; }
+        if (s.phase === 'announce' && s.cup && s.cup.d[0] > 0) { const real = valOf(s.cup.d), need = s.ann == null ? -1 : rk(s.ann); return { cards: [], txt: rk(real) > need ? 'Ehrlich ' + nm(real) + ' ansagen ist sicher.' : 'Du musst flunkern – sag knapp mehr an: ' + nm(RANK[Math.min(RANK.length - 1, need + 1)]) + '.' }; }
+        return null;
+      },
+      score: s => xTable(['Platz', 'Leben'], (s.ranks || alive(s).concat((s.outOrder || []).slice().reverse())).map((p, i) => ({ p: p, win: s.winner === p, cells: [(i + 1) + '. ' + xNm(p), '❤️'.repeat(s.lives[p]) || '–'] }))),
+      html(X, s, me) {
+        const seated = s.order.indexOf(me) >= 0, cur = curP(s), my = seated && !s.winner && cur === me;
+        const hearts = p => '<span class="mxl">' + (s.lives[p] ? '❤️'.repeat(s.lives[p]) : 'raus') + '</span>';
+        const seats = aroundMe(s.order).map(p => xSeat(p, !s.winner && cur === p, hearts(p) + (s.annBy === p && s.ann != null && s.phase === 'decide' ? '<span class="tag gold">sagt ' + nm(s.ann) + '</span>' : ''))).join('');
+        let center, status = '';
+        if (s.winner && !sumWait(s)) center = xSum(s, xWin(s, me), xTable(['', 'Leben'], s.order.map(p => ({ p: p, win: s.winner === p, cells: [xNm(p), '❤️'.repeat(s.lives[p]) || 'raus'] }))));
+        else {
+          const cupMine = s.cup && s.cup.by === me && s.phase === 'announce';
+          const cup = s.rev && s.phase === 'roll' && !s.cup ? '<div class="mxcup open">' + s.rev.d.map(v => die(v)).join('') + '</div><p class="xlog">Angesagt war <b>' + nm(s.rev.ann) + '</b>, unter dem Becher: <b>' + nm(valOf(s.rev.d)) + '</b> – ' + xNm(s.rev.loser) + (s.rev.n > 1 ? ' verliert 2 Leben.' : ' verliert ein Leben.') + '</p>'
+            : s.cup ? '<div class="mxcup' + (cupMine ? ' open' : '') + '">' + (cupMine ? s.cup.d.map(v => die(v)).join('') : '<span class="mxbecher">🥤</span>') + '</div>' : '<div class="mxcup"><span class="mxbecher">🥤</span></div>';
+          center = cup + (s.ann != null ? '<p class="mxann">Ansage: <b>' + nm(s.ann) + '</b>' + (s.annBy ? ' <small>von ' + xNm(s.annBy) + '</small>' : '') + '</p>' : '');
+          if (my && s.phase === 'roll') center += '<div class="fwbtns">' + xBtn('roll', 'Würfeln', '', 'primary') + '</div>';
+          if (my && s.phase === 'announce') { const real = valOf(s.cup.d), lo = s.ann == null ? -1 : rk(s.ann); center += xPick('Du hast <b>' + nm(real) + '</b>. Was sagst du an?' + (rk(real) <= lo ? ' <small>(Das reicht nicht – du musst flunkern.)</small>' : ''), RANK.filter(v => rk(v) > lo).map(v => xBtn('ann', nm(v), ' data-v="' + v + '"', v === real ? 'primary' : '')).join('')); }
+          if (my && s.phase === 'decide') center += xPick(xNm(s.annBy) + ' sagt <b>' + nm(s.ann) + '</b> an. Glaubst du das?', xBtn('trust', 'Glauben und weiterwürfeln', '', 'primary') + xBtn('doubt', 'Anzweifeln – aufdecken!', '', 'danger'));
+          status = my ? (s.phase === 'roll' ? '<b>Du bist dran.</b> Würfle verdeckt.' : s.phase === 'announce' ? '<b>Sag einen Wert an</b> – höher als der vorige.' : '<b>Glauben oder anzweifeln?</b>') : xNm(cur) + (s.phase === 'roll' ? ' würfelt …' : s.phase === 'announce' ? ' schaut unter den Becher …' : ' überlegt, ob ' + (s.annBy === me ? 'du flunkerst' : xNm(s.annBy) + ' flunkert') + ' …');
+        }
+        const mine = seated ? xMe(me, my, hearts(me)) : specBar(s.order);
+        return xMain(K, { chips: '<span class="chip">' + s.lives0 + ' Leben</span>', seats: seats, center: center, status: status, mine: mine });
+      },
+      rules: '<h3>Ziel</h3><p>Als Letzter noch Leben haben.</p><h3>Werte</h3><p>Die höhere Zahl zählt als Zehner: 3 und 1 ist 31 (niedrigster Wert), 6 und 5 ist 65. Darüber stehen die Pasche (11 bis 66) und ganz oben das <b>Mäxchen</b> (2 und 1).</p><h3>Ablauf</h3><p>Du würfelst verdeckt, schaust allein unter den Becher und sagst einen Wert an, der höher sein muss als die vorige Ansage – ob er stimmt oder nicht. Der Nächste entscheidet: <b>Glauben</b> (dann würfelt er selbst und muss noch höher ansagen) oder <b>anzweifeln</b> (der Becher wird aufgedeckt).</p><p>Ist der Wurf niedriger als angesagt, verliert der Ansager ein Leben, sonst der Zweifler. Beim angesagten Mäxchen geht es um zwei Leben. Wer verloren hat, beginnt die nächste Runde.</p>'
+    });
+  })();
+
+  // ---- Gemeinsame Mission: kooperatives Stichspiel mit Aufträgen ----
+  (function () {
+    const K = 'mission', SU = ['a', 'b', 'c', 'd'], SN = { a: 'Rosa', b: 'Blau', c: 'Grün', d: 'Gelb', r: 'Rakete' };
+    // Karten: a1…d9 (vier Farben), r1…r4 (Raketen = Trumpf)
+    const su = c => c[0], rv = c => +c.slice(1);
+    const colOf = id => id[0] === 'r' ? 4 : SU.indexOf(id[0]);
+    const cname = c => SN[su(c)] + ' ' + rv(c);
+    const card = (id, X, o) => xCard(K, id, colOf(id), String(rv(id)), X, Object.assign({ label: SN[su(id)], title: cname(id) }, o || {}));
+    const DECK = [].concat.apply([], SU.map(x => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(v => x + v))).concat(['r1', 'r2', 'r3', 'r4']);
+    const TASKS = [].concat.apply([], SU.map(x => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(v => x + v)));
+    const nTasks = lvl => Math.max(1, Math.min(10, lvl));
+    function deal(s) {
+      const P = s.order.length, d = xShuffle(DECK), gone = [];
+      // gleich viele Karten für alle: überzählige Farbkarten aus dem Spiel nehmen (zu dritt eine)
+      while ((d.length) % P) { const i = d.findIndex(c => su(c) !== 'r'); gone.push(d.splice(i, 1)[0]); }
+      s.gone = gone;
+      s.hands = {}; s.order.forEach(p => { s.hands[p] = []; });
+      d.forEach((c, i) => s.hands[s.order[i % P]].push(c));
+      const so = c => (c[0] === 'r' ? 400 : SU.indexOf(c[0]) * 100) + rv(c);
+      s.order.forEach(p => s.hands[p].sort((a, b) => so(a) - so(b)));
+      const cmd = s.order.find(p => s.hands[p].indexOf('r4') >= 0);
+      s.cmd = cmd; s.turn = s.order.indexOf(cmd);
+      s.open = xShuffle(TASKS.filter(c => gone.indexOf(c) < 0)).slice(0, nTasks(s.level)); s.tasks = []; s.pickT = s.turn;
+      s.phase = s.open.length ? 'tasks' : 'play'; s.trick = []; s.last = null; s.won = {}; s.order.forEach(p => { s.won[p] = []; });
+      s.sig = {}; s.over = null; s.lead = s.turn;
+    }
+    const taskOf = (s, c) => s.tasks.find(t => t.c === c);
+    const legal = (s, p) => { const h = s.hands[p] || []; if (!s.trick.length) return h.slice(); const ls = su(s.trick[0].c), f = h.filter(c => su(c) === ls); return f.length ? f : h.slice(); };
+    const beats = (a, b, ls) => { if (su(a) === su(b)) return rv(a) > rv(b); if (su(a) === 'r') return true; if (su(b) === 'r') return false; return su(a) === ls; };
+    const winnerOf = tr => { const ls = su(tr[0].c); let w = tr[0]; tr.forEach(x => { if (beats(x.c, w.c, ls)) w = x; }); return w; };
+    function pickTask(s0, p, c) {
+      if (s0.phase !== 'tasks' || s0.order[s0.pickT] !== p || s0.open.indexOf(c) < 0) return null;
+      const s = xClone(s0); s.open.splice(s.open.indexOf(c), 1); s.tasks.push({ c: c, p: p, done: false });
+      xLog(s, xc(pname(p) + ' übernimmt den Auftrag ' + cname(c) + '.', [c]));
+      if (!s.open.length) { s.phase = 'play'; s.turn = s.order.indexOf(s.cmd); } else s.pickT = (s.pickT + 1) % s.order.length;
+      s.seq++; return s;
+    }
+    function signal(s0, p, c) {
+      if (s0.phase !== 'play' || s0.sig[p] || (s0.hands[p] || []).indexOf(c) < 0 || su(c) === 'r' || s0.trick.length) return null;
+      const s = xClone(s0), same = s.hands[p].filter(x => su(x) === su(c)).map(rv), v = rv(c);
+      const how = same.length === 1 ? 'einzige' : v === Math.max.apply(null, same) ? 'höchste' : v === Math.min.apply(null, same) ? 'niedrigste' : null;
+      if (!how) return null;
+      s.sig[p] = { c: c, how: how }; xLog(s, xc(pname(p) + ' zeigt: ' + cname(c) + ' ist meine ' + how + ' ' + SN[su(c)] + '.', [c])); s.seq++;
+      return s;
+    }
+    function play(s0, p, c) {
+      if (s0.phase !== 'play' || s0.over || s0.order[s0.turn] !== p || legal(s0, p).indexOf(c) < 0) return null;
+      const s = xClone(s0); s.hands[p].splice(s.hands[p].indexOf(c), 1); s.trick.push({ p: p, c: c });
+      if (s.sig[p] && s.sig[p].c === c) s.sig[p].used = true;
+      if (s.trick.length < s.order.length) { s.turn = (s.turn + 1) % s.order.length; s.seq++; return s; }
+      const w = winnerOf(s.trick); s.won[w.p] = s.won[w.p].concat(s.trick.map(x => x.c));
+      s.last = { cards: s.trick, win: w.p }; s.trick = [];
+      let fail = null;
+      s.last.cards.forEach(x => { const t = taskOf(s, x.c); if (t) { if (t.p === w.p) t.done = true; else fail = t; } });
+      xLog(s, pname(w.p) + ' gewinnt den Stich.');
+      if (fail) end(s, false, cname(fail.c) + ' hat ' + pname(w.p) + ' statt ' + pname(fail.p) + ' bekommen.');
+      else if (s.tasks.every(t => t.done)) end(s, true);
+      else if (!s.hands[s.order[0]].length && !s.order.some(q => s.hands[q].length)) end(s, false, 'Nicht alle Aufträge wurden erfüllt.');
+      else s.turn = s.order.indexOf(w.p);
+      s.seq++; return s;
+    }
+    function end(s, ok, why) {
+      s.tries = (s.tries || 0) + 1; s.total = (s.total || 0) + 1;
+      s.over = { ok: ok, why: why || '', level: s.level };
+      (s.hist = s.hist || []).push({ n: s.total, lv: s.level, ok: ok });
+      if (ok) { xLog(s, 'Mission ' + s.level + ' geschafft' + (s.tries > 1 ? ' (im ' + s.tries + '. Versuch)' : '') + '!'); s.tries = 0; if (s.level >= s.goal) { s.winner = s.order[0]; s.winners = s.order.slice(); } else s.level++; }
+      else xLog(s, 'Mission ' + s.level + ' gescheitert: ' + why);
+    }
+    // ---- Computer (kooperativ) ----
+    function botPick(s, p) {
+      const h = s.hands[p];
+      let best = s.open[0], bs = -1e9;
+      s.open.forEach(c => { const mine = h.indexOf(c) >= 0, hi = h.filter(x => su(x) === su(c) && rv(x) > rv(c)).length, rock = h.filter(x => su(x) === 'r').length; const sc = (mine ? 3 : 0) + hi * 2 + rock + (h.filter(x => su(x) === su(c)).length <= 2 ? 1 : 0) + rv(c) * 0.1; if (sc > bs) { bs = sc; best = c; } });
+      return best;
+    }
+    function botPlay(s, p, L) {
+      const lg = legal(s, p); if (lg.length === 1 || L <= 1) return lg[Math.floor(rnd() * lg.length)];
+      const open = s.tasks.filter(t => !t.done), mineT = open.filter(t => t.p === p).map(t => t.c), othersT = open.filter(t => t.p !== p).map(t => t.c);
+      const low = a => a.slice().sort((x, y) => (su(x) === 'r') - (su(y) === 'r') || rv(x) - rv(y))[0];
+      const high = a => a.slice().sort((x, y) => (su(y) === 'r') - (su(x) === 'r') || rv(y) - rv(x))[0];
+      if (!s.trick.length) {
+        // eigenen Auftrag selbst anspielen, wenn er sicher hoch genug ist; sonst niedrig anspielen, ohne fremde Aufträge zu verschenken
+        const safe = mineT.filter(c => lg.indexOf(c) >= 0 && rv(c) >= 7);
+        if (safe.length) return safe[0];
+        const cand = lg.filter(c => othersT.indexOf(c) < 0 && mineT.indexOf(c) < 0 && su(c) !== 'r');
+        return low(cand.length ? cand : lg);
+      }
+      const ls = su(s.trick[0].c), w = winnerOf(s.trick), inTrick = s.trick.map(x => x.c), tIn = open.find(t => inTrick.indexOf(t.c) >= 0);
+      const wins = lg.filter(c => beats(c, w.c, ls));
+      if (tIn) {
+        if (tIn.p === p) return wins.length ? low(wins) : low(lg);
+        // Auftrag eines anderen liegt im Stich: der soll ihn gewinnen – nicht überstechen
+        if (w.p === tIn.p) { const lose = lg.filter(c => !beats(c, w.c, ls)); return lose.length ? low(lose.filter(c => othersT.indexOf(c) < 0).length ? lose.filter(c => othersT.indexOf(c) < 0) : lose) : low(lg); }
+        return low(lg);
+      }
+      // eigener Auftrag kann jetzt gewonnen werden
+      const myIn = lg.filter(c => mineT.indexOf(c) >= 0 && beats(c, w.c, ls) && s.trick.length === s.order.length - 1);
+      if (myIn.length) return myIn[0];
+      // fremden Auftrag nur abwerfen, wenn dessen Besitzer gerade gewinnt
+      const giveT = lg.filter(c => othersT.indexOf(c) >= 0 && open.find(t => t.c === c).p === w.p && !beats(c, w.c, ls));
+      if (giveT.length && s.trick.length === s.order.length - 1) return giveT[0];
+      const safe = lg.filter(c => othersT.indexOf(c) < 0 && mineT.indexOf(c) < 0);
+      const pool = safe.length ? safe : lg;
+      const nonWin = pool.filter(c => !beats(c, w.c, ls));
+      return nonWin.length ? high(nonWin.filter(c => su(c) !== 'r').length ? nonWin.filter(c => su(c) !== 'r') : nonWin) : low(pool);
+    }
+    if (typeof VIEWS !== 'undefined') VIEWS[K] = handsGame('hands');
+    const goalOf = st => Math.max(1, Math.min(20, +(st && st.msGoal) || 8));
+    xgReg(K, {
+      name: '⁅ms⁆', text: 'Kooperatives Stichspiel für 3 bis 5: Gemeinsam Aufträge erfüllen – jede Mission ein bisschen schwerer.', min: 3, max: 5, rec: '3 bis 5', pre: 'ms',
+      cols: [['Rosa', '#c0567f'], ['Blau', '#3c6fb0'], ['Grün', '#3f8f5a'], ['Gelb', '#c49a24'], ['Rakete', '#2b2b38', '🚀']],
+      cards: DECK.slice(), sample: ['a9', 'b3', 'c7', 'r4', 'd1'], colOf: colOf, label: cname, card: card,
+      def: { msGoal: 8 }, nums: ['msGoal'],
+      delay: s => s.trick && !s.trick.length && s.last ? 2200 : 900,
+      lobby: (st, h) => '<h3>Missionen</h3>' + h.stepper('Missionen bis zum Ziel', 'msGoal', goalOf(st), 1, 1, 20) + '<p class="fine">Mission 1 hat einen Auftrag, jede weitere einen mehr. Gescheiterte Missionen werden wiederholt. Ihr gewinnt gemeinsam.</p>',
+      create(seats, st) { const s = { order: seats.slice(), level: 1, goal: goalOf(st), winner: null, log: [], seq: 0, round: 1, tries: 0, total: 0, hist: [] }; deal(s); return s; },
+      act(a, d, s, me) {
+        if (a === 'next') { if (!canDeal('x' + s.round) || !s.over || s.winner) return; const n = xClone(s); n.round++; deal(n); n.seq++; return n; }
+        if (a === 'task') return pickTask(s, me, d.c);
+        if (a === 'sigm') { UI.x.sig = !UI.x.sig; return; }
+        if (a === 'c') {
+          const c = (s.hands[me] || [])[+d.i]; if (c === undefined) return;
+          if (UI.x.sig) { UI.x = {}; const n = signal(s, me, c); if (!n) toast('Zeigen geht nur vor dem Ausspielen im Stich und nur mit der höchsten, niedrigsten oder einzigen Karte einer Farbe (keine Rakete).'); return n; }
+          if (s.order[s.turn] !== me || s.phase !== 'play') return;
+          if (legal(s, me).indexOf(c) < 0) { toast('Du musst die angespielte Farbe bedienen.'); return; }
+          return play(s, me, c);
+        }
+      },
+      bot(s, isB, lvl) {
+        if (s.over || s.winner) return null;
+        if (s.phase === 'tasks') { const p = s.order[s.pickT]; return isB(p) ? pickTask(s, p, lvl(p) <= 1 ? s.open[Math.floor(rnd() * s.open.length)] : botPick(s, p)) : null; }
+        const p = s.order[s.turn]; return isB(p) ? play(s, p, botPlay(s, p, lvl(p))) : null;
+      },
+      score: s => '<p class="fine">Mission ' + s.level + ' von ' + s.goal + '. Bisher ' + (s.hist || []).length + ' Versuche, davon ' + (s.hist || []).filter(h => h.ok).length + ' geschafft.</p>',
+      html(X, s, me) {
+        const seated = s.order.indexOf(me) >= 0, cw = cardW(), P = s.order.length, cur = s.phase === 'tasks' ? s.order[s.pickT] : s.order[s.turn], myTurn = seated && !s.over && cur === me;
+        const tasksOf = p => s.tasks.filter(t => t.p === p).map(t => '<span class="mstask' + (t.done ? ' done' : '') + '" title="Auftrag ' + cname(t.c) + (t.done ? ' (erfüllt)' : '') + '">' + card(t.c, X, { cls: 'tiny' }) + '</span>').join('');
+        const sigOf = p => s.sig[p] && !s.sig[p].used ? '<span class="mssig" title="gezeigt: ' + s.sig[p].how + ' ' + SN[su(s.sig[p].c)] + '">' + card(s.sig[p].c, X, { cls: 'tiny' }) + '<small>' + s.sig[p].how + '</small></span>' : '';
+        const seats = aroundMe(s.order).map(p => xSeat(p, !s.over && cur === p, minisHTML((s.hands[p] || []).length) + (p === s.cmd ? '<span class="mscmd" title="Kommandant">🚀</span>' : '') + '<span class="msts">' + tasksOf(p) + sigOf(p) + '</span>')).join('');
+        let center, status = '';
+        if (s.over && !sumWait(s)) center = xSum(s, s.winner ? 'Alle Missionen geschafft! 🚀' : s.over.ok ? 'Mission ' + s.over.level + ' geschafft!' : 'Mission ' + s.over.level + ' gescheitert', '<p>' + esc(s.over.why || (s.over.ok ? 'Alle Aufträge wurden erfüllt.' : '')) + '</p>' + (s.winner ? '' : '<p class="fine">' + (s.over.ok ? 'Als Nächstes: Mission ' + s.level + ' mit ' + nTasks(s.level) + ' Aufträgen.' : 'Ihr versucht Mission ' + s.level + ' noch einmal.') + '</p>'), s.over.ok ? 'Nächste Mission' : 'Nochmal versuchen');
+        else if (s.phase === 'tasks') {
+          center = '<div class="mstasks">' + s.open.map(c => myTurn ? '<button class="mspick" data-act="xg" data-a="task" data-c="' + c + '" title="Auftrag ' + cname(c) + ' übernehmen">' + card(c, X) + '</button>' : '<span class="mspick">' + card(c, X) + '</span>').join('') + '</div>';
+          status = myTurn ? '<b>Wähle einen Auftrag.</b> Du musst später den Stich mit dieser Karte gewinnen.' : xNm(cur) + ' wählt einen Auftrag …';
+        } else {
+          center = xTrick(s, c => card(c, X), P);
+          status = myTurn ? (UI.x.sig ? '<b>Tippe die Karte an, die du zeigen willst.</b>' : '<b>Du bist am Zug.</b>') : xNm(cur) + ' ist am Zug …';
+        }
+        let mine;
+        if (seated) {
+          const hand = s.hands[me] || [], lg = myTurn && s.phase === 'play' ? legal(s, me) : [], sigOk = s.phase === 'play' && !s.sig[me] && !s.trick.length && !s.over;
+          mine = xMe(me, myTurn, (me === s.cmd ? '<span class="mscmd" title="Kommandant">🚀 Kommandant</span>' : '') + '<span class="msts">' + tasksOf(me) + sigOf(me) + '</span>' + (sigOk ? xBtn('sigm', UI.x.sig ? 'Zeigen abbrechen' : 'Karte zeigen', '', 'small ghost') : '')) +
+            xFan(hand.length, cw, k => ({ c: UI.x.sig ? 'ok' : myTurn && s.phase === 'play' ? (lg.indexOf(hand[k]) >= 0 ? 'ok' : 'no') : '', a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) }));
+        } else mine = specBar(s.order);
+        return xMain(K, { chips: '<span class="chip">Mission ' + s.level + '/' + s.goal + '</span><span class="chip">' + s.tasks.filter(t => t.done).length + '/' + (s.tasks.length + s.open.length) + ' Aufträge</span>', seats: seats, center: center, status: status, mine: mine });
+      },
+      rules: '<h3>Ziel</h3><p>Gemeinsam spielen: Alle Aufträge einer Mission müssen erfüllt werden. Mission 1 hat einen Auftrag, jede weitere einen mehr.</p><h3>Karten</h3><p>Vier Farben mit 1 bis 9 und vier Raketen (1 bis 4). Raketen sind Trumpf. Wer die Rakete 4 hat, ist Kommandant und spielt den ersten Stich an.</p><h3>Aufträge</h3><p>Zu Beginn werden Auftragskarten aufgedeckt; reihum ab dem Kommandanten nimmt sich jeder einen. Wer einen Auftrag hat, muss den Stich gewinnen, in dem diese Karte liegt. Gewinnt jemand anderes diesen Stich, ist die Mission gescheitert.</p><h3>Spielen</h3><p>Die angespielte Farbe muss bedient werden; sonst darf man beliebig spielen. Den Stich gewinnt die höchste Rakete, sonst die höchste Karte der angespielten Farbe.</p><h3>Absprache</h3><p>Reden über die Karten ist nicht erlaubt. Einmal pro Mission darf jeder vor einem Stich eine Karte zeigen und dabei angeben, ob sie seine höchste, niedrigste oder einzige dieser Farbe ist (keine Rakete). Das erledigt der Knopf „Karte zeigen“.</p>'
+    });
+  })();
 ;"__WKXE__";
   // Neutrale Spielnamen (Standard); die Spielleitung kann die Originalnamen einschalten – gilt für alle im Raum
   // Spielnamen: im Code neutral; Originalnamen nur verschlüsselt, Umschalter „Originalnamen“ (Spielleitung)
-  const BRT = {wiz: ['Stichraten', 'ZHJhemlX'], skb: ['Stapelbau', 'b0ItcGlrUw=='], mau: ['Mau-Mau Bunt', 'b25V'], um: ['Mau-Mau', 'b25V'], uc: ['MAU', 'T05V'], ut: ['Mau', 'b25V'], nm: ['Mau-Mau Gnadenlos', 'eWNyZU0gb04gb25V'], aw: ['Mau-Mau Joker', 'ZGxpVyBsbEEgb25V'], awc: ['Alle Joker', 'ZGxpVyBsbEE='], p10: ['10 Phasen', 'MDEgZXNhaFA='], wit: ['Hexenstiche', 'c2VoY3RpVw=='], dru: ['Druidenstiche', 'c2RpdXJE'], sk: ['Piratenstiche', 'Z25pSyBsbHVrUw=='], skc: ['Piratenkönig', 'Z25pSyBsbHVrUw=='], tausch: ['Tauschkarten', 'b2JhQw=='], cc: ['Schluss', 'b2JhQw=='], dal: ['Der große Herrscher', 'aXR1bWxhRCBlw59vcmcgcmVE'], dl: ['Herrscher', 'aXR1bWxhRA=='], ll: ['Liebesbrief', 'cmV0dGVMIGV2b0w='], tx: ['Farbduell', 'bndvZHdvaFMgc2F4ZVQ='], cn: ['Wortspione', 'c2VtYW5lZG9D'], pn: ['Zahlenreihen', 'IXRoY2luIHRzc2FQ'], dw: ['', 'ZGxhd3JldHPDvEQgbm92IA==']};
+  const BRT = {wiz: ['Stichraten', 'ZHJhemlX'], skb: ['Stapelbau', 'b0ItcGlrUw=='], mau: ['Mau-Mau Bunt', 'b25V'], um: ['Mau-Mau', 'b25V'], uc: ['MAU', 'T05V'], ut: ['Mau', 'b25V'], nm: ['Mau-Mau Gnadenlos', 'eWNyZU0gb04gb25V'], aw: ['Mau-Mau Joker', 'ZGxpVyBsbEEgb25V'], awc: ['Alle Joker', 'ZGxpVyBsbEE='], p10: ['10 Phasen', 'MDEgZXNhaFA='], wit: ['Hexenstiche', 'c2VoY3RpVw=='], dru: ['Druidenstiche', 'c2RpdXJE'], sk: ['Piratenstiche', 'Z25pSyBsbHVrUw=='], skc: ['Piratenkönig', 'Z25pSyBsbHVrUw=='], tausch: ['Tauschkarten', 'b2JhQw=='], cc: ['Schluss', 'b2JhQw=='], dal: ['Der große Herrscher', 'aXR1bWxhRCBlw59vcmcgcmVE'], dl: ['Herrscher', 'aXR1bWxhRA=='], ll: ['Liebesbrief', 'cmV0dGVMIGV2b0w='], tx: ['Farbduell', 'bndvZHdvaFMgc2F4ZVQ='], cn: ['Wortspione', 'c2VtYW5lZG9D'], pn: ['Zahlenreihen', 'IXRoY2luIHRzc2FQ'], ox: ['Hornochsen', 'IXRtbWluIDY='], fw: ['Fünf Würfel', 'bGVmZmluSw=='], ms: ['Gemeinsame Mission', 'd2VyQyBlaUQ='], pc: ['Daneben!', 'IXRoY2luIHRzc2FQ'], dw: ['', 'ZGxhd3JldHPDvEQgbm92IA==']};
   // Ergebnis merken; neu bestimmt wird nur, wenn sich der Schalter (Raum oder lokal) ändert
   let brC = null;
   const brandOn = () => { const st = S.meta ? (S.meta.settings || {}).brand : undefined, ls = S.meta ? '' : LS.get('wiz.brand'); if (brC && brC.st === st && brC.ls === ls) return brC.v; const v = S.meta ? settings().brand === true : ls === '1'; brC = { st: st, ls: ls, v: v }; return v; };
@@ -15063,7 +15847,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     try {
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.parent === window) navigator.serviceWorker.register('sw.js').catch(() => {});
       window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); UI.instEv = ev; requestRender(); if (S.modal) renderModal(true); });
-      window.addEventListener('appinstalled', () => { UI.instEv = null; LS.set('wiz.inst', '1'); toast('Die App ist jetzt auf deinem Gerät.'); requestRender(); });
+      window.addEventListener('appinstalled', () => { UI.instEv = null; toast('Die App ist jetzt auf deinem Gerät.'); requestRender(); });
     } catch (e) { if (typeof __kw === 'function') __kw(e); }
     // Nur im Claude-Rahmen auf "load" warten (dort kommt window.claude dazu); sonst sofort weiter
     await new Promise(r => { if (document.readyState === 'complete' || window.parent === window) r(); else window.addEventListener('load', r); });
