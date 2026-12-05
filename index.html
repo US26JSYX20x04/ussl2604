@@ -1898,7 +1898,7 @@ html.mblur .sheet{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '22098777';
+var APP_V = '6c127c21';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -7663,7 +7663,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!e || !S.meta || !emoMay() || emoOff() || throwOff()) return;
       if (to ? (!S.meta.players[to] || to === S.pid) : fx == null) return;
       if (now - (UI.emoAt || 0) < emoCdMs()) { toast('Kurz warten …'); return; }
-      const rr = Math.random(), ms = !to ? null : rr < 0.02 ? 's' : rr < 0.12 ? 'm' : null;
+      const rr = Math.random(), ms = !to ? null : rr < 0.05 ? 's' : null;
       UI.emoAt = now; emoCool(); w(backend.update(gamePath(), { emo: { [S.pid]: Object.assign({ e: e, to: to, q: null, i: null, c: null, t: now, x: ms, a: to ? null : sumT ? 2 : 1, k: ak }, fx != null ? { fx: fx, fy: fy } : {}) } }));
     },
     emo(el) {
