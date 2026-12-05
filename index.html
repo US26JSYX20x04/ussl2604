@@ -1780,7 +1780,7 @@ main.game.gm-poker .mebar .ss .pts{order:2}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'afe3077e';
+var APP_V = 'aa5aef63';
 // Abgefangene Fehler nicht still verschlucken: einmal je Fehlertext in der Browser-Konsole melden
 var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var m = String((e && e.message) || e); if (seen[m] || n > 200) return; seen[m] = 1; n++; console.warn('[Kartenrunde] Abgefangener Fehler:', e); } catch (x) { return; } }; })();
 
@@ -5732,6 +5732,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (r && bb) { const q = bb.getBoundingClientRect(); if (q.height && q.bottom <= r.top + 4) r = { left: Math.min(r.left, q.left), right: Math.max(r.right, q.right), top: q.top, height: r.bottom - q.top, bottom: r.bottom }; }
     const top = r ? r.top : window.innerHeight - 10;
     const e = b.querySelector('.emos'); if (e) e.style.bottom = (pos !== 'c' ? 8 : Math.max(8, window.innerHeight - top + 44)) + 'px';
+    // Am Rand: neben dem eigenen Spielerfenster (bzw. der Kartenhand, falls sie breiter ist) statt ganz am Bildschirmrand
+    if (e) {
+      e.style.left = ''; e.style.right = '';
+      if (pos !== 'c' && r && b.classList.contains('open')) {
+        let L = r.left, Rr = r.right;
+        document.querySelectorAll('main.game section.mine .hc, main.game section.mine .card').forEach(x => { const q = x.getBoundingClientRect(); if (q.width && q.height) { L = Math.min(L, q.left); Rr = Math.max(Rr, q.right); } });
+        const w = e.offsetWidth, gap = 14;
+        if (pos === 'r') { const x0 = Rr + gap; if (window.innerWidth - x0 - 8 >= w) { e.style.left = Math.round(x0) + 'px'; e.style.right = 'auto'; } }
+        else { const x1 = L - gap; if (x1 - w >= 8) { e.style.left = Math.round(x1 - w) + 'px'; e.style.right = 'auto'; } }
+      }
+    }
     // Knöpfe direkt über der eigenen Leiste (rechts), dort wo die Auswahl aufgeht
     // Platz neben der Leiste? Dann daneben (mittig zur Leiste), sonst knapp darüber
     const side = r && window.innerWidth - r.right >= 50 && r.left >= 50, mid = r ? window.innerHeight - (r.top + r.height / 2) - 17 : 0;
