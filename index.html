@@ -1898,7 +1898,7 @@ html.mblur .sheet{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '88604d7f';
+var APP_V = '22098777';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6020,7 +6020,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const ra = a ? a.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight, width: 0, height: 0 };
     // Eigentor: landet beim Werfer selbst
     if (miss === 's' && a) b = a;
-    const anc = to && ak && miss !== 's' ? thrAnchorIn(b, ak, to) : null, rb = (anc || b).getBoundingClientRect();
+    let anc = to && ak && miss !== 's' ? thrAnchorIn(b, ak, to) : null;
+    if (!to && any === 2 && ak && b.classList.contains('summary')) { if (ak === 'h') anc = b.querySelector('h2'); else { const m = /^t:(\d+):(\d+)$/.exec(ak), tr = m && b.querySelectorAll('tr')[+m[1]]; anc = tr && tr.children[+m[2]] || null; } }
+    const rb = (anc || b).getBoundingClientRect();
     const x0 = ra.left + ra.width / 2, y0 = ra.top + ra.height / 2, ok = v => typeof v === 'number' && v >= 0 && v <= 1;
     let x1 = rb.left + rb.width * (ok(fx) ? fx : 0.15 + Math.random() * 0.7), y1 = rb.top + rb.height * (ok(fy) ? fy : 0.2 + Math.random() * 0.6);
     // Daneben: knapp am Platz vorbei Richtung Tischmitte
@@ -7655,6 +7657,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // Treffer an einem Inhalt des Platzes (Name, Bild, Karten): Stelle relativ zu diesem Inhalt schicken, damit sie bei allen gleich ist
       let ak = null;
       if (to && ev && typeof ev.clientX === 'number') { try { const seat = seatOf(to), hit = seat && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => x !== el && seat.contains(x)); const an = hit && thrAnchorOf(hit, seat); if (an) { const r = an.el.getBoundingClientRect(); if (r.width && r.height) { ak = an.k; fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
+      // Rundenauswertung: an der Tabellenzelle festmachen (Zeilen und Spalten sind überall gleich, Breiten nicht)
+      if (sumT && ev && typeof ev.clientX === 'number') { try { const sm = document.querySelector('main.game .summary'), hit = sm && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => x !== el && sm.contains(x)), cell = hit && hit.closest('td, th, h2'); if (cell && sm.contains(cell)) { const r = cell.getBoundingClientRect(); if (r.width && r.height) { if (cell.tagName === 'H2') ak = 'h'; else { const tr = cell.parentElement, rows = [...sm.querySelectorAll('tr')]; ak = 't:' + rows.indexOf(tr) + ':' + [...tr.children].indexOf(cell); } fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
       throwMode(false);
       if (!e || !S.meta || !emoMay() || emoOff() || throwOff()) return;
       if (to ? (!S.meta.players[to] || to === S.pid) : fx == null) return;
