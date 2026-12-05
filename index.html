@@ -1876,6 +1876,11 @@ html.mblur .summary{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 /* Zielen: nur die Spielerplätze leicht umranden, nichts blinken oder abdunkeln */
 .throwtgt{background:transparent !important;animation:none !important;border:2px solid rgba(232,196,104,.55) !important;box-shadow:0 0 10px rgba(232,196,104,.25);font-size:0 !important;color:transparent}
 .throwtgt.throwany{border:0 !important;box-shadow:none;background:transparent !important}
+
+/* Deckkraft-Einstellung gilt für alle Fenster (Punkteverlauf, Punktetafel, Einstellungen …) */
+.sheet{background:rgba(27,24,61,var(--mop,.8)) !important}
+html.mblur .sheet{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#modal .scrim{background:rgba(8,6,24,.25)}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1893,7 +1898,7 @@ html.mblur .summary{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '8dfc9201';
+var APP_V = '88604d7f';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5999,13 +6004,23 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Platz-Element eines Spielers (eigener Platz: eigene Leiste)
   const seatOf = p => document.querySelector('main.game .seats [data-p="' + (window.CSS && CSS.escape ? CSS.escape(p) : p) + '"]') || (p === S.pid ? document.querySelector('main.game .mebar') || document.querySelector('main.game section.mine') || document.querySelector('main.game .hand') : null);
   // Wurf: Emoji fliegt im Bogen vom Werfer zum Ziel und zerplatzt dort
-  function throwFly(from, to, e, fx, fy, miss, any) {
+  // Inhalte im Platz, an denen ein Wurf „hängen“ kann
+  const THR_AN = [['nm', '.nm'], ['av', '.av'], ['cd', '.card, .minis, .mback, .seatcard']];
+  function thrAnchorOf(node, seat) { for (const [k, sel] of THR_AN) { const el = node.closest && node.closest(sel); if (el && seat.contains(el)) return { k, el }; } return null; }
+  function thrAnchorIn(seat, k, p) {
+    const d = THR_AN.find(x => x[0] === k); if (!d) return null;
+    let el = seat.querySelector(d[1]);
+    // eigene Karten liegen nicht in der eigenen Leiste, sondern in der Hand
+    if (!el && k === 'cd' && p === S.pid) el = document.querySelector('main.game section.mine .hand, main.game .hand');
+    return el && el.getBoundingClientRect().width ? el : null;
+  }
+  function throwFly(from, to, e, fx, fy, miss, any, ak) {
     if (document.hidden) return;   // unsichtbarer Tab: nur Verlauf, keine Animation
     const a = seatOf(from); let b = to ? seatOf(to) : (any === 2 && document.querySelector('main.game .summary')) || document.querySelector('main.game'); if (!b) return;
     const ra = a ? a.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight, width: 0, height: 0 };
     // Eigentor: landet beim Werfer selbst
     if (miss === 's' && a) b = a;
-    const rb = b.getBoundingClientRect();
+    const anc = to && ak && miss !== 's' ? thrAnchorIn(b, ak, to) : null, rb = (anc || b).getBoundingClientRect();
     const x0 = ra.left + ra.width / 2, y0 = ra.top + ra.height / 2, ok = v => typeof v === 'number' && v >= 0 && v <= 1;
     let x1 = rb.left + rb.width * (ok(fx) ? fx : 0.15 + Math.random() * 0.7), y1 = rb.top + rb.height * (ok(fy) ? fy : 0.2 + Math.random() * 0.6);
     // Daneben: knapp am Platz vorbei Richtung Tischmitte
@@ -6121,7 +6136,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (sp && p !== S.pid && !specMsgOn()) return;
       // Bild vor Sprüchen nur, wenn die Spielleitung es eingeschaltet hat
       const ico = !chat && meta.settings && meta.settings.qmIco ? q && q[1] : '';
-      if (thr) { const ms = x.x === 's' || x.x === 'm' ? x.x : null; emoLogAdd(meta, '\u0002' + x.e + ' ' + nm + ' → ' + (x.to ? pname(x.to) : x.a === 2 ? 'Auswertung' : 'Tisch') + (ms === 'm' ? ' (daneben)' : ms === 's' ? ' (Eigentor!)' : '')); throwFly(p, x.to, x.e, x.fx, x.fy, ms, x.a); return; }
+      if (thr) { const ms = x.x === 's' || x.x === 'm' ? x.x : null; emoLogAdd(meta, '\u0002' + x.e + ' ' + nm + ' → ' + (x.to ? pname(x.to) : x.a === 2 ? 'Auswertung' : 'Tisch') + (ms === 'm' ? ' (daneben)' : ms === 's' ? ' (Eigentor!)' : '')); throwFly(p, x.to, x.e, x.fx, x.fy, ms, x.a, typeof x.k === 'string' ? x.k : null); return; }
       emoLogAdd(meta, (chat ? '\u0003' : '\u0002') + (txt ? (ico ? ico + ' ' : '') + nm + ': ' + txt : x.e + ' ' + nm));
       const ico2 = chat ? '✏️' : ico;
       emoBubble(p, txt ? (ico2 ? '<b>' + ico2 + '</b>' : '') + '<span><i>' + emoName(p) + '</i>' + esc(txt) + '</span>' : '<b>' + x.e + '</b><span>' + emoName(p) + '</span>', !!txt, sp,
@@ -7637,12 +7652,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // angetippte Stelle: im Spielerfenster bzw. – bei „irgendwohin“ – im Spielbereich (Anteil 0…1)
       const sumT = !to && el.dataset.sum === '1', area = to || sumT ? el : document.querySelector('main.game');
       let fx = null, fy = null; try { const r = area.getBoundingClientRect(); if (ev && typeof ev.clientX === 'number' && ev.clientX && r.width) { fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } catch (x) { }
+      // Treffer an einem Inhalt des Platzes (Name, Bild, Karten): Stelle relativ zu diesem Inhalt schicken, damit sie bei allen gleich ist
+      let ak = null;
+      if (to && ev && typeof ev.clientX === 'number') { try { const seat = seatOf(to), hit = seat && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => x !== el && seat.contains(x)); const an = hit && thrAnchorOf(hit, seat); if (an) { const r = an.el.getBoundingClientRect(); if (r.width && r.height) { ak = an.k; fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
       throwMode(false);
       if (!e || !S.meta || !emoMay() || emoOff() || throwOff()) return;
       if (to ? (!S.meta.players[to] || to === S.pid) : fx == null) return;
       if (now - (UI.emoAt || 0) < emoCdMs()) { toast('Kurz warten …'); return; }
       const rr = Math.random(), ms = !to ? null : rr < 0.02 ? 's' : rr < 0.12 ? 'm' : null;
-      UI.emoAt = now; emoCool(); w(backend.update(gamePath(), { emo: { [S.pid]: Object.assign({ e: e, to: to, q: null, i: null, c: null, t: now, x: ms, a: to ? null : sumT ? 2 : 1 }, fx != null ? { fx: fx, fy: fy } : {}) } }));
+      UI.emoAt = now; emoCool(); w(backend.update(gamePath(), { emo: { [S.pid]: Object.assign({ e: e, to: to, q: null, i: null, c: null, t: now, x: ms, a: to ? null : sumT ? 2 : 1, k: ak }, fx != null ? { fx: fx, fy: fy } : {}) } }));
     },
     emo(el) {
       const e = el.dataset.e, now = Date.now();
