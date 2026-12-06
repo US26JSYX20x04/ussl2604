@@ -1948,7 +1948,7 @@ body.lite .thrfx,body.lite .thrlabel{display:none}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'c7898b22';
+var APP_V = 'a19bcd68';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6216,14 +6216,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       b.style.left = (cx - w / 2) + 'px'; b.style.setProperty('--tx', Math.max(14, Math.min(w - 14, r.left + r.width / 2 - (cx - w / 2))) + 'px');
       // Über dem Spieler kein Platz (obere Leiste im Weg)? Dann links daneben, notfalls rechts, sonst darunter
       const tb = document.querySelector('main.game .topbar'), lim = (tb ? tb.getBoundingClientRect().bottom : 0) + 6, h = b.offsetHeight;
-      if (r.top - 8 - h < lim) {
+      const bl = cx - w / 2, br = cx + w / 2, tagTop = Math.min(r.top, ...[...seat.querySelectorAll('.tag, .tags, .geb')].map(x => x.getBoundingClientRect()).filter(q => q.height && q.right > bl && q.left < br).map(q => q.top));
+      if (tagTop - 8 - h < lim) {
         const sr = seat.getBoundingClientRect(), av = seat.querySelector('.av'), ar = av && av.getBoundingClientRect().width ? av.getBoundingClientRect() : sr, cy = ar.top + ar.height / 2;
         const top = Math.max(lim, Math.min(window.innerHeight - h - 8, cy - h / 2));
         b.classList.remove('up', 'dn'); b.style.bottom = '';
         if (sr.left - 10 - w >= 8) { b.classList.add('lf'); b.style.left = (sr.left - 10 - w) + 'px'; b.style.top = top + 'px'; b.style.setProperty('--ty', (cy - top) + 'px'); }
         else if (sr.right + 10 + w <= window.innerWidth - 8) { b.classList.add('rt'); b.style.left = (sr.right + 10) + 'px'; b.style.top = top + 'px'; b.style.setProperty('--ty', (cy - top) + 'px'); }
         else { b.classList.add('dn'); b.style.top = (r.bottom + 8) + 'px'; }
-      } else b.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+      } else b.style.bottom = (window.innerHeight - tagTop + 8) + 'px';
     } else if (box) box.appendChild(b); else return;
     setTimeout(() => b.remove(), ms);
   }
