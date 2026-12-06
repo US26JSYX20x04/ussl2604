@@ -1934,6 +1934,11 @@ body.lite .thrfx,body.lite .thrlabel{display:none}
 
 #emobar .emos .thrg button{display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;width:2.4rem !important;height:2.4rem !important;min-width:0 !important;padding:0 !important;margin:0 !important;line-height:1 !important;text-align:center !important;box-sizing:border-box}
 #emobar .emos .thrg>div{justify-content:flex-start}
+
+.throwtgt.nogold{border:0 !important;box-shadow:none !important;background:transparent !important}
+
+/* Eis ohne Hintergrund-Filter (teuer bei großen Flächen) – nur Tönung */
+.thrfreeze{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:linear-gradient(135deg,rgba(200,235,255,.42),rgba(130,185,240,.24) 50%,rgba(225,247,255,.45)) !important}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1951,7 +1956,7 @@ body.lite .thrfx,body.lite .thrlabel{display:none}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'cc3265ca';
+var APP_V = 'b03680c8';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6067,14 +6072,43 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!el && k === 'cd' && p === S.pid) el = document.querySelector('main.game section.mine .hand, main.game .hand');
     return el && el.getBoundingClientRect().width ? el : null;
   }
+  // Wurf auf ein bestimmtes Element (z. B. ein Spiel in der Liste, ein Knopf im Fenster): eindeutig benennen, damit es bei allen gefunden wird
+  const THR_ATTR = ['id', 'data-v', 'data-k', 'data-m', 'data-q', 'data-e', 'data-t', 'data-lp', 'data-p', 'data-id'];
+  function thrKey(hit, root) {
+    for (let el = hit, n = 0; el && el !== root && n < 8; el = el.parentElement, n++) {
+      if (!root.contains(el)) break;
+      const at = THR_ATTR.find(a => el.hasAttribute(a) && el.getAttribute(a));
+      if (at) { const act = el.getAttribute('data-act'); const sel = (act ? '[data-act="' + act + '"]' : el.tagName.toLowerCase()) + '[' + at + '="' + el.getAttribute(at).replace(/["\\]/g, '') + '"]'; if (sel.length <= 80) return { el, k: 's:' + sel }; }
+    }
+    return null;
+  }
+  function thrFind(k, root) { if (typeof k !== 'string' || k.slice(0, 2) !== 's:' || !root) return null; try { const el = root.querySelector(k.slice(2)); return el && el.getBoundingClientRect().width ? el : null; } catch (e) { return null; } }
+  // Wurf-Effekte liegen fest auf dem Bildschirm; beim Scrollen (Seite, Fenster, Listen) mit dem Ziel mitbewegen
+  const THR_PIN = [];
+  function thrPinNew(before, el) {
+    if (!el || !el.getBoundingClientRect) return;
+    const r = el.getBoundingClientRect();
+    [...document.body.children].forEach(n => { if (before.has(n) || !/(^| )(thr|throwsplat)/.test(n.className)) return; THR_PIN.push({ n, el, ox: parseFloat(n.style.left) - r.left, oy: parseFloat(n.style.top) - r.top }); });
+    if (THR_PIN.length && !UI.thrPinOn) { UI.thrPinOn = true; window.addEventListener('scroll', thrPinMove, true); window.addEventListener('resize', thrPinMove); }
+  }
+  function thrPinMove() {
+    if (UI.thrPinRaf) return;
+    UI.thrPinRaf = requestAnimationFrame(() => {
+      UI.thrPinRaf = 0;
+      for (let i = THR_PIN.length - 1; i >= 0; i--) { const t = THR_PIN[i]; if (!t.n.isConnected || !t.el.isConnected) { THR_PIN.splice(i, 1); continue; } const r = t.el.getBoundingClientRect(); if (!isNaN(t.ox)) t.n.style.left = (r.left + t.ox) + 'px'; if (!isNaN(t.oy)) t.n.style.top = (r.top + t.oy) + 'px'; }
+      if (!THR_PIN.length && UI.thrPinOn) { UI.thrPinOn = false; window.removeEventListener('scroll', thrPinMove, true); window.removeEventListener('resize', thrPinMove); }
+    });
+  }
   function throwFly(from, to, e, fx, fy, miss, any, ak, seed) {
     if (document.hidden) return;   // unsichtbarer Tab: nur Verlauf, keine Animation
-    const a = seatOf(from); let b = to ? seatOf(to) : (any === 2 && document.querySelector('main.game .summary')) || document.querySelector('main.game') || document.querySelector('#app main'); if (!b) return;
+    const a = seatOf(from); let b = to ? seatOf(to) : (any === 2 && document.querySelector('main.game .summary')) || (any === 3 && typeof ak === 'string' && S.modal && ak.split('|')[0] === 'm:' + String(S.modal).slice(0, 24) && document.querySelector('#modal.open .sheet')) || document.querySelector('main.game') || document.querySelector('#app main'); if (!b) return;
     const ra = a ? a.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight, width: 0, height: 0 };
     // Eigentor: landet beim Werfer selbst
     if (miss === 's' && a) b = a;
     let anc = to && ak && miss !== 's' ? thrAnchorIn(b, ak, to) : null;
-    if (!to && any === 2 && ak && b.classList.contains('summary')) { if (ak === 'h') anc = b.querySelector('h2'); else { const m = /^t:(\d+):(\d+)$/.exec(ak), tr = m && b.querySelectorAll('tr')[+m[1]]; anc = tr && tr.children[+m[2]] || null; } }
+    // Element im Fenster bzw. auf dem Bildschirm; fehlt es beim Empfänger, gilt die Stelle im ganzen Bereich – das passt dann nicht genau, also lieber das Element suchen
+    if (!to && (any === 1 || any === 3) && typeof ak === 'string') { const kk = any === 3 ? ak.split('|')[1] : ak, el = thrFind(kk, any === 3 ? (b.classList.contains('sheet') ? b : null) : b); if (el) anc = el; else if (kk) { fx = 0.5; fy = 0.5; } }
+    if (!to && any === 2 && ak && ak[0] !== 'm' && b.classList.contains('summary')) { if (ak === 'h') anc = b.querySelector('h2'); else { const m = /^t:(\d+):(\d+)$/.exec(ak), tr = m && b.querySelectorAll('tr')[+m[1]]; anc = tr && tr.children[+m[2]] || null; } }
     const rb = (anc || b).getBoundingClientRect();
     const x0 = ra.left + ra.width / 2, y0 = ra.top + ra.height / 2, ok = v => typeof v === 'number' && v >= 0 && v <= 1;
     let x1 = rb.left + rb.width * (ok(fx) ? fx : 0.15 + Math.random() * 0.7), y1 = rb.top + rb.height * (ok(fy) ? fy : 0.2 + Math.random() * 0.6);
@@ -6093,20 +6127,26 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       kf.push({ transform: 'translate(calc(-50% + ' + x.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px)) scale(' + sc.toFixed(2) + ') ' + rot });
     }
     const an = f.animate(kf, { duration: ms, easing: 'linear', fill: 'forwards' });
+    // Flug mitbewegen, wenn während des Flugs gescrollt wird (das Ziel wandert, also die ganze Bahn mit)
+    { const tg = anc || b, tr = tg.getBoundingClientRect(); THR_PIN.push({ n: f, el: tg, ox: x0 - tr.left, oy: y0 - tr.top }); if (!UI.thrPinOn) { UI.thrPinOn = true; window.addEventListener('scroll', thrPinMove, true); window.addEventListener('resize', thrPinMove); } }
     // Frisbee: der Werfer kann sie auf dem Rückweg fangen
     if (boom && from === S.pid) { f.style.pointerEvents = 'auto'; f.style.cursor = 'pointer'; f.addEventListener('pointerdown', ev => { ev.stopPropagation(); const r = f.getBoundingClientRect(); f.remove(); thrLabel(r.left + r.width / 2, r.top, 'Gefangen!', 'good'); }, { once: true }); }
     if (e === '🌈') { const t0 = performance.now(); const tr = setInterval(() => { if (!f.isConnected) return clearInterval(tr); const t = Math.min(1, (performance.now() - t0) / ms), d = document.createElement('div'); d.className = 'thrtrail'; d.style.left = (x0 + dx * t) + 'px'; d.style.top = (y0 + dy * t - lift * 4 * t * (1 - t)) + 'px'; d.style.background = 'hsl(' + (Date.now() / 3 % 360) + ',90%,60%)'; document.body.appendChild(d); setTimeout(() => d.remove(), 700); }, 45); }
     const parts = { '🎉': ['🎊', '✨', '🟥', '🟨', '🟦', '🟩'], '💦': ['💧', '💧', '💧', '💧'], '💣': ['💥', '🔥', '💨', '✨'], '🥚': null }[e];
     const done = () => {
       f.remove(); if (boom) return;
+      { const tg = anc || b; if (tg.isConnected) { const r2 = tg.getBoundingClientRect(); x1 += r2.left - rb.left; y1 += r2.top - rb.top; } }
+      const before = new Set(document.body.children);
       const sp = document.createElement('div'); sp.className = 'throwsplat' + ({ '🐟': ' slide', '🥧': ' slide', '🍌': ' slide', '🎲': ' roll', '👑': ' stay', '💤': ' stay', '🥇': ' stay', '🃏': ' stick', '🎈': ' stay sway' }[e] || ''); sp.textContent = e === '💣' ? '💥' : e; sp.style.left = x1 + 'px'; sp.style.top = y1 + 'px'; document.body.appendChild(sp);
       if (parts) parts.concat(parts).forEach((q, k) => { const p = document.createElement('div'); p.className = 'thrpart'; p.textContent = q; p.style.left = x1 + 'px'; p.style.top = y1 + 'px'; document.body.appendChild(p); const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 60; p.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * r).toFixed(0) + 'px), calc(-50% + ' + (Math.sin(a) * r + 30).toFixed(0) + 'px)) scale(.9) rotate(' + (k * 47) + 'deg)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }); setTimeout(() => p.remove(), 950); });
       if (e === '🍅' || e === '🥚') thrStain(onTable ? null : b, x1, y1, e === '🍅' ? 'tom' : 'egg');
       if (e === '💩') thrFlies(onTable ? null : b, x1, y1);
       // feste Fläche für Effekte: getroffener Platz oder die Rundenauswertung; sonst (Tisch) nur kleine Effekte an der Stelle
-      const box = to && !onTable ? b : any === 2 && b.classList.contains('summary') ? b : null;
+      const box = to && !onTable ? b : (any === 2 && b.classList.contains('summary')) || (any === 3 && b.classList.contains('sheet')) ? b : any === 1 && anc ? anc : null;
       if (e === '🧊' && box) thrFreeze(box, x1, y1);
       try { thrFx(e, box, x1, y1, seed || 0, sp); } catch (er) { if (typeof __kw === 'function') __kw(er); }
+      // Effekte am Ziel festmachen: beim Scrollen wandern sie mit
+      thrPinNew(before, box || (onTable ? (anc || b) : b));
       if (onTable) { sp.classList.add('miss'); setTimeout(() => sp.remove(), 1400); return; }
       if (zap) { b.classList.add('zapped'); setTimeout(() => b.classList.remove('zapped'), 500); }
       b.classList.remove('hitby'); void b.offsetWidth; b.classList.add('hitby'); const life = /stay/.test(sp.className) ? 3000 : 1400; setTimeout(() => { sp.remove(); b.classList.remove('hitby'); }, life);
@@ -6181,6 +6221,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!on) { UI.throwE = null; return; }
     const ids = (S.meta && (S.meta.status === 'playing' && S.meta.order || Object.keys(S.meta.players || {})) || []).filter(q => q !== S.pid && S.meta.players && S.meta.players[q]);
     { const mg = document.querySelector('main.game') || document.querySelector('#app main'); if (mg) { const t = document.createElement('button'); t.className = 'throwtgt throwany'; t.dataset.act = 'throwAt'; t.dataset.p = ''; t.setAttribute('aria-label', UI.throwE + ' irgendwohin werfen'); document.body.appendChild(t); } }
+    { const sh = document.querySelector('#modal.open .sheet'); if (sh && S.modal) { const r = sh.getBoundingClientRect(), t = document.createElement('button'); t.className = 'throwtgt nogold'; t.dataset.act = 'throwAt'; t.dataset.p = ''; t.dataset.sheet = String(S.modal).slice(0, 24); t.setAttribute('aria-label', UI.throwE + ' auf dieses Fenster werfen'); t.style.left = r.left + 'px'; t.style.top = r.top + 'px'; t.style.width = r.width + 'px'; t.style.height = r.height + 'px'; document.body.appendChild(t); } }
     { const sm = document.querySelector('main.game .summary'); if (sm) { const r = sm.getBoundingClientRect(), t = document.createElement('button'); t.className = 'throwtgt'; t.dataset.act = 'throwAt'; t.dataset.p = ''; t.dataset.sum = '1'; t.setAttribute('aria-label', UI.throwE + ' auf die Rundenauswertung werfen'); t.style.left = r.left + 'px'; t.style.top = r.top + 'px'; t.style.width = r.width + 'px'; t.style.height = r.height + 'px'; document.body.appendChild(t); } }
     ids.forEach(q => { const el = seatOf(q); if (!el) return; const r = el.getBoundingClientRect(), t = document.createElement('button'); t.className = 'throwtgt'; t.dataset.act = 'throwAt'; t.dataset.p = q; t.setAttribute('aria-label', UI.throwE + ' auf ' + pname(q) + ' werfen'); t.style.left = r.left + 'px'; t.style.top = r.top + 'px'; t.style.width = r.width + 'px'; t.style.height = r.height + 'px'; document.body.appendChild(t); });
   }
@@ -6239,7 +6280,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (x && typeof x.c === 'string' && x.c && meta.settings && meta.settings.chatOff) { UI.emoSeen[p] = Math.max(UI.emoSeen[p] || 0, x.t || 0); return; }
       const chat = x && typeof x.c === 'string' && x.c ? x.c.slice(0, 200) : null;
       const q = !chat && x && x.q && EMOS.indexOf(x.e) < 0 ? qmFind(x.q) : null, txt = chat || (q && Number.isInteger(x.i) ? qmText(q, x.i, x.to) : null);
-      const thr = !txt && x && !(meta.settings && meta.settings.throwOff) && THROWS.indexOf(x.e) >= 0 && ((typeof x.to === 'string' && meta.players && meta.players[x.to]) || ((x.a === 1 || x.a === 2) && typeof x.fx === 'number' && typeof x.fy === 'number'));
+      const thr = !txt && x && !(meta.settings && meta.settings.throwOff) && THROWS.indexOf(x.e) >= 0 && ((typeof x.to === 'string' && meta.players && meta.players[x.to]) || ((x.a === 1 || x.a === 2 || x.a === 3) && typeof x.fx === 'number' && typeof x.fy === 'number'));
       if (!x || (EMOS.indexOf(x.e) < 0 && !txt && !thr) || !(x.t > (UI.emoSeen[p] || 0))) return;
       UI.emoSeen[p] = x.t;
       if (quiet || (meta.settings && meta.settings.emoOff)) return;
@@ -6249,7 +6290,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (sp && p !== S.pid && !specMsgOn()) return;
       // Bild vor Sprüchen nur, wenn die Spielleitung es eingeschaltet hat
       const ico = !chat && meta.settings && meta.settings.qmIco ? q && q[1] : '';
-      if (thr) { const ms = x.x === 's' || x.x === 'm' ? x.x : null; emoLogAdd(meta, '\u0002' + x.e + ' ' + nm + ' → ' + (x.to ? pname(x.to) : x.a === 2 ? 'Auswertung' : 'Tisch') + (ms === 'm' ? ' (daneben)' : ms === 's' ? ' (Eigentor!)' : '')); throwFly(p, x.to, x.e, x.fx, x.fy, ms, x.a, typeof x.k === 'string' ? x.k : null, x.t); return; }
+      if (thr) { const ms = x.x === 's' || x.x === 'm' ? x.x : null; emoLogAdd(meta, '\u0002' + x.e + ' ' + nm + ' → ' + (x.to ? pname(x.to) : x.a === 2 ? 'Auswertung' : x.a === 3 ? 'Fenster' : 'Tisch') + (ms === 'm' ? ' (daneben)' : ms === 's' ? ' (Eigentor!)' : '')); throwFly(p, x.to, x.e, x.fx, x.fy, ms, x.a, typeof x.k === 'string' ? x.k : null, x.t); return; }
       emoLogAdd(meta, (chat ? '\u0003' : '\u0002') + (txt ? (ico ? ico + ' ' : '') + nm + ': ' + txt : x.e + ' ' + nm));
       const ico2 = chat ? '✏️' : ico;
       emoBubble(p, txt ? (ico2 ? '<b>' + ico2 + '</b>' : '') + '<span><i>' + emoName(p) + '</i>' + esc(txt) + '</span>' : '<b>' + x.e + '</b><span>' + emoName(p) + '</span>', !!txt, sp,
@@ -7763,19 +7804,21 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     throwAt(el, ev) {
       const e = UI.throwE, to = el.dataset.p || null, now = Date.now();
       // angetippte Stelle: im Spielerfenster bzw. – bei „irgendwohin“ – im Spielbereich (Anteil 0…1)
-      const sumT = !to && el.dataset.sum === '1', area = to || sumT ? el : document.querySelector('main.game') || document.querySelector('#app main');
+      const sumT = !to && el.dataset.sum === '1', shT = !to && el.dataset.sheet ? el.dataset.sheet : null, area = to || sumT || shT ? el : document.querySelector('main.game') || document.querySelector('#app main');
       let fx = null, fy = null; try { const r = area.getBoundingClientRect(); if (ev && typeof ev.clientX === 'number' && ev.clientX && r.width) { fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } catch (x) { }
       // Treffer an einem Inhalt des Platzes (Name, Bild, Karten): Stelle relativ zu diesem Inhalt schicken, damit sie bei allen gleich ist
       let ak = null;
       if (to && ev && typeof ev.clientX === 'number') { try { const seat = seatOf(to), hit = seat && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => x !== el && seat.contains(x)); const an = hit && thrAnchorOf(hit, seat); if (an) { const r = an.el.getBoundingClientRect(); if (r.width && r.height) { ak = an.k; fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
       // Rundenauswertung: an der Tabellenzelle festmachen (Zeilen und Spalten sind überall gleich, Breiten nicht)
       if (sumT && ev && typeof ev.clientX === 'number') { try { const sm = document.querySelector('main.game .summary'), hit = sm && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => x !== el && sm.contains(x)), cell = hit && hit.closest('td, th, h2'); if (cell && sm.contains(cell)) { const r = cell.getBoundingClientRect(); if (r.width && r.height) { if (cell.tagName === 'H2') ak = 'h'; else { const tr = cell.parentElement, rows = [...sm.querySelectorAll('tr')]; ak = 't:' + rows.indexOf(tr) + ':' + [...tr.children].indexOf(cell); } fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
+      let ek = null;
+      if (!to && !sumT && ev && typeof ev.clientX === 'number') { try { const root = shT ? document.querySelector('#modal.open .sheet') : (document.querySelector('main.game') || document.querySelector('#app main')), hit = root && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => !x.classList.contains('throwtgt') && root.contains(x)), an = hit && thrKey(hit, root); if (an) { const r = an.el.getBoundingClientRect(); if (r.width && r.height) { ek = an.k; fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
       throwMode(false);
       if (!e || !S.meta || !emoMay() || emoOff() || throwOff()) return;
       if (to ? (!S.meta.players[to] || to === S.pid) : fx == null) return;
       if (now - (UI.emoAt || 0) < emoCdMs()) { toast('Kurz warten …'); return; }
       const rr = Math.random(), ms = !to ? null : rr < 0.05 ? 's' : null;
-      UI.emoAt = now; emoCool(); w(backend.update(gamePath(), { emo: { [S.pid]: { e: e, to: to, q: null, i: null, c: null, t: now, x: ms, a: to ? null : sumT ? 2 : 1, k: ak, fx: fx, fy: fy } } }));
+      UI.emoAt = now; emoCool(); w(backend.update(gamePath(), { emo: { [S.pid]: { e: e, to: to, q: null, i: null, c: null, t: now, x: ms, a: to ? null : sumT ? 2 : shT ? 3 : 1, k: shT ? 'm:' + shT + (ek ? '|' + ek : '') : ek || ak, fx: fx, fy: fy } } }));
     },
     emo(el) {
       const e = el.dataset.e, now = Date.now();
