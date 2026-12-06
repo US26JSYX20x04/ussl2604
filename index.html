@@ -1931,6 +1931,9 @@ body.lite .thrfx,body.lite .thrlabel{display:none}
 .emobub.at.lf::before{right:-5px}
 .emobub.at.rt::before{left:-5px}
 .emobub.at.lf{transform-origin:100% var(--ty,50%)}.emobub.at.rt{transform-origin:0 var(--ty,50%)}
+
+#emobar .emos .thrg button{display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;width:2.4rem !important;height:2.4rem !important;min-width:0 !important;padding:0 !important;margin:0 !important;line-height:1 !important;text-align:center !important;box-sizing:border-box}
+#emobar .emos .thrg>div{justify-content:flex-start}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1948,7 +1951,7 @@ body.lite .thrfx,body.lite .thrlabel{display:none}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'a19bcd68';
+var APP_V = 'efc50b86';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5904,7 +5907,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function emoPanel() {
     const b = $('#emobar'); if (!b) return;
     const tab = emoTabCur(), mu = emoMute();
-    const list = tab === 'chat' ? '<div class="chatin"><textarea id="chat-in" rows="3" maxlength="200" autocomplete="off" placeholder="Nachricht schreiben …" aria-label="Nachricht"></textarea><button class="btn small primary" data-act="chatSend">Senden</button></div>' : tab === 'qm' ? qmListHTML() : tab === 'thr' ? ((S.joined || (S.meta && S.meta.players && S.meta.players[S.pid])) && S.meta && S.meta.status === 'playing' ? '<div class="thrlist"><div class="thrg"><div>' + THROWS.map(e => '<button data-act="throwPick" data-e="' + e + '" aria-label="' + e + ' werfen"' + (UI.throwE === e ? ' class="on"' : '') + '>' + e + '</button>').join('') + '</div></div><p class="fine">Antippen, dann auf einen Platz tippen.</p></div>' : '<p class="fine">Werfen geht nur als Mitspieler während eines Spiels.</p>') : EMOS.map(e => '<button data-act="emo" data-e="' + e + '" aria-label="' + e + ' senden">' + e + '</button>').join('');
+    const list = tab === 'chat' ? '<div class="chatin"><textarea id="chat-in" rows="3" maxlength="200" autocomplete="off" placeholder="Nachricht schreiben …" aria-label="Nachricht"></textarea><button class="btn small primary" data-act="chatSend">Senden</button></div>' : tab === 'qm' ? qmListHTML() : tab === 'thr' ? ((S.joined || (S.meta && S.meta.players && S.meta.players[S.pid])) && S.meta && S.meta.status === 'playing' ? '<div class="thrlist"><div class="thrg"><div>' + THROWS.map(e => '<button data-act="throwPick" data-e="' + e + '" aria-label="' + e + ' werfen"' + (UI.throwE === e ? ' class="on"' : '') + '>' + e + '</button>').join('') + '</div></div></div>' : '<p class="fine">Werfen geht nur als Mitspieler während eines Spiels.</p>') : EMOS.map(e => '<button data-act="emo" data-e="' + e + '" aria-label="' + e + ' senden">' + e + '</button>').join('');
     b.querySelector('.emos').innerHTML = '<div class="emohead"><span class="emotabs"><button class="' + (tab === 'emo' ? 'on' : '') + '" data-act="emoTab" data-t="emo" title="Emojis">😊<span class="tl"> Emojis</span></button>' + (throwOff() ? '' : '<button class="' + (tab === 'thr' ? 'on' : '') + '" data-act="emoTab" data-t="thr" title="Werfen">🎯<span class="tl"> Werfen</span></button>') + '<button class="' + (tab === 'qm' ? 'on' : '') + '" data-act="emoTab" data-t="qm" title="Sprüche">💬<span class="tl"> Sprüche</span></button>' + (chatOff() ? '' : '<button class="' + (tab === 'chat' ? 'on' : '') + '" data-act="emoTab" data-t="chat" title="Chat">✏️<span class="tl"> Chat</span></button>') + '</span><span class="emohbtn">' + (emoSideOk() ? '<button class="emomv" data-act="emoMove" data-d="-1"' + (emoPos() === 'l' ? ' disabled' : '') + ' title="Fenster nach links" aria-label="Fenster nach links">‹</button><button class="emomv" data-act="emoMove" data-d="1"' + (emoPos() === 'r' ? ' disabled' : '') + ' title="Fenster nach rechts" aria-label="Fenster nach rechts">›</button>' : '') + '<button class="emofix' + (emoFix() ? ' on' : '') + '" data-act="emoFixTog" title="' + (emoFix() ? 'Fenster bleibt immer offen' : 'Fenster immer anzeigen') + '" aria-pressed="' + emoFix() + '">🔒</button><button class="emopin' + (emoPin() ? ' on' : '') + '" data-act="emoPinTog" title="' + (emoPin() ? 'Fenster bleibt nach dem Senden offen' : 'Fenster schließt nach dem Senden') + '" aria-pressed="' + emoPin() + '">📌</button>' + (emoFix() ? '' : '<button class="emox" data-act="emoToggle" aria-label="Schließen">✕</button>') + '</span></div>' +
       '<div class="emolist' + (tab === 'qm' ? ' qms' : tab === 'chat' ? ' chats' : '') + '">' + list + '</div>' + (mu ? '<p class="fine emomu">Nachrichten anderer: ' + (mu === 'all' ? 'ausgeblendet' : 'nur Emojis') + ' (änderbar im Menü)</p>' : '');
   }
