@@ -1971,6 +1971,13 @@ body.throwing #emobar{z-index:125}
 .thrfx.foam{background:radial-gradient(circle 11px at 12% 5px,#fffbe8 98%,transparent),radial-gradient(circle 12px at 38% 4px,#fffbe8 98%,transparent),radial-gradient(circle 11px at 64% 5px,#fff8dc 98%,transparent),radial-gradient(circle 12px at 88% 4px,#fffbe8 98%,transparent),linear-gradient(180deg,rgba(255,250,225,.8) 0 10px,rgba(240,190,60,.2) 11px 60%,transparent 90%)}
 .thrfx.goldglow,.thrfx.greenglow{box-shadow:0 0 0 2px #ffd54a,0 0 10px 2px rgba(255,210,70,.5)}
 .thrfx.greenglow{box-shadow:0 0 0 2px #5fd36a,0 0 10px 2px rgba(80,210,100,.45)}
+
+/* Dran-Rand: schlichter Rahmen ohne weichen Schatten (billiger auf großen Bildschirmen) */
+body.myedge #turnedge{box-shadow:none !important;border:3px solid rgba(232,180,60,.9)}
+#turnedge::after{box-shadow:none !important;inset:-3px !important;border:5px solid rgba(232,180,60,1)}
+
+/* Dran-Rand: kein Aufblinken mehr */
+body.myedge #turnedge::after{animation:none !important;opacity:0 !important}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1988,7 +1995,7 @@ body.throwing #emobar{z-index:125}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '63f2b138';
+var APP_V = 'a6697d4b';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5337,7 +5344,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Aktionen, die nie über den Host laufen (Menüs, Editor, Beitritt, Bestätigungsdialoge …)
   // Nur diese Aktionen sind Spielzüge: Bei Mitspielern laufen sie über die Spielleitung, und nur diese führt die Spielleitung für andere aus.
   const FWD_YES = /^(xg|prePlay|p10LayMan|cardAs|wolfPick|cloudSet|hexeGive|jugGive|bid|pick|card|next|mauCard|mauDbl|mauGo|mauColor|mauDraw|mauPass|mauCall|mauVote|mauCatch|mauChal|p10Pick|p10Draw|p10Pile|p10Sel|p10Lay|p10Hit|p10Next|witToggle|witPass|witCard|witNext|sbSrc|sbBuild|sbDisc|sbPass)$/;
-  const FWD_NO = /^(rnDice|cnSel|cnDel|cnCheck|cnForce|cnRetry|modal|closeModal|confirmYes|confTog|leave|leaveReq|copy|emo|qmsg|emoTab|chatSend|histChat|emoPinTog|emoMove|throwPick|throwAt|tblView|errCopy|reloadPage|mopStep|mblurTog|emoFixTog|thrStickTog|thrLvlStep|specMsgTog|emoMuteSet|offRetry|install|hsShow|addLocal|fsTog|fanTog|edgeTog|cmpSet|hsortCycle|histMsg|emoToggle|optInfo|viewTog|specView|rename|renameSave|zoom|create|join|watch|sit|seat|selfPlay|takeHost|giveHost|kick|assign|unwatchOther|reqOk|reqNo|setOk|setNo|turnSave|theme.*|crop.*|persp.*|ed[A-Z].*|av[A-Z].*|num.*)$/;
+  const FWD_NO = /^(rnDice|cnSel|cnDel|cnCheck|cnForce|cnRetry|modal|closeModal|confirmYes|confTog|leave|leaveReq|copy|emo|qmsg|emoTab|chatSend|histChat|emoPinTog|emoMove|throwPick|throwAt|tblView|errCopy|reloadPage|mopStep|mblurTog|emoFixTog|thrStickTog|thrLvlStep|bgSaveTog|specMsgTog|emoMuteSet|offRetry|install|hsShow|addLocal|fsTog|fanTog|edgeTog|cmpSet|hsortCycle|histMsg|emoToggle|optInfo|viewTog|specView|rename|renameSave|zoom|create|join|watch|sit|seat|selfPlay|takeHost|giveHost|kick|assign|unwatchOther|reqOk|reqNo|setOk|setNo|turnSave|theme.*|crop.*|persp.*|ed[A-Z].*|av[A-Z].*|num.*)$/;
   const UI_S = ['sel', 'sbSel', 'mauPick', 'mauAsk', 'mauTwo', 'p10Sel', 'witSel'], UI_U = ['x', 'bidV'];
   function uiSnap() { const o = { s: {}, u: {} }; UI_S.forEach(k => { o.s[k] = S[k] === undefined ? null : clone(S[k]); }); UI_U.forEach(k => { o.u[k] = UI[k] === undefined ? null : clone(UI[k]); }); return o; }
   // Von Mitspielern mitgeschickte Auswahl nur in erwarteter Form übernehmen (Typ und Größe begrenzt).
@@ -5952,6 +5959,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function chatFocus() { const i = $('#chat-in'); if (!i) return; if (matchMedia('(pointer:fine)').matches) i.focus(); }
   function emoPlace() {
     const b = $('#emobar'); if (!b) return;
+    { const me0 = document.querySelector('main.game .mebar'), bb0 = document.querySelector('main.game .bidbar'), e0 = b.querySelector('.emos'), q = x => { if (!x) return ''; const r = x.getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.right) + ',' + Math.round(r.bottom); };
+      const k = [window.innerWidth, window.innerHeight, emoPos(), b.className, b.hidden, emoFix(), emoOff(), q(me0), q(bb0), e0 ? e0.offsetWidth + 'x' + e0.offsetHeight : '', document.querySelectorAll('main.game section.mine .hc').length].join('|');
+      if (k === UI.emoPK && !UI.emoPForce) return; UI.emoPForce = false; setTimeout(() => { const k2 = [window.innerWidth, window.innerHeight, emoPos(), b.className, b.hidden, emoFix(), emoOff(), q(document.querySelector('main.game .mebar')), q(document.querySelector('main.game .bidbar')), e0 ? e0.offsetWidth + 'x' + e0.offsetHeight : '', document.querySelectorAll('main.game section.mine .hc').length].join('|'); UI.emoPK = k2; }, 0); }
     if (emoFix() && !b.hidden && !b.classList.contains('open') && !emoOff()) { emoPanel(); b.classList.add('open'); }
     const pos = emoPos(); b.classList.toggle('emoL', pos === 'l'); b.classList.toggle('emoR', pos === 'r');
     emoSize();
@@ -6162,7 +6172,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     });
   }
   function throwFly(from, to, e, fx, fy, miss, any, ak, seed) {
-    if (document.hidden) return;   // unsichtbarer Tab: nur Verlauf, keine Animation
+    if (quiet()) return;   // unsichtbarer oder nicht aktiver Tab: nur Verlauf, keine Animation
     const a = seatOf(from); const lbK = any === 2 && typeof ak === 'string' && ak.slice(0, 2) === 'l|'; if (lbK) ak = ak.slice(2);
     let b = to ? seatOf(to) : (any === 2 && document.querySelector(lbK ? '#app main .lbpanel' : 'main.game .summary')) || (any === 3 && typeof ak === 'string' && S.modal && ak.split('|')[0] === 'm:' + String(S.modal).slice(0, 24) && document.querySelector('#modal.open .sheet')) || document.querySelector('main.game') || document.querySelector('#app main'); if (!b) return;
     const ra = a ? a.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight, width: 0, height: 0 };
@@ -7557,6 +7567,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     lbReset() { if (!isHost()) return; confirmBox('Rangliste zurücksetzen? Alle Punkte und Siege werden für alle gelöscht.', 'Zurücksetzen', () => w(backend.update(gamePath(), { lb: null }))); },
     lbTab(el) { UI.lbTab = el.dataset.v || 'all'; render(); renderModal(true); },
     pileTog() { LS.set('wiz.pile', pileOn() ? '0' : '1'); layoutPile(); renderModal(true); },
+    bgSaveTog() { LS.set('wiz.bgsave', bgSaveOn() ? '0' : '1'); if (S.modal) renderModal(true); },
     liteTog() { UI.lite = !UI.lite; LS.set('wiz.lite', UI.lite ? '1' : '0'); document.body.classList.toggle('lite', UI.lite); toast(UI.lite ? 'Leistungsmodus an: weniger Effekte, kürzere Animationen.' : 'Leistungsmodus aus.'); renderModal(true); },
     tbTog() { LS.set('wiz.tbc', LS.get('wiz.tbc') !== '0' ? '0' : '1'); render(); },
     gCompact() { LS.set('wiz.gcompact', LS.get('wiz.gcompact') !== '0' ? '0' : '1'); render(); },
@@ -9197,12 +9208,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let an = a.firstChild, bn = b.firstChild;
     while (bn) {
       const next = bn.nextSibling, kb = keyOf(bn);
-      if (!an) a.appendChild(bn);
+      if (!an) { a.appendChild(bn); UI.mDirty = true; }
       else if (sameNode(an, bn) && keyOf(an) === kb) { morphNode(an, bn); an = an.nextSibling; }
       else {
         
         let m = null;
         if (kb) for (let x = an.nextSibling; x; x = x.nextSibling) if (keyOf(x) === kb && sameNode(x, bn)) { m = x; break; }
+        UI.mDirty = true;
         if (m) { a.insertBefore(m, an); morphNode(m, bn); }
         
         else if (next && similar(an, next) && !similar(an, bn)) a.insertBefore(bn, an);
@@ -9213,16 +9225,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       }
       bn = next;
     }
-    while (an) { const n = an.nextSibling; a.removeChild(an); an = n; }
+    while (an) { const n = an.nextSibling; a.removeChild(an); an = n; UI.mDirty = true; }
   }
   // Bereiche (obere Leiste, jedes Spielerfenster, Tischmitte, eigene Leiste/Hand/Knöpfe, Teile der Tischansicht):
   // ist ihr HTML unverändert, bleibt der Bereich komplett stehen (kein Abgleich, keine Nachbearbeitung nötig)
   const REGION_SEL = 'main.game > header.topbar, main.game > section.seats > .seat, main.game > section.center, main.game > section.mine > *, .pktable > *, .sctable > *, .sctv > *';
   const RSK = window.WIZ_RSKIP = window.WIZ_RSKIP || { on: true, hit: 0, miss: 0 };
   function morphNode(a, b) {
-    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) { a.nodeValue = b.nodeValue; UI.mDirty = true; } return; }
     let src = null;
-    if (RSK.on && b.matches && b.matches(REGION_SEL)) { src = b.outerHTML; if (a.__src === src) { RSK.hit++; return; } RSK.miss++; }
+    if (RSK.on && b.matches && b.matches(REGION_SEL)) { src = b.outerHTML; if (a.__src === src) { RSK.hit++; return; } RSK.miss++; UI.mDirty = true; if (a.parentNode && a.parentNode.matches && a.parentNode.matches('main.game > section.mine')) UI.mDirtyMine = true; }
     morphNode0(a, b);
     a.__src = src;
   }
@@ -9232,7 +9244,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     
     const keepSt = a.classList.contains('seat') || a.classList.contains('center');
     for (let i = a.attributes.length - 1; i >= 0; i--) { const n = a.attributes[i].name; if (!b.hasAttribute(n) && !(n === 'style' && keepSt)) a.removeAttribute(n); }
+    const keepRound = a.tagName === 'MAIN' && a.classList.contains('round');   // von der Ausrichtung gesetzt – beim Abgleich nicht verlieren
     for (let i = 0; i < ba.length; i++) { const x = ba[i]; if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); }
+    if (keepRound && !a.classList.contains('round')) a.classList.add('round');
     const tag = a.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') {
       if (a !== document.activeElement) { const v = b.getAttribute('value'); if (tag === 'TEXTAREA') a.value = b.textContent; else if (v !== null && a.value !== v) a.value = v; }
@@ -9244,6 +9258,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (tag === 'SELECT') { const o = b.querySelector('option[selected]'); if (o) a.value = o.getAttribute('value') !== null ? o.getAttribute('value') : o.textContent; }
     if (tag === 'DETAILS') a.open = b.hasAttribute('open');
   }
+  // Sparen, wenn das Spielfenster sichtbar, aber nicht aktiv ist (z. B. Film in einem anderen Fenster): keine Flug-Animationen, höchstens 2× pro Sekunde zeichnen
+  const bgSaveOn = () => LS.get('wiz.bgsave') !== '0';
+  const quiet = () => document.hidden || (UI.bgSave && bgSaveOn());
+  window.addEventListener('blur', () => { UI.bgSave = true; });
+  // Ruckeln erkennen (lange Rechenpausen); nach mehreren innerhalb von 2 Minuten einmal den Leistungsmodus vorschlagen
+  try { new PerformanceObserver(l => { if (UI.lite || UI.liteHinted || document.hidden) return; const t = Date.now(); UI.janks = (UI.janks || []).filter(x => t - x < 120000); l.getEntries().forEach(e => { if (e.duration > 150) UI.janks.push(t); }); if (UI.janks.length >= 5) { UI.liteHinted = true; toast('Ruckelt es? Unter Menü → Hilfe und Technik hilft der Leistungsmodus.'); } }).observe({ entryTypes: ['longtask'] }); } catch (e) { }
+  window.addEventListener('focus', () => { const was = UI.bgSave; UI.bgSave = false; if (was && UI.bgDirty) { UI.bgDirty = false; requestRender(); } });
   function requestRender() {
     if (UI.renderQ) return;
     UI.renderQ = true;
@@ -9251,7 +9272,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     
     // Unsichtbarer Tab: nur die Spielleitung zeichnet weiter (sie führt das Spiel), alle anderen holen es beim Zurückkommen nach
     if (document.hidden && !(typeof runsGame === 'function' && runsGame())) { UI.renderQ = false; UI.hidDirty = true; return; }
-    if (document.hidden) setTimeout(run, Math.max(0, 1000 - (Date.now() - (UI.lastHidRender || 0)))); else requestAnimationFrame(run);
+    if (document.hidden) setTimeout(run, Math.max(0, 1000 - (Date.now() - (UI.lastHidRender || 0))));
+    else if (UI.bgSave && bgSaveOn()) { UI.bgDirty = true; setTimeout(() => { UI.bgDirty = false; UI.lastBgRender = Date.now(); run(); }, Math.max(0, 1000 - (Date.now() - (UI.lastBgRender || 0)))); }
+    else requestAnimationFrame(run);
   }
   // Rundenende-Anzeige erst nach 3 s (alle sehen noch die letzte Karte); gilt einmal je Runde
   function sumWait(s) {
@@ -9328,24 +9351,42 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     
     // Aufdecken/Zudecken (z. B. Tauschkarten): vorher merken, welche Karten verdeckt waren
     const faceWas = {}; root.querySelectorAll('main.game [data-mk]').forEach(el => { const c = el.querySelector('.card'); if (c) faceWas[el.dataset.mk] = c.classList.contains('back'); });
+    // Nichts geändert (gleiches HTML, gleiche Fenstergröße, kein offenes Fenster-Wechsel): Abgleich und Nachmessen sparen
+    const sig = html + '|' + window.innerWidth + 'x' + window.innerHeight + '|' + (S.modal || '') + '|' + (typeof appZ === 'function' ? appZ() : 1);
+    if (UI.lastSig === sig && root.firstChild) { try { autoNext(); edgeSync(); lastAuto(); } catch (e) { if (typeof __kw === 'function') __kw(e); } renderModal(false); if (S.pre) { clearTimeout(UI.preT); UI.preT = setTimeout(preTick, 250); } return; }
+    UI.lastSig = sig;
+    const geo = window.innerWidth + 'x' + window.innerHeight + '|' + (typeof appZ === 'function' ? appZ() : 1) + '|' + (S.modal || '');
+    // Größen von Spielerfenstern und Mitte vor dem Abgleich merken (Layout ist hier meist schon aktuell, das Lesen kostet kaum etwas)
+    const RGN = 'main.game > section.seats > .seat, main.game > section.center', szOf = el => el.offsetWidth + 'x' + el.offsetHeight;
+    const pre = new Map(); root.querySelectorAll(RGN).forEach(el => pre.set(el, szOf(el)));
+    const preTc = root.querySelectorAll('main.game section.center .tc').length;
+    UI.mDirty = false; UI.mDirtyMine = false;
     morph(root, html);
+    // Ausrichtung nur, wenn sich ein Bereich geändert hat oder die Fenstergröße/Zoom anders ist
+    const geoChg = UI.geoSig !== geo, needLay = UI.mDirty || geoChg || !root.querySelector('main.game'); UI.geoSig = geo;
     if (flipOk()) root.querySelectorAll('main.game [data-mk]').forEach(el => { const c = el.querySelector('.card'), was = faceWas[el.dataset.mk]; if (!c || was === undefined || was === c.classList.contains('back')) return; c.classList.remove('flipin'); void c.offsetWidth; c.classList.add('flipin'); setTimeout(() => c.classList.remove('flipin'), 600); });
+    if (needLay) {
     seatMinis(root);
+    // Neu ausrichten nur, wenn sich eine Größe, die Zahl der Fenster oder der gelegten Karten geändert hat – eine geänderte Zahl im Fenster reicht dafür nicht
+    let geoNeed = geoChg || !pre.size;
+    if (!geoNeed) { const now = root.querySelectorAll(RGN); if (now.length !== pre.size) geoNeed = true; else for (const el of now) { if (pre.get(el) !== szOf(el)) { geoNeed = true; break; } } }
+    if (!geoNeed && root.querySelectorAll('main.game section.center .tc').length !== preTc) geoNeed = true;
+    if (geoNeed) {
     layoutRound();   // erst Plätze setzen,
     layoutPile();    // dann den Kreis an den freien Platz anpassen,
     layoutRound();   // dann die Mitte danach ausrichten
     pinCenter();
     specSeatCards();
-    try { fanLayout(root); if (typeof UI.kbI === 'number') kbMark([...root.querySelectorAll('main.game section.mine .hc')]); } catch (e) { if (typeof __kw === 'function') __kw(e); }
+    } else RSK.geoSkip = (RSK.geoSkip || 0) + 1;
+    }
+    if (needLay) try { fanLayout(root); if (typeof UI.kbI === 'number') kbMark([...root.querySelectorAll('main.game section.mine .hc')]); } catch (e) { if (typeof __kw === 'function') __kw(e); }
     animHook();
     autoNext();
     optInfo(root);
     document.body.classList.toggle('ingame', !!root.querySelector('main.game .topbar .emotb'));
     try { if (pcNoScroll() && (window.scrollX || window.scrollY)) window.scrollTo(0, 0); } catch (e) { if (typeof __kw === 'function') __kw(e); }
     try { autoPickSeats(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
-    fitNames(root);
-    alignTags(root);
-    try { tipApply(); } catch (e) { }
+    if (needLay) { fitNames(root); alignTags(root); try { tipApply(); } catch (e) { } }
     const eb = $('#emobar');
     if (eb) { eb.hidden = !(S.code && emoMay()); if (eb.hidden) eb.classList.remove('open'); }
     try { emoPlace(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
@@ -9999,7 +10040,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if ((UI.dealUntil || 0) > Date.now()) dealDeck(true);
     const ownEls = ownCards(), own = ownEls.map(cardKey), ownPrev = UI.ownPrev || [];
     // Lage der eigenen Karten merken; verschwundene Karten liefern den Startpunkt fürs Ausspielen
-    { const prevR = UI.ownR || [], left = own.slice(); UI.ownGone = prevR.filter(x => { const i = left.indexOf(x.k); if (i >= 0) { left.splice(i, 1); return false; } return true; }).map(x => x.r); UI.ownR = ownEls.map((e, i) => { const r = e.getBoundingClientRect(); return { k: own[i], r: { left: r.left, top: r.top, width: fanOn() && e.offsetWidth ? e.offsetWidth : r.width, height: r.height, rot: fanRot(e) } }; }); }
+    { const prevR = UI.ownR || [], left = own.slice(); UI.ownGone = prevR.filter(x => { const i = left.indexOf(x.k); if (i >= 0) { left.splice(i, 1); return false; } return true; }).map(x => x.r); const ownK = own.join(',') + '|' + (UI.geoSig || '') + '|' + (UI.lrSig || '') + '|' + fanOn() + '|' + (UI.mDirtyMine || UI.geoSkipNo ? Math.random() : ''); if (UI.ownRK === ownK && UI.ownR && UI.ownR.length === own.length) { } else { UI.ownRK = ownK; UI.ownR = ownEls.map((e, i) => { const r = e.getBoundingClientRect(); return { k: own[i], r: { left: r.left, top: r.top, width: fanOn() && e.offsetWidth ? e.offsetWidth : r.width, height: r.height, rot: fanRot(e) } }; }); } }
     UI.ownPrev = own;
     const pool = ownPrev.slice(); let ownNew = own.filter(k => { const i = pool.indexOf(k); if (i >= 0) { pool.splice(i, 1); return false; } return true; });
     applyHide();
@@ -10011,7 +10052,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (xs && xs.mv && xs.mv.id !== UI.mvSeen) {
       const key = S.code + ':' + k0 + ':' + S.meta.g, first = UI.mvKey !== key;
       UI.mvKey = key; UI.mvSeen = xs.mv.id;
-      if (!first && st.anim !== false && !document.hidden) flyMk(xs.mv.l || [], mkOld || {}, mkNow, k0, st);
+      if (!first && st.anim !== false && !quiet()) flyMk(xs.mv.l || [], mkOld || {}, mkNow, k0, st);
     }
     const fresh = UI.anRoom !== S.code;
     UI.anRoom = S.code;
@@ -10046,7 +10087,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     
     if (UI.trickGone && UI.trickGone === tkey && cen.map(x => x.k).join('§') === UI.trickGoneK) cen.forEach(x => { (x.el.closest('.trick') || x.el).style.visibility = 'hidden'; });
     else document.querySelectorAll('main.game .center .trick').forEach(t => { if (t.style.visibility) t.style.visibility = ''; });
-    if (prev && prev.key === h.key && snapPrev && !(XG[k0] && XG[k0].ownAnim) && st.anim !== false && !document.hidden) {
+    if (prev && prev.key === h.key && snapPrev && !(XG[k0] && XG[k0].ownAnim) && st.anim !== false && !quiet()) {
       const pool = cen.map(x => x.k), gone = snapPrev.filter(x => { const i = pool.indexOf(x.k); if (i >= 0) { pool.splice(i, 1); return false; } return true; });
       const pool2 = snapPrev.map(x => x.k), fresh2 = cen.filter(x => { const i = pool2.indexOf(x.k); if (i >= 0) { pool2.splice(i, 1); return false; } return true; });
       const base2 = h.tot && prev.tot ? prev.tot : prev.cnt, now2 = h.tot || cnt;
@@ -10061,12 +10102,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     if (k0 === 'passt' && S.meta.status === 'playing') {
       const ps = xState('passt'), lm = ps && ps.lm, id = lm ? (ps.g || 0) + ':' + (ps.seq || 0) + ':' + lm.p + ':' + lm.to + ':' + (lm.from || '') : null;
-      if (id && UI.pnLm !== id) { const first = UI.pnLm === undefined; UI.pnLm = id; if (!first && st.anim !== false && !document.hidden) { if (lm.to !== 'pile') flyIntoDisp(h.order, lm.p, st); else if (lm.from && lm.from.indexOf('d:') === 0) flyFromDisp(h.order, lm.p, lm.from.slice(2), st); } }
+      if (id && UI.pnLm !== id) { const first = UI.pnLm === undefined; UI.pnLm = id; if (!first && st.anim !== false && !quiet()) { if (lm.to !== 'pile') flyIntoDisp(h.order, lm.p, st); else if (lm.from && lm.from.indexOf('d:') === 0) flyFromDisp(h.order, lm.p, lm.from.slice(2), st); } }
     }
     const fxNew = h.fx && h.fx.id && UI.anFx !== h.fx.id;
     if (h.fx && h.fx.id) UI.anFx = h.fx.id;
-    if (fxNew && prev && st.anim !== false && !document.hidden) { requestAnimationFrame(() => flyMoves(h.order, h.fx.moves || [], st)); return; }
-    if ((!prev && fresh) || st.anim === false || document.hidden) return;
+    if (fxNew && prev && st.anim !== false && !quiet()) { requestAnimationFrame(() => flyMoves(h.order, h.fx.moves || [], st)); return; }
+    if ((!prev && fresh) || st.anim === false || quiet()) return;
     const base = prev && prev.key === h.key ? prev.cnt : {}, add = {};
     let total = 0;
     h.order.forEach(p => { const d = cnt[p] - (base[p] || 0); if (d > 0) { add[p] = Math.min(d, 20); total += add[p]; } });
@@ -11378,6 +11419,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (game === 'hexstich') u += '<button class="btn" data-act="witSpTog">Sonderkarten neben dem Namen: ' + (witSpOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button>';
     u += msub('Hilfe und Technik');
     u += '<button class="btn" data-act="modal" data-m="keys">Tastenkürzel anzeigen</button>';
+    u += '<button class="btn" data-act="bgSaveTog">Sparen, wenn das Fenster nicht aktiv ist: ' + (bgSaveOn() ? 'an (ausschalten)' : 'aus (einschalten)') + '</button>';
     u += '<button class="btn" data-act="liteTog">Leistungsmodus: ' + (UI.lite ? 'an (ausschalten)' : 'aus (einschalten)') + '</button>';
     u += '<button class="btn" data-act="hardReload">🔄 Seite neu laden (neueste Version holen)</button>';
     if (S.mode === 'peer') u += '<button class="btn" data-act="modal" data-m="diag">📶 Verbindung testen und Protokoll</button>';
