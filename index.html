@@ -1994,6 +1994,10 @@ body.myedge #turnedge::after{animation:none !important;opacity:0 !important}
 #emobar .emos .emotabs{display:flex;flex-wrap:nowrap;gap:4px;min-width:0}
 
 #emobar .emos .thrg>div{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(2.6rem,1fr));justify-items:center;gap:2px}
+
+/* Am Rand: kompaktere Kopfknöpfe, damit alle in die Breite passen (auch mit großen Touch-Knöpfen) */
+#emobar.emoL .emos .emohead button,#emobar.emoR .emos .emohead button{min-width:34px !important;min-height:34px !important;padding:4px 7px !important}
+#emobar.emoL .emos .emotabs button.on .tl,#emobar.emoR .emos .emotabs button.on .tl{display:none}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2011,7 +2015,7 @@ body.myedge #turnedge::after{animation:none !important;opacity:0 !important}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '53e47ba0';
+var APP_V = 'a40c70e4';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5975,36 +5979,54 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       '<div class="emolist' + (tab === 'qm' ? ' qms' : tab === 'chat' ? ' chats' : '') + '">' + list + '</div>' + (mu ? '<p class="fine emomu">Nachrichten anderer: ' + (mu === 'all' ? 'ausgeblendet' : 'nur Emojis') + ' (änderbar im Menü)</p>' : '');
   }
   function chatFocus() { const i = $('#chat-in'); if (!i) return; if (matchMedia('(pointer:fine)').matches) i.focus(); }
+  // Mitte: Höhe nach Inhalt (mindestens wie Sprüche), nach oben bis zum nächsten Spielerfenster bzw. zur oberen Leiste – so muss meist nicht gescrollt werden
+  function emoFitC(b) {
+    const e = b.querySelector('.emos'); if (!e || emoPos() !== 'c' || !b.classList.contains('open')) return;
+    const me = document.querySelector('main.game .mebar'); if (!me) return;
+    const h0 = UI.emoQH ? UI.emoQH.h : e.offsetHeight; e.style.height = 'auto'; e.style.maxHeight = 'none'; e.style.width = ''; e.classList.remove('emoscroll');
+    // Seitliche Spielerfenster, die nur knapp hineinragen: Fenster etwas schmaler machen statt die Höhe an ihnen zu begrenzen
+    { const r0 = e.getBoundingClientRect(), cx = r0.left + r0.width / 2; let half = r0.width / 2;
+      document.querySelectorAll('main.game .seats > .seat').forEach(se => { const q = se.getBoundingClientRect(); if (!q.width || q.bottom < r0.top - 400) return; const ov = Math.min(q.right, r0.right) - Math.max(q.left, r0.left); if (ov > 0 && ov < 90) half = Math.min(half, q.right < cx ? cx - q.right - 8 : q.left - cx - 8); });
+      if (half < r0.width / 2 && half * 2 >= 300) e.style.width = Math.floor(half * 2) + 'px'; }
+    const nat = e.offsetHeight, er = e.getBoundingClientRect(); let lim = 0; const tb = document.querySelector('main.game .topbar'); if (tb) lim = tb.getBoundingClientRect().bottom + 6;
+    document.querySelectorAll('main.game .seats > .seat').forEach(se => { const q = se.getBoundingClientRect(); if (q.width && q.right > er.left && q.left < er.right && q.bottom <= er.bottom) lim = Math.max(lim, q.bottom + 8); });
+    const room = Math.floor(er.bottom - lim), hh = Math.max(Math.min(h0, room), Math.min(nat, room), 120); e.style.height = hh + 'px'; e.style.maxHeight = ''; if (nat > hh + 1) e.classList.add('emoscroll');
+  }
   function emoPlace() {
     const b = $('#emobar'); if (!b) return;
-    emoSize();
+    emoSize(); emoFitC(b);
     { const me0 = document.querySelector('main.game .mebar'), bb0 = document.querySelector('main.game .bidbar'), e0 = b.querySelector('.emos'), q = x => { if (!x) return ''; const r = x.getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.right) + ',' + Math.round(r.bottom); };
       const k = [window.innerWidth, window.innerHeight, emoPos(), b.className, b.hidden, emoFix(), emoOff(), q(me0), q(bb0), e0 ? e0.offsetWidth + 'x' + e0.offsetHeight : '', document.querySelectorAll('main.game section.mine .hc').length].join('|');
       if (k === UI.emoPK && !UI.emoPForce) return; UI.emoPForce = false; setTimeout(() => { const k2 = [window.innerWidth, window.innerHeight, emoPos(), b.className, b.hidden, emoFix(), emoOff(), q(document.querySelector('main.game .mebar')), q(document.querySelector('main.game .bidbar')), e0 ? e0.offsetWidth + 'x' + e0.offsetHeight : '', document.querySelectorAll('main.game section.mine .hc').length].join('|'); UI.emoPK = k2; }, 0); }
     if (emoFix() && !b.hidden && !b.classList.contains('open') && !emoOff()) { emoPanel(); b.classList.add('open'); }
     const pos = emoPos(); b.classList.toggle('emoL', pos === 'l'); b.classList.toggle('emoR', pos === 'r');
-    emoSize();
+    emoSize(); emoFitC(b);
     const me = document.querySelector('main.game .mebar'), bb = document.querySelector('main.game .bidbar');
     let r = me ? me.getBoundingClientRect() : null;
     // Liegt die Ansage-Leiste direkt darüber, Knöpfe über bzw. neben beide setzen
     if (r && bb) { const q = bb.getBoundingClientRect(); if (q.height && q.bottom <= r.top + 4) r = { left: Math.min(r.left, q.left), right: Math.max(r.right, q.right), top: q.top, height: r.bottom - q.top, bottom: r.bottom }; }
     const top = r ? r.top : window.innerHeight - 10;
-    const e = b.querySelector('.emos'); if (e) e.style.bottom = (pos !== 'c' ? 8 : Math.max(8, window.innerHeight - top + 44)) + 'px';
+    const sideB = r && window.innerWidth - r.right >= 50 && r.left >= 50;   // Knöpfe neben statt über der eigenen Leiste
+    const e = b.querySelector('.emos'); if (e) e.style.bottom = (pos !== 'c' ? 8 : Math.max(8, window.innerHeight - top + (sideB ? 8 : 44))) + 'px';
+
     // Am Rand: neben dem eigenen Spielerfenster (bzw. der Kartenhand, falls sie breiter ist) statt ganz am Bildschirmrand
     if (e) {
-      e.style.left = ''; e.style.right = ''; e.style.width = ''; e.style.maxHeight = ''; e.style.overflowY = ''; e.classList.remove('emoscroll');
+      e.style.left = ''; e.style.right = ''; if (pos !== 'c') { e.style.width = ''; e.style.maxHeight = ''; e.style.overflowY = ''; e.classList.remove('emoscroll'); }
       if (pos !== 'c' && r && b.classList.contains('open')) {
         let L = r.left, Rr = r.right;
         document.querySelectorAll('main.game section.mine .hc, main.game section.mine .card').forEach(x => { const q = x.getBoundingClientRect(); if (q.width && q.height) { L = Math.min(L, q.left); Rr = Math.max(Rr, q.right); } });
         const w = e.offsetWidth, gap = 14;
-        // Zu schmal neben dem eigenen Fenster: schmaler und dafür höher (ab 180 px), statt das eigene Fenster zu überdecken
-        const avail = pos === 'r' ? window.innerWidth - (Rr + gap) - 8 : (L - gap) - 8, ww = avail >= w ? w : avail >= 180 ? Math.floor(avail) : 0;
+        // Zu schmal neben dem eigenen Fenster: schmaler und dafür höher (ab 260 px, damit Reiter und Knöpfe noch passen), statt das eigene Fenster zu überdecken
+        const avail = pos === 'r' ? window.innerWidth - (Rr + gap) - 8 : (L - gap) - 8, ww = avail >= w ? w : avail >= 260 ? Math.floor(avail) : 0;
         if (ww) { if (ww < w) { e.style.width = ww + 'px'; e.style.height = 'auto'; } if (pos === 'r') e.style.left = Math.round(Rr + gap) + 'px'; else e.style.left = Math.round(L - gap - ww) + 'px'; e.style.right = 'auto'; }
         else e.style.bottom = Math.round(window.innerHeight - top + 8) + 'px';   // gar kein Platz daneben: über dem eigenen Fenster am Rand
         // Nach oben nur bis zum nächsten Spielerfenster bzw. zur oberen Leiste; reicht die Höhe nicht, wird im Fenster gescrollt
         { const er = e.getBoundingClientRect(); let lim = 0; const tb = document.querySelector('main.game .topbar'); if (tb) lim = tb.getBoundingClientRect().bottom + 6;
           document.querySelectorAll('main.game .seats > .seat').forEach(se => { const q = se.getBoundingClientRect(); if (q.width && q.right > er.left && q.left < er.right && q.bottom <= er.bottom) lim = Math.max(lim, q.bottom + 8); });
-          const maxH = Math.max(140, Math.floor(er.bottom - lim)); if (er.height > maxH) { e.style.maxHeight = maxH + 'px'; e.style.height = maxH + 'px'; e.classList.add('emoscroll'); } }
+          const maxH = Math.max(140, Math.floor(er.bottom - lim)); if (er.height > maxH) {
+            // Kein Platz neben dem eigenen Fenster und zu wenig Höhe am Rand: für diese Fenstergröße lieber mittig über dem eigenen Fenster
+            if (!ww && !UI.emoCrampTry) { UI.emoCramp = window.innerWidth + 'x' + window.innerHeight; UI.emoCrampTry = true; UI.emoPK = null; try { emoPlace(); } finally { UI.emoCrampTry = false; } return; }
+            e.style.maxHeight = maxH + 'px'; e.style.height = maxH + 'px'; e.classList.add('emoscroll'); } }
       }
     }
     // Knöpfe direkt über der eigenen Leiste (rechts), dort wo die Auswahl aufgeht
@@ -6103,7 +6125,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const emoFix = () => LS.get('wiz.emofix') === '1';
   const emoSideOk = () => window.innerWidth >= 900;
   // Standard: am PC rechts unten, auf Tablets (Touch) in der Mitte
-  const emoPos = () => { let v = LS.get('wiz.emopos'); if (!v) v = navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches ? 'c' : 'r'; return emoSideOk() && (v === 'l' || v === 'r') ? v : 'c'; };
+  const emoPos = () => { let v = LS.get('wiz.emopos'); if (!v) v = navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches ? 'c' : 'r'; return emoSideOk() && (v === 'l' || v === 'r') && UI.emoCramp !== window.innerWidth + 'x' + window.innerHeight ? v : 'c'; };
   // Wartezeit nach dem Senden als kleiner Balken am 😊-Knopf
   // Wartezeit zwischen zwei Nachrichten (Spielleitung, Zehntelsekunden; Standard 0,6 s)
   const emoCdMs = () => { const v = S.meta ? settings().emoCd : 6; return Math.max(0, Math.min(30, Number.isFinite(v) ? v : 6)) * 100; };
