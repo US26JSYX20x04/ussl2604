@@ -348,7 +348,8 @@ table.score thead th { position: sticky; top: 0; background: var(--velvet); text
   .chip { font-size: .76rem; padding: 2px 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
+  /* Wurf-Effekte ausgenommen: werden bewusst ausgelöst und laufen nur kurz */
+  *:not(#thrlayer):not(#thrlayer *) { animation: none !important; transition: none !important; }
 }
 
 /* Zuschneiden, Schrift, Rückseitenbild */
@@ -1868,7 +1869,7 @@ body.lite .thrstain{display:none}
 .throwsplat.miss{opacity:.8;font-size:2.2rem}
 
 /* Rundenübersicht so durchsichtig wie das Menü */
-.summary,.game.round .center.sumover .summary{background:rgba(27,24,61,var(--mop,.8)) !important}
+.summary,.game.round .center.sumover .summary{background:rgba(27,24,61,var(--mop,.9)) !important}
 html.mblur .summary{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 
 .throwtgt.throwany{left:0;top:0;width:100vw;height:100vh;z-index:119;border:0;border-radius:0;background:rgba(232,196,104,.04);animation:none;cursor:crosshair}
@@ -1878,7 +1879,7 @@ html.mblur .summary{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .throwtgt.throwany{border:0 !important;box-shadow:none;background:transparent !important}
 
 /* Deckkraft-Einstellung gilt für alle Fenster (Punkteverlauf, Punktetafel, Einstellungen …) */
-.sheet{background:rgba(27,24,61,var(--mop,.8)) !important}
+.sheet{background:rgba(27,24,61,var(--mop,.9)) !important}
 html.mblur .sheet{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #modal .scrim{background:rgba(8,6,24,.25)}
 
@@ -1995,7 +1996,7 @@ body.myedge #turnedge::after{animation:none !important;opacity:0 !important}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'd3278145';
+var APP_V = '18473f5a';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -9259,7 +9260,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (tag === 'DETAILS') a.open = b.hasAttribute('open');
   }
   // Sparen, wenn das Spielfenster sichtbar, aber nicht aktiv ist (z. B. Film in einem anderen Fenster): keine Flug-Animationen, höchstens 2× pro Sekunde zeichnen
-  const bgSaveOn = () => LS.get('wiz.bgsave') !== '0';
+  const bgSaveOn = () => LS.get('wiz.bgsave') === '1';
   const quiet = () => document.hidden || (UI.bgSave && bgSaveOn());
   window.addEventListener('blur', () => { UI.bgSave = true; });
   // Ruckeln erkennen (lange Rechenpausen); nach mehreren innerhalb von 2 Minuten einmal den Leistungsmodus vorschlagen
@@ -10518,7 +10519,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   
   const viewRound = () => LS.get('wiz.view') !== 'row';
   // Deckkraft des Menüs (Standard 80 %)
-  const menuOp = () => { const v = +LS.get('wiz.mop'); return v >= 30 && v <= 100 ? v : 80; };
+  const menuOp = () => { const v = +LS.get('wiz.mop'); return v >= 30 && v <= 100 ? v : 90; };
   const mBlur = () => LS.get('wiz.mblur') === '1';
   const applyMop = () => { document.documentElement.style.setProperty('--mop', String(menuOp() / 100)); document.documentElement.classList.toggle('mblur', mBlur()); };
   applyMop();
