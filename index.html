@@ -1982,6 +1982,18 @@ body.myedge #turnedge::after{animation:none !important;opacity:0 !important}
 
 /* Nachrichtenfenster mit wenig Höhe: Liste scrollbar (auch Sprüche) */
 #emobar .emos.emoscroll .emolist,#emobar .emos.emoscroll .emolist.qms{overflow-y:auto !important}
+
+/* Emojis gleichmäßig im Raster statt zentrierter Reihen unterschiedlicher Länge */
+#emobar .emos .emolist:not(.qms):not(.chats){display:grid !important;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));justify-items:center;align-content:start;gap:4px}
+#emobar .emos .emolist:not(.qms):not(.chats)>:not(button){grid-column:1/-1;justify-self:stretch}
+
+/* Kopfzeile des Nachrichtenfensters: Symbole in den Knöpfen mittig; bei wenig Breite in die nächste Zeile umbrechen statt herauszuragen */
+#emobar .emos .emohead{flex-wrap:wrap;row-gap:4px;min-width:0}
+#emobar .emos .emohead > *{min-width:0}
+#emobar .emos .emohead button{display:inline-flex !important;align-items:center;justify-content:center;text-align:center}
+#emobar .emos .emotabs{display:flex;flex-wrap:nowrap;gap:4px;min-width:0}
+
+#emobar .emos .thrg>div{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(2.6rem,1fr));justify-items:center;gap:2px}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1999,7 +2011,7 @@ body.myedge #turnedge::after{animation:none !important;opacity:0 !important}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '707612c0';
+var APP_V = '53e47ba0';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5941,7 +5953,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Fenster immer so hoch wie mit den Sprüchen (je Fensterbreite einmal gemessen)
   function emoSize() {
     const e = document.querySelector('#emobar.open .emos'); if (!e) return;
-    const k = window.innerWidth + 'x' + window.innerHeight + emoPos();
+    const k = window.innerWidth + 'x' + window.innerHeight + emoPos() + '|' + getComputedStyle(e).fontSize + '|' + e.offsetWidth;
+    // Sprüche-Reiter offen: echte Höhe direkt messen (zuverlässiger als die unsichtbare Kopie)
+    if (emoTabCur() === 'qm') { e.style.height = ''; const h = e.offsetHeight; if (h > 60) { UI.emoQH = { k: k, h: h }; e.style.height = h + 'px'; return; } }
     if (!UI.emoQH || UI.emoQH.k !== k) {
       // Messen an einer unsichtbaren Kopie mit den Sprüchen: das echte Fenster (z. B. angefangene Chat-Nachricht) bleibt unberührt
       const c = e.cloneNode(true), l = c.querySelector('.emolist'); if (!l) return;
@@ -5963,6 +5977,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function chatFocus() { const i = $('#chat-in'); if (!i) return; if (matchMedia('(pointer:fine)').matches) i.focus(); }
   function emoPlace() {
     const b = $('#emobar'); if (!b) return;
+    emoSize();
     { const me0 = document.querySelector('main.game .mebar'), bb0 = document.querySelector('main.game .bidbar'), e0 = b.querySelector('.emos'), q = x => { if (!x) return ''; const r = x.getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.right) + ',' + Math.round(r.bottom); };
       const k = [window.innerWidth, window.innerHeight, emoPos(), b.className, b.hidden, emoFix(), emoOff(), q(me0), q(bb0), e0 ? e0.offsetWidth + 'x' + e0.offsetHeight : '', document.querySelectorAll('main.game section.mine .hc').length].join('|');
       if (k === UI.emoPK && !UI.emoPForce) return; UI.emoPForce = false; setTimeout(() => { const k2 = [window.innerWidth, window.innerHeight, emoPos(), b.className, b.hidden, emoFix(), emoOff(), q(document.querySelector('main.game .mebar')), q(document.querySelector('main.game .bidbar')), e0 ? e0.offsetWidth + 'x' + e0.offsetHeight : '', document.querySelectorAll('main.game section.mine .hc').length].join('|'); UI.emoPK = k2; }, 0); }
