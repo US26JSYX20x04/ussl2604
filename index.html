@@ -1348,7 +1348,7 @@ body.compact main.game.gm-stapel .seats .seat > .st > .minis, body.compact main.
 .sdie.locked{opacity:.92;box-shadow:0 0 0 3px rgba(150,190,255,.85),inset 0 -3px 0 rgba(0,0,0,.18)}
 .sdie.rolled,.sdq.rolled{animation:sdshake .75s ease-out}
 .sdq{display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;font-size:48px;font-weight:800;color:#f6f2e8;text-shadow:0 2px 6px rgba(0,0,0,.5)}
-@keyframes sdshake{0%{transform:translate(0,0) rotate(0);filter:blur(1px)}10%{transform:translate(-5px,-3px) rotate(-18deg)}20%{transform:translate(5px,2px) rotate(16deg)}30%{transform:translate(-4px,3px) rotate(-14deg)}40%{transform:translate(4px,-3px) rotate(12deg)}50%{transform:translate(-3px,2px) rotate(-9deg);filter:blur(.6px)}62%{transform:translate(2px,-2px) rotate(6deg)}75%{transform:translate(-1px,1px) rotate(-3deg);filter:none}100%{transform:none}}
+@keyframes sdshake{0%{transform:translate(0,0) rotate(0)}10%{transform:translate(-5px,-3px) rotate(-18deg)}20%{transform:translate(5px,2px) rotate(16deg)}30%{transform:translate(-4px,3px) rotate(-14deg)}40%{transform:translate(4px,-3px) rotate(12deg)}50%{transform:translate(-3px,2px) rotate(-9deg)}62%{transform:translate(2px,-2px) rotate(6deg)}75%{transform:translate(-1px,1px) rotate(-3deg)}100%{transform:none}}
 .gm-schocken .seat{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
 .gm-schocken .seat>.st{grid-column:1;grid-row:1}
 .gm-schocken .seat>.ss{grid-column:1;grid-row:2;flex-direction:column;align-items:flex-start;gap:2px}
@@ -2019,6 +2019,9 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 #emobar.emoL .emos .emohead > .emotabs,#emobar.emoR .emos .emohead > .emotabs{flex:1 0 100%;justify-content:space-between}
 #emobar.emoL .emos .emohead > .emohbtn,#emobar.emoR .emos .emohead > .emohbtn{flex:1 0 100%;justify-content:space-between}
 #emobar.emoL .emos .emohead button,#emobar.emoR .emos .emohead button{flex:1 1 0;min-width:0 !important}
+
+/* Leistung: fliegende Karten ohne Schatten/Filter (weniger Zeichenarbeit auf der Grafikkarte) */
+.flyc .card,.flyp .card,.flyc .card *,.flyp .card *{box-shadow:none !important;filter:none !important;text-shadow:none !important}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2036,7 +2039,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'bbf775e2';
+var APP_V = 'a6b43d12';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6160,7 +6163,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const emoFix = () => LS.get('wiz.emofix') === '1';
   const emoSideOk = () => window.innerWidth >= 900;
   // Standard: am PC rechts unten, auf Tablets (Touch) in der Mitte
-  const emoPos = () => { let v = LS.get('wiz.emopos'); if (!v) v = navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches ? 'c' : 'r'; return emoSideOk() && (v === 'l' || v === 'r') && UI.emoCramp !== window.innerWidth + 'x' + window.innerHeight ? v : 'c'; };
+  const emoPos = () => { let v = LS.get('wiz.emopos'); if (!v) v = 'r'; /* Standard rechts (auch iPad); auf schmalen Bildschirmen ohnehin mittig */ return emoSideOk() && (v === 'l' || v === 'r') && UI.emoCramp !== window.innerWidth + 'x' + window.innerHeight ? v : 'c'; };
   // Wartezeit nach dem Senden als kleiner Balken am 😊-Knopf
   // Wartezeit zwischen zwei Nachrichten (Spielleitung, Zehntelsekunden; Standard 0,6 s)
   const emoCdMs = () => { const v = S.meta ? settings().emoCd : 6; return Math.max(0, Math.min(30, Number.isFinite(v) ? v : 6)) * 100; };
@@ -9414,9 +9417,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     c.innerHTML = '<div class="hsbox">' + avatar(hv.v) + '<h2>Gib das Gerät an ' + nm + '</h2><p class="fine">' + (turn ? nm + ' ist dran.' : 'Gleich geht es weiter.') + ' Die Karten bleiben verdeckt, bis ' + nm + ' tippt.</p><button class="btn primary big" data-act="hsShow" data-id="' + esc(hv.v) + '">Ich bin ' + nm + ' – Karten zeigen</button></div>';
   }
   function render0() {
+    RSK.renders = (RSK.renders || 0) + 1;
     const root = $('#app'), X = tableX();
-    root.className = 'dzT' + scopeCls(X.D);
-    root.style.setProperty('--ov', String(Math.max(0, Math.min(80, settings().overlap || 0)) / 100));
+    { const cn = 'dzT' + scopeCls(X.D), ov = String(Math.max(0, Math.min(80, settings().overlap || 0)) / 100); if (root.className !== cn) root.className = cn; if (root.style.getPropertyValue('--ov') !== ov) root.style.setProperty('--ov', ov); }   // nur bei Änderung setzen (sonst Neuberechnung der Stile)
     let html;
     UI.dz = null; UI.ordX = null;
     if (S.mode === 'boot') html = '<main class="home"><p class="wait">Lade …</p></main>';
@@ -10045,7 +10048,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Platzhalter ohne Karten: Platz bleibt gleich groß, nichts springt beim Austeilen oder nach der letzten Karte
     const X = designX((S.meta && S.meta.designId) || 'default'), g = settings().game || 'stich', b = '<i>' + backHTML(X, g, { cls: 'mback gm-' + g }) + '</i>';
     if (!n) return '<span class="minis mempty" aria-hidden="true">' + b + '<small>0</small></span>';
-    return '<span class="minis" aria-label="' + n + ' Karten">' + b.repeat(Math.min(n, 5)) + '<small>' + n + '</small></span>';
+    // Untere Karten des Stapels nur als schlichte Rückseite (ohne Symbol-Elemente) – kleinere Seite, die oberste ist vollständig
+    const lite = '<i>' + backHTML(X, g, { cls: 'mback gm-' + g }).replace(/<span class="bs">[\s\S]*?<\/span><\/span>$/, '</span>') + '</i>';
+    return '<span class="minis" aria-label="' + n + ' Karten">' + lite.repeat(Math.min(n, 5) - 1) + b + '<small>' + n + '</small></span>';
   }
   
   function allHands() {
@@ -10237,7 +10242,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const t0f = Date.now();
       const refit = () => { let t = null; try { t = document.querySelector('main.game [data-mk="' + CSS.escape(e.t) + '"]'); } catch (er) { t = null; } if (!t) return; const c = t.querySelector('.card') || t, r = c.getBoundingClientRect(); if (!r.width) return;
         flyNudge(box.firstChild, r.left + r.width / 2 - b.x, r.top + r.height / 2 - b.y, delay + per - (Date.now() - t0f)); };
-      setTimeout(refit, delay + 30); setTimeout(refit, delay + per * 0.6);
+      setTimeout(refit, delay + per * 0.6);   // einmal nachmessen reicht
       // Landung: echte Karte zeigen und die fliegende Kopie im nächsten Bild entfernen (vorher lagen beide kurz übereinander – das sah wie ein Schatten aus)
       setTimeout(() => { applyHide(); requestAnimationFrame(() => requestAnimationFrame(() => { box.remove(); })); }, delay + per + 2); setTimeout(() => box.remove(), delay + per + 500);
     });
@@ -10329,6 +10334,25 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!layer) { layer = document.createElement('div'); layer.id = 'flylayer'; document.body.appendChild(layer); }
     layer.className = 'dzT';
     const per = Math.max(80, Math.min(2000, st.animMs || 350)) * (UI.lite ? 0.6 : 1) * 1.2, g = (S.meta && S.meta.game) || 'stich';
+    // Mehrere Karten eines Zuges (z. B. Paare beim Herrscher): als ein Päckchen fliegen lassen – ein Flugelement, eine Nachmessung
+    if (items.length > 1 && !items.some(it => it.el.closest && it.el.closest('.trick.pile > .tc'))) {
+      items.forEach(it => { try { (it.el.getAnimations ? it.el.getAnimations() : []).forEach(an => an.finish()); } catch (e) { } it.el.classList.add('flown'); });
+      const rs = items.map(it => it.el.getBoundingClientRect()).filter(r => r.width); if (!rs.length) return;
+      const L0 = Math.min(...rs.map(r => r.left)), T0 = Math.min(...rs.map(r => r.top)), R0 = Math.max(...rs.map(r => r.right)), B0 = Math.max(...rs.map(r => r.bottom));
+      const box = document.createElement('div'); box.className = 'flyp gm-' + g; box.style.left = L0 + 'px'; box.style.top = T0 + 'px'; box.style.width = (R0 - L0) + 'px'; box.style.height = (B0 - T0) + 'px';
+      const wrap = document.createElement('div'); wrap.style.cssText = 'position:absolute;inset:0'; box.appendChild(wrap);
+      items.forEach((it, i) => { const r = rs[i]; if (!r) return; const cl = it.el.cloneNode(true); cl.style.position = 'absolute'; cl.style.left = (r.left - L0) + 'px'; cl.style.top = (r.top - T0) + 'px'; cl.style.setProperty('--cw', r.width + 'px'); cl.style.visibility = ''; cl.style.margin = '0'; wrap.appendChild(cl); });
+      layer.appendChild(box);
+      const sx = og ? og.reduce((a, o) => a + o.left + o.width / 2, 0) / og.length : ax, sy = og ? og.reduce((a, o) => a + o.top + o.height / 2, 0) / og.length : ay;
+      const cx0 = (L0 + R0) / 2, cy0 = (T0 + B0) / 2, land = Date.now() + per, s0 = og ? Math.max(.4, Math.min(1.6, og[0].width / rs[0].width)).toFixed(3) : '.55';
+      (gone || []).forEach(u => { if (!u.r) return; const ub = document.createElement('div'); ub.className = 'flyp flyu gm-' + g; ub.style.left = u.r.left + 'px'; ub.style.top = u.r.top + 'px'; ub.style.width = u.r.width + 'px'; ub.innerHTML = u.html; const uc = ub.firstChild; if (uc && uc.style) { uc.style.setProperty('--cw', u.r.width + 'px'); uc.style.visibility = ''; uc.style.margin = '0'; } layer.insertBefore(ub, layer.firstChild); setTimeout(() => requestAnimationFrame(() => ub.remove()), per + 2); });
+      items.forEach(it => (UI.hideCen = UI.hideCen || []).push({ k: it.k, t: land }));
+      box.animate([{ transform: 'translate(' + (sx - cx0) + 'px,' + (sy - cy0) + 'px) rotate(' + (p === S.pid ? 0 : -10) + 'deg) scale(' + s0 + ')', opacity: .9 }, { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 }], { duration: per, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
+      const t0f = Date.now(), refit = () => { const e0 = items[0].el; if (!e0.isConnected) return; const r = e0.getBoundingClientRect(); if (!r.width) return; flyNudge(wrap, r.left - rs[0].left, r.top - rs[0].top, per - (Date.now() - t0f)); };
+      setTimeout(refit, per * 0.6);
+      setTimeout(() => { applyHide(); requestAnimationFrame(() => requestAnimationFrame(() => { box.remove(); })); }, per + 2); setTimeout(() => box.remove(), per + 500);
+      applyHide(); return;
+    }
     items.forEach((it, i) => {
       // Die abgelegte Karte hat noch ihre kurze „Fallen“-Animation (startet 16 px höher). Die wird hier beendet,
       // damit Zielposition und Karte übereinstimmen – sonst endet der Flug zu hoch und die Karte springt nach unten.
@@ -10365,7 +10389,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const refit = () => { if (!it.el.isConnected) return; let r = it.el.getBoundingClientRect(); if (!r.width) return; if (ptc && it.el.offsetWidth) { const w0 = it.el.offsetWidth, h0 = it.el.offsetHeight, mx = r.left + r.width / 2, my = r.top + r.height / 2; r = { left: mx - w0 / 2, top: my - h0 / 2, width: w0 }; }
         const left = delay + per - (Date.now() - t0f), a = -rEnd * Math.PI / 180, ox = r.left - b.left, oy = r.top - b.top;
         flyNudge(cl, ox * Math.cos(a) - oy * Math.sin(a), ox * Math.sin(a) + oy * Math.cos(a), left); };
-      setTimeout(refit, delay + per * 0.35); setTimeout(refit, delay + per * 0.75);
+      setTimeout(refit, delay + per * 0.6);   // einmal nachmessen reicht
       
       setTimeout(() => { applyHide(); requestAnimationFrame(() => requestAnimationFrame(() => { box.remove(); })); }, delay + per + 2); setTimeout(() => box.remove(), delay + per + 500);
     });
@@ -10526,7 +10550,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!j.spot && j.mini && an.effect && an.effect.setKeyframes) {
         const t0f = Date.now(), scE = +(j.sc || 1) || 1;
         const refit = () => { const r = target(j.p); if (!r || !r.mini) return; const nx = r.left + r.width / 2, ny = r.top + r.height / 2; flyNudge(front ? box.querySelector('.flipc') && null : box.firstChild, (nx - tx) / scE, (ny - ty) / scE, delay + per - (Date.now() - t0f)); };
-        setTimeout(refit, delay + per * 0.5); setTimeout(refit, delay + per * 0.85);
+        setTimeout(refit, delay + per * 0.7);   // einmal nachmessen reicht
       }
       if (j.spot && an.effect && an.effect.setKeyframes) {
         const fix = () => { const r = spotNow(j.spot); if (r && (Math.abs(r.left - j.spot.left) > 1 || Math.abs(r.top - j.spot.top) > 1 || Math.abs(r.width - j.spot.width) > 1)) { j.spot = Object.assign({}, j.spot, { left: r.left, top: r.top, width: r.width }); an.effect.setKeyframes(kf(r.left + r.width / 2, r.top + r.height / 2, (r.width / bw).toFixed(3))); } };
