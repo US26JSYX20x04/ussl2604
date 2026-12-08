@@ -1998,6 +1998,19 @@ body.myedge #turnedge::after{animation:none !important;opacity:0 !important}
 /* Am Rand: kompaktere Kopfknöpfe, damit alle in die Breite passen (auch mit großen Touch-Knöpfen) */
 #emobar.emoL .emos .emohead button,#emobar.emoR .emos .emohead button{min-width:34px !important;min-height:34px !important;padding:4px 7px !important}
 #emobar.emoL .emos .emotabs button.on .tl,#emobar.emoR .emos .emotabs button.on .tl{display:none}
+
+/* Kopfzeile immer einreihig; bei Platzmangel kleinere Knöpfe */
+#emobar .emos .emohead{flex-wrap:nowrap !important;gap:4px}
+#emobar.emoL .emos .emohead,#emobar.emoR .emos .emohead{flex-wrap:nowrap !important}
+#emobar .emos .emohead > span{display:flex;flex-wrap:nowrap;gap:3px;flex:none}
+#emobar .emos.emotight .emohead button{min-width:30px !important;min-height:30px !important;padding:3px 5px !important;font-size:.85rem}
+#emobar .emos.emotight .emotabs button.on .tl{display:none}
+#emobar .emos.emotight2 .emohead button{min-width:24px !important;min-height:26px !important;padding:2px 3px !important;font-size:.75rem}
+/* Fenster am Rand: eigene Leiste und Ansage-Leiste schmaler */
+body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emosidew,680px) !important}
+#emobar .emos.emotight2 .emohead{gap:2px}
+#emobar .emos.emotight2 .emohead > span{gap:2px}
+#emobar .emos.emotight2 .emohead button{min-width:19px !important;min-height:24px !important;padding:1px 1px !important;font-size:.68rem}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2015,7 +2028,7 @@ body.myedge #turnedge::after{animation:none !important;opacity:0 !important}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'a40c70e4';
+var APP_V = '7bd14721';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5980,6 +5993,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   function chatFocus() { const i = $('#chat-in'); if (!i) return; if (matchMedia('(pointer:fine)').matches) i.focus(); }
   // Mitte: Höhe nach Inhalt (mindestens wie Sprüche), nach oben bis zum nächsten Spielerfenster bzw. zur oberen Leiste – so muss meist nicht gescrollt werden
+  // Kopfzeile in einer Reihe halten: reicht die Breite nicht, Knöpfe schrittweise kleiner
+  function emoHeadFit(e) {
+    const h = e && e.querySelector('.emohead'); if (!h) return;
+    e.classList.remove('emotight', 'emotight2');
+    if (h.scrollWidth > h.clientWidth + 1) { e.classList.add('emotight'); if (h.scrollWidth > h.clientWidth + 1) e.classList.add('emotight2'); }
+  }
   function emoFitC(b) {
     const e = b.querySelector('.emos'); if (!e || emoPos() !== 'c' || !b.classList.contains('open')) return;
     const me = document.querySelector('main.game .mebar'); if (!me) return;
@@ -5994,13 +6013,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   function emoPlace() {
     const b = $('#emobar'); if (!b) return;
-    emoSize(); emoFitC(b);
+    emoSize(); emoHeadFit(b.querySelector('.emos')); emoFitC(b);
     { const me0 = document.querySelector('main.game .mebar'), bb0 = document.querySelector('main.game .bidbar'), e0 = b.querySelector('.emos'), q = x => { if (!x) return ''; const r = x.getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.right) + ',' + Math.round(r.bottom); };
       const k = [window.innerWidth, window.innerHeight, emoPos(), b.className, b.hidden, emoFix(), emoOff(), q(me0), q(bb0), e0 ? e0.offsetWidth + 'x' + e0.offsetHeight : '', document.querySelectorAll('main.game section.mine .hc').length].join('|');
       if (k === UI.emoPK && !UI.emoPForce) return; UI.emoPForce = false; setTimeout(() => { const k2 = [window.innerWidth, window.innerHeight, emoPos(), b.className, b.hidden, emoFix(), emoOff(), q(document.querySelector('main.game .mebar')), q(document.querySelector('main.game .bidbar')), e0 ? e0.offsetWidth + 'x' + e0.offsetHeight : '', document.querySelectorAll('main.game section.mine .hc').length].join('|'); UI.emoPK = k2; }, 0); }
     if (emoFix() && !b.hidden && !b.classList.contains('open') && !emoOff()) { emoPanel(); b.classList.add('open'); }
     const pos = emoPos(); b.classList.toggle('emoL', pos === 'l'); b.classList.toggle('emoR', pos === 'r');
-    emoSize(); emoFitC(b);
+    emoSize(); emoHeadFit(b.querySelector('.emos')); emoFitC(b);
     const me = document.querySelector('main.game .mebar'), bb = document.querySelector('main.game .bidbar');
     let r = me ? me.getBoundingClientRect() : null;
     // Liegt die Ansage-Leiste direkt darüber, Knöpfe über bzw. neben beide setzen
@@ -6012,14 +6031,22 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Am Rand: neben dem eigenen Spielerfenster (bzw. der Kartenhand, falls sie breiter ist) statt ganz am Bildschirmrand
     if (e) {
       e.style.left = ''; e.style.right = ''; if (pos !== 'c') { e.style.width = ''; e.style.maxHeight = ''; e.style.overflowY = ''; e.classList.remove('emoscroll'); }
+      // Fenster am Rand: eigene Leiste (und Ansage-Leiste) schmaler machen, damit das Fenster daneben Platz hat
+      { const want = pos !== 'c' && r && b.classList.contains('open'), z = typeof appZ === 'function' ? appZ() : 1;
+        if (want) { const need = (UI.emoSideW || 280) + 14 + 10, free = Math.max(window.innerWidth - r.right, r.left);
+          const tgt = Math.floor((window.innerWidth - 2 * need) / z);
+          if (free < need && tgt >= 380) { document.body.classList.add('emoside'); document.body.style.setProperty('--emosidew', tgt + 'px'); const m2 = document.querySelector('main.game .mebar'); if (m2) { r = m2.getBoundingClientRect(); const bb2 = document.querySelector('main.game .bidbar'); if (bb2) { const q = bb2.getBoundingClientRect(); if (q.height && q.bottom <= r.top + 4) r = { left: Math.min(r.left, q.left), right: Math.max(r.right, q.right), top: q.top, height: r.bottom - q.top, bottom: r.bottom }; } } }
+          else if (free >= need + 40) document.body.classList.remove('emoside'); }
+        else document.body.classList.remove('emoside'); }
       if (pos !== 'c' && r && b.classList.contains('open')) {
         let L = r.left, Rr = r.right;
         document.querySelectorAll('main.game section.mine .hc, main.game section.mine .card').forEach(x => { const q = x.getBoundingClientRect(); if (q.width && q.height) { L = Math.min(L, q.left); Rr = Math.max(Rr, q.right); } });
-        const w = e.offsetWidth, gap = 14;
+        const w = e.offsetWidth, gap = 14; if (!e.style.width) UI.emoSideW = w;
         // Zu schmal neben dem eigenen Fenster: schmaler und dafür höher (ab 260 px, damit Reiter und Knöpfe noch passen), statt das eigene Fenster zu überdecken
         const avail = pos === 'r' ? window.innerWidth - (Rr + gap) - 8 : (L - gap) - 8, ww = avail >= w ? w : avail >= 260 ? Math.floor(avail) : 0;
         if (ww) { if (ww < w) { e.style.width = ww + 'px'; e.style.height = 'auto'; } if (pos === 'r') e.style.left = Math.round(Rr + gap) + 'px'; else e.style.left = Math.round(L - gap - ww) + 'px'; e.style.right = 'auto'; }
-        else e.style.bottom = Math.round(window.innerHeight - top + 8) + 'px';   // gar kein Platz daneben: über dem eigenen Fenster am Rand
+        else e.style.bottom = Math.round(window.innerHeight - top + 8) + 'px';
+        emoHeadFit(e);   // gar kein Platz daneben: über dem eigenen Fenster am Rand
         // Nach oben nur bis zum nächsten Spielerfenster bzw. zur oberen Leiste; reicht die Höhe nicht, wird im Fenster gescrollt
         { const er = e.getBoundingClientRect(); let lim = 0; const tb = document.querySelector('main.game .topbar'); if (tb) lim = tb.getBoundingClientRect().bottom + 6;
           document.querySelectorAll('main.game .seats > .seat').forEach(se => { const q = se.getBoundingClientRect(); if (q.width && q.right > er.left && q.left < er.right && q.bottom <= er.bottom) lim = Math.max(lim, q.bottom + 8); });
@@ -7928,7 +7955,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     edgeTog() { LS.set('wiz.edge', edgeOn() ? '0' : '1'); renderModal(true); requestRender(); },
     cmpSet(el) { const v = el.dataset.v; LS.set('wiz.compact', v === 'on' || v === 'off' ? v : 'auto'); renderModal(true); requestRender(); },
     hsortCycle() { if (S.meta && S.meta.game === 'poker' && LS.get('wiz.pkView') !== 'classic') { const u = ({ '1': '2', '2': '0' })[LS.get('wiz.pkUnder')] || '1'; LS.set('wiz.pkUnder', u); toast(u === '1' ? 'Deine Karten liegen jetzt unter deinem Fenster (auf dem Tisch verdeckt).' : u === '2' ? 'Deine Karten liegen jetzt offen auf dem Tisch und zusätzlich unter deinem Fenster.' : 'Deine Karten liegen jetzt offen auf dem Tisch.'); render(); return; } const ks = Object.keys(HAND_MODES), k = ks[(ks.indexOf(handMode()) + 1) % ks.length]; LS.set('wiz.hsort', k); toast('Kartenreihenfolge: ' + HAND_MODES[k]); render(); },
-    emoMove(el) { const o = ['l', 'c', 'r'], i = Math.max(0, Math.min(2, o.indexOf(emoPos()) + (+el.dataset.d || 0))); LS.set('wiz.emopos', o[i]); UI.emoQH = null; emoPanel(); emoPlace(); },
+    emoMove(el) { const o = ['l', 'c', 'r'], i = Math.max(0, Math.min(2, o.indexOf(emoPos()) + (+el.dataset.d || 0))); LS.set('wiz.emopos', o[i]); UI.emoQH = null; UI.emoCramp = null; UI.emoPK = null; emoPanel(); emoPlace(); },
     emoFixTog() { LS.set('wiz.emofix', emoFix() ? '0' : '1'); emoPanel(); emoPlace(); if (S.modal) renderModal(true); },
     thrLvlStep() { const v = (thrLvlSet() + 2) % 3; LS.set('wiz.threff', String(v)); if (v === 2) UI.thrAutoLite = false; if (S.modal) renderModal(true); },
     thrStickTog() { LS.set('wiz.thrstick', thrStick() ? '0' : '1'); emoPanel(); },
