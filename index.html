@@ -2011,6 +2011,14 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 #emobar .emos.emotight2 .emohead{gap:2px}
 #emobar .emos.emotight2 .emohead > span{gap:2px}
 #emobar .emos.emotight2 .emohead button{min-width:19px !important;min-height:24px !important;padding:1px 1px !important;font-size:.68rem}
+
+/* Fenster am Rand: eine Symbolspalte schmaler (eigene Leiste wird weniger zusammengeschoben) */
+#emobar.open.emoL .emos,#emobar.open.emoR .emos{width:min(46vw,calc(232px * var(--msz,1)))}
+/* Kopf am Rand zweizeilig: oben die Reiter, darunter die Knöpfe */
+#emobar.emoL .emos .emohead,#emobar.emoR .emos .emohead{flex-wrap:wrap !important;row-gap:4px}
+#emobar.emoL .emos .emohead > .emotabs,#emobar.emoR .emos .emohead > .emotabs{flex:1 0 100%;justify-content:space-between}
+#emobar.emoL .emos .emohead > .emohbtn,#emobar.emoR .emos .emohead > .emohbtn{flex:1 0 100%;justify-content:space-between}
+#emobar.emoL .emos .emohead button,#emobar.emoR .emos .emohead button{flex:1 1 0;min-width:0 !important}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2028,7 +2036,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '7bd14721';
+var APP_V = 'bbf775e2';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6035,7 +6043,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       { const want = pos !== 'c' && r && b.classList.contains('open'), z = typeof appZ === 'function' ? appZ() : 1;
         if (want) { const need = (UI.emoSideW || 280) + 14 + 10, free = Math.max(window.innerWidth - r.right, r.left);
           const tgt = Math.floor((window.innerWidth - 2 * need) / z);
-          if (free < need && tgt >= 380) { document.body.classList.add('emoside'); document.body.style.setProperty('--emosidew', tgt + 'px'); const m2 = document.querySelector('main.game .mebar'); if (m2) { r = m2.getBoundingClientRect(); const bb2 = document.querySelector('main.game .bidbar'); if (bb2) { const q = bb2.getBoundingClientRect(); if (q.height && q.bottom <= r.top + 4) r = { left: Math.min(r.left, q.left), right: Math.max(r.right, q.right), top: q.top, height: r.bottom - q.top, bottom: r.bottom }; } } }
+          if (free < need && tgt >= 380) { document.body.classList.add('emoside'); document.body.style.setProperty('--emosidew', tgt + 'px'); const m2 = document.querySelector('main.game .mebar'); if (m2) { r = m2.getBoundingClientRect(); { const want2 = window.innerWidth - 2 * need; if (r.width > 0 && Math.abs(r.width - want2) > 4) { document.body.style.setProperty('--emosidew', Math.floor(tgt * want2 / r.width) + 'px'); r = m2.getBoundingClientRect(); } } const bb2 = document.querySelector('main.game .bidbar'); if (bb2) { const q = bb2.getBoundingClientRect(); if (q.height && q.bottom <= r.top + 4) r = { left: Math.min(r.left, q.left), right: Math.max(r.right, q.right), top: q.top, height: r.bottom - q.top, bottom: r.bottom }; } } }
           else if (free >= need + 40) document.body.classList.remove('emoside'); }
         else document.body.classList.remove('emoside'); }
       if (pos !== 'c' && r && b.classList.contains('open')) {
@@ -6043,7 +6051,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         document.querySelectorAll('main.game section.mine .hc, main.game section.mine .card').forEach(x => { const q = x.getBoundingClientRect(); if (q.width && q.height) { L = Math.min(L, q.left); Rr = Math.max(Rr, q.right); } });
         const w = e.offsetWidth, gap = 14; if (!e.style.width) UI.emoSideW = w;
         // Zu schmal neben dem eigenen Fenster: schmaler und dafür höher (ab 260 px, damit Reiter und Knöpfe noch passen), statt das eigene Fenster zu überdecken
-        const avail = pos === 'r' ? window.innerWidth - (Rr + gap) - 8 : (L - gap) - 8, ww = avail >= w ? w : avail >= 260 ? Math.floor(avail) : 0;
+        const avail = pos === 'r' ? window.innerWidth - (Rr + gap) - 8 : (L - gap) - 8, ww = avail >= w ? w : avail >= 200 ? Math.floor(avail) : 0;
         if (ww) { if (ww < w) { e.style.width = ww + 'px'; e.style.height = 'auto'; } if (pos === 'r') e.style.left = Math.round(Rr + gap) + 'px'; else e.style.left = Math.round(L - gap - ww) + 'px'; e.style.right = 'auto'; }
         else e.style.bottom = Math.round(window.innerHeight - top + 8) + 'px';
         emoHeadFit(e);   // gar kein Platz daneben: über dem eigenen Fenster am Rand
