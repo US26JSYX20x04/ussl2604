@@ -1995,7 +1995,7 @@ body.myedge #turnedge::after{animation:none !important;opacity:0 !important}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'a6697d4b';
+var APP_V = 'd3278145';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -9265,6 +9265,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Ruckeln erkennen (lange Rechenpausen); nach mehreren innerhalb von 2 Minuten einmal den Leistungsmodus vorschlagen
   try { new PerformanceObserver(l => { if (UI.lite || UI.liteHinted || document.hidden) return; const t = Date.now(); UI.janks = (UI.janks || []).filter(x => t - x < 120000); l.getEntries().forEach(e => { if (e.duration > 150) UI.janks.push(t); }); if (UI.janks.length >= 5) { UI.liteHinted = true; toast('Ruckelt es? Unter Menü → Hilfe und Technik hilft der Leistungsmodus.'); } }).observe({ entryTypes: ['longtask'] }); } catch (e) { }
   window.addEventListener('focus', () => { const was = UI.bgSave; UI.bgSave = false; if (was && UI.bgDirty) { UI.bgDirty = false; requestRender(); } });
+  window.addEventListener('scroll', () => { UI.scrolled = true; }, { passive: true });
   function requestRender() {
     if (UI.renderQ) return;
     UI.renderQ = true;
@@ -9358,7 +9359,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const geo = window.innerWidth + 'x' + window.innerHeight + '|' + (typeof appZ === 'function' ? appZ() : 1) + '|' + (S.modal || '');
     // Größen von Spielerfenstern und Mitte vor dem Abgleich merken (Layout ist hier meist schon aktuell, das Lesen kostet kaum etwas)
     const RGN = 'main.game > section.seats > .seat, main.game > section.center', szOf = el => el.offsetWidth + 'x' + el.offsetHeight;
-    const pre = new Map(); root.querySelectorAll(RGN).forEach(el => pre.set(el, szOf(el)));
+    const pre = UI.rgnSz || new Map();   // Größen vom letzten Zeichnen (kein Messen vor dem Abgleich nötig)
     const preTc = root.querySelectorAll('main.game section.center .tc').length;
     UI.mDirty = false; UI.mDirtyMine = false;
     morph(root, html);
@@ -9367,9 +9368,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (flipOk()) root.querySelectorAll('main.game [data-mk]').forEach(el => { const c = el.querySelector('.card'), was = faceWas[el.dataset.mk]; if (!c || was === undefined || was === c.classList.contains('back')) return; c.classList.remove('flipin'); void c.offsetWidth; c.classList.add('flipin'); setTimeout(() => c.classList.remove('flipin'), 600); });
     if (needLay) {
     seatMinis(root);
+    // Namen kürzen gleich hier: liest im selben Layout wie die Größenmessung, die Position der Plätze ändert die Namensbreite nicht
+    fitNames(root);
     // Neu ausrichten nur, wenn sich eine Größe, die Zahl der Fenster oder der gelegten Karten geändert hat – eine geänderte Zahl im Fenster reicht dafür nicht
     let geoNeed = geoChg || !pre.size;
-    if (!geoNeed) { const now = root.querySelectorAll(RGN); if (now.length !== pre.size) geoNeed = true; else for (const el of now) { if (pre.get(el) !== szOf(el)) { geoNeed = true; break; } } }
+    { const now = root.querySelectorAll(RGN), nm = new Map(); now.forEach(el => nm.set(el, szOf(el))); if (!geoNeed) { if (now.length !== pre.size) geoNeed = true; else for (const el of now) { if (pre.get(el) !== nm.get(el)) { geoNeed = true; break; } } } UI.rgnSz = nm; }
     if (!geoNeed && root.querySelectorAll('main.game section.center .tc').length !== preTc) geoNeed = true;
     if (geoNeed) {
     layoutRound();   // erst Plätze setzen,
@@ -9384,9 +9387,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     autoNext();
     optInfo(root);
     document.body.classList.toggle('ingame', !!root.querySelector('main.game .topbar .emotb'));
-    try { if (pcNoScroll() && (window.scrollX || window.scrollY)) window.scrollTo(0, 0); } catch (e) { if (typeof __kw === 'function') __kw(e); }
+    try { if (pcNoScroll() && UI.scrolled) { UI.scrolled = false; if (window.scrollX || window.scrollY) window.scrollTo(0, 0); } } catch (e) { if (typeof __kw === 'function') __kw(e); }
     try { autoPickSeats(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
-    if (needLay) { fitNames(root); alignTags(root); try { tipApply(); } catch (e) { } }
+    if (needLay) { alignTags(root); try { tipApply(); } catch (e) { } }
     const eb = $('#emobar');
     if (eb) { eb.hidden = !(S.code && emoMay()); if (eb.hidden) eb.classList.remove('open'); }
     try { emoPlace(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
@@ -10788,18 +10791,21 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (sig === UI.lrSig && seats.every(el => el.style.left)) return;
       UI.lrSig = sig;
     }
+    const ce00 = main.querySelector('.center'), ct00 = ce00 ? ce00.offsetTop : 0, kw00 = ce00 ? Math.max(120, ...[...ce00.children].filter(k => k.offsetWidth && k.tagName !== 'P').map(k => k.offsetWidth)) : 120;
     seats.forEach(el => { el.style.left = el.style.top = ''; });
     const top = (main.querySelector('.topbar') || main).getBoundingClientRect().zz.bottom, mine = main.querySelector('section.mine'), bot = mine ? mine.getBoundingClientRect().zz.top : (window.innerHeight / appZ()), mr = main.getBoundingClientRect().zz;
-    const sw = Math.max(200, Math.max.apply(null, seats.map(el => el.offsetWidth)) || 200), sh = Math.max.apply(null, seats.map(el => el.offsetHeight)) || 70;
+    // Größen einmal lesen, dann nur noch schreiben (vorher: Lesen nach jedem Schreiben = eine Layout-Berechnung pro Platz)
+    const dims = seats.map(el => [el.offsetWidth, el.offsetHeight]);
+    const sw = Math.max(200, Math.max.apply(null, dims.map(d => d[0])) || 200), sh = Math.max.apply(null, dims.map(d => d[1])) || 70;
     const cx = mr.width / 2, cy = (top - mr.top) + (bot - top) / 2, rx = Math.max(60, mr.width / 2 - sw / 2 - 10), ry = Math.max(40, (bot - top) / 2 - sh / 2 - 6), n = seats.length;
     seats.forEach((el, i) => {
       
       const t = Math.PI * 2 * (i + 1) / (n + 1);
-      el.style.left = (cx - rx * Math.sin(t) - el.offsetWidth / 2) + 'px';
-      el.style.top = (cy + ry * Math.cos(t) - el.offsetHeight / 2) + 'px';
+      el.style.left = (cx - rx * Math.sin(t) - dims[i][0] / 2) + 'px';
+      el.style.top = (cy + ry * Math.cos(t) - dims[i][1] / 2) + 'px';
     });
     
-    const box = el => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top), h: el.offsetHeight, w: el.offsetWidth });
+    const box = (el, i) => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top), h: dims[i][1], w: dims[i][0] });
     const bs = seats.map(box);
     for (let it = 0; it < 6; it++) {
       let moved = false;
@@ -10821,10 +10827,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const ce = main.querySelector('.center');
     if (ce) {
       ce.style.paddingTop = ce.style.paddingBottom = ce.style.paddingLeft = ce.style.paddingRight = '';
-      const ct = ce.offsetTop, cl = sw + 20, sum = ce.querySelector('.summary');
+      const ct = ce === ce00 ? ct00 : ce.offsetTop, cl = sw + 20, sum = ce.querySelector('.summary');
       let need = 0;
       // Nur Plätze, die wirklich über dem Inhalt der Mitte liegen (Spalte so breit wie Stapel/Stich), nicht die seitlichen
-      const kw = Math.max(120, ...[...ce.children].filter(k => k.offsetWidth && k.tagName !== 'P').map(k => k.offsetWidth)), lo = mr.width / 2 - kw / 2 - 10, hi = mr.width / 2 + kw / 2 + 10;
+      const kw = ce === ce00 ? kw00 : Math.max(120, ...[...ce.children].filter(k => k.offsetWidth && k.tagName !== 'P').map(k => k.offsetWidth)), lo = mr.width / 2 - kw / 2 - 10, hi = mr.width / 2 + kw / 2 + 10;
       bs.forEach(b => { if (b.y + b.h / 2 < cy && b.x + b.w > Math.max(cl, lo) && b.x < Math.min(mr.width - cl, hi)) need = Math.max(need, b.y + b.h - ct + 10); });
       // Größten bisher nötigen Abstand behalten (gleiches Spiel, gleiche Fenstergröße): wächst ein oberer Platz kurz, springt die Mitte nicht hin und her
       { const nk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()); if (UI.needK !== nk) { UI.needK = nk; UI.needMax = 0; } UI.needMax = Math.max(UI.needMax || 0, need); need = UI.needMax; }
