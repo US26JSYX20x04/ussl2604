@@ -1939,6 +1939,38 @@ body.lite .thrfx,body.lite .thrlabel{display:none}
 
 /* Eis ohne Hintergrund-Filter (teuer bei großen Flächen) – nur Tönung */
 .thrfreeze{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:linear-gradient(135deg,rgba(200,235,255,.42),rgba(130,185,240,.24) 50%,rgba(225,247,255,.45)) !important}
+
+body.throwing #emobar{z-index:125}
+
+.throwf,.throwsplat,.thrstain,.thrfx,.thrpart,.thrfreeze,.thrflies,.thrtrail,.thrlabel{filter:opacity(var(--throp,.8))}
+.thrfx.soot{filter:blur(1px) opacity(var(--throp,.8))}
+
+#thrlayer{position:fixed;inset:0;z-index:128;pointer-events:none;contain:strict;overflow:hidden}
+#thrlayer>*{filter:none}
+#thrlayer>.throwf{filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+#thrlayer>.thrfx.soot{filter:blur(1px)}
+
+/* Leistung: nur Transform/Opacity animieren (keine Höhe, Ränder oder Hintergrundposition) */
+.thrstain::after{height:42%;transform-origin:50% 0;animation:thrdrip2 5s ease-in forwards}
+.thrfx.cream::after{height:42%;transform-origin:50% 0;animation:thrdrip2 4s ease-in forwards}
+@keyframes thrdrip2{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes thrlab{0%{opacity:0;translate:0 6px;scale:.6}15%{opacity:1;scale:1.1}25%{scale:1}80%{opacity:1}100%{opacity:0;translate:0 -28px}}
+@keyframes thrslide{to{translate:0 40px}}
+.thrfx.rainbow{background:none;overflow:hidden;animation:thrglow 2.5s linear forwards}
+.thrfx.rainbow::before{content:'';position:absolute;top:0;bottom:0;left:0;width:300%;background:linear-gradient(90deg,rgba(255,0,0,.25),rgba(255,165,0,.25),rgba(255,255,0,.25),rgba(0,200,0,.25),rgba(0,120,255,.25),rgba(140,0,255,.25),rgba(255,0,0,.25),rgba(255,165,0,.25),rgba(255,255,0,.25),rgba(0,200,0,.25),rgba(0,120,255,.25),rgba(140,0,255,.25),rgba(255,0,0,.25));animation:thrrb2 2.5s linear forwards}
+@keyframes thrrb2{to{transform:translateX(-50%)}}
+
+/* Leistung 2 */
+#thrlayer>.throwf{filter:none}
+.thrrbw{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.thrrbw path{fill:none;stroke-width:9;stroke-linecap:round;opacity:.6}
+.thrfreeze{box-shadow:inset 0 0 0 2px rgba(220,245,255,.85) !important;background:linear-gradient(135deg,rgba(200,235,255,.45),rgba(150,200,245,.3)) !important}
+#thrlayer>.thrfx.soot{filter:none;background:radial-gradient(ellipse at 50% 50%,rgba(15,12,10,.8) 35%,rgba(25,20,15,.45) 65%,transparent 80%)}
+.thrfx.stink{box-shadow:none;background:rgba(120,190,60,.25)}
+.thrfx.holes{background:radial-gradient(circle 8px at 18% 32%,rgba(10,8,25,.85) 98%,transparent),radial-gradient(circle 9px at 45% 66%,rgba(10,8,25,.85) 98%,transparent),radial-gradient(circle 7px at 74% 30%,rgba(10,8,25,.85) 98%,transparent),radial-gradient(circle 6px at 82% 76%,rgba(10,8,25,.85) 98%,transparent),rgba(255,210,80,.18)}
+.thrfx.foam{background:radial-gradient(circle 11px at 12% 5px,#fffbe8 98%,transparent),radial-gradient(circle 12px at 38% 4px,#fffbe8 98%,transparent),radial-gradient(circle 11px at 64% 5px,#fff8dc 98%,transparent),radial-gradient(circle 12px at 88% 4px,#fffbe8 98%,transparent),linear-gradient(180deg,rgba(255,250,225,.8) 0 10px,rgba(240,190,60,.2) 11px 60%,transparent 90%)}
+.thrfx.goldglow,.thrfx.greenglow{box-shadow:0 0 0 2px #ffd54a,0 0 10px 2px rgba(255,210,70,.5)}
+.thrfx.greenglow{box-shadow:0 0 0 2px #5fd36a,0 0 10px 2px rgba(80,210,100,.45)}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -1956,7 +1988,7 @@ body.lite .thrfx,body.lite .thrlabel{display:none}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'edeb3e83';
+var APP_V = '63f2b138';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -4847,7 +4879,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const GAME_KEYS = ['stich', 'hexstich', 'stapel', 'mau', 'phasen'];
   
   const XG = {}, XPRE = {}, XDEF = {}, VAL_KEYS = { animMode: ['seq', 'all'] };
-  const SET_KEYS = { emoCd: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
+  const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
   const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'maexchen', 'poker', 'werwolf', 'wortspion'];
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
   const xKey = k => { const m = /^([a-z]{2})_([A-Za-z0-9]+)$/.exec(k || ''), g = m && XPRE[m[1]]; return g ? { g, id: m[2] } : null; };
@@ -5232,7 +5264,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const seatCap = () => Math.max(2, Math.min(18, settings().seats || 6));
   const cap0 = seatCap;
   const OLDG_MAP = (() => { const o = Object.create(null); (window.__OLDG || []).forEach(x => { o[x[0]] = x[1]; }); return o; })();
-  const settings = () => Object.assign({ emoCd: 6, specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {}, (() => { const g = S.meta && S.meta.settings && S.meta.settings.game; return g && OLDG_MAP[g] ? { game: OLDG_MAP[g] } : null; })());
+  const settings = () => Object.assign({ emoCd: 6, emjCd: 6, qmCd: 6, thrCd: 6, thrOp: 80, specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {}, (() => { const g = S.meta && S.meta.settings && S.meta.settings.game; return g && OLDG_MAP[g] ? { game: OLDG_MAP[g] } : null; })());
   
   function plan(P, st) {
     if (st.mono) return { ok: P === 3 || P === 4, start: 4, max: 12, total: st.rounds ? Math.min(st.rounds, 12) : 12 };
@@ -5305,7 +5337,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Aktionen, die nie über den Host laufen (Menüs, Editor, Beitritt, Bestätigungsdialoge …)
   // Nur diese Aktionen sind Spielzüge: Bei Mitspielern laufen sie über die Spielleitung, und nur diese führt die Spielleitung für andere aus.
   const FWD_YES = /^(xg|prePlay|p10LayMan|cardAs|wolfPick|cloudSet|hexeGive|jugGive|bid|pick|card|next|mauCard|mauDbl|mauGo|mauColor|mauDraw|mauPass|mauCall|mauVote|mauCatch|mauChal|p10Pick|p10Draw|p10Pile|p10Sel|p10Lay|p10Hit|p10Next|witToggle|witPass|witCard|witNext|sbSrc|sbBuild|sbDisc|sbPass)$/;
-  const FWD_NO = /^(rnDice|cnSel|cnDel|cnCheck|cnForce|cnRetry|modal|closeModal|confirmYes|confTog|leave|leaveReq|copy|emo|qmsg|emoTab|chatSend|histChat|emoPinTog|emoMove|throwPick|throwAt|tblView|errCopy|reloadPage|mopStep|mblurTog|emoFixTog|specMsgTog|emoMuteSet|offRetry|install|hsShow|addLocal|fsTog|fanTog|edgeTog|cmpSet|hsortCycle|histMsg|emoToggle|optInfo|viewTog|specView|rename|renameSave|zoom|create|join|watch|sit|seat|selfPlay|takeHost|giveHost|kick|assign|unwatchOther|reqOk|reqNo|setOk|setNo|turnSave|theme.*|crop.*|persp.*|ed[A-Z].*|av[A-Z].*|num.*)$/;
+  const FWD_NO = /^(rnDice|cnSel|cnDel|cnCheck|cnForce|cnRetry|modal|closeModal|confirmYes|confTog|leave|leaveReq|copy|emo|qmsg|emoTab|chatSend|histChat|emoPinTog|emoMove|throwPick|throwAt|tblView|errCopy|reloadPage|mopStep|mblurTog|emoFixTog|thrStickTog|thrLvlStep|specMsgTog|emoMuteSet|offRetry|install|hsShow|addLocal|fsTog|fanTog|edgeTog|cmpSet|hsortCycle|histMsg|emoToggle|optInfo|viewTog|specView|rename|renameSave|zoom|create|join|watch|sit|seat|selfPlay|takeHost|giveHost|kick|assign|unwatchOther|reqOk|reqNo|setOk|setNo|turnSave|theme.*|crop.*|persp.*|ed[A-Z].*|av[A-Z].*|num.*)$/;
   const UI_S = ['sel', 'sbSel', 'mauPick', 'mauAsk', 'mauTwo', 'p10Sel', 'witSel'], UI_U = ['x', 'bidV'];
   function uiSnap() { const o = { s: {}, u: {} }; UI_S.forEach(k => { o.s[k] = S[k] === undefined ? null : clone(S[k]); }); UI_U.forEach(k => { o.u[k] = UI[k] === undefined ? null : clone(UI[k]); }); return o; }
   // Von Mitspielern mitgeschickte Auswahl nur in erwarteter Form übernehmen (Typ und Größe begrenzt).
@@ -5890,6 +5922,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const qmText = (q, i, to) => i < q[3].length ? q[3][i] : q[4] && q[4][i - q[3].length] && to ? q[4][i - q[3].length].replace(/\{n\}/g, pname(to)) : null;
   // Auswahl-Leiste: unten über der eigenen Hand, Reiter Emojis/Sprüche, eigene Stummschaltung
   const chatOff = () => !!(S.meta && S.meta.settings && S.meta.settings.chatOff);
+  const thrStick = () => LS.get('wiz.thrstick') === '1';
   const throwOff = () => !!(S.meta && S.meta.settings && S.meta.settings.throwOff);
   const emoTabCur = () => { const t = LS.get('wiz.emotab'); return t === 'emo' || (t === 'thr' && !throwOff()) || (t === 'chat' && !chatOff()) ? t : 'qm'; };
   // Chat-Liste im Reiter „Chat“: die letzten eigenen und fremden Nachrichten
@@ -5913,7 +5946,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const b = $('#emobar'); if (!b) return;
     const tab = emoTabCur(), mu = emoMute();
     const list = tab === 'chat' ? '<div class="chatin"><textarea id="chat-in" rows="3" maxlength="200" autocomplete="off" placeholder="Nachricht schreiben …" aria-label="Nachricht"></textarea><button class="btn small primary" data-act="chatSend">Senden</button></div>' : tab === 'qm' ? qmListHTML() : tab === 'thr' ? ((S.joined || (S.meta && S.meta.players && S.meta.players[S.pid])) && S.meta ? '<div class="thrlist"><div class="thrg"><div>' + THROWS.map(e => '<button data-act="throwPick" data-e="' + e + '" aria-label="' + e + ' werfen"' + (UI.throwE === e ? ' class="on"' : '') + '>' + e + '</button>').join('') + '</div></div></div>' : '<p class="fine">Werfen geht nur als Mitspieler.</p>') : EMOS.map(e => '<button data-act="emo" data-e="' + e + '" aria-label="' + e + ' senden">' + e + '</button>').join('');
-    b.querySelector('.emos').innerHTML = '<div class="emohead"><span class="emotabs"><button class="' + (tab === 'emo' ? 'on' : '') + '" data-act="emoTab" data-t="emo" title="Emojis">😊<span class="tl"> Emojis</span></button>' + (throwOff() ? '' : '<button class="' + (tab === 'thr' ? 'on' : '') + '" data-act="emoTab" data-t="thr" title="Werfen">🎯<span class="tl"> Werfen</span></button>') + '<button class="' + (tab === 'qm' ? 'on' : '') + '" data-act="emoTab" data-t="qm" title="Sprüche">💬<span class="tl"> Sprüche</span></button>' + (chatOff() ? '' : '<button class="' + (tab === 'chat' ? 'on' : '') + '" data-act="emoTab" data-t="chat" title="Chat">✏️<span class="tl"> Chat</span></button>') + '</span><span class="emohbtn">' + (emoSideOk() ? '<button class="emomv" data-act="emoMove" data-d="-1"' + (emoPos() === 'l' ? ' disabled' : '') + ' title="Fenster nach links" aria-label="Fenster nach links">‹</button><button class="emomv" data-act="emoMove" data-d="1"' + (emoPos() === 'r' ? ' disabled' : '') + ' title="Fenster nach rechts" aria-label="Fenster nach rechts">›</button>' : '') + '<button class="emofix' + (emoFix() ? ' on' : '') + '" data-act="emoFixTog" title="' + (emoFix() ? 'Fenster bleibt immer offen' : 'Fenster immer anzeigen') + '" aria-pressed="' + emoFix() + '">🔒</button><button class="emopin' + (emoPin() ? ' on' : '') + '" data-act="emoPinTog" title="' + (emoPin() ? 'Fenster bleibt nach dem Senden offen' : 'Fenster schließt nach dem Senden') + '" aria-pressed="' + emoPin() + '">📌</button>' + (emoFix() ? '' : '<button class="emox" data-act="emoToggle" aria-label="Schließen">✕</button>') + '</span></div>' +
+    b.querySelector('.emos').innerHTML = '<div class="emohead"><span class="emotabs"><button class="' + (tab === 'emo' ? 'on' : '') + '" data-act="emoTab" data-t="emo" title="Emojis">😊<span class="tl"> Emojis</span></button>' + (throwOff() ? '' : '<button class="' + (tab === 'thr' ? 'on' : '') + '" data-act="emoTab" data-t="thr" title="Werfen">🎯<span class="tl"> Werfen</span></button>') + '<button class="' + (tab === 'qm' ? 'on' : '') + '" data-act="emoTab" data-t="qm" title="Sprüche">💬<span class="tl"> Sprüche</span></button>' + (chatOff() ? '' : '<button class="' + (tab === 'chat' ? 'on' : '') + '" data-act="emoTab" data-t="chat" title="Chat">✏️<span class="tl"> Chat</span></button>') + '</span><span class="emohbtn">' + (emoSideOk() ? '<button class="emomv" data-act="emoMove" data-d="-1"' + (emoPos() === 'l' ? ' disabled' : '') + ' title="Fenster nach links" aria-label="Fenster nach links">‹</button><button class="emomv" data-act="emoMove" data-d="1"' + (emoPos() === 'r' ? ' disabled' : '') + ' title="Fenster nach rechts" aria-label="Fenster nach rechts">›</button>' : '') + '<button class="emofix' + (emoFix() ? ' on' : '') + '" data-act="emoFixTog" title="' + (emoFix() ? 'Fenster bleibt immer offen' : 'Fenster immer anzeigen') + '" aria-pressed="' + emoFix() + '">🔒</button><button class="emopin' + (emoPin() ? ' on' : '') + '" data-act="emoPinTog" title="' + (emoPin() ? 'Fenster bleibt nach dem Senden offen' : 'Fenster schließt nach dem Senden') + '" aria-pressed="' + emoPin() + '">📌</button>' + (tab === 'thr' ? '<button class="emopin' + (thrStick() ? ' on' : '') + '" data-act="thrStickTog" title="' + (thrStick() ? 'Gegenstand bleibt nach dem Wurf ausgewählt' : 'Gegenstand nach dem Wurf abwählen') + '" aria-pressed="' + thrStick() + '">🔁</button>' : '') + (emoFix() ? '' : '<button class="emox" data-act="emoToggle" aria-label="Schließen">✕</button>') + '</span></div>' +
       '<div class="emolist' + (tab === 'qm' ? ' qms' : tab === 'chat' ? ' chats' : '') + '">' + list + '</div>' + (mu ? '<p class="fine emomu">Nachrichten anderer: ' + (mu === 'all' ? 'ausgeblendet' : 'nur Emojis') + ' (änderbar im Menü)</p>' : '');
   }
   function chatFocus() { const i = $('#chat-in'); if (!i) return; if (matchMedia('(pointer:fine)').matches) i.focus(); }
@@ -6039,8 +6072,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Wartezeit nach dem Senden als kleiner Balken am 😊-Knopf
   // Wartezeit zwischen zwei Nachrichten (Spielleitung, Zehntelsekunden; Standard 0,6 s)
   const emoCdMs = () => { const v = S.meta ? settings().emoCd : 6; return Math.max(0, Math.min(30, Number.isFinite(v) ? v : 6)) * 100; };
+  const thrCdMs = () => { const v = S.meta ? settings().thrCd : 6; return Math.max(0, Math.min(100, Number.isFinite(v) ? v : 6)) * 100; };
+  const thrOpV = () => { const v = S.meta ? settings().thrOp : 80; return Math.max(30, Math.min(100, Number.isFinite(v) ? v : 80)) / 100; };
+  const cdOf = k => { const v = S.meta ? settings()[k] : 6; return Math.max(0, Math.min(30, Number.isFinite(v) ? v : 6)) * 100; };
+  const cdTxt = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
   const emoCdTxt = () => (emoCdMs() / 1000).toFixed(1).replace('.', ',') + ' s';
-  function emoCool() { const ms = emoCdMs(); document.body.classList.remove('emocool'); if (!ms) return; document.body.style.setProperty('--emocd', ms + 'ms'); void document.body.offsetWidth; document.body.classList.add('emocool'); clearTimeout(UI.emoCT); UI.emoCT = setTimeout(() => document.body.classList.remove('emocool'), ms + 50); }
+  function emoCool(ms) { if (ms == null) ms = emoCdMs(); document.body.classList.remove('emocool'); if (!ms) return; document.body.style.setProperty('--emocd', ms + 'ms'); void document.body.offsetWidth; document.body.classList.add('emocool'); clearTimeout(UI.emoCT); UI.emoCT = setTimeout(() => document.body.classList.remove('emocool'), ms + 50); }
   
   // Eigene Einstellung: Nachrichten anderer zeigen ('' alles, 'qm' nur Emojis, 'all' nichts)
   const emoMute = () => { const v = LS.get('wiz.emomute'); return v === 'qm' || v === 'all' ? v : ''; };
@@ -6078,7 +6115,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     for (let el = hit, n = 0; el && el !== root && n < 8; el = el.parentElement, n++) {
       if (!root.contains(el)) break;
       const at = THR_ATTR.find(a => el.hasAttribute(a) && el.getAttribute(a));
-      if (at) { const act = el.getAttribute('data-act'); const sel = (act ? '[data-act="' + act + '"]' : el.tagName.toLowerCase()) + '[' + at + '="' + el.getAttribute(at).replace(/["\\]/g, '') + '"]'; if (sel.length <= 80) return { el, k: 's:' + sel }; }
+      if (at) { const act = el.getAttribute('data-act'); const c0 = el.classList[0], sel = (act ? '[data-act="' + act + '"]' : el.tagName.toLowerCase() + (c0 && /^[a-z][\w-]*$/i.test(c0) ? '.' + c0 : '')) + '[' + at + '="' + el.getAttribute(at).replace(/["\\]/g, '') + '"]'; if (sel.length <= 80) return { el, k: 's:' + sel }; }
     }
     const cell = hit.closest && hit.closest('td, th'); if (cell && root.contains(cell)) { const tr = cell.parentElement, rows = [...root.querySelectorAll('tr')], ri = rows.indexOf(tr); if (ri >= 0) return { el: cell, k: 'c:' + ri + ':' + [...tr.children].indexOf(cell) }; }
     return null;
@@ -6086,11 +6123,34 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function thrFind(k, root) {
     if (typeof k === 'string' && k.slice(0, 2) === 'c:' && root) { const m = /^c:(\d+):(\d+)$/.exec(k), tr = m && root.querySelectorAll('tr')[+m[1]], el = tr && tr.children[+m[2]]; return el && el.getBoundingClientRect().width ? el : null; } if (typeof k !== 'string' || k.slice(0, 2) !== 's:' || !root) return null; try { const el = root.querySelector(k.slice(2)); return el && el.getBoundingClientRect().width ? el : null; } catch (e) { return null; } }
   // Wurf-Effekte liegen fest auf dem Bildschirm; beim Scrollen (Seite, Fenster, Listen) mit dem Ziel mitbewegen
+  // Wurf-Effekte: 2 = voll, 1 = einfach (ohne Partikel/Flächen), 0 = aus (nur Flug und Landung)
+  const thrLvlSet = () => { const v = LS.get('wiz.threff'); return v === '0' ? 0 : v === '1' ? 1 : 2; };
+  const thrLvl = () => UI.lite ? 0 : Math.min(thrLvlSet(), UI.thrAutoLite ? 1 : 2);
+  // Viel Werfen: ab 10 Würfen innerhalb einer Minute laufen Effekte doppelt so schnell ab
+  const thrFast = () => { const t = Date.now(); UI.thrHist = (UI.thrHist || []).filter(x => t - x < 60000); return UI.thrHist.length >= 10; };
+  // Handy: Bildrate während eines Flugs messen; ruckelt es deutlich, für diese Sitzung einfache Effekte
+  function thrFpsWatch(ms) {
+    if (UI.thrAutoLite || UI.thrFpsOn || !(matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820)) return;
+    UI.thrFpsOn = true; let n = 0, worst = 0, last = performance.now(); const t0 = last;
+    const f = t => { n++; worst = Math.max(worst, t - last); last = t; if (t - t0 < ms) requestAnimationFrame(f); else { UI.thrFpsOn = false; const fps = n * 1000 / (t - t0); if (fps < 30 || worst > 120) { UI.thrBad = (UI.thrBad || 0) + 1; if (UI.thrBad >= 2) { UI.thrAutoLite = true; toast('Wurf-Effekte vereinfacht, damit es flüssig bleibt.'); } } else UI.thrBad = 0; } };
+    requestAnimationFrame(f);
+  }
+  // höchstens 10 Effekt-Gruppen gleichzeitig; älteste fliegt raus
+  const THR_GROUPS = [];
+  function thrGroup(nodes) {
+    if (!nodes.length) return;
+    if (thrFast()) nodes.forEach(n => { let end = 0; try { n.getAnimations({ subtree: true }).forEach(a => { a.playbackRate = 2; const et = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming().endTime : 0; if (et !== Infinity) end = Math.max(end, et / 2); }); } catch (x) { } setTimeout(() => n.remove(), Math.max(700, Math.min(10000, end || 4000)) + 100); });
+    THR_GROUPS.push(nodes);
+    while (THR_GROUPS.length > 10) THR_GROUPS.shift().forEach(n => n.remove());
+    for (let i = THR_GROUPS.length - 1; i >= 0; i--) if (!THR_GROUPS[i].some(n => n.isConnected)) THR_GROUPS.splice(i, 1);
+  }
   const THR_PIN = [];
+  // Eine gemeinsame Ebene für alle Wurf-Effekte: begrenzt Neuberechnungen auf diese Ebene, Deckkraft einmal für alle
+  function thrLayer() { let l = document.getElementById('thrlayer'); if (!l) { l = document.createElement('div'); l.id = 'thrlayer'; l.setAttribute('aria-hidden', 'true'); document.body.appendChild(l); } const op = String(thrOpV()); if (l.dataset.op !== op) { l.dataset.op = op; l.style.opacity = op; } return l; }
   function thrPinNew(before, el) {
     if (!el || !el.getBoundingClientRect) return;
     const r = el.getBoundingClientRect();
-    [...document.body.children].forEach(n => { if (before.has(n) || !/(^| )(thr|throwsplat)/.test(n.className)) return; THR_PIN.push({ n, el, ox: parseFloat(n.style.left) - r.left, oy: parseFloat(n.style.top) - r.top }); });
+    [...thrLayer().children].forEach(n => { if (before.has(n) || !/(^| )(thr|throwsplat)/.test(n.className)) return; THR_PIN.push({ n, el, ox: parseFloat(n.style.left) - r.left, oy: parseFloat(n.style.top) - r.top }); });
     if (THR_PIN.length && !UI.thrPinOn) { UI.thrPinOn = true; window.addEventListener('scroll', thrPinMove, true); window.addEventListener('resize', thrPinMove); }
   }
   function thrPinMove() {
@@ -6110,15 +6170,19 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (miss === 's' && a) b = a;
     let anc = to && ak && miss !== 's' ? thrAnchorIn(b, ak, to) : null;
     // Element im Fenster bzw. auf dem Bildschirm; fehlt es beim Empfänger, gilt die Stelle im ganzen Bereich – das passt dann nicht genau, also lieber das Element suchen
-    if (!to && (any === 1 || any === 3) && typeof ak === 'string') { const kk = any === 3 ? ak.split('|')[1] : ak, el = thrFind(kk, any === 3 ? (b.classList.contains('sheet') ? b : null) : b); if (el) anc = el; else if (kk) { fx = 0.5; fy = 0.5; } }
-    if (!to && any === 2 && ak && ak[0] !== 'm' && (b.classList.contains('summary') || b.classList.contains('lbpanel'))) { if (ak === 'h') anc = b.querySelector('h2'); else { const m = /^t:(\d+):(\d+)$/.exec(ak), tr = m && b.querySelectorAll('tr')[+m[1]]; anc = tr && tr.children[+m[2]] || null; } }
+    if (!to && (any === 1 || any === 3) && typeof ak === 'string' && ak.slice(0, 2) !== 'n:') { const kk = any === 3 ? ak.split('|')[1] : ak, el = thrFind(kk, any === 3 ? (b.classList.contains('sheet') ? b : null) : b); if (el) anc = el; else if (kk) { fx = 0.5; fy = 0.5; } }
+    if (!to && any === 2 && ak && ak[0] !== 'm' && (b.classList.contains('summary') || b.classList.contains('lbpanel'))) { if (ak === 'h') anc = b.querySelector('h2'); else if (ak.slice(0, 2) === 'b:') { const q = ak.split(':'), bt = [...b.querySelectorAll('button[data-act]')].find(x => x.dataset.act === q[1] && (x.dataset.m || '') === (q[2] || '')); if (bt) anc = bt; else { fx = 0.5; fy = 0.5; } } else { const m = /^t:(\d+):(\d+)$/.exec(ak), tr = m && b.querySelectorAll('tr')[+m[1]]; anc = tr && tr.children[+m[2]] || null; } }
+    // Wurf knapp neben ein Spielerfenster (Schlüssel n:Seite:Spieler)
+    let nearSeat = null;
+    if (!to && any === 1 && typeof ak === 'string' && ak.slice(0, 2) === 'n:') { const side = ak[2], q = ak.slice(4); nearSeat = seatOf(q); if (nearSeat && typeof fx === 'number' && typeof fy === 'number') { anc = nearSeat; } else nearSeat = null; if (nearSeat) { const r = nearSeat.getBoundingClientRect(); nearSeat = { el: nearSeat, x: r.left + r.width * Math.max(-1, Math.min(2, fx)), y: side === 't' ? r.top + Math.max(-90, Math.min(0, fy)) : side === 'b' ? r.bottom + Math.max(0, Math.min(90, fy)) : r.top + r.height * Math.max(0, Math.min(1, fy)) }; } }
     const rb = (anc || b).getBoundingClientRect();
     const x0 = ra.left + ra.width / 2, y0 = ra.top + ra.height / 2, ok = v => typeof v === 'number' && v >= 0 && v <= 1;
     let x1 = rb.left + rb.width * (ok(fx) ? fx : 0.15 + Math.random() * 0.7), y1 = rb.top + rb.height * (ok(fy) ? fy : 0.2 + Math.random() * 0.6);
+    if (nearSeat) { x1 = Math.max(4, Math.min(window.innerWidth - 4, nearSeat.x)); y1 = Math.max(4, Math.min(window.innerHeight - 4, nearSeat.y)); }
     // Daneben: knapp am Platz vorbei Richtung Tischmitte
     let onTable = !to;
     if (miss === 'm') { const tb = document.querySelector('main.game .table, main.game .pile, main.game .center') || null, tr = tb ? tb.getBoundingClientRect() : null, cx = tr && tr.width ? tr.left + tr.width / 2 : window.innerWidth / 2, cy = tr && tr.height ? tr.top + tr.height / 2 : window.innerHeight / 2, k = 0.35 + Math.random() * 0.2; x1 = x1 + (cx - x1) * k + (Math.random() - .5) * 40; y1 = y1 + (cy - y1) * k + (Math.random() - .5) * 40; onTable = true; }
-    const f = document.createElement('div'); f.className = 'throwf'; f.textContent = e; f.style.left = x0 + 'px'; f.style.top = y0 + 'px'; document.body.appendChild(f);
+    const f = document.createElement('div'); f.className = 'throwf'; f.textContent = e; f.style.left = x0 + 'px'; f.style.top = y0 + 'px'; thrLayer().appendChild(f);
     const dx = x1 - x0, dy = y1 - y0, dist = Math.hypot(dx, dy), N = 20, kf = [];
     const zap = e === '⚡', boom = e === '🥏', spin = e === '🥇' || e === '🃏';
     const lift = zap ? 0 : miss === 's' ? Math.max(220, dist * 0.6 + 200) : Math.min(160, Math.max(30, dist * 0.22)), ms = zap ? 160 : (UI.lite ? 450 : Math.round(Math.min(900, 420 + dist * 0.5))) * (boom ? 1.8 : 1);
@@ -6130,29 +6194,32 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       kf.push({ transform: 'translate(calc(-50% + ' + x.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px)) scale(' + sc.toFixed(2) + ') ' + rot });
     }
     const an = f.animate(kf, { duration: ms, easing: 'linear', fill: 'forwards' });
+    (UI.thrHist = UI.thrHist || []).push(Date.now()); thrFpsWatch(ms);
+    const LV = thrLvl();
     // Flug mitbewegen, wenn während des Flugs gescrollt wird (das Ziel wandert, also die ganze Bahn mit)
     { const tg = anc || b, tr = tg.getBoundingClientRect(); THR_PIN.push({ n: f, el: tg, ox: x0 - tr.left, oy: y0 - tr.top }); if (!UI.thrPinOn) { UI.thrPinOn = true; window.addEventListener('scroll', thrPinMove, true); window.addEventListener('resize', thrPinMove); } }
     // Frisbee: der Werfer kann sie auf dem Rückweg fangen
     if (boom && from === S.pid) { f.style.pointerEvents = 'auto'; f.style.cursor = 'pointer'; f.addEventListener('pointerdown', ev => { ev.stopPropagation(); const r = f.getBoundingClientRect(); f.remove(); thrLabel(r.left + r.width / 2, r.top, 'Gefangen!', 'good'); }, { once: true }); }
-    if (e === '🌈') { const t0 = performance.now(); const tr = setInterval(() => { if (!f.isConnected) return clearInterval(tr); const t = Math.min(1, (performance.now() - t0) / ms), d = document.createElement('div'); d.className = 'thrtrail'; d.style.left = (x0 + dx * t) + 'px'; d.style.top = (y0 + dy * t - lift * 4 * t * (1 - t)) + 'px'; d.style.background = 'hsl(' + (Date.now() / 3 % 360) + ',90%,60%)'; document.body.appendChild(d); setTimeout(() => d.remove(), 700); }, 45); }
+    if (e === '🌈' && LV === 2) { const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), pa = document.createElementNS(NS, 'path'); let dd = ''; for (let k = 0; k <= 16; k++) { const t = k / 16; dd += (k ? 'L' : 'M') + (x0 + dx * t).toFixed(1) + ' ' + (y0 + dy * t - lift * 4 * t * (1 - t)).toFixed(1); } sv.setAttribute('class', 'thrrbw'); sv.setAttribute('width', window.innerWidth); sv.setAttribute('height', window.innerHeight); pa.setAttribute('d', dd); { const df = document.createElementNS(NS, 'defs'), lg = document.createElementNS(NS, 'linearGradient'), gid = 'rbw' + Date.now(); lg.setAttribute('id', gid); lg.setAttribute('gradientUnits', 'userSpaceOnUse'); lg.setAttribute('x1', x0); lg.setAttribute('y1', y0); lg.setAttribute('x2', x1); lg.setAttribute('y2', y1); ['#ff3b3b', '#ffa531', '#ffe93b', '#3bd65a', '#3b8bff', '#a03bff'].forEach((c, k) => { const st = document.createElementNS(NS, 'stop'); st.setAttribute('offset', (k / 5).toFixed(2)); st.setAttribute('stop-color', c); lg.appendChild(st); }); df.appendChild(lg); sv.appendChild(df); pa.setAttribute('stroke', 'url(#' + gid + ')'); } sv.appendChild(pa); thrLayer().appendChild(sv); const L = pa.getTotalLength(); pa.style.strokeDasharray = L; pa.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: ms, easing: 'linear', fill: 'forwards' }); sv.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: ms + 600, fill: 'forwards' }); setTimeout(() => sv.remove(), ms + 650); }
     const parts = { '🎉': ['🎊', '✨', '🟥', '🟨', '🟦', '🟩'], '💦': ['💧', '💧', '💧', '💧'], '💣': ['💥', '🔥', '💨', '✨'], '🥚': null }[e];
     const done = () => {
       f.remove(); if (boom) return;
       { const tg = anc || b; if (tg.isConnected) { const r2 = tg.getBoundingClientRect(); x1 += r2.left - rb.left; y1 += r2.top - rb.top; } }
-      const before = new Set(document.body.children);
-      const sp = document.createElement('div'); sp.className = 'throwsplat' + ({ '🐟': ' slide', '🥧': ' slide', '🍌': ' slide', '🎲': ' roll', '👑': ' stay', '💤': ' stay', '🥇': ' stay', '🃏': ' stick', '🎈': ' stay sway' }[e] || ''); sp.textContent = e === '💣' ? '💥' : e; sp.style.left = x1 + 'px'; sp.style.top = y1 + 'px'; document.body.appendChild(sp);
-      if (parts) parts.concat(parts).forEach((q, k) => { const p = document.createElement('div'); p.className = 'thrpart'; p.textContent = q; p.style.left = x1 + 'px'; p.style.top = y1 + 'px'; document.body.appendChild(p); const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 60; p.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * r).toFixed(0) + 'px), calc(-50% + ' + (Math.sin(a) * r + 30).toFixed(0) + 'px)) scale(.9) rotate(' + (k * 47) + 'deg)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }); setTimeout(() => p.remove(), 950); });
-      if (e === '🍅' || e === '🥚') thrStain(onTable ? null : b, x1, y1, e === '🍅' ? 'tom' : 'egg');
-      if (e === '💩') thrFlies(onTable ? null : b, x1, y1);
+      const before = new Set(thrLayer().children);
+      const sp = document.createElement('div'); sp.className = 'throwsplat' + ({ '🐟': ' slide', '🥧': ' slide', '🍌': ' slide', '🎲': ' roll', '👑': ' stay', '💤': ' stay', '🥇': ' stay', '🃏': ' stick', '🎈': ' stay sway' }[e] || ''); sp.textContent = e === '💣' ? '💥' : e; sp.style.left = x1 + 'px'; sp.style.top = y1 + 'px'; thrLayer().appendChild(sp);
+      if (parts && LV === 2) parts.concat(parts).slice(0, Math.ceil(parts.length * 1.5)).forEach((q, k) => { const p = document.createElement('div'); p.className = 'thrpart'; p.textContent = q; p.style.left = x1 + 'px'; p.style.top = y1 + 'px'; thrLayer().appendChild(p); const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 60; p.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * r).toFixed(0) + 'px), calc(-50% + ' + (Math.sin(a) * r + 30).toFixed(0) + 'px)) scale(.9) rotate(' + (k * 47) + 'deg)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }); setTimeout(() => p.remove(), 950); });
+      if (LV >= 1 && (e === '🍅' || e === '🥚')) thrStain(onTable ? null : b, x1, y1, e === '🍅' ? 'tom' : 'egg');
+      if (LV >= 1 && e === '💩') thrFlies(onTable ? null : b, x1, y1);
       // feste Fläche für Effekte: getroffener Platz oder die Rundenauswertung; sonst (Tisch) nur kleine Effekte an der Stelle
-      const box = to && !onTable ? b : (any === 2 && (b.classList.contains('summary') || b.classList.contains('lbpanel'))) || (any === 3 && b.classList.contains('sheet')) ? b : any === 1 && anc ? anc : null;
-      if (e === '🧊' && box) thrFreeze(box, x1, y1);
-      try { thrFx(e, box, x1, y1, seed || 0, sp); } catch (er) { if (typeof __kw === 'function') __kw(er); }
+      const box = to && !onTable ? b : (any === 2 && (b.classList.contains('summary') || b.classList.contains('lbpanel'))) || (any === 3 && b.classList.contains('sheet')) ? b : any === 1 && anc && !nearSeat ? anc : null;
+      if (LV === 2 && e === '🧊' && box) thrFreeze(box, x1, y1);
+      try { if (LV >= 1) thrFx(e, LV === 2 ? box : null, x1, y1, seed || 0, sp, LV); } catch (er) { if (typeof __kw === 'function') __kw(er); }
       // Effekte am Ziel festmachen: beim Scrollen wandern sie mit
       thrPinNew(before, box || (onTable ? (anc || b) : b));
+      thrGroup([...thrLayer().children].filter(n => !before.has(n) && n !== sp));
       if (onTable) { sp.classList.add('miss'); setTimeout(() => sp.remove(), 1400); return; }
       if (zap) { b.classList.add('zapped'); setTimeout(() => b.classList.remove('zapped'), 500); }
-      b.classList.remove('hitby'); void b.offsetWidth; b.classList.add('hitby'); const life = /stay/.test(sp.className) ? 3000 : 1400; setTimeout(() => { sp.remove(); b.classList.remove('hitby'); }, life);
+      try { b.animate([{ transform: 'none' }, { transform: 'translateX(-4px) rotate(-1deg)' }, { transform: 'translateX(4px) rotate(1deg)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }], { duration: 500, easing: 'ease-in-out' }); } catch (x) { } const life = /stay/.test(sp.className) ? 3000 : 1400; setTimeout(() => { sp.remove(); }, life);
     };
     an.onfinish = done; setTimeout(() => { if (f.isConnected) done(); }, ms + 300);
   }
@@ -6165,13 +6232,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     d.style.left = Math.max(r.left, Math.min(r.right - sz, x - sz / 2)) + 'px'; d.style.top = Math.max(r.top, Math.min(r.bottom - sz, y - sz / 2)) + 'px';
     d.style.width = d.style.height = sz + 'px'; d.style.transform = 'rotate(' + Math.round(Math.random() * 360) + 'deg)';
     const old = document.querySelectorAll('.thrstain'); if (old.length >= 8) old[0].remove();
-    document.body.appendChild(d); setTimeout(() => d.remove(), 15000);
+    thrLayer().appendChild(d); setTimeout(() => d.remove(), 15000);
   }
   // ---- Treffer-Effekte (ohne Töne) ----
-  function thrBox(rect, cls, ms, html) { if (!rect) return null; const d = document.createElement('div'); d.className = 'thrfx ' + cls; d.setAttribute('aria-hidden', 'true'); d.style.left = rect.left + 'px'; d.style.top = rect.top + 'px'; d.style.width = rect.width + 'px'; d.style.height = rect.height + 'px'; if (html) d.innerHTML = html; document.body.appendChild(d); setTimeout(() => d.remove(), ms); return d; }
-  function thrLabel(x, y, txt, cls) { const d = document.createElement('div'); d.className = 'thrlabel ' + (cls || ''); d.textContent = txt; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+  function thrBox(rect, cls, ms, html) { if (!rect) return null; const d = document.createElement('div'); d.className = 'thrfx ' + cls; d.setAttribute('aria-hidden', 'true'); d.style.left = rect.left + 'px'; d.style.top = rect.top + 'px'; d.style.width = rect.width + 'px'; d.style.height = rect.height + 'px'; if (html) d.innerHTML = html; thrLayer().appendChild(d); setTimeout(() => d.remove(), ms); return d; }
+  function thrLabel(x, y, txt, cls) { const d = document.createElement('div'); d.className = 'thrlabel ' + (cls || ''); d.textContent = txt; d.style.left = x + 'px'; d.style.top = y + 'px'; thrLayer().appendChild(d); setTimeout(() => d.remove(), 1800); }
   function thrRain(rect, chars, n, mode) {
-    for (let i = 0; i < n; i++) { const p = document.createElement('div'); p.className = 'thrpart'; p.textContent = chars[i % chars.length]; const x = rect.left + Math.random() * rect.width, y = mode === 'up' ? rect.top + rect.height * (0.3 + Math.random() * 0.6) : rect.top - 10 + Math.random() * rect.height * 0.3; p.style.left = x + 'px'; p.style.top = y + 'px'; document.body.appendChild(p);
+    if (thrLvl() < 2) return; n = Math.max(1, Math.round(n * 0.75));
+    for (let i = 0; i < n; i++) { const p = document.createElement('div'); p.className = 'thrpart'; p.textContent = chars[i % chars.length]; const x = rect.left + Math.random() * rect.width, y = mode === 'up' ? rect.top + rect.height * (0.3 + Math.random() * 0.6) : rect.top - 10 + Math.random() * rect.height * 0.3; p.style.left = x + 'px'; p.style.top = y + 'px'; thrLayer().appendChild(p);
       const dy = mode === 'up' ? -(50 + Math.random() * 60) : rect.height * (0.6 + Math.random() * 0.5), dx = (Math.random() - .5) * 40, dur = 1400 + Math.random() * 1200;
       p.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'translate(calc(-50% + ' + dx.toFixed(0) + 'px), calc(-50% + ' + dy.toFixed(0) + 'px)) rotate(' + Math.round((Math.random() - .5) * 300) + 'deg)', opacity: 0 }], { duration: dur, delay: Math.random() * 500, easing: 'ease-in-out', fill: 'both' }); setTimeout(() => p.remove(), dur + 600); }
   }
@@ -6208,7 +6276,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     d.className = 'thrfreeze' + (seat ? '' : ' spot'); d.setAttribute('aria-hidden', 'true');
     d.style.left = r.left + 'px'; d.style.top = r.top + 'px'; d.style.width = r.width + 'px'; d.style.height = r.height + 'px';
     d.innerHTML = '<i style="left:6%;top:10%">❄</i><i style="right:8%;top:18%">❄</i><i style="left:40%;bottom:6%">❄</i>';
-    document.body.appendChild(d); setTimeout(() => d.remove(), 5000);
+    thrLayer().appendChild(d); setTimeout(() => d.remove(), 5000);
   }
   // 💩: ein paar Fliegen kreisen über der Stelle
   function thrFlies(seat, x, y) {
@@ -6216,17 +6284,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const box = document.createElement('div'); box.className = 'thrflies'; box.setAttribute('aria-hidden', 'true');
     box.style.left = x + 'px'; box.style.top = (y - 18) + 'px';
     for (let i = 0; i < 3; i++) { const f = document.createElement('i'); f.style.animationDelay = (-i * 0.45) + 's'; f.style.animationDuration = (1.1 + i * 0.35) + 's'; f.style.setProperty('--r', (14 + i * 7) + 'px'); box.appendChild(f); }
-    document.body.appendChild(box); setTimeout(() => box.remove(), 6000);
+    thrLayer().appendChild(box); setTimeout(() => box.remove(), 6000);
   }
   function throwMode(on) {
-    document.body.classList.toggle('throwing', !!on);
+    if (document.body.classList.contains('throwing') !== !!on) document.body.classList.toggle('throwing', !!on);
     document.querySelectorAll('.throwtgt').forEach(x => x.remove());
     if (!on) { UI.throwE = null; return; }
     const ids = (S.meta && (S.meta.status === 'playing' && S.meta.order || Object.keys(S.meta.players || {})) || []).filter(q => q !== S.pid && S.meta.players && S.meta.players[q]);
     { const mg = document.querySelector('main.game') || document.querySelector('#app main'); if (mg) { const t = document.createElement('button'); t.className = 'throwtgt throwany'; t.dataset.act = 'throwAt'; t.dataset.p = ''; t.setAttribute('aria-label', UI.throwE + ' irgendwohin werfen'); document.body.appendChild(t); } }
     { const sh = document.querySelector('#modal.open .sheet'); if (sh && S.modal) { const r = sh.getBoundingClientRect(), t = document.createElement('button'); t.className = 'throwtgt nogold'; t.dataset.act = 'throwAt'; t.dataset.p = ''; t.dataset.sheet = String(S.modal).slice(0, 24); t.setAttribute('aria-label', UI.throwE + ' auf dieses Fenster werfen'); t.style.left = r.left + 'px'; t.style.top = r.top + 'px'; t.style.width = r.width + 'px'; t.style.height = r.height + 'px'; document.body.appendChild(t); } }
-    [['s', 'main.game .summary'], ['l', '#app main .lbpanel']].forEach(([sk, sel]) => { const sm = document.querySelector(sel); if (sm && sm.getBoundingClientRect().width) { const r = sm.getBoundingClientRect(), t = document.createElement('button'); t.className = 'throwtgt'; t.dataset.act = 'throwAt'; t.dataset.p = ''; t.dataset.sum = sk; t.setAttribute('aria-label', UI.throwE + (sk === 'l' ? ' auf die Rangliste werfen' : ' auf die Rundenauswertung werfen')); t.style.left = r.left + 'px'; t.style.top = r.top + 'px'; t.style.width = r.width + 'px'; t.style.height = r.height + 'px'; document.body.appendChild(t); } });
-    ids.forEach(q => { const el = seatOf(q); if (!el) return; const r = el.getBoundingClientRect(), t = document.createElement('button'); t.className = 'throwtgt'; t.dataset.act = 'throwAt'; t.dataset.p = q; t.setAttribute('aria-label', UI.throwE + ' auf ' + pname(q) + ' werfen'); t.style.left = r.left + 'px'; t.style.top = r.top + 'px'; t.style.width = r.width + 'px'; t.style.height = r.height + 'px'; document.body.appendChild(t); });
+    [['s', 'main.game .summary'], ['l', '#app main .lbpanel']].forEach(([sk, sel]) => { const sm = document.querySelector(sel); if (sm && sm.getBoundingClientRect().width) { const r = sm.getBoundingClientRect(), t = document.createElement('button'); t.className = 'throwtgt'; t.dataset.act = 'throwAt'; t.dataset.p = ''; t.dataset.sum = sk; t.classList.add('nogold'); t.setAttribute('aria-label', UI.throwE + (sk === 'l' ? ' auf die Rangliste werfen' : ' auf die Rundenauswertung werfen')); t.style.left = r.left + 'px'; t.style.top = r.top + 'px'; t.style.width = r.width + 'px'; t.style.height = r.height + 'px'; document.body.appendChild(t); } });
+    ids.forEach(q => { const el = seatOf(q); if (!el) return; const r = el.getBoundingClientRect(), t = document.createElement('button'); t.className = 'throwtgt nogold'; t.dataset.act = 'throwAt'; t.dataset.p = q; t.setAttribute('aria-label', UI.throwE + ' auf ' + pname(q) + ' werfen'); t.style.left = r.left + 'px'; t.style.top = r.top + 'px'; t.style.width = r.width + 'px'; t.style.height = r.height + 'px'; document.body.appendChild(t); });
   }
   function emoBubble(p, html, isQm, isSpec, bare) {
     const box = $('#emofly'), b = document.createElement('div');
@@ -6635,7 +6703,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const im = histImgOn() ? histCard(t.slice(i + 1)) : '';
     return '<li' + (im ? ' class="hcd"' : '') + '><span>' + esc(t.slice(0, i)) + '</span>' + (im ? '<span class="hcard">' + im + '</span>' : '') + '</li>';
   }
-  const histOpts = () => '<div class="histopts">' + (histChatOnly() ? '' : '<label class="histimg"><input type="checkbox" data-act="histImg"' + (histImgOn() ? ' checked' : '') + '> ' + (S.meta && S.meta.game === 'schocken' ? 'Würfelbilder' : 'Kartenbilder') + ' zeigen</label>' + (emoOff() ? '' : '<label class="histimg"><input type="checkbox" data-act="histMsg"' + (histMsgOn() ? ' checked' : '') + '> Nachrichten zeigen</label>')) + (emoOff() ? '' : '<label class="histimg"><input type="checkbox" data-act="histChat"' + (histChatOnly() ? ' checked' : '') + '> Nur Nachrichten</label>') + '</div>';
+  // Häkchen nach dem Umschalten sicher setzen (der Klick-Handler verhindert das normale Umschalten)
+  function histSync() { setTimeout(() => { document.querySelectorAll('[data-act=histImg]').forEach(x => { x.checked = histImgOn(); }); document.querySelectorAll('[data-act=histMsg]').forEach(x => { x.checked = histMsgOn(); }); document.querySelectorAll('[data-act=histChat]').forEach(x => { x.checked = histChatOnly(); }); }, 0); }
+  const histOpts = () => '<div class="histopts">' + ('<label class="histimg"><input type="checkbox" data-act="histImg"' + (histImgOn() ? ' checked' : '') + '> ' + (S.meta && S.meta.game === 'schocken' ? 'Würfelbilder' : 'Kartenbilder') + '</label>' + (emoOff() ? '' : '<label class="histimg"><input type="checkbox" data-act="histMsg"' + (histMsgOn() ? ' checked' : '') + '> Nachrichten</label>')) + (emoOff() ? '' : '<label class="histimg"><input type="checkbox" data-act="histChat"' + (histChatOnly() ? ' checked' : '') + '> Nur Nachrichten</label>') + '</div>';
   function histHTML() {
     let l = [];
     try { l = histLines(); } catch (e) { l = []; }
@@ -7789,7 +7859,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const i = $('#chat-in'), txt = i ? i.value.replace(/\s+/g, ' ').trim().slice(0, 200) : '', now = Date.now();
       if (!txt || !emoMay() || emoOff() || chatOff()) return;
       if (now - (UI.emoAt || 0) < emoCdMs()) { toast('Kurz warten …'); return; }
-      UI.emoAt = now; emoCool(); i.value = '';
+      UI.emoAt = now; emoCool(emoCdMs()); i.value = '';
       w(backend.update(gamePath(), { emo: { [S.pid]: { to: null, fx: null, fy: null, x: null, a: null, k: null, e: null, q: null, i: null, c: txt, t: now } } }));
       i.focus();
     },
@@ -7802,8 +7872,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     hsortCycle() { if (S.meta && S.meta.game === 'poker' && LS.get('wiz.pkView') !== 'classic') { const u = ({ '1': '2', '2': '0' })[LS.get('wiz.pkUnder')] || '1'; LS.set('wiz.pkUnder', u); toast(u === '1' ? 'Deine Karten liegen jetzt unter deinem Fenster (auf dem Tisch verdeckt).' : u === '2' ? 'Deine Karten liegen jetzt offen auf dem Tisch und zusätzlich unter deinem Fenster.' : 'Deine Karten liegen jetzt offen auf dem Tisch.'); render(); return; } const ks = Object.keys(HAND_MODES), k = ks[(ks.indexOf(handMode()) + 1) % ks.length]; LS.set('wiz.hsort', k); toast('Kartenreihenfolge: ' + HAND_MODES[k]); render(); },
     emoMove(el) { const o = ['l', 'c', 'r'], i = Math.max(0, Math.min(2, o.indexOf(emoPos()) + (+el.dataset.d || 0))); LS.set('wiz.emopos', o[i]); UI.emoQH = null; emoPanel(); emoPlace(); },
     emoFixTog() { LS.set('wiz.emofix', emoFix() ? '0' : '1'); emoPanel(); emoPlace(); if (S.modal) renderModal(true); },
+    thrLvlStep() { const v = (thrLvlSet() + 2) % 3; LS.set('wiz.threff', String(v)); if (v === 2) UI.thrAutoLite = false; if (S.modal) renderModal(true); },
+    thrStickTog() { LS.set('wiz.thrstick', thrStick() ? '0' : '1'); emoPanel(); },
     emoPinTog() { LS.set('wiz.emopin', emoPin() ? '0' : '1'); emoPanel(); emoPlace(); },
-    throwPick(el) { clearTimeout(UI.throwT); UI.throwT = setTimeout(() => throwMode(false), 10000); const e = el.dataset.e; if (THROWS.indexOf(e) < 0 || !emoMay() || emoOff() || throwOff()) return; if (UI.throwE === e) { throwMode(false); emoPanel(); return; } UI.throwE = e; if (!emoPin() && !emoFix()) emoClose(); throwMode(true); },
+    throwPick(el) { clearTimeout(UI.throwT); UI.throwT = setTimeout(() => { if (UI.throwE) { throwMode(false); emoPanel(); } }, 10000); const e = el.dataset.e; if (THROWS.indexOf(e) < 0 || !emoMay() || emoOff() || throwOff()) return; if (UI.throwE === e) { throwMode(false); emoPanel(); return; } UI.throwE = e; if (!emoPin() && !emoFix()) emoClose(); throwMode(true); },
     throwAt(el, ev) {
       const e = UI.throwE, to = el.dataset.p || null, now = Date.now();
       // angetippte Stelle: im Spielerfenster bzw. – bei „irgendwohin“ – im Spielbereich (Anteil 0…1)
@@ -7813,34 +7885,42 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       let ak = null;
       if (to && ev && typeof ev.clientX === 'number') { try { const seat = seatOf(to), hit = seat && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => x !== el && seat.contains(x)); const an = hit && thrAnchorOf(hit, seat); if (an) { const r = an.el.getBoundingClientRect(); if (r.width && r.height) { ak = an.k; fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
       // Rundenauswertung: an der Tabellenzelle festmachen (Zeilen und Spalten sind überall gleich, Breiten nicht)
-      if (sumT && ev && typeof ev.clientX === 'number') { try { const sm = document.querySelector(sumT === 'l' ? '#app main .lbpanel' : 'main.game .summary'), hit = sm && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => x !== el && sm.contains(x)), cell = hit && hit.closest('td, th, h2'); if (cell && sm.contains(cell)) { const r = cell.getBoundingClientRect(); if (r.width && r.height) { if (cell.tagName === 'H2') ak = 'h'; else { const tr = cell.parentElement, rows = [...sm.querySelectorAll('tr')]; ak = 't:' + rows.indexOf(tr) + ':' + [...tr.children].indexOf(cell); } fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
+      if (sumT && ev && typeof ev.clientX === 'number') { try { const sm = document.querySelector(sumT === 'l' ? '#app main .lbpanel' : 'main.game .summary'), hit = sm && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => x !== el && sm.contains(x)), cell = hit && hit.closest('button[data-act], td, th, h2'); if (cell && sm.contains(cell)) { const r = cell.getBoundingClientRect(); if (r.width && r.height) { if (cell.tagName === 'BUTTON') ak = 'b:' + cell.dataset.act + ':' + (cell.dataset.m || ''); else if (cell.tagName === 'H2') ak = 'h'; else { const tr = cell.parentElement, rows = [...sm.querySelectorAll('tr')]; ak = 't:' + rows.indexOf(tr) + ':' + [...tr.children].indexOf(cell); } fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
       let ek = null;
-      if (!to && !sumT && ev && typeof ev.clientX === 'number') { try { const root = shT ? document.querySelector('#modal.open .sheet') : (document.querySelector('main.game') || document.querySelector('#app main')), hit = root && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => !x.classList.contains('throwtgt') && root.contains(x)), an = hit && thrKey(hit, root); if (an) { const r = an.el.getBoundingClientRect(); if (r.width && r.height) { ek = an.k; fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
+      // knapp neben einem Spielerfenster: Stelle diesem Spieler zuordnen (Abstand in Pixeln zum Fensterrand), damit sie bei allen neben dessen Fenster landet
+      let near = null;
+      if (!to && !sumT && !shT && ev && typeof ev.clientX === 'number') { const pids = S.meta && S.meta.players ? Object.keys(S.meta.players) : []; let best = 70; pids.forEach(q => { const se = seatOf(q); if (!se) return; const r = se.getBoundingClientRect(); if (!r.width) return; const dx = Math.max(r.left - ev.clientX, 0, ev.clientX - r.right), dy = Math.max(r.top - ev.clientY, 0, ev.clientY - r.bottom), d = Math.hypot(dx, dy); if (d > 0 && d < best) { best = d; near = { q, r }; } }); }
+      if (near) { const r = near.r, side = ev.clientY < r.top ? 't' : ev.clientY > r.bottom ? 'b' : 'm'; ek = 'n:' + side + ':' + near.q; fx = Math.round((ev.clientX - r.left) / r.width * 1000) / 1000; fy = side === 't' ? Math.round(ev.clientY - r.top) : side === 'b' ? Math.round(ev.clientY - r.bottom) : Math.round((ev.clientY - r.top) / r.height * 1000) / 1000; }
+      else if (!to && !sumT && ev && typeof ev.clientX === 'number') { try { const root = shT ? document.querySelector('#modal.open .sheet') : (document.querySelector('main.game') || document.querySelector('#app main')), hit = root && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => !x.classList.contains('throwtgt') && root.contains(x)), an = hit && thrKey(hit, root); if (an) { const r = an.el.getBoundingClientRect(); if (r.width && r.height) { ek = an.k; fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
       throwMode(false);
       if (!e || !S.meta || !emoMay() || emoOff() || throwOff()) return;
+      // Auswahl bleibt bestehen, bis rechte Maustaste, Esc oder erneutes Antippen des Gegenstands
+      if (thrStick()) setTimeout(() => { if (!UI.throwE && S.meta && !throwOff()) { UI.throwE = e; throwMode(true); } }, 60);
+      // 10 s ohne Wurf: Auswahl aufheben
+      clearTimeout(UI.throwT); UI.throwT = setTimeout(() => { if (UI.throwE) { throwMode(false); emoPanel(); } }, 10000);
       if (to ? (!S.meta.players[to] || to === S.pid) : fx == null) return;
-      if (now - (UI.emoAt || 0) < emoCdMs()) { toast('Kurz warten …'); return; }
+      if (now - (UI.thrAt || 0) < thrCdMs()) { toast('Kurz warten …'); return; }
       const rr = Math.random(), ms = !to ? null : rr < 0.05 ? 's' : null;
-      UI.emoAt = now; emoCool(); w(backend.update(gamePath(), { emo: { [S.pid]: { e: e, to: to, q: null, i: null, c: null, t: now, x: ms, a: to ? null : sumT ? 2 : shT ? 3 : 1, k: shT ? 'm:' + shT + (ek ? '|' + ek : '') : sumT === 'l' ? 'l|' + (ak || '') : ek || ak, fx: fx, fy: fy } } }));
+      UI.thrAt = now; w(backend.update(gamePath(), { emo: { [S.pid]: { e: e, to: to, q: null, i: null, c: null, t: now, x: ms, a: to ? null : sumT ? 2 : shT ? 3 : 1, k: shT ? 'm:' + shT + (ek ? '|' + ek : '') : sumT === 'l' ? 'l|' + (ak || '') : ek || ak, fx: fx, fy: fy } } }));
     },
     emo(el) {
       const e = el.dataset.e, now = Date.now();
       if (!emoPin()) emoClose();
-      if (!emoMay() || emoOff() || EMOS.indexOf(e) < 0 || now - (UI.emoAt || 0) < emoCdMs()) return;
-      UI.emoAt = now; emoCool(); w(backend.update(gamePath(), { emo: { [S.pid]: { to: null, fx: null, fy: null, x: null, a: null, k: null, e: e, q: null, i: null, c: null, t: now } } }));
+      if (!emoMay() || emoOff() || EMOS.indexOf(e) < 0 || now - (UI.emjAt || 0) < cdOf('emjCd')) return;
+      UI.emjAt = now; emoCool(cdOf('emjCd')); w(backend.update(gamePath(), { emo: { [S.pid]: { to: null, fx: null, fy: null, x: null, a: null, k: null, e: e, q: null, i: null, c: null, t: now } } }));
     },
     // Kurznachricht: zufälliger Text aus der gewählten Vorauswahl (nicht zweimal hintereinander derselbe)
     qmsg(el) {
       const q = qmFind(el.dataset.q), now = Date.now();
       if (!emoPin()) emoClose();
-      if (!q || !emoMay() || emoOff() || now - (UI.emoAt || 0) < emoCdMs()) return;
+      if (!q || !emoMay() || emoOff() || now - (UI.qmAt || 0) < cdOf('qmCd')) return;
       UI.qmLast = UI.qmLast || {};
       // Wer ist gerade dran? Genau eine andere Person → auch Sprüche mit Namen möglich
       const tw = S.meta && S.meta.status === 'playing' && S.meta.tw, others = tw && Array.isArray(tw.ps) ? tw.ps.filter(p => p !== S.pid) : [];
       const to = q[4] && others.length === 1 ? others[0] : null, n = q[3].length + (to ? q[4].length : 0);
       let i = Math.floor(Math.random() * n);
       if (n > 1 && i === UI.qmLast[q[0]]) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
-      UI.qmLast[q[0]] = i; UI.emoAt = now; emoCool();
+      UI.qmLast[q[0]] = i; UI.qmAt = now; emoCool(cdOf('qmCd'));
       w(backend.update(gamePath(), { emo: { [S.pid]: Object.assign({ to: null, fx: null, fy: null, x: null, a: null, k: null, e: null, q: q[0], i: i, c: null, t: now }, i >= q[3].length ? { to: to } : {}) } }));
     },
     takeHost() { confirmBox('Spielleitung übernehmen? Du teilst dann die Karten aus und änderst die Einstellungen.', 'Übernehmen', () => w(backend.update(gamePath(), { host: S.pid }))); },
@@ -7902,9 +7982,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (settings().game !== g) w(backend.update(gamePath(), { settings: { game: g } })).then(go); else go();
     },
     witSpTog() { LS.set('wiz.witsp', witSpOn() ? '0' : '1'); renderModal(true); requestRender(); },
-    histImg() { LS.set('wiz.histimg', histImgOn() ? '0' : '1'); renderModal(true); },
-    histMsg() { LS.set('wiz.histmsg', histMsgOn() ? '0' : '1'); renderModal(true); },
-    histChat() { LS.set('wiz.histchat', histChatOnly() ? '0' : '1'); renderModal(true); },
+    histImg() { LS.set('wiz.histimg', histImgOn() ? '0' : '1'); renderModal(true); histSync(); },
+    histMsg() { LS.set('wiz.histmsg', histMsgOn() ? '0' : '1'); renderModal(true); histSync(); },
+    histChat() { LS.set('wiz.histchat', histChatOnly() ? '0' : '1'); renderModal(true); histSync(); },
     prePlay(el) {
       const g = (S.meta && S.meta.game) || 'stich', card = el.dataset.c;
       const c = g === 'hexstich' ? wctx() : g === 'stich' ? ctx() : null;
@@ -8130,7 +8210,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (act === 'num') {
       if (!isHost()) return;
       const cur = settings()[k], base = typeof cur === 'number' ? cur : +btn.dataset.lo;
-      const t = k === 'botMin' || k === 'emoCd' ? Math.round(v * 10) : k === 'botMs' ? Math.round(v * 1000) : Math.round(v);
+      const t = k === 'botMin' || k === 'emoCd' || k === 'emjCd' || k === 'qmCd' || k === 'thrCd' ? Math.round(v * 10) : k === 'botMs' ? Math.round(v * 1000) : Math.round(v);
       if (t !== base) A.num({ dataset: { k, d: String(t - base), lo: btn.dataset.lo, hi: btn.dataset.hi } });
     } else if (act === 'locStep') {
       const cur = k === 'zoom' ? zoomLvl() : k === 'hscale' ? handScale() : k === 'sscale' ? seatScale() : k === 'tscale' ? tableScale() : k === 'pkbscale' ? pkBoardScale() : k === 'mescale' ? meScale() : ['msgscale', 'uiscale', 'occscale'].indexOf(k) >= 0 ? lsc(k) : cardScale(), t = Math.max(50, Math.min(200, Math.round(v)));
@@ -8206,7 +8286,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   });
   // Werfen: Esc oder Klick neben die Ziele bricht ab; nach 10 s ohne Wahl ebenfalls
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.body.classList.contains('throwing')) { ev.stopPropagation(); throwMode(false); } }, true);
-  document.addEventListener('pointerdown', ev => { if (document.body.classList.contains('throwing') && !(ev.target.closest && (ev.target.closest('.throwtgt') || ev.target.closest('[data-act=throwPick]')))) throwMode(false); }, true);
+  document.addEventListener('contextmenu', ev => { if (document.body.classList.contains('throwing')) { ev.preventDefault(); throwMode(false); emoPanel(); } }, true);
+  document.addEventListener('pointerdown', ev => { if (document.body.classList.contains('throwing') && ev.button === 2) { ev.preventDefault(); ev.stopPropagation(); throwMode(false); emoPanel(); return; } if (document.body.classList.contains('throwing') && !(ev.target.closest && (ev.target.closest('.throwtgt') || ev.target.closest('[data-act=throwPick]')))) throwMode(false); }, true);
   document.addEventListener('keydown', ev => { if (ev.target && ev.target.id === 'chat-in') { ev.stopPropagation(); if (ev.key === 'Enter') { ev.preventDefault(); A.chatSend(); } else if (ev.key === 'Escape') emoClose(); return; } }, true);
   document.addEventListener('keydown', ev => {
     const kt = ev.target;
@@ -9466,7 +9547,6 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       (host && (p.bot || localOf(p.id) === S.pid) ? '<button class="btn small rn" data-act="rename" data-id="' + esc(p.id) + '">Umbenennen</button>' : '') + (isLocal(p.id) ? '<span class="tag">an ' + (localOf(p.id) === S.pid ? 'deinem' : 'einem anderen') + ' Gerät</span>' : '') +
       (p.bot ? (host ? '<button class="btn small rn" data-act="lvl" data-id="' + esc(p.id) + '" title="Spielstärke wechseln">Stufe: ' + LEVELS[botLevel0(p.id)] + '</button>' : '<span class="tag">' + LEVELS[botLevel0(p.id)] + '</span>') : '') +
       (host && !p.bot && !isLocal(p.id) && p.id !== S.pid ? '<button class="btn small rn" data-act="toWatcher" data-id="' + esc(p.id) + '">Zuschauer machen</button><button class="btn small rn" data-act="giveHost" data-id="' + esc(p.id) + '">Leitung übergeben</button>' : '') +
-      (host && p.id !== S.pid && !p.bot && !isLocal(p.id) && (m.own || {})[p.id] ? '<button class="x" data-act="banDev" data-id="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' entfernen und Gerät sperren" title="Entfernen und Gerät sperren">⛔</button>' : '') +
       (host && p.id !== S.pid ? '<button class="x" data-act="kick" data-id="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' entfernen">×</button>' : '') + '</span></li>').join('').replace(/<span class="acts"><\/span>/g, '');
     const cap = seatCap();
     for (let i = ps.length; i < Math.min(cap, ps.length + 4); i++) list += '<li class="free"><span class="av none"></span><span class="nm">frei</span></li>';
@@ -11281,7 +11361,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       l += '<div class="animctl"><b>Emojis und Sprüche für alle</b><button class="btn small" data-act="tog" data-k="emoOff">' + (st.emoOff ? 'einschalten' : 'ausschalten') + '</button></div>';
       if (!st.emoOff) l += '<div class="animctl"><b>Gegenstände auf Plätze werfen</b><button class="btn small" data-act="tog" data-k="throwOff">' + (st.throwOff ? 'erlauben' : 'verbieten') + '</button></div>';
       if (!st.emoOff) l += '<div class="animctl"><b>Selbst geschriebene Nachrichten (Chat)</b><button class="btn small" data-act="tog" data-k="chatOff">' + (st.chatOff ? 'erlauben' : 'verbieten') + '</button></div>';
-      if (!st.emoOff) l += '<div class="animctl"><b>Wartezeit zwischen Nachrichten</b>' + stepBtns('emoCd', 1, 0, 30, emoCdTxt(), '') + '</div>';
+      if (!st.emoOff) l += '<div class="animctl"><b>Wartezeit Emojis</b>' + stepBtns('emjCd', 1, 0, 30, cdTxt(cdOf('emjCd')), '') + '</div><div class="animctl"><b>Wartezeit Sprüche</b>' + stepBtns('qmCd', 1, 0, 30, cdTxt(cdOf('qmCd')), '') + '</div>' + (st.chatOff ? '' : '<div class="animctl"><b>Wartezeit Chat</b>' + stepBtns('emoCd', 1, 0, 30, emoCdTxt(), '') + '</div>');
+      if (!st.emoOff && !st.throwOff) l += '<div class="animctl"><b>Wartezeit zwischen Würfen</b>' + stepBtns('thrCd', 5, 0, 100, (thrCdMs() / 1000).toFixed(1).replace('.', ',') + ' s', '') + '</div><div class="animctl"><b>Deckkraft geworfener Gegenstände</b>' + stepBtns('thrOp', 10, 30, 100, Math.round(thrOpV() * 100) + ' %', '') + '</div>';
       if (!st.emoOff) l += '<div class="animctl"><b>Bilder vor Sprüchen</b><button class="btn small" data-act="tog" data-k="qmIco">' + (st.qmIco ? 'ausschalten' : 'einschalten') + '</button></div>';
       if (!st.emoOff) l += '<div class="animctl"><b>Emojis und Sprüche für Zuschauer</b><button class="btn small" data-act="tog" data-k="specEmo">' + (st.specEmo ? 'ausschalten' : 'einschalten') + '</button></div>';
       l += '<details class="mhid"><summary class="fine">Weitere Einstellungen</summary><div class="animctl"><b>Original-Spielnamen</b><span class="fine">Aus: neutrale Namen statt der Originalnamen. Gilt für alle im Raum.</span><button class="btn small" data-act="tog" data-k="brand">' + (st.brand === true ? 'ausschalten' : 'einschalten') + '</button></div></details>';
@@ -11305,7 +11386,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     u += '<p class="fine">Version dieser Seite: <b>' + esc(APP_V) + '</b> – auf allen Geräten muss dieselbe stehen.</p>';
     h += sec('Bedienung <small>nur auf diesem Gerät</small>', subClean(u));
     // Nachrichten (nur dieses Gerät)
-    h += sec('Nachrichten <small>nur auf diesem Gerät</small>', '<button class="btn" data-act="emoFixTog">Nachrichtenfenster: ' + (emoFix() ? 'immer offen (ändern)' : 'nur bei Bedarf (immer offen lassen)') + '</button>' + '<div class="animctl"><b>Nachrichten von anderen</b>' + [['', 'Alles'], ['qm', 'Nur Emojis'], ['all', 'Nichts']].map(x => '<button class="btn small' + (emoMute() === x[0] ? ' on' : '') + '" data-act="emoMuteSet" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + '<button class="btn" data-act="specMsgTog">Nachrichten von Zuschauern: ' + (specMsgOn() ? 'an (ausblenden)' : 'aus (einblenden)') + '</button>');
+    h += sec('Nachrichten <small>nur auf diesem Gerät</small>', '<div class="animctl"><b>Wurf-Effekte</b><button class="btn small" data-act="thrLvlStep">' + ['aus', 'einfach', 'voll'][thrLvlSet()] + ' ⇄</button>' + (UI.thrAutoLite && thrLvlSet() === 2 ? '<span class="fine">gerade automatisch vereinfacht</span>' : '') + '</div>' + '<button class="btn" data-act="emoFixTog">Nachrichtenfenster: ' + (emoFix() ? 'immer offen (ändern)' : 'nur bei Bedarf (immer offen lassen)') + '</button>' + '<div class="animctl"><b>Nachrichten von anderen</b>' + [['', 'Alles'], ['qm', 'Nur Emojis'], ['all', 'Nichts']].map(x => '<button class="btn small' + (emoMute() === x[0] ? ' on' : '') + '" data-act="emoMuteSet" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + '<button class="btn" data-act="specMsgTog">Nachrichten von Zuschauern: ' + (specMsgOn() ? 'an (ausblenden)' : 'aus (einblenden)') + '</button>');
     // 4. Darstellung (nur dieses Gerät)
     // Nur zeigen, was im aktuellen Spiel etwas bewirkt
     const noCards = ['schocken', 'werwolf', 'wortspion'].indexOf(game) >= 0, noTrick = ['stich', 'hexstich', 'druiden', 'piraten', 'farbduell', 'mission'].indexOf(game) < 0; // Kreis der gespielten Karten gibt es nur bei Stichspielen
