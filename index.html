@@ -2035,7 +2035,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'eeb646a0';
+var APP_V = '46153c91';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -4236,8 +4236,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const xorS = (u8) => { for (let i = 0; i < u8.length; i++) u8[i] ^= KEY[i % 16] ^ (i * 31 & 255); return u8; };
     const dec = str => { const bin = atob(str), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder().decode(xorS(b)); };
     const pack = msg => msg;
-    const unpack = msg => { DIAG.nIn = (DIAG.nIn || 0) + 1; if (msg && typeof msg.z === 'string') { try { return JSON.parse(dec(msg.z)); } catch (e) { return null; } } return msg; };
-    const sendTo = (c, msg) => { try { if (c.open) { DIAG.nOut = (DIAG.nOut || 0) + 1; c.send(pack(msg)); } } catch (e) { if (typeof __kw === 'function') __kw(e); } };
+    // Datenmenge nur während einer Leistungsmessung zählen (JSON-Länge als Näherung)
+    const pfB = (k, msg) => { try { const n = msg && typeof msg.z === 'string' ? msg.z.length : JSON.stringify(msg).length; DIAG[k] = (DIAG[k] || 0) + n; if (n > (DIAG.bMx || 0)) DIAG.bMx = n; } catch (e) { /* nicht zählbar */ } };
+    const unpack = msg => { DIAG.nIn = (DIAG.nIn || 0) + 1; if (DIAG.pfB) pfB('bIn', msg); if (msg && typeof msg.z === 'string') { try { return JSON.parse(dec(msg.z)); } catch (e) { return null; } } return msg; };
+    const sendTo = (c, msg) => { try { if (c.open) { DIAG.nOut = (DIAG.nOut || 0) + 1; if (DIAG.pfB) pfB('bOut', msg); c.send(pack(msg)); } } catch (e) { if (typeof __kw === 'function') __kw(e); } };
     
     // ---------------------------------------------------------------------------------------------
     // Host: Jedes Gerät bekommt seine eigene Sicht auf den Spielstand (fremde Handkarten verdeckt),
@@ -4558,7 +4560,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (!c._last) return;
         else if (msg.t === 'bkr') { if (RS.wait && msg.kid === RS.kid && typeof msg.s === 'string' && RS.got) RS.got(msg.s); }
         else if (msg.t === 'need' && typeof msg.p === 'string') sendDocTo(c, msg.p, mem.get(msg.p), true);
-        else if (msg.t === 'pf' && c._pid && !c._gated && msg.m && typeof msg.m === 'object') { if (typeof msg.m.c0 === 'number') sendTo(c, { t: 'pfq', c0: msg.m.c0, ts: Date.now() }); if (typeof hooks.onPerf === 'function') { try { hooks.onPerf(c._pid, msg.m, c._dev || ''); } catch (e) { if (typeof __kw === 'function') __kw(e); } } }
+        else if (msg.t === 'pf' && c._pid && !c._gated && msg.m && typeof msg.m === 'object') { let ns = false; if (typeof hooks.onPerf === 'function') { try { ns = hooks.onPerf(c._pid, msg.m, c._dev || '') === true; } catch (e) { if (typeof __kw === 'function') __kw(e); } } if (typeof msg.m.c0 === 'number') sendTo(c, ns ? { t: 'pfq', c0: msg.m.c0, ts: Date.now(), ns: 1 } : { t: 'pfq', c0: msg.m.c0, ts: Date.now() }); }
         else if (msg.t === 'want' && Array.isArray(msg.l) && lazyImg()) {
           c._want = msg.l.filter(x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string').slice(0, 4).map(x => [x[0], x[1]]);
           if (!c._gated) wantFill(c);
@@ -4738,7 +4740,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (!msg || typeof msg !== 'object') return;
         if (typeof msg.hs === 'number' && typeof hooks.onPerfRecv === 'function') { try { hooks.onPerfRecv(msg.hs, msg.ht); } catch (e) { if (typeof __kw === 'function') __kw(e); } }
         if (msg.t === 'reset') { seen = new Set(); pv.clear(); }
-        else if (msg.t === 'd') { if (seen) seen.add(msg.p); pv.delete(msg.p); if (typeof msg.v === 'number') cver.set(msg.p, msg.v); mem.put(msg.p, msg.d); }
+        else if (msg.t === 'd') { if (typeof msg.p === 'string' && msg.p.indexOf('games/') === 0 && typeof hooks.onActT === 'function') hooks.onActT(2); if (seen) seen.add(msg.p); pv.delete(msg.p); if (typeof msg.v === 'number') cver.set(msg.p, msg.v); mem.put(msg.p, msg.d); }
         else if (msg.t === 'x') {
           
           if (cver.get(msg.p) !== msg.b || !Array.isArray(msg.o)) { cver.delete(msg.p); pv.delete(msg.p); sendTo(c, { t: 'need', p: msg.p }); return; }
@@ -4760,12 +4762,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (msg.t === 'who') { c._nonce = typeof msg.n === 'string' ? msg.n : ''; dg('Spielleitung fragt nach Anmeldung'); sayHello(c); }
         else if (msg.t === 'deny') { if (typeof hooks.onDeny === 'function') hooks.onDeny(msg.pid); }
         else if (msg.t === 'ban') { if (typeof hooks.onBan === 'function') hooks.onBan(); }
-        else if (msg.t === 'pfq') { if (typeof hooks.onPerfPong === 'function') hooks.onPerfPong(msg.c0, msg.ts); }
+        else if (msg.t === 'pfq') { if (typeof hooks.onPerfPong === 'function') hooks.onPerfPong(msg.c0, msg.ts, msg.ns === 1); }
         else if (msg.t === 'bks' && msg.kid && Array.isArray(msg.s)) { bkMine = { kid: msg.kid, s: msg.s.slice(0, 2).map(String), h: !!msg.h }; bkBlob = null; }
         else if (msg.t === 'bk' && msg.kid && typeof msg.iv === 'string' && typeof msg.ct === 'string') { if (bkMine && !bkMine.h && bkMine.kid === msg.kid) bkBlob = { kid: msg.kid, iv: msg.iv, ct: msg.ct }; }
         else if (msg.t === 'bkx') { bkMine = null; bkBlob = null; }
         else if (msg.t === 'bkq') { if (bkMine && bkMine.h && bkMine.kid === msg.kid) sendTo(c, { t: 'bkr', kid: msg.kid, s: bkMine.s[0] }); }
-        else if (msg.t === 'actr') { const f = actP.get(msg.id); if (f) { actP.delete(msg.id); f(msg.r || {}); } }
+        else if (msg.t === 'actr') { if (typeof hooks.onActT === 'function') hooks.onActT(1); const f = actP.get(msg.id); if (f) { actP.delete(msg.id); f(msg.r || {}); } }
         else if (msg.t === 'ho') { if (msg.pid && msg.pid === myPid) hoMe = true; }
         else if (msg.t === 'ready2') {
           if (seen) { [...mem.docs.keys()].forEach(p => { if (p.indexOf('designs/') === 0 && !seen.has(p)) mem.put(p, null); }); seen = null; }
@@ -4886,6 +4888,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           if (role !== 'client' || !linkUp || !conn || !conn.open) { res({ off: true }); return; }
           const id = ++actId; actP.set(id, res);
           setTimeout(() => { if (actP.has(id)) { actP.delete(id); res({ timeout: true }); } }, 10000);
+          if (typeof hooks.onActT === 'function') hooks.onActT(0);
           sendTo(conn, { t: 'act', id, m });
         });
       },
@@ -5325,11 +5328,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     allowOp: (op, pid, m, online) => allowOp(op, pid, m, online),
     onHostVer: v => { const d = v !== APP_V; if (d !== !!UI.verHost) { UI.verHost = d; requestRender(); } if (d) verCheck(); },
     onPerf: (pid, m, dev) => onPerf(pid, m, dev),
-    onPerfPong: (c0, ts) => onPerfPong(c0, ts),
+    onPerfPong: (c0, ts, ns) => onPerfPong(c0, ts, ns),
     onPerfRecv: (hs, ht) => { if (PR && !PR.host) PR.pend = [hs, ht, Date.now(), document.hidden]; },
     onPerfStamp: (hs, ht) => { if (PR && PR.host) PR.pend = [hs, ht, Date.now(), document.hidden]; },
     onPeerVer: (pid, v) => { UI.peerV = UI.peerV || {}; if (UI.peerV[pid] !== v) { UI.peerV[pid] = v; requestRender(); } if (v && v !== APP_V) verCheck(); },
-    onAct: (m, pid) => hostAct(m, pid),
+    onAct: (m, pid) => { const t0 = performance.now(), r = hostAct(m, pid); pfHostAct(performance.now() - t0); return r; },
+    onActT: k => onActT(k),
     // Übergabe abgebrochen (Verbindung zum neuen Host während der Kartenset-Übertragung getrennt): Leitung zurückholen
     onHandoverFail() {
       if (S.code && S.meta && S.meta.host !== S.pid) w(backend.update(gamePath(), { host: S.pid }));
@@ -9610,30 +9614,41 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Größen von Spielerfenstern und Mitte vor dem Abgleich merken (Layout ist hier meist schon aktuell, das Lesen kostet kaum etwas)
     const RGN = 'main.game > section.seats > .seat, main.game > section.center', szOf = el => el.offsetWidth + 'x' + el.offsetHeight;
     const pre = UI.rgnSz || new Map();   // Größen vom letzten Zeichnen (kein Messen vor dem Abgleich nötig)
-    const preTc = root.querySelectorAll('main.game section.center .tc').length;
+    const tcSig = () => Array.from(root.querySelectorAll('main.game section.center .tc')).map(e => e.dataset.p || '-').join('|'); const preTc = tcSig();
     UI.mDirty = false; UI.mDirtyMine = false; UI.dirtyR = new Set();
     morph(root, html);
     if (PFS) PFS.push(performance.now());   // Abgleichen fertig
     // Ausrichtung nur, wenn sich ein Bereich geändert hat oder die Fenstergröße/Zoom anders ist
     const geoChg = UI.geoSig !== geo, needLay = UI.mDirty || geoChg || !root.querySelector('main.game'); UI.geoSig = geo;
+    pfU(-1);
     if (flipOk()) root.querySelectorAll('main.game [data-mk]').forEach(el => { const c = el.querySelector('.card'), was = faceWas[el.dataset.mk]; if (!c || was === undefined || was === c.classList.contains('back')) return; c.classList.remove('flipin'); void c.offsetWidth; c.classList.add('flipin'); setTimeout(() => c.classList.remove('flipin'), 600); });
+    pfU(0);
     if (needLay) {
     seatMinis(root);
     // Namen kürzen gleich hier: liest im selben Layout wie die Größenmessung, die Position der Plätze ändert die Namensbreite nicht
     fitNames(root, !geoChg);
+    pfU(1);
     // Neu ausrichten nur, wenn sich eine Größe, die Zahl der Fenster oder der gelegten Karten geändert hat – eine geänderte Zahl im Fenster reicht dafür nicht
     let geoNeed = geoChg || !pre.size;
     { const now = root.querySelectorAll(RGN), nm = new Map(); now.forEach(el => nm.set(el, szOf(el))); if (!geoNeed) { if (now.length !== pre.size) geoNeed = true; else for (const el of now) { if (pre.get(el) !== nm.get(el)) { geoNeed = true; break; } } } UI.rgnSz = nm; }
-    if (!geoNeed && root.querySelectorAll('main.game section.center .tc').length !== preTc) geoNeed = true;
+    if (!geoNeed && tcSig() !== preTc) geoNeed = true;
+    pfU(2);
     if (geoNeed) {
+    if (PFU) PFU[10] = 1;
     layoutRound();   // erst Plätze setzen,
+    pfU(3);
     layoutPile();    // dann den Kreis an den freien Platz anpassen,
+    pfU(4);
     layoutRound();   // dann die Mitte danach ausrichten
+    pfU(3);
     pinCenter();
     specSeatCards();
+    pfU(5);
     } else RSK.geoSkip = (RSK.geoSkip || 0) + 1;
     }
+    pfU(6);
     if (needLay) try { fanLayout(root); if (typeof UI.kbI === 'number') kbMark([...root.querySelectorAll('main.game section.mine .hc')]); } catch (e) { if (typeof __kw === 'function') __kw(e); }
+    pfU(7);
     if (PFS) PFS.push(performance.now());   // Nachmessen/Ausrichten fertig
     animHook();
     if (PFS) PFS.push(performance.now());   // Animationen gestartet
@@ -9842,9 +9857,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const PERF_K = 'wiz.perf', PERF_D = 'wiz.perfData', PERF_R = 'wiz.perfRemote', PF_KEEP = 48 * 3600e3;
   const perfUntil = () => { const v = +LS.get(PERF_K) || 0; return v > Date.now() ? v : 0; };
   const pf6 = () => { const e = new Date(); e.setHours(6, 0, 0, 0); if (e.getTime() <= Date.now()) e.setDate(e.getDate() + 1); return e.getTime(); };
-  let PFS = null;   // Zeitpunkte der Schritte beim Neuzeichnen (nur während einer Messung)
+  let PFS = null;
+  // Teilschritte von „Nachmessen und Ausrichten“: [letzter Zeitpunkt, 0 Karten umdrehen, 1 Namen einpassen, 2 Größen prüfen, 3 Tisch anordnen, 4 Kartenkreis, 5 Mitte festhalten, 6 (Rest dazwischen), 7 Handfächer, 8 –, 9 neu ausgerichtet ja/nein]
+  let PFU = null;
+  const PFU_N = ['Karten umdrehen', 'Namen einpassen', 'Größen prüfen', 'Tisch anordnen', 'Kartenkreis', 'Mitte festhalten', 'Sonstiges', 'Handfächer'];
+  function pfU(i) { if (!PFU) return; const t = performance.now(); if (i >= 0) PFU[i + 1] += t - PFU[0]; PFU[0] = t; }   // Zeitpunkte der Schritte beim Neuzeichnen (nur während einer Messung)
   let PF = null, PF_ON = false, PR = null, pfLagT = 0, pfFrameT = 0, pfFrameUntil = 0, pfLastF = 0, pfHid = 0, pfSaveT = 0, prSendT = 0;
-  const pfNew = until => ({ v: 1, until, t0: Date.now(), r: {}, fr: { n: 0, f34: 0, f100: 0, f500: 0, max: 0 }, lag: { n100: 0, n500: 0, n2000: 0, max: 0 }, vis: { n: 0, ms: 0, max: 0, host: 0 }, net0: { i: DIAG.nIn || 0, o: DIAG.nOut || 0 }, net: { i: 0, o: 0 }, dom: 0, mem: 0, errs: 0, roles: {}, zv: { n: 0, ms: 0, max: 0, s1: 0 }, rtt: { n: 0, ms: 0, max: 0 } });
+  const pfNew = until => ({ v: 1, until, t0: Date.now(), r: {}, fr: { n: 0, f34: 0, f100: 0, f500: 0, max: 0 }, lag: { n100: 0, n500: 0, n2000: 0, max: 0 }, vis: { n: 0, ms: 0, max: 0, host: 0 }, net0: { i: DIAG.nIn || 0, o: DIAG.nOut || 0 }, net: { i: 0, o: 0 }, dom: 0, mem: 0, errs: 0, roles: {}, zv: { n: 0, ms: 0, max: 0, s1: 0 }, rtt: { n: 0, ms: 0, max: 0 }, ack: { n: 0, ms: 0, max: 0 }, see: { n: 0, ms: 0, max: 0 }, hp: { n: 0, ms: 0, max: 0 }, nb0: { i: DIAG.bIn || 0, o: DIAG.bOut || 0 }, nb: { i: 0, o: 0, max: 0 }, slow: [] });
+  const PF_G = ['fr', 'lag', 'vis', 'net', 'zv', 'rtt', 'ack', 'see', 'hp', 'nb'];
+  const pfAdd = (g, v) => pfStores().forEach(x => { const o = x[g] || (x[g] = { n: 0, ms: 0, max: 0 }); o.n++; o.ms += v; if (v > o.max) o.max = Math.round(v); });
   const pfStores = () => { const a = []; if (PF_ON && PF) a.push(PF); if (PR) a.push(PR.d); return a; };
   // Ereignis für die Zeitachse (nur bei Messung durch die Spielleitung); Zeit in der Uhr der Spielleitung
   const prNow = () => Date.now() + (PR ? PR.off : 0);
@@ -9852,6 +9873,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Zähler, die nicht laufend mitgeschrieben werden, auf den neuesten Stand bringen
   function pfSnap(d) {
     d.net.i += (DIAG.nIn || 0) - d.net0.i; d.net.o += (DIAG.nOut || 0) - d.net0.o; d.net0 = { i: DIAG.nIn || 0, o: DIAG.nOut || 0 };
+    if (!d.nb) d.nb = { i: 0, o: 0, max: 0 }; if (d.nb0) { d.nb.i += (DIAG.bIn || 0) - d.nb0.i; d.nb.o += (DIAG.bOut || 0) - d.nb0.o; } d.nb0 = { i: DIAG.bIn || 0, o: DIAG.bOut || 0 }; d.nb.max = Math.max(d.nb.max, DIAG.bMx || 0);
     try { d.dom = Math.max(d.dom, document.getElementsByTagName('*').length); } catch (e) { if (typeof __kw === 'function') __kw(e); }
     if (performance.memory) d.mem = Math.max(d.mem, Math.round(performance.memory.usedJSHeapSize / 1048576));
     d.errs = __errs.length; d.t1 = Date.now();
@@ -9864,7 +9886,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // 48 Stunden nach der letzten Messung wird ein Bericht von selbst gelöscht
     if (PF && !PF_ON && Date.now() - (PF.t1 || PF.t0 || 0) > PF_KEEP) { LS.del(PERF_D); PF = null; }
     if (PF_ON && (!PF || PF.until !== u)) PF = pfNew(u);
-    if (PF_ON) { PF.net0 = { i: DIAG.nIn || 0, o: DIAG.nOut || 0 }; pfLag(); }
+    if (PF_ON) { PF.net0 = { i: DIAG.nIn || 0, o: DIAG.nOut || 0 }; PF.nb0 = { i: DIAG.bIn || 0, o: DIAG.bOut || 0 }; pfLag(); }
   }
   function pfSave() { if (!PF || !PF_ON) return; pfSnap(PF); LS.set(PERF_D, JSON.stringify(PF)); }
   function pfTick() {
@@ -9915,12 +9937,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   function render0() {
     prSync();
-    const st = pfStores();
+    const st = pfStores(); DIAG.pfB = st.length > 0;
     if (!st.length) return render1();
     const t = performance.now(), sk = RSK.renders, ls = UI.lastSig;
-    PFS = [t];
+    PFS = [t]; PFU = [t, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     try { return render1(); } finally {
-      const tE = performance.now(), ps = PFS; PFS = null;
+      const tE = performance.now(), ps = PFS, pu = PFU; PFS = null; PFU = null;
       // Schritte: Aufbauen, Abgleichen, Nachmessen/Ausrichten, Animationen, Rest
       const stp = ps && ps.length === 5 ? [ps[1] - ps[0], ps[2] - ps[1], ps[3] - ps[2], ps[4] - ps[3], tE - ps[4]] : null;
       const d = tE - t, k = (S.meta && S.meta.status === 'playing' ? S.meta.game : S.code ? 'Warteraum' : 'Startseite') || '?', skip = UI.lastSig === ls && RSK.renders === sk + 1;
@@ -9929,15 +9951,35 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const r = x.r[k] || (x.r[k] = { n: 0, ms: 0, max: 0, sk: 0, b: [0, 0, 0, 0, 0, 0] });
         r.n++; r.ms += d; if (d > r.max) r.max = Math.round(d);
         if (stp) { r.st = r.st || [0, 0, 0, 0, 0]; r.sn = (r.sn || 0) + 1; stp.forEach((v, i) => { r.st[i] += v; }); }
+        if (stp && pu) { r.su = r.su || [0, 0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < 8; i++) r.su[i] += pu[i + 1]; if (pu[10]) r.sg = (r.sg || 0) + 1; }
         r.b[d < 8 ? 0 : d < 16 ? 1 : d < 33 ? 2 : d < 50 ? 3 : d < 100 ? 4 : 5]++;
         if (skip) r.sk++;
         if (role) x.roles[role] = 1;
       });
       if (d > 100) pfEv('l', Math.round(d));
+      // langsamste Neuzeichnungen mit Umständen merken
+      if (!skip && st.some(x => !x.slow || x.slow.length < 5 || d > x.slow[x.slow.length - 1][0])) {
+        let ph = ''; try { const c = typeof ctx === 'function' ? ctx() : null; ph = c && c.d && c.d.phase ? String(c.d.phase) : S.modal ? 'Fenster ' + S.modal : ''; } catch (e) { ph = ''; }
+        const e = [Math.round(d), Date.now(), k, ph, document.getElementsByTagName('*').length, stp ? stp.map(v => Math.round(v * 10) / 10) : [], stp && pu ? pu.slice(1, 9).map(v => Math.round(v * 10) / 10) : []];
+        st.forEach(x => { x.slow = (x.slow || []).concat([e]).sort((a, b) => b[0] - a[0]).slice(0, 5); });
+      }
+      // eigener Zug: bis er nach der Antwort der Spielleitung auf dem Bildschirm steht
+      if (UI.pa && UI.pa.dr && !UI.pa.see) { UI.pa.see = 1; if (Date.now() - UI.pa.t < 10000) pfAdd('see', Date.now() - UI.pa.t); }
       try { pfSeen(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
       pfFrames();
     }
   }
+  // Eigener Zug als Mitspieler: 0 = abgeschickt, 1 = Antwort der Spielleitung da; 2 = erste Spieländerung danach angekommen
+  function onActT(k) {
+    if (!pfStores().length) { UI.pa = null; return; }
+    const now = Date.now();
+    if (k === 0) { UI.pa = { t: now }; return; }
+    const a = UI.pa; if (!a || now - a.t > 10000) return;
+    if (k === 1 && !a.ack) { a.ack = 1; pfAdd('ack', now - a.t); }
+    if (k === 2 && !a.dr) { a.dr = 1; requestRender(); }
+  }
+  // Spielleitung: Zug eines Mitspielers verarbeiten (Regeln anwenden und an alle schicken)
+  function pfHostAct(ms) { if (pfStores().length) pfAdd('hp', ms); }
   // Eigene Nachricht/Wurf gesendet (Art und Emoji, nie Text); Schlüssel = eigene Kennung + Zeitstempel des Eintrags
   function pfSent(kind, sym, t) { if (PR) pfEv('e', S.pid + ':' + t, kind + (sym ? ' ' + String(sym).slice(0, 8) : '')); }
   document.addEventListener('visibilitychange', () => {
@@ -9972,14 +10014,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!PR) return;
     pfSnap(PR.d);
     const m = { sid: PR.sid, d: PR.d, ev: PR.ev.splice(0, 600), c0: Date.now(), cn: PR.host ? '' : String(DIAG.sel || '') };
-    if (!PR.spec) m.spec = errReport().filter(g => g[0] === 'Seite' || g[0] === 'Gerät und Browser' || g[0] === 'Darstellung');
-    if (PR.host) { onPerf(S.pid, m, 'self'); PR.spec = true; return; }
+    if (!PR.spec && (!PR.host || prUntil())) m.spec = errReport().filter(g => g[0] === 'Seite' || g[0] === 'Gerät und Browser' || g[0] === 'Darstellung');
+    if (PR.host) { if (prUntil()) PR.spec = onPerf(S.pid, m, 'self') !== true; return; }
     if (backend && typeof backend.perf === 'function' && backend.perf(m)) PR.spec = true;
     else PR.ev = m.ev.concat(PR.ev).slice(0, 600);
   }
   // Antwort der Spielleitung: Uhrzeit abgleichen (die Abfrage mit der kürzesten Laufzeit gilt)
-  function onPerfPong(c0, ts) {
+  function onPerfPong(c0, ts, ns) {
     if (!PR || PR.host || typeof c0 !== 'number' || typeof ts !== 'number') return;
+    // Spielleitung hat noch keine Gerätedaten (z. B. erste Nachricht ging verloren oder der Bericht wurde neu angelegt): beim nächsten Mal mitschicken
+    if (ns) PR.spec = false;
     const now = Date.now(), rtt = now - c0; if (rtt < 0 || rtt > 60000) return;
     const r = PR.d.rtt; r.n++; r.ms += rtt; if (rtt > r.max) r.max = rtt;
     if (rtt <= PR.rttBest * 1.5 || !PR.offOk) { PR.off = ts + rtt / 2 - now; PR.offOk = true; PR.rttBest = Math.min(PR.rttBest, rtt); }
@@ -9990,11 +10034,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!d || typeof d !== 'object') return null;
     const o = pfNew(0); o.t0 = pfNum(d.t0, 4e12); o.t1 = pfNum(d.t1, 4e12);
     const R = d.r && typeof d.r === 'object' ? d.r : {};
-    Object.keys(R).slice(0, 40).forEach(k => { const r = R[k]; if (!r || typeof r !== 'object' || !/^[a-zA-Z0-9äöüÄÖÜ]{1,20}$/.test(k)) return; const b = Array.isArray(r.b) ? r.b.slice(0, 6).map(x => pfNum(x)) : [0, 0, 0, 0, 0, 0]; while (b.length < 6) b.push(0); o.r[k] = { n: pfNum(r.n), ms: pfNum(r.ms), max: pfNum(r.max, 1e7), sk: pfNum(r.sk), b }; if (Array.isArray(r.st)) { o.r[k].st = r.st.slice(0, 5).map(x => pfNum(x)); o.r[k].sn = pfNum(r.sn); } });
-    ['fr', 'lag', 'vis', 'net', 'zv', 'rtt'].forEach(g => { const s = d[g] && typeof d[g] === 'object' ? d[g] : {}; Object.keys(o[g]).forEach(k => { o[g][k] = pfNum(s[k]); }); });
+    Object.keys(R).slice(0, 40).forEach(k => { const r = R[k]; if (!r || typeof r !== 'object' || !/^[a-zA-Z0-9äöüÄÖÜ]{1,20}$/.test(k)) return; const b = Array.isArray(r.b) ? r.b.slice(0, 6).map(x => pfNum(x)) : [0, 0, 0, 0, 0, 0]; while (b.length < 6) b.push(0); o.r[k] = { n: pfNum(r.n), ms: pfNum(r.ms), max: pfNum(r.max, 1e7), sk: pfNum(r.sk), b }; if (Array.isArray(r.st)) { o.r[k].st = r.st.slice(0, 5).map(x => pfNum(x)); o.r[k].sn = pfNum(r.sn); } if (Array.isArray(r.su)) { const su = r.su.slice(0, 8).map(x => pfNum(x)); while (su.length < 8) su.push(0); o.r[k].su = su; o.r[k].sg = pfNum(r.sg); } });
+    PF_G.forEach(g => { const s = d[g] && typeof d[g] === 'object' ? d[g] : {}; Object.keys(o[g]).forEach(k => { o[g][k] = pfNum(s[k]); }); });
+    o.slow = (Array.isArray(d.slow) ? d.slow : []).slice(0, 5).filter(e => Array.isArray(e)).map(e => [pfNum(e[0], 1e7), pfNum(e[1], 4e12), String(e[2] || '').slice(0, 20), String(e[3] || '').slice(0, 20), pfNum(e[4], 1e6), (Array.isArray(e[5]) ? e[5] : []).slice(0, 5).map(x => pfNum(x, 1e7)), (Array.isArray(e[6]) ? e[6] : []).slice(0, 8).map(x => pfNum(x, 1e7))]);
     o.dom = pfNum(d.dom); o.mem = pfNum(d.mem); o.errs = pfNum(d.errs); o.zb = pfNum(d.zb);
     const ro = d.roles && typeof d.roles === 'object' ? d.roles : {}; ['Spielleitung', 'Mitspieler', 'Zuschauer'].forEach(k => { if (ro[k]) o.roles[k] = 1; });
-    delete o.net0; return o;
+    delete o.net0; delete o.nb0; return o;
   }
   const pfEvClean = l => (Array.isArray(l) ? l : []).slice(0, 5000).filter(e => Array.isArray(e) && typeof e[0] === 'number' && /^[znesblhvy]$/.test(e[1])).map(e => [pfNum(e[0], 4e12), e[1], typeof e[2] === 'number' ? e[2] : e[2] == null ? null : String(e[2]).slice(0, 40), typeof e[3] === 'number' ? e[3] : e[3] == null ? null : String(e[3]).slice(0, 24)]);
   // Bericht aller Geräte: im Arbeitsspeicher, gesichert in IndexedDB in Stücken – gespeichert wird nur, was neu ist
@@ -10087,7 +10132,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Spielleitung: eingehende Daten je Gerät speichern. Schlüssel ist das Gerät – ein neuer Name wird nur vermerkt
   function onPerf(pid, m, dev) {
     if (!prReady) { prQ.push(() => onPerf(pid, m, dev)); return; }
-    if (!isHost() || !prUntil() || !m || typeof m !== 'object' || typeof m.sid !== 'string' || m.sid.length > 40) return;
+    if (!isHost() || !prUntil()) return true;
+    if (!m || typeof m !== 'object' || typeof m.sid !== 'string' || m.sid.length > 40) return;
     const d = pfClean(m.d); if (!d) return;
     let R = prGet(); if (!R || (R.until !== prUntil() && Math.abs((R.until || 0) - prUntil()) > 3600e3)) { if (R) prDelAll(); prR = R = { until: prUntil(), t0: Date.now(), dev: {}, mv: {}, mvC: {}, mvD: {} }; } R.until = prUntil();
     const key = dev === 'self' ? 'self' : dev ? String(dev).slice(0, 40) : 'p:' + pid;
@@ -10104,13 +10150,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     while (dv.ev.length > 60000) { (R.gone = R.gone || []).push(pkE(key, dv.evB || 0)); dv.evB = (dv.evB || 0) + 1; dv.ev = dv.ev.slice(PCH); dv.evS = Math.max(0, (dv.evS || 0) - PCH); }
     prPut();
     if (S.modal === 'perf') { clearTimeout(UI.prRT); UI.prRT = setTimeout(() => renderModal(true), 1000); }
+    return !dv.spec;
   }
   // Sitzungen eines Geräts zusammenzählen (nach Neuladen beginnt ein Gerät eine neue Sitzung)
   function pfMerge(list) {
     const o = pfNew(0); o.t0 = Math.min(...list.map(d => d.t0 || Date.now())); o.t1 = Math.max(...list.map(d => d.t1 || 0));
     list.forEach(d => {
-      Object.keys(d.r).forEach(k => { const a = o.r[k] || (o.r[k] = { n: 0, ms: 0, max: 0, sk: 0, b: [0, 0, 0, 0, 0, 0] }), r = d.r[k]; a.n += r.n; a.ms += r.ms; a.sk += r.sk; a.max = Math.max(a.max, r.max); r.b.forEach((x, i) => { a.b[i] += x; }); if (r.st) { a.st = a.st || [0, 0, 0, 0, 0]; a.sn = (a.sn || 0) + (r.sn || 0); r.st.forEach((x, i) => { a.st[i] += x; }); } });
-      ['fr', 'lag', 'vis', 'net', 'zv', 'rtt'].forEach(g => Object.keys(o[g]).forEach(k => { const v = (d[g] || {})[k] || 0; o[g][k] = k === 'max' ? Math.max(o[g][k], v) : o[g][k] + v; }));
+      Object.keys(d.r).forEach(k => { const a = o.r[k] || (o.r[k] = { n: 0, ms: 0, max: 0, sk: 0, b: [0, 0, 0, 0, 0, 0] }), r = d.r[k]; a.n += r.n; a.ms += r.ms; a.sk += r.sk; a.max = Math.max(a.max, r.max); r.b.forEach((x, i) => { a.b[i] += x; }); if (r.st) { a.st = a.st || [0, 0, 0, 0, 0]; a.sn = (a.sn || 0) + (r.sn || 0); r.st.forEach((x, i) => { a.st[i] += x; }); } if (r.su) { a.su = a.su || [0, 0, 0, 0, 0, 0, 0, 0]; a.sg = (a.sg || 0) + (r.sg || 0); r.su.forEach((x, i) => { a.su[i] += x; }); } });
+      o.slow = o.slow.concat(d.slow || []).sort((a, b) => b[0] - a[0]).slice(0, 5);
+      PF_G.forEach(g => Object.keys(o[g]).forEach(k => { const v = (d[g] || {})[k] || 0; o[g][k] = k === 'max' ? Math.max(o[g][k], v) : o[g][k] + v; }));
       o.dom = Math.max(o.dom, d.dom); o.mem = Math.max(o.mem, d.mem); o.errs += d.errs; o.zb = (o.zb || 0) + (d.zb || 0); Object.assign(o.roles, d.roles);
     });
     return o;
@@ -10132,7 +10180,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const rows = [];
     Object.keys(d.r).sort((a, b) => d.r[b].n - d.r[a].n).forEach(k => { const r = d.r[k];
       rows.push([gname(k), r.n + '× gezeichnet (davon ' + r.sk + '× nichts geändert) · Ø ' + f1(r.ms / Math.max(1, r.n)) + ' ms · längstes ' + r.max + ' ms · Verteilung unter 8/16/33/50/100/darüber ms: ' + r.b.join('/')]);
-      if (r.st && r.sn) rows.push(['  davon je Neuzeichnen (Ø)', ['Aufbauen', 'Abgleichen', 'Nachmessen und Ausrichten', 'Animationen starten', 'Rest'].map((n, i) => n + ' ' + f1(r.st[i] / r.sn) + ' ms').join(' · ')]); });
+      if (r.st && r.sn) rows.push(['  davon je Neuzeichnen (Ø)', ['Aufbauen', 'Abgleichen', 'Nachmessen und Ausrichten', 'Animationen starten', 'Rest'].map((n, i) => n + ' ' + f1(r.st[i] / r.sn) + ' ms').join(' · ')]);
+      if (r.su && r.sn) rows.push(['  davon Nachmessen und Ausrichten (Ø)', PFU_N.map((n, i) => n + ' ' + f1(r.su[i] / r.sn) + ' ms').join(' · ') + ' · neu ausgerichtet bei ' + (r.sg || 0) + ' von ' + r.sn + ' (Ø dann ' + f1((r.su[3] + r.su[4] + r.su[5]) / Math.max(1, r.sg || 0)) + ' ms für Tisch, Kreis und Mitte)']); });
     const out = [
       ['Messung', [['Zeitraum', new Date(d.t0).toLocaleString('de-DE') + ' bis ' + new Date(d.t1 || Date.now()).toLocaleString('de-DE') + (live ? ' (läuft noch)' : '')], ['Rolle', Object.keys(d.roles).join(', ') || '–'], ['Fehler aufgezeichnet', String(d.errs)]]],
       ['Neuzeichnen je Spiel', rows.length ? rows : [['–', 'noch nichts gemessen']]],
@@ -10141,6 +10190,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       ['Im Hintergrund', [['wie oft', String(d.vis.n)], ['davon als Spielleitung im laufenden Spiel', String(d.vis.host)], ['insgesamt', pfMs(d.vis.ms)], ['längstes Mal', pfMs(d.vis.max)]]],
       ['Verbindung und Speicher', [['Nachrichten empfangen / gesendet', d.net.i + ' / ' + d.net.o], ['meiste Seitenelemente', String(d.dom)], ['Arbeitsspeicher (höchster Wert)', d.mem ? d.mem + ' MB' : 'zeigt dieser Browser nicht']]]
     ];
+    const pfK = x => String(x).replace('.', ',');
+    const gA = (o, s1) => o && o.n ? 'Ø ' + avg(o) + ' · längste ' + pfMs(o.max) + ' · ' + o.n + '×' : s1 || '–';
+    if ((d.ack && d.ack.n) || (d.hp && d.hp.n)) out.push(['Eigene Züge', [['Antwort der Spielleitung nach', gA(d.ack)], ['auf dem eigenen Bildschirm nach', gA(d.see)], ['Züge der Mitspieler verarbeiten (als Spielleitung)', gA(d.hp)]]]);
+    if (d.nb) out.push(['Datenmenge', [['empfangen / gesendet', Math.round(d.nb.i / 1024) + ' KB / ' + Math.round(d.nb.o / 1024) + ' KB'], ['größte Nachricht', (d.nb.max / 1024).toFixed(1).replace('.', ',') + ' KB']]]);
+    if (d.slow && d.slow.length) out.push(['Langsamste Neuzeichnungen', d.slow.map(e => [new Date(e[1]).toLocaleTimeString('de-DE') + ' · ' + e[0] + ' ms', (k => rb((GAMES[k] || {}).name || k))(e[2]) + (e[3] ? ' · Phase ' + e[3] : '') + ' · ' + e[4] + ' Seitenelemente' + (e[5] && e[5].length === 5 ? ' · Aufbauen ' + pfK(e[5][0]) + ' / Abgleichen ' + pfK(e[5][1]) + ' / Nachmessen ' + pfK(e[5][2]) + ' / Animationen ' + pfK(e[5][3]) + ' / Rest ' + pfK(e[5][4]) + ' ms' : '') + (e[6] && e[6].length === 8 ? ' · davon ' + PFU_N.map((n, i) => e[6][i] >= 0.5 ? n + ' ' + pfK(e[6][i]) + ' ms' : '').filter(Boolean).join(', ') : '')])]);
     if (d.zv && (d.zv.n || d.rtt.n)) out.push(['Verzögerung', [['Spieländerung zu sehen nach (ab Spielleitung)', d.zv.n ? 'Ø ' + avg(d.zv) + ' · längste ' + pfMs(d.zv.max) + ' · über 1 s: ' + d.zv.s1 + ' von ' + d.zv.n : '–'], ['davon nicht mitgezählt (kam an, während die Seite im Hintergrund war)', String(d.zb || 0)], ['Antwortzeit zur Spielleitung (hin und zurück)', d.rtt.n ? 'Ø ' + avg(d.rtt) + ' · längste ' + pfMs(d.rtt.max) : '–']]]);
     return out;
   }
@@ -11392,7 +11446,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // Größte Kartengröße (bis zur normalen), bei der jede Karte des Kreises und der Text darunter zwischen die Plätze passen.
       // Geprüft wird jede Kartenposition einzeln (nicht das umschließende Rechteck) und mehrere Höhen – die beste gewinnt.
       const ce = tr.closest('.center'), me = main.querySelector('section.mine'), mr = main.getBoundingClientRect().zz;
-      const meTop = Math.min((window.innerHeight / appZ()), me && me.getClientRects().length ? me.getBoundingClientRect().zz.top : (window.innerHeight / appZ()));
+      const vh = window.innerHeight / appZ(), meTop = Math.min(vh, me && me.getClientRects().length ? Math.min(me.getBoundingClientRect().zz.top, vh - me.offsetHeight) : vh);
       const tb = (main.querySelector('.topbar') || main).getBoundingClientRect().zz.bottom, cxm = mr.left + mr.width / 2;
       const seatsR = Array.from(main.querySelectorAll('.seats > .seat')).map(e => e.getBoundingClientRect().zz);
       // Feste Reserve für eine Hinweiszeile („… bekommt den Stich“) – so ändert sich die Kartengröße nicht, wenn der Text kommt und geht
@@ -11541,7 +11595,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       pad(pd + 'px', pd + 'px', tp > 0 && mr.height - ct - tp >= 260 ? tp + 'px' : '', '');
       sSet(ce, '--cdy', '0px'); return;
     }
-    pad(cl + 'px', cl + 'px', '', '');
+    // Kreis-Stapel wird genau gesetzt (--cdy): oben/unten kein Zusatzabstand, sonst schiebt die Mitte das eigene Fenster nach unten
+    { const pz = ce.querySelector(':scope > .trick.pile') ? '0px' : ''; pad(cl + 'px', cl + 'px', pz, pz); }
     // Lage der Inhalte mit der jetzigen Verschiebung messen und herausrechnen (statt erst zurückzusetzen und neu zu messen)
     const c0 = parseFloat(ce.style.getPropertyValue('--cdy')) || 0;
     const kids = kids00.filter(k => k.offsetHeight);
