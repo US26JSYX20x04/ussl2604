@@ -2035,7 +2035,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '720b7a5f';
+var APP_V = 'f269f22d';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -4152,6 +4152,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (main) jobs.push(IDB.set(DES_KEY, [...mem.docs].filter(e => isDes(e[0]) && !setOf(e[0]))));
       Promise.all(jobs).then(() => {
         desSaving = false; coldOK = true;
+        if (oldMerge && !desSets.size && !desMain) { oldMerge = false; oldDone(); }
         try { localStorage.removeItem(DES_KEY); } catch (e) { if (typeof __kw === 'function') __kw(e); }
         if (desMain || desSets.size) persist(); else hotSets().forEach(coldLater);
       }, () => {
@@ -4173,6 +4174,28 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       clearTimeout(saveT); saveT = setTimeout(persistNow, desMain || desSets.size ? 1500 : 400);
     };
     // Bilder eines Sets bei Bedarf aus IndexedDB holen
+    // Frühere Browser-Datenbank (alter Name, vor dem Entfernen der Markennamen) einmalig auslesen, ohne sie neu anzulegen
+    let oldMerge = false;
+    const OLD_DB_K = 'wiz.olddb';
+    const oldDone = () => { try { localStorage.setItem(OLD_DB_K, '1'); } catch (e) { if (typeof __kw === 'function') __kw(e); } };
+    function oldIdbDes() {
+      let done = false; try { done = localStorage.getItem(OLD_DB_K) === '1'; } catch (e) { done = true; }
+      const pair = (window.__OLDG || []).find(x => x[1] === 'stich');
+      if (done || !pair || !IDB.ok()) return Promise.resolve(null);
+      return new Promise(res => {
+        let fresh = false;
+        try {
+          const r = indexedDB.open(pair[0] + '-kartenrunde');
+          r.onupgradeneeded = () => { fresh = true; try { r.transaction.abort(); } catch (e) { if (typeof __kw === 'function') __kw(e); } };
+          r.onerror = () => res(fresh ? [] : null);
+          r.onsuccess = () => {
+            const db = r.result;
+            try { if (!db.objectStoreNames.contains('kv')) { db.close(); res([]); return; } const q = db.transaction('kv', 'readonly').objectStore('kv').get(DES_KEY); q.onsuccess = () => { db.close(); res(Array.isArray(q.result) ? q.result : []); }; q.onerror = () => { db.close(); res(null); }; }
+            catch (e) { try { db.close(); } catch (e2) { } res(null); }
+          };
+        } catch (e) { res(null); }
+      });
+    }
     function loadSet(id) {
       if (!id || !cold.has(id)) return Promise.resolve();
       if (loading.has(id)) return loading.get(id);
@@ -4572,9 +4595,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       let lsDes = null;
       try { lsDes = JSON.parse(localStorage.getItem(DES_KEY) || 'null'); } catch (e) { if (typeof __kw === 'function') __kw(e); }
       const fromIdb = IDB.ok() ? IDB.get(DES_KEY).catch(() => null) : Promise.resolve(null);
-      return fromIdb.then(idbDes => {
+      return Promise.all([fromIdb, oldIdbDes()]).then(([idbDes, oldDes]) => {
         const ds = Array.isArray(idbDes) ? idbDes : lsDes;
-        if (Array.isArray(ds)) ds.forEach(([p, d]) => { if (isDes(p)) mem.docs.set(p, d); });
+        // gespeicherte Set-Angaben mit früheren Spiel-Kennungen umstellen (Bilder sind davon nicht betroffen)
+        const og = d => { try { let s = JSON.stringify(d), s0 = s; (window.__OLDG || []).forEach(([a, b]) => { s = s.split('"' + a + '"').join('"' + b + '"'); }); return s === s0 ? d : JSON.parse(s); } catch (e) { return d; } };
+        if (Array.isArray(ds)) ds.forEach(([p, d]) => { if (isDes(p)) mem.docs.set(p, setOf(p) ? d : og(d)); });
         // Alte Speicherform (alle Bilder in einem Eintrag bzw. im localStorage): einmalig in Einzel-Sets umziehen
         const old = Array.isArray(ds) && ds.some(e => setOf(e[0]));
         if (saved && Array.isArray(saved.docs)) {
@@ -4587,6 +4612,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (IDB.ok()) { coldOK = true; [...mem.docs.keys()].forEach(p => { if (/^designs\/[^/]+$/.test(p)) cold.add(p.slice(8)); }); }
         desSets.forEach(id => coldLater(id));
         // Sets, die die Oberfläche schon vor dem Start beobachtet, sofort laden
+        // Sets aus der früheren Browser-Datenbank (vor der Umbenennung) dazunehmen – einmalig; vorhandene gleichnamige Einträge bleiben
+        if (Array.isArray(oldDes) && oldDes.length) {
+          const add = new Set();
+          oldDes.forEach(([p, d]) => { if (!isDes(p) || mem.docs.has(p)) return; const id = String(p).split('/')[1]; if (cold.has(id)) return; mem.docs.set(p, setOf(p) ? d : og(d)); add.add(id); });
+          add.forEach(id => { desSets.add(id); coldLater(id); }); if (add.size) desMain = true;
+          oldMerge = true; persist();
+        } else if (oldDes !== null) oldDone();
         cold.forEach(id => { if (watched(id)) loadSet(id); });
         lastViewSig = viewSig(metaDoc());
       }).then(() => {
@@ -9260,10 +9292,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       toast('Kartenset heruntergeladen.');
     } catch (e) { toast('Das Kartenset konnte nicht heruntergeladen werden.'); }
   }
+  // frühere Spiel-Kennungen in Daten (z. B. Einstellungen eines Kartensets je Spiel) auf die heutigen umstellen
+  function oldgFix(x) { try { let s = JSON.stringify(x), s0 = s; (window.__OLDG || []).forEach(([a, b]) => { s = s.split('"' + a + '"').join('"' + b + '"'); }); return s === s0 ? x : JSON.parse(s); } catch (e) { return x; } }
   async function importDesign(file) {
     let o = null;
     try { if (file.size > 30e6) throw 0; o = JSON.parse(await file.text()); } catch (e) { o = null; }
-    if (!o || o.format !== 'stich-kartenset' || typeof o.design !== 'object' || !o.design) { toast('Das ist keine Kartenset-Datei aus diesem Spiel.'); return; }
+    // Ältere Dateien tragen noch die frühere Format-Kennung und frühere Spiel-Kennungen: beides umstellen
+    if (o && typeof o.format === 'string' && /^[a-z0-9]+-kartenset$/.test(o.format) && o.design && typeof o.design === 'object') { o.format = 'stich-kartenset'; o.design = oldgFix(o.design); }
+    if (!o || o.format !== 'stich-kartenset' || typeof o.design !== 'object' || !o.design) { toast(file.size > 30e6 ? 'Die Datei ist zu groß (über 30 MB).' : 'Das ist keine Kartenset-Datei aus diesem Spiel.'); return; }
     const id = genId(), D = normDesign(o.design);
     // Mitspieler: Set nicht direkt schreiben (darf nur die Spielleitung), sondern erst anfragen
     if (S.code && S.meta && !isHost() && S.mode === 'peer') {
