@@ -1233,8 +1233,7 @@ body.emocool #emobar .emotog.et2::after{content:'';position:absolute;left:0;bott
 #handtools button:focus-visible{outline:2px solid var(--brass-2)}
 /* Bildschirmrand leuchtet, wenn ich dran bin */
 #turnedge{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .3s}
-body.myedge #turnedge{opacity:1;box-shadow:inset 0 0 0 3px rgba(232,180,60,.9),inset 0 0 34px rgba(232,180,60,.45);animation:edgepulse 1.6s ease-in-out infinite alternate}
-@keyframes edgepulse{from{box-shadow:inset 0 0 0 2px rgba(232,180,60,.6),inset 0 0 18px rgba(232,180,60,.25)}to{box-shadow:inset 0 0 0 4px rgba(232,180,60,1),inset 0 0 40px rgba(232,180,60,.55)}}
+body.myedge #turnedge{opacity:1;box-shadow:inset 0 0 0 3px rgba(232,180,60,.9),inset 0 0 34px rgba(232,180,60,.45)}
 @media (prefers-reduced-motion: reduce){body.myedge #turnedge{animation:none}}
 /* Punkte der Runde */
 .ptfly{position:fixed;z-index:18;pointer-events:none;transform:translate(-50%,-50%);font-weight:800;font-size:1.6rem;text-shadow:0 2px 6px rgba(0,0,0,.7);animation:ptfly 2.6s ease-out forwards}
@@ -1301,9 +1300,6 @@ table,.pts,.ss,.chip,.tag,.ptfly,.score,.lb{font-variant-numeric:lining-nums tab
 body.myedge #turnedge { box-shadow: inset 0 0 0 3px rgba(232,180,60,.9), inset 0 0 30px rgba(232,180,60,.4); animation: none; }
 #turnedge::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px rgba(232,180,60,1), inset 0 0 40px rgba(232,180,60,.55); opacity: 0; will-change: opacity; }
 /* Dran-Rand: zuerst ruhig leuchten, nach 10 s dreimal aufblinken, danach wieder ruhig */
-body.myedge #turnedge::after { animation: edgeblink3 .7s ease-in-out 10s 3; }
-@keyframes edgeblink3 { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
-@keyframes edgepulse2 { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { body.myedge #turnedge::after { animation: none; opacity: 0; } }
 /* Kompakte Plätze: Kartenstapel im Platzfenster senkrecht mittig lassen (vorher rutschte er nach unten aus dem Fenster) */
 body.compact main.game .seats .seat > .st > .minis { transform: translateY(-50%) scale(.75); }
@@ -2039,7 +2035,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'a6b43d12';
+var APP_V = '720b7a5f';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -3775,7 +3771,6 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (legal.length === 1 || !d || !rd) return null;
     const P = d.P, order = d.order;
     const played = [].concat.apply([], d.tricks.map(t => t.cards.map(x => x.c))).concat(trick);
-    const fixed = {};
     
     const to = H.target(rd, me), gave = ((rd.pass || {})[me] || []).filter(c => played.indexOf(c) < 0);
     const known = hand.concat(played, gave), pool0 = H.deck().filter(c => known.indexOf(c) < 0);
@@ -4103,7 +4098,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       try { const r = indexedDB.open('stich-kartenrunde', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked')); } catch (e) { rej(e); }
     }));
     const tx = (mode, f) => open().then(db => new Promise((res, rej) => { const t = db.transaction('kv', mode), q = f(t.objectStore('kv')); t.oncomplete = () => res(q ? q.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }));
-    return { ok, get: k => tx('readonly', st => st.get(k)), set: (k, v) => tx('readwrite', st => st.put(v, k)) };
+    return { ok, get: k => tx('readonly', st => st.get(k)), set: (k, v) => tx('readwrite', st => st.put(v, k)), del: k => tx('readwrite', st => st.delete(k)) };
   })();
 
   // Fest eingebauter Umleitungsserver (TURN). Der frühere freie Zugang „staticauth.openrelay“ funktioniert nicht mehr (Fehler 701); eigene Zugangsdaten gehen über „Verbindungsprobleme“ oder hier.
@@ -4131,35 +4126,95 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     
     const DES_KEY = HOST_KEY + '.designs';
-    let desDirty = true, desSaving = false;
+    // Eigene Kartensets: Die Set-Angaben liegen immer im Speicher, die Bilder (img/src) je Set einzeln in IndexedDB.
+    // Bei der Spielleitung bleiben nur die Bilder der Sets im Arbeitsspeicher, die gerade gebraucht werden
+    // (Set am Tisch, Kartenbearbeitung, Anfragen von Mitspielern) – das schont den Speicher, vor allem auf iPads.
+    const DES_SET = id => DES_KEY + '/' + id;
+    const SET_P = /^designs\/([^/]+)\/(img|src)(\/|$)/;
+    const setOf = p => { const m = SET_P.exec(String(p || '')); return m ? m[1] : null; };
+    const isDes = p => String(p || '').startsWith('designs/');
+    let desOwn = false, coldOK = false, desMain = false, desSaving = false;
+    const desSets = new Set(), cold = new Set(), loading = new Map(), delWhile = new Set(), coldT = new Map();
     const desLS = list => {
-      try { localStorage.setItem(DES_KEY, JSON.stringify(list)); desDirty = false; }
+      try { localStorage.setItem(DES_KEY, JSON.stringify(list)); }
       catch (e) { if (!quotaWarned) { quotaWarned = true; hooks.onNotice('Der Browser-Speicher ist voll. Eigene Kartenbilder bleiben nur erhalten, solange diese Seite offen ist.'); } }
+    };
+    const setEntries = id => { const pre = 'designs/' + id + '/', out = []; for (const e of mem.docs) if (e[0].startsWith(pre) && setOf(e[0]) === id) out.push(e); return out; };
+    const desSave = () => {
+      if (desSaving || (!desMain && !desSets.size)) return;
+      const ids = [...desSets].filter(id => !loading.has(id)), main = desMain;
+      if (!main && !ids.length) return;
+      ids.forEach(id => desSets.delete(id)); desMain = false;
+      if (!IDB.ok()) { desLS([...mem.docs].filter(e => isDes(e[0]))); return; }
+      desSaving = true;
+      // Ein Set, dessen Bilder gerade nicht geladen sind, wird nie (leer) überschrieben
+      const jobs = ids.filter(id => !cold.has(id) || !mem.docs.has('designs/' + id)).map(id => mem.docs.has('designs/' + id) ? IDB.set(DES_SET(id), setEntries(id)) : IDB.del(DES_SET(id)));
+      if (main) jobs.push(IDB.set(DES_KEY, [...mem.docs].filter(e => isDes(e[0]) && !setOf(e[0]))));
+      Promise.all(jobs).then(() => {
+        desSaving = false; coldOK = true;
+        try { localStorage.removeItem(DES_KEY); } catch (e) { if (typeof __kw === 'function') __kw(e); }
+        if (desMain || desSets.size) persist(); else hotSets().forEach(coldLater);
+      }, () => {
+        desSaving = false; coldOK = false; ids.forEach(id => desSets.add(id)); desMain = desMain || main;
+        if (!quotaWarned) { quotaWarned = true; hooks.onNotice('Der Browser-Speicher ist voll. Eigene Kartenbilder bleiben nur erhalten, solange diese Seite offen ist.'); }
+      });
     };
     const persistNow = () => {
       if (role !== 'host') return;
       clearTimeout(saveT);
-      const all = [...mem.docs], game = all.filter(e => !e[0].startsWith('designs/'));
-      if (desDirty && !desSaving) {
-        const list = all.filter(e => e[0].startsWith('designs/'));
-        if (IDB.ok()) {
-          desSaving = true; desDirty = false;
-          IDB.set(DES_KEY, list).then(() => { desSaving = false; try { localStorage.removeItem(DES_KEY); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, () => { desSaving = false; desLS(list); });
-        } else desLS(list);
-      }
-      
+      if (desOwn) desSave();
+      const game = [...mem.docs].filter(e => !isDes(e[0]));
       try { localStorage.setItem(HOST_KEY, JSON.stringify({ code, docs: game })); } catch (e) { if (typeof __kw === 'function') __kw(e); }
     };
-    const persist = p => { if (role !== 'host') return; if (!p || String(p).startsWith('designs/')) desDirty = true; clearTimeout(saveT); saveT = setTimeout(persistNow, desDirty ? 1500 : 400); };
+    const persist = p => {
+      if (role !== 'host') return;
+      if (!p) desMain = true;
+      else if (isDes(p)) { const id = setOf(p); if (id) desSets.add(id); else { desMain = true; if (!mem.docs.has(p)) desSets.add(String(p).split('/')[1]); } }
+      clearTimeout(saveT); saveT = setTimeout(persistNow, desMain || desSets.size ? 1500 : 400);
+    };
+    // Bilder eines Sets bei Bedarf aus IndexedDB holen
+    function loadSet(id) {
+      if (!id || !cold.has(id)) return Promise.resolve();
+      if (loading.has(id)) return loading.get(id);
+      const pr = IDB.get(DES_SET(id)).catch(() => null).then(list => {
+        loading.delete(id); cold.delete(id);
+        if (Array.isArray(list)) list.forEach(([p, d]) => { if (setOf(p) === id && !mem.docs.has(p) && !delWhile.has(p)) mem.docs.set(p, d); });
+        [...delWhile].forEach(p => { if (setOf(p) === id) delWhile.delete(p); });
+        ['img', 'src'].forEach(k => { const col = 'designs/' + id + '/' + k; (mem.cw.get(col) || []).slice().forEach(f => f(mem.list(col))); });
+        conns.forEach(c => { if ((c._want || []).some(x => x[0] === id)) wantFill(c); });
+        if (desSets.has(id)) persist('designs/' + id + '/img');
+        coldLater(id);
+      });
+      loading.set(id, pr); return pr;
+    }
+    // Nicht mehr gebrauchte Set-Bilder wieder aus dem Arbeitsspeicher nehmen (sie liegen gespeichert in IndexedDB)
+    const hotSets = () => { const s = new Set(); for (const p of mem.docs.keys()) { const id = setOf(p); if (id) s.add(id); } return [...s]; };
+    const watched = id => ['img', 'src'].some(k => (mem.cw.get('designs/' + id + '/' + k) || []).length > 0);
+    function coldLater(id) {
+      clearTimeout(coldT.get(id));
+      coldT.set(id, setTimeout(() => { coldT.delete(id); coldNow(id); }, 4000));
+    }
+    function coldNow(id) {
+      if (role !== 'host' || !desOwn || !coldOK || cold.has(id) || loading.has(id) || desSaving || desSets.has(id) || desMain) return;
+      if (watched(id)) return;
+      const gm = metaDoc(); if (gm && gm.designId === id) return;
+      const pre = 'designs/' + id + '/';
+      for (const c of conns) if ((c._want || []).some(x => x[0] === id) || (c._q || []).some(p => p.startsWith(pre))) return;
+      if (!mem.docs.has('designs/' + id)) return;
+      for (const p of [...mem.docs.keys()]) if (setOf(p) === id) mem.docs.delete(p);
+      cold.add(id);
+    }
+    // Schreiben in ein Set, dessen Bilder noch nicht geladen sind: erst laden, dann ausführen
+    DIAG.sets = () => ({ hot: hotSets(), cold: [...cold], own: desOwn, ok: coldOK });
+    const needWarm = op => { const id = role === 'host' ? setOf(op && op.p) : null; return id && cold.has(id) ? id : null; };
     if (typeof addEventListener === 'function') addEventListener('pagehide', persistNow);
     
     const KEY = [83, 17, 201, 94, 7, 166, 240, 61, 129, 33, 12, 77, 190, 5, 222, 148];
     const xorS = (u8) => { for (let i = 0; i < u8.length; i++) u8[i] ^= KEY[i % 16] ^ (i * 31 & 255); return u8; };
     const dec = str => { const bin = atob(str), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder().decode(xorS(b)); };
-    const secret = msg => ((msg.t === 'd' || msg.t === 'x') && String(msg.p || '').indexOf('games/') === 0) || (msg.t === 'op' && msg.op && String(msg.op.p || '').indexOf('games/') === 0);
     const pack = msg => msg;
-    const unpack = msg => { if (msg && typeof msg.z === 'string') { try { return JSON.parse(dec(msg.z)); } catch (e) { return null; } } return msg; };
-    const sendTo = (c, msg) => { try { if (c.open) c.send(pack(msg)); } catch (e) { if (typeof __kw === 'function') __kw(e); } };
+    const unpack = msg => { DIAG.nIn = (DIAG.nIn || 0) + 1; if (msg && typeof msg.z === 'string') { try { return JSON.parse(dec(msg.z)); } catch (e) { return null; } } return msg; };
+    const sendTo = (c, msg) => { try { if (c.open) { DIAG.nOut = (DIAG.nOut || 0) + 1; c.send(pack(msg)); } } catch (e) { if (typeof __kw === 'function') __kw(e); } };
     
     // ---------------------------------------------------------------------------------------------
     // Host: Jedes Gerät bekommt seine eigene Sicht auf den Spielstand (fremde Handkarten verdeckt),
@@ -4224,20 +4279,27 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         // Größe des ganzen Dokuments nur einmal ermitteln und merken (statt bei jeder Änderung neu in Text umzuwandeln)
         const sz = c._sz || (c._sz = new Map());
         if (!sz.has(p)) sz.set(p, JSON.stringify(old).length);
-        if (ops.length <= 400 && JSON.stringify(ops).length < sz.get(p) * 0.6) { sendTo(c, { t: 'x', p, v: n, b: n - 1, o: ops }); return; }
+        if (ops.length <= 400 && JSON.stringify(ops).length < sz.get(p) * 0.6) { sendTo(c, pfMark({ t: 'x', p, v: n, b: n - 1, o: ops })); return; }
         sz.set(p, JSON.stringify(v).length);
-        sendTo(c, { t: 'd', p, d: v, v: n }); return;
+        sendTo(c, pfMark({ t: 'd', p, d: v, v: n })); return;
       }
       if (!full && v == null && game && !c._last.has(p)) return;
       c._ver.set(p, n);
       if (v == null) c._last.delete(p); else c._last.set(p, game ? jclone(v) : null);
-      sendTo(c, { t: 'd', p, d: v, v: n });
+      sendTo(c, pfMark({ t: 'd', p, d: v, v: n }));
     }
+    const pfMark = m => pfSt ? Object.assign(m, { hs: pfSt.hs, ht: pfSt.ht }) : m;
     // Was die Sicht beeinflusst: Plätze, Zuschauer, Freigaben, Einstellungen, Spielleitung
     const viewSig = m => m ? JSON.stringify([m.host, m.status, m.g, m.order, Object.keys(m.players || {}).sort(), Object.keys(m.watchers || {}).sort(), Object.keys(m.ok || {}).sort(), m.settings || null]) : '';
     let lastViewSig = '';
+    // Leistungsmessung bei allen: jede Spieländerung bekommt eine laufende Nummer und die Uhrzeit der Spielleitung mit
+    // Nummern je Sitzung der Spielleitung neu, aber immer größer als vorher (Startwert aus der Uhrzeit) – so gibt es nach Neuladen keine Doppelten
+    let pfOn = false, pfSeq = Math.floor(Date.now() / 1000) * 1000, pfSt = null;
     function sendDoc(p, d) {
+      pfSt = pfOn && p !== metaPath() && p.indexOf('games/') === 0 ? { hs: ++pfSeq, ht: Date.now() } : null;
+      if (pfSt && typeof hooks.onPerfStamp === 'function') { try { hooks.onPerfStamp(pfSt.hs, pfSt.ht); } catch (e) { if (typeof __kw === 'function') __kw(e); } }
       conns.forEach(c => sendDocTo(c, p, d));
+      pfSt = null;
       if (p.indexOf('/rounds/') > 0) bkPush();
       else if (p === metaPath()) setTimeout(bkPlan, 0);
       if (p === metaPath()) { const bn = (metaDoc() || {}).ban || {}; conns.forEach(c => { if (c._dev && bn[c._dev] && !c._banned) { c._banned = true; sendTo(c, { t: 'ban' }); setTimeout(() => { try { c.close(); } catch (e) { } }, 400); } }); }
@@ -4277,6 +4339,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     function wantFill(c) {
       const add = [];
       c._want.forEach(x => {
+        if (cold.has(x[0])) { loadSet(x[0]); return; }
         const pre = 'designs/' + x[0] + '/img/';
         for (const p of mem.docs.keys()) if (p.startsWith(pre) && !c._sent.has(p) && hooks.imgFor(p.slice(pre.length), x[1])) { c._sent.add(p); add.push(p); }
       });
@@ -4353,7 +4416,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             const raw = xor32(b64d(mine.s[0]), b64d(s2));
             aesKey(raw, 'decrypt').then(k => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(blob.iv) }, k, b64d(blob.ct)))
               .then(pt => {
-                const docs = JSON.parse(new TextDecoder().decode(pt)), pre = metaPath() + '/rounds/';
+                let docs = null; try { docs = JSON.parse(new TextDecoder().decode(pt)); } catch (e) { done(false); return; }
+                const pre = metaPath() + '/rounds/';
                 if (Array.isArray(docs)) docs.forEach(e => { if (Array.isArray(e) && typeof e[0] === 'string' && e[0].indexOf(pre) === 0 && e[1] && typeof e[1] === 'object') mem.put(e[0], e[1]); });
                 persistNow(); done(true);
               }, () => done(false));
@@ -4370,6 +4434,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     function write(op) {
       if (role === 'host') {
+        const wid = needWarm(op); if (wid) return loadSet(wid).then(() => write(op));
         if (!mem.apply(op)) return Promise.reject(new Error('missing'));
         sendDoc(op.p, mem.get(op.p));
         persist(op.p);
@@ -4470,9 +4535,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (!c._last) return;
         else if (msg.t === 'bkr') { if (RS.wait && msg.kid === RS.kid && typeof msg.s === 'string' && RS.got) RS.got(msg.s); }
         else if (msg.t === 'need' && typeof msg.p === 'string') sendDocTo(c, msg.p, mem.get(msg.p), true);
+        else if (msg.t === 'pf' && c._pid && !c._gated && msg.m && typeof msg.m === 'object') { if (typeof msg.m.c0 === 'number') sendTo(c, { t: 'pfq', c0: msg.m.c0, ts: Date.now() }); if (typeof hooks.onPerf === 'function') { try { hooks.onPerf(c._pid, msg.m, c._dev || ''); } catch (e) { if (typeof __kw === 'function') __kw(e); } } }
         else if (msg.t === 'want' && Array.isArray(msg.l) && lazyImg()) {
           c._want = msg.l.filter(x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string').slice(0, 4).map(x => [x[0], x[1]]);
           if (!c._gated) wantFill(c);
+          hotSets().forEach(coldLater);
         }
         else if (msg.t === 'act' && typeof msg.id === 'number') {
           let r = null;
@@ -4482,6 +4549,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (msg.t === 'op' && msg.op && typeof msg.op.p === 'string') {
           const op = msg.op;
           if (typeof hooks.allowOp === 'function' && !hooks.allowOp(op, c._pid || '', metaDoc(), presenceList())) { sendDocTo(c, op.p, mem.get(op.p), true); return; }
+          const wid = needWarm(op); if (wid) { loadSet(wid).then(() => onData(msg)); return; }
           if (!mem.apply(op)) { sendDocTo(c, op.p, mem.get(op.p), true); return; }
           sendDoc(op.p, mem.get(op.p));
           persist(op.p);
@@ -4500,20 +4568,26 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       code = roomCode; role = 'host'; closed = false; hoBusy = false;
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem(HOST_KEY) || 'null'); } catch (e) { if (typeof __kw === 'function') __kw(e); }
-      mem.docs.clear();
+      mem.docs.clear(); cold.clear(); loading.clear(); delWhile.clear(); desSets.clear(); desMain = false; desOwn = true; coldOK = false;
       let lsDes = null;
       try { lsDes = JSON.parse(localStorage.getItem(DES_KEY) || 'null'); } catch (e) { if (typeof __kw === 'function') __kw(e); }
       const fromIdb = IDB.ok() ? IDB.get(DES_KEY).catch(() => null) : Promise.resolve(null);
       return fromIdb.then(idbDes => {
         const ds = Array.isArray(idbDes) ? idbDes : lsDes;
-        if (Array.isArray(ds)) ds.forEach(([p, d]) => { if (p.startsWith('designs/')) mem.docs.set(p, d); });
-        // Alte Sets aus dem localStorage einmalig nach IndexedDB umziehen
-        desDirty = (!Array.isArray(idbDes) && Array.isArray(lsDes)) || !!(saved && Array.isArray(saved.docs) && saved.docs.some(e => e[0].startsWith('designs/')));
+        if (Array.isArray(ds)) ds.forEach(([p, d]) => { if (isDes(p)) mem.docs.set(p, d); });
+        // Alte Speicherform (alle Bilder in einem Eintrag bzw. im localStorage): einmalig in Einzel-Sets umziehen
+        const old = Array.isArray(ds) && ds.some(e => setOf(e[0]));
         if (saved && Array.isArray(saved.docs)) {
           for (const [p, d] of saved.docs) {
-            if (p.startsWith('designs/') || (resume && saved.code === roomCode && p.startsWith('games/' + roomCode))) mem.docs.set(p, d);
+            if (isDes(p) || (resume && saved.code === roomCode && p.startsWith('games/' + roomCode))) mem.docs.set(p, d);
           }
         }
+        const legacy = !!(saved && Array.isArray(saved.docs) && saved.docs.some(e => isDes(e[0])));
+        if (old || legacy || !Array.isArray(idbDes) && Array.isArray(lsDes)) { desMain = true; [...mem.docs.keys()].forEach(p => { const id = setOf(p); if (id) desSets.add(id); }); }
+        else if (IDB.ok()) { coldOK = true; [...mem.docs.keys()].forEach(p => { if (/^designs\/[^/]+$/.test(p)) cold.add(p.slice(8)); }); }
+        desSets.forEach(id => coldLater(id));
+        // Sets, die die Oberfläche schon vor dem Start beobachtet, sofort laden
+        cold.forEach(id => { if (watched(id)) loadSet(id); });
         lastViewSig = viewSig(metaDoc());
       }).then(() => {
         // Ohne Internet: Raum nur auf diesem Gerät (Bots, Mitspieler am Gerät). Kommt die Verbindung zurück, wird der Raum nachträglich geöffnet.
@@ -4551,7 +4625,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     
     function demote() {
       try { if (peer) peer.destroy(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
-      conns.clear(); role = 'client'; linkUp = false; hooks.onLink(false);
+      persistNow(); conns.clear(); role = 'client'; linkUp = false; hooks.onLink(false); desOwn = false; cold.clear();
       if (hooks.onNotice) hooks.onNotice('Ein anderes Gerät hat den Raum übernommen. Du wirst neu verbunden …');
       clientReopen();
     }
@@ -4630,6 +4704,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (!gotReady) arm(20000);
         const msg = unpack(raw); if (!msg) return;
         if (!msg || typeof msg !== 'object') return;
+        if (typeof msg.hs === 'number' && typeof hooks.onPerfRecv === 'function') { try { hooks.onPerfRecv(msg.hs, msg.ht); } catch (e) { if (typeof __kw === 'function') __kw(e); } }
         if (msg.t === 'reset') { seen = new Set(); pv.clear(); }
         else if (msg.t === 'd') { if (seen) seen.add(msg.p); pv.delete(msg.p); if (typeof msg.v === 'number') cver.set(msg.p, msg.v); mem.put(msg.p, msg.d); }
         else if (msg.t === 'x') {
@@ -4653,6 +4728,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (msg.t === 'who') { c._nonce = typeof msg.n === 'string' ? msg.n : ''; dg('Spielleitung fragt nach Anmeldung'); sayHello(c); }
         else if (msg.t === 'deny') { if (typeof hooks.onDeny === 'function') hooks.onDeny(msg.pid); }
         else if (msg.t === 'ban') { if (typeof hooks.onBan === 'function') hooks.onBan(); }
+        else if (msg.t === 'pfq') { if (typeof hooks.onPerfPong === 'function') hooks.onPerfPong(msg.c0, msg.ts); }
         else if (msg.t === 'bks' && msg.kid && Array.isArray(msg.s)) { bkMine = { kid: msg.kid, s: msg.s.slice(0, 2).map(String), h: !!msg.h }; bkBlob = null; }
         else if (msg.t === 'bk' && msg.kid && typeof msg.iv === 'string' && typeof msg.ct === 'string') { if (bkMine && !bkMine.h && bkMine.kid === msg.kid) bkBlob = { kid: msg.kid, iv: msg.iv, ct: msg.ct }; }
         else if (msg.t === 'bkx') { bkMine = null; bkBlob = null; }
@@ -4676,7 +4752,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
 
     function join(roomCode) {
-      code = roomCode; role = 'client'; closed = false; mem.docs.clear(); pv.clear(); queue = [];
+      code = roomCode; role = 'client'; closed = false; mem.docs.clear(); pv.clear(); queue = []; desOwn = false; cold.clear(); loading.clear();
       dgStart(); dg('Beitritt zu Raum ' + roomCode);
       return loadPeerLib().then(() => new Promise((res, rej) => {
         const first = { pending: true, res, rej };
@@ -4743,17 +4819,26 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     return {
       kind: 'peer', host, join, iceTest,
-      get: path => Promise.resolve(mem.get(path)),
+      get: path => { const id = setOf(path); return (id && cold.has(id) && role === 'host' ? loadSet(id) : Promise.resolve()).then(() => mem.get(path)); },
       set: (p, d) => write({ k: 'set', p, d }),
       update: (p, d) => write({ k: 'upd', p, d }),
       del: p => write({ k: 'del', p }),
       watchDoc: (p, cb) => mem.watchDoc(p, cb),
-      watchCol: (c, cb) => mem.watchCol(c, cb),
+      watchCol: (c, cb) => {
+        const id = setOf(c + '/x');
+        if (!id || role !== 'host') return mem.watchCol(c, cb);
+        // Set-Bilder: erst laden, dann beobachten; danach zählen, wer sie noch braucht
+        let un = null, off = false;
+        loadSet(id).then(() => { if (!off) un = mem.watchCol(c, cb); });
+        return () => { if (off) return; off = true; if (un) un(); coldLater(id); };
+      },
       enter(roomCode, pid) { myPid = pid; if (role === 'host') pushPresence(); else if (conn) sayHello(conn); },
       setPid(pid) { this.enter(code, pid); },
       isHost: () => role === 'host',
       isOffline: () => offMode && role === 'host',
       retryOnline() { tryOnline(); },
+      perfStamp(on) { pfOn = !!on; },
+      perf(m) { if (role === 'client' && linkUp && conn && conn.open) { sendTo(conn, { t: 'pf', m }); return true; } return false; },
       want(list) { lastWant = list; if (role === 'client' && linkUp && conn && conn.open) sendTo(conn, { t: 'want', l: list }); },
       bkRestore,
       restoring: () => RS.on,
@@ -4783,7 +4868,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           setTimeout(() => {
             if (role !== 'host' || closed) return;
             try { if (peer) peer.destroy(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
-            conns.clear(); role = 'client'; linkUp = false; hoBusy = false; hooks.onLink(false);
+            persistNow(); conns.clear(); role = 'client'; linkUp = false; hoBusy = false; hooks.onLink(false); desOwn = false; cold.clear();
             setTimeout(clientReopen, 1500);
           }, 1200);
         };
@@ -4795,6 +4880,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         c._heir = true;
         for (const [p] of mem.docs) if (p.indexOf('games/') === 0) sendDocTo(c, p, mem.get(p), true);
         const gm = metaDoc(), tid = gm && gm.designId && gm.designId !== 'default' ? gm.designId : null, pre = tid ? 'designs/' + tid + '/img/' : null;
+        if (tid && cold.has(tid)) { loadSet(tid).then(() => { c._heir = false; hoBusy = false; this.handover(pid); }); return true; }
         const add = [];
         let bytes = 0;
         if (pre) for (const [p, d] of mem.docs) {
@@ -4833,8 +4919,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  // Gerät-Einstellungen werden pro Zug viele hundert Male gelesen: gelesene Werte merken.
+  // Jede Änderung (auch aus anderen Tabs oder direkt geschrieben) löscht den gemerkten Wert.
+  const LSC = new Map();
+  try {
+    const SP = Storage.prototype, s0 = SP.setItem, r0 = SP.removeItem, c0 = SP.clear;
+    SP.setItem = function (k, v) { LSC.delete(String(k)); return s0.call(this, k, v); };
+    SP.removeItem = function (k) { LSC.delete(String(k)); return r0.call(this, k); };
+    SP.clear = function () { LSC.clear(); return c0.call(this); };
+    window.addEventListener('storage', e => { if (e.key == null) LSC.clear(); else LSC.delete(e.key); });
+  } catch (e) { if (typeof __kw === 'function') __kw(e); }
   const LS = {
-    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    get(k) { if (LSC.has(k)) return LSC.get(k); let v = null; try { v = localStorage.getItem(k); } catch (e) { return null; } LSC.set(k, v); return v; },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { if (typeof __kw === 'function') __kw(e); } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { if (typeof __kw === 'function') __kw(e); } }
   };
@@ -5195,8 +5291,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     viewFor: (p, d, pid, m) => viewDoc(p, d, pid, m),
     mayRead: (pid, m) => mayRead(pid, m),
     allowOp: (op, pid, m, online) => allowOp(op, pid, m, online),
-    onHostVer: v => { const d = v !== APP_V; if (d !== !!UI.verHost) { UI.verHost = d; requestRender(); } },
-    onPeerVer: (pid, v) => { UI.peerV = UI.peerV || {}; if (UI.peerV[pid] !== v) { UI.peerV[pid] = v; requestRender(); } },
+    onHostVer: v => { const d = v !== APP_V; if (d !== !!UI.verHost) { UI.verHost = d; requestRender(); } if (d) verCheck(); },
+    onPerf: (pid, m, dev) => onPerf(pid, m, dev),
+    onPerfPong: (c0, ts) => onPerfPong(c0, ts),
+    onPerfRecv: (hs, ht) => { if (PR && !PR.host) PR.pend = [hs, ht, Date.now()]; },
+    onPerfStamp: (hs, ht) => { if (PR && PR.host) PR.pend = [hs, ht, Date.now()]; },
+    onPeerVer: (pid, v) => { UI.peerV = UI.peerV || {}; if (UI.peerV[pid] !== v) { UI.peerV[pid] = v; requestRender(); } if (v && v !== APP_V) verCheck(); },
     onAct: (m, pid) => hostAct(m, pid),
     // Übergabe abgebrochen (Verbindung zum neuen Host während der Kartenset-Übertragung getrennt): Leitung zurückholen
     onHandoverFail() {
@@ -5315,7 +5415,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const seatCap = () => Math.max(2, Math.min(18, settings().seats || 6));
   const cap0 = seatCap;
   const OLDG_MAP = (() => { const o = Object.create(null); (window.__OLDG || []).forEach(x => { o[x[0]] = x[1]; }); return o; })();
-  const settings = () => Object.assign({ emoCd: 6, emjCd: 6, qmCd: 6, thrCd: 6, thrOp: 80, specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {}, (() => { const g = S.meta && S.meta.settings && S.meta.settings.game; return g && OLDG_MAP[g] ? { game: OLDG_MAP[g] } : null; })());
+  // Einstellungen zusammensetzen ist teuer (über 100 Grundwerte) und wird pro Zug hunderte Male gebraucht: Ergebnis merken, solange sich der Raumzustand nicht ändert
+  let SET_C = null, SET_M, SET_S;
+  const settings0 = () => Object.assign({ emoCd: 6, emjCd: 6, qmCd: 6, thrCd: 6, thrOp: 80, specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {}, (() => { const g = S.meta && S.meta.settings && S.meta.settings.game; return g && OLDG_MAP[g] ? { game: OLDG_MAP[g] } : null; })());
+  const settings = () => { const m = S.meta, s = m && m.settings; if (SET_C && SET_M === m && SET_S === s) return SET_C; SET_C = settings0(); SET_M = m; SET_S = s; return SET_C; };
   
   function plan(P, st) {
     if (st.mono) return { ok: P === 3 || P === 4, start: 4, max: 12, total: st.rounds ? Math.min(st.rounds, 12) : 12 };
@@ -5388,7 +5491,6 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Aktionen, die nie über den Host laufen (Menüs, Editor, Beitritt, Bestätigungsdialoge …)
   // Nur diese Aktionen sind Spielzüge: Bei Mitspielern laufen sie über die Spielleitung, und nur diese führt die Spielleitung für andere aus.
   const FWD_YES = /^(xg|prePlay|p10LayMan|cardAs|wolfPick|cloudSet|hexeGive|jugGive|bid|pick|card|next|mauCard|mauDbl|mauGo|mauColor|mauDraw|mauPass|mauCall|mauVote|mauCatch|mauChal|p10Pick|p10Draw|p10Pile|p10Sel|p10Lay|p10Hit|p10Next|witToggle|witPass|witCard|witNext|sbSrc|sbBuild|sbDisc|sbPass)$/;
-  const FWD_NO = /^(rnDice|cnSel|cnDel|cnCheck|cnForce|cnRetry|modal|closeModal|confirmYes|confTog|leave|leaveReq|copy|emo|qmsg|emoTab|chatSend|histChat|emoPinTog|emoMove|throwPick|throwAt|tblView|errCopy|reloadPage|mopStep|mblurTog|emoFixTog|thrStickTog|thrLvlStep|bgSaveTog|specMsgTog|emoMuteSet|offRetry|install|hsShow|addLocal|fsTog|fanTog|edgeTog|cmpSet|hsortCycle|histMsg|emoToggle|optInfo|viewTog|specView|rename|renameSave|zoom|create|join|watch|sit|seat|selfPlay|takeHost|giveHost|kick|assign|unwatchOther|reqOk|reqNo|setOk|setNo|turnSave|theme.*|crop.*|persp.*|ed[A-Z].*|av[A-Z].*|num.*)$/;
   const UI_S = ['sel', 'sbSel', 'mauPick', 'mauAsk', 'mauTwo', 'p10Sel', 'witSel'], UI_U = ['x', 'bidV'];
   function uiSnap() { const o = { s: {}, u: {} }; UI_S.forEach(k => { o.s[k] = S[k] === undefined ? null : clone(S[k]); }); UI_U.forEach(k => { o.u[k] = UI[k] === undefined ? null : clone(UI[k]); }); return o; }
   // Von Mitspielern mitgeschickte Auswahl nur in erwarteter Form übernehmen (Typ und Größe begrenzt).
@@ -5825,7 +5927,6 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     return { name: 'Kartenhai', av: '🦈' };
   }
-  const rndName = () => rndNameAv().name;
   function needName() {
     S.name = S.name.trim().slice(0, 16);
     if (!S.name) { S.err = 'Bitte gib zuerst deinen Namen ein.'; render(); return true; }
@@ -6086,18 +6187,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const cs = [...row.children].filter(e => e.classList && e.classList.contains('hc'));
       const n = cs.length, on = fanOn() && n > 1;
       row.classList.toggle('fanrow', on);
-      if (!on) { cs.forEach(e => { e.style.removeProperty('--fr'); e.style.removeProperty('--fo'); }); return; }
+      if (!on) { cs.forEach(e => { if (e.style.getPropertyValue('--fr')) e.style.removeProperty('--fr'); if (e.style.getPropertyValue('--fo')) e.style.removeProperty('--fo'); }); return; }
       const w = cs[0].offsetWidth || 70, h = cs[0].offsetHeight || w * 1.5, R = Math.max(w * 5.2, h * 3.4);
       // Abstand benachbarter Karten etwa 0,3–0,55 Kartenbreiten, Gesamtbogen höchstens 70°
       const step = Math.min(70 / (n - 1), (Math.min(0.55, Math.max(0.3, 4 / n)) * w / R) * 180 / Math.PI);
       cs.forEach((e, i) => {
         const a = (i - (n - 1) / 2) * step;
-        e.style.setProperty('--fr', a.toFixed(2) + 'deg'); e.style.setProperty('--fo', Math.round(R + h / 2) + 'px');
-        e.style.marginLeft = i ? -w + 'px' : '0px';
+        sSet(e, '--fr', a.toFixed(2) + 'deg'); sSet(e, '--fo', Math.round(R + h / 2) + 'px');
+        const ml = i ? -w + 'px' : '0px'; if (e.style.marginLeft !== ml) e.style.marginLeft = ml;
       });
       const span = Math.sin(((n - 1) / 2 * step) * Math.PI / 180) * R, drop = (1 - Math.cos(((n - 1) / 2 * step) * Math.PI / 180)) * R;
       const amax = ((n - 1) / 2 * step) * Math.PI / 180;
-      row.style.setProperty('--fspan', Math.round(span + Math.cos(amax) * w / 2 - w / 2) + 'px'); row.style.setProperty('--fdrop', Math.round(drop + Math.sin(amax) * w / 2) + 'px');
+      sSet(row, '--fspan', Math.round(span + Math.cos(amax) * w / 2 - w / 2) + 'px'); sSet(row, '--fdrop', Math.round(drop + Math.sin(amax) * w / 2) + 'px');
     });
   }
   function kbKey(ev) {
@@ -7652,6 +7753,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     lbReset() { if (!isHost()) return; confirmBox('Rangliste zurücksetzen? Alle Punkte und Siege werden für alle gelöscht.', 'Zurücksetzen', () => w(backend.update(gamePath(), { lb: null }))); },
     lbTab(el) { UI.lbTab = el.dataset.v || 'all'; render(); renderModal(true); },
     pileTog() { LS.set('wiz.pile', pileOn() ? '0' : '1'); layoutPile(); renderModal(true); },
+    perfTog() { perfTog(); },
+    perfDel() { LS.del(PERF_D); PF = PF_ON ? pfNew(perfUntil()) : null; UI.perfTxt = ''; if (S.modal) renderModal(true); },
+    perfCopy() { const r = perfReport(); if (!r) return; const t = '# Leistungsbericht (dieses Gerät)\n\n' + pfTxt(r); try { navigator.clipboard.writeText(t).then(() => toast('Leistungsbericht kopiert – füge ihn in deine Nachricht ein.'), () => { UI.perfTxt = t; renderModal(true); }); } catch (e) { UI.perfTxt = t; renderModal(true); } },
+    prTog() { prTog(); },
+    simTog() { if (simOn()) simStop(false); else simStart(); if (S.modal) setTimeout(() => renderModal(true), 300); },
+    prDel() { prDelAll(); UI.prTxt = ''; if (S.modal) renderModal(true); },
+    prFile() { const t = prText(); if (!t) return; try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain;charset=utf-8' })); a.download = 'Leistungsbericht-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); } catch (e) { toast('Speichern als Datei klappt in diesem Browser nicht – nutze „kopieren“.'); } },
+    prCopy() { const t = prText(); if (!t) return; try { navigator.clipboard.writeText(t).then(() => toast('Bericht aller Geräte kopiert.'), () => { UI.prTxt = t; renderModal(true); }); } catch (e) { UI.prTxt = t; renderModal(true); } },
     bgSaveTog() { LS.set('wiz.bgsave', bgSaveOn() ? '0' : '1'); if (S.modal) renderModal(true); },
     liteTog() { UI.lite = !UI.lite; LS.set('wiz.lite', UI.lite ? '1' : '0'); document.body.classList.toggle('lite', UI.lite); toast(UI.lite ? 'Leistungsmodus an: weniger Effekte, kürzere Animationen.' : 'Leistungsmodus aus.'); renderModal(true); },
     tbTog() { LS.set('wiz.tbc', LS.get('wiz.tbc') !== '0' ? '0' : '1'); render(); },
@@ -7956,7 +8065,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!txt || !emoMay() || emoOff() || chatOff()) return;
       if (now - (UI.emoAt || 0) < emoCdMs()) { toast('Kurz warten …'); return; }
       UI.emoAt = now; emoCool(emoCdMs()); i.value = '';
-      w(backend.update(gamePath(), { emo: { [S.pid]: { to: null, fx: null, fy: null, x: null, a: null, k: null, e: null, q: null, i: null, c: txt, t: now } } }));
+      pfSent('Chat', null, now); w(backend.update(gamePath(), { emo: { [S.pid]: { to: null, fx: null, fy: null, x: null, a: null, k: null, e: null, q: null, i: null, c: txt, t: now } } }));
       i.focus();
     },
     specMsgTog() { LS.set('wiz.emospec', specMsgOn() ? '0' : '1'); renderModal(true); },
@@ -7997,13 +8106,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (to ? (!S.meta.players[to] || to === S.pid) : fx == null) return;
       if (now - (UI.thrAt || 0) < thrCdMs()) { toast('Kurz warten …'); return; }
       const rr = Math.random(), ms = !to ? null : rr < 0.05 ? 's' : null;
-      UI.thrAt = now; w(backend.update(gamePath(), { emo: { [S.pid]: { e: e, to: to, q: null, i: null, c: null, t: now, x: ms, a: to ? null : sumT ? 2 : shT ? 3 : 1, k: shT ? 'm:' + shT + (ek ? '|' + ek : '') : sumT === 'l' ? 'l|' + (ak || '') : ek || ak, fx: fx, fy: fy } } }));
+      pfSent('Wurf', e, now); UI.thrAt = now; w(backend.update(gamePath(), { emo: { [S.pid]: { e: e, to: to, q: null, i: null, c: null, t: now, x: ms, a: to ? null : sumT ? 2 : shT ? 3 : 1, k: shT ? 'm:' + shT + (ek ? '|' + ek : '') : sumT === 'l' ? 'l|' + (ak || '') : ek || ak, fx: fx, fy: fy } } }));
     },
     emo(el) {
       const e = el.dataset.e, now = Date.now();
       if (!emoPin()) emoClose();
       if (!emoMay() || emoOff() || EMOS.indexOf(e) < 0 || now - (UI.emjAt || 0) < cdOf('emjCd')) return;
-      UI.emjAt = now; emoCool(cdOf('emjCd')); w(backend.update(gamePath(), { emo: { [S.pid]: { to: null, fx: null, fy: null, x: null, a: null, k: null, e: e, q: null, i: null, c: null, t: now } } }));
+      pfSent('Emoji', e, now); UI.emjAt = now; emoCool(cdOf('emjCd')); w(backend.update(gamePath(), { emo: { [S.pid]: { to: null, fx: null, fy: null, x: null, a: null, k: null, e: e, q: null, i: null, c: null, t: now } } }));
     },
     // Kurznachricht: zufälliger Text aus der gewählten Vorauswahl (nicht zweimal hintereinander derselbe)
     qmsg(el) {
@@ -8017,7 +8126,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       let i = Math.floor(Math.random() * n);
       if (n > 1 && i === UI.qmLast[q[0]]) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
       UI.qmLast[q[0]] = i; UI.qmAt = now; emoCool(cdOf('qmCd'));
-      w(backend.update(gamePath(), { emo: { [S.pid]: Object.assign({ to: null, fx: null, fy: null, x: null, a: null, k: null, e: null, q: q[0], i: i, c: null, t: now }, i >= q[3].length ? { to: to } : {}) } }));
+      pfSent('Spruch', null, now); w(backend.update(gamePath(), { emo: { [S.pid]: Object.assign({ to: null, fx: null, fy: null, x: null, a: null, k: null, e: null, q: q[0], i: i, c: null, t: now }, i >= q[3].length ? { to: to } : {}) } }));
     },
     takeHost() { confirmBox('Spielleitung übernehmen? Du teilst dann die Karten aus und änderst die Einstellungen.', 'Übernehmen', () => w(backend.update(gamePath(), { host: S.pid }))); },
     bid(el) {
@@ -8070,10 +8179,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     next: () => nextRound(),
     selfPlay() { w(backend.update(gamePath(), { players: { [S.pid]: { auto: false } } })); },
     auto(el) { const id = el.dataset.id, p = S.meta.players[id]; if (isHost() && p && !p.bot) w(backend.update(gamePath(), { players: { [id]: { auto: !p.auto, autoS: null } } })); },
-    toLobby() { if (isHost()) w(backend.update(gamePath(), lobbyPatch())); },
+    toLobby() { if (isHost()) { if (S.meta.settings && S.meta.settings.sim) simStop(true); w(backend.update(gamePath(), lobbyPatch())); } },
     // Revanche: gleiche Plätze, gleiche Einstellungen, gleiche Computer – sofort neue Partie
     rematch() {
       if (!isHost() || S.busy || !S.meta || S.meta.status !== 'playing') return;
+      if (S.meta.settings && S.meta.settings.sim) simStop(true);
       const g = S.meta.game || 'stich', go = () => { S.sel = null; S.sbSel = null; S.mauPick = null; S.p10Sel = null; S.witSel = []; startGame(); };
       if (settings().game !== g) w(backend.update(gamePath(), { settings: { game: g } })).then(go); else go();
     },
@@ -8182,7 +8292,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     edImport() { const f = $('#ed-import'); if (f) { f.value = ''; f.click(); } },
     edExport() { exportDesign(); },
     edZip(el) { compressDesign(Math.max(1, Math.min(3, +el.dataset.v || 1))); },
-    cropOk() { if (CR.on) { UI.crLast = cropParams(); UI.crApplyAll = CR.allSet || CR.allSet2 ? Object.assign({}, CR.allSet ? { rg: CR.rg || 100, gg: CR.gg || 100, bg: CR.bg || 100, bk: CR.bk || 0 } : {}, CR.allSet2 ? { br: CR.br, ct: CR.ct, sa: CR.sa, sh: CR.sh || 0 } : {}, { game: CR.allAll ? null : (ED.tab || 'stich') }) : null; cropLast = null; cropEnd(CR.round ? cropOutput() : cropOutputM()); } },
+    cropOk() { if (CR.on) { UI.crLast = cropParams(); UI.crApplyAll = CR.allSet || CR.allSet2 ? Object.assign({}, CR.allSet ? { rg: CR.rg || 100, gg: CR.gg || 100, bg: CR.bg || 100, bk: CR.bk || 0 } : {}, CR.allSet2 ? { br: CR.br, ct: CR.ct, sa: CR.sa, sh: CR.sh || 0 } : {}, { game: CR.allAll ? null : (ED.tab || 'stich') }) : null; cropEnd(CR.round ? cropOutput() : cropOutputM()); } },
     cropUndo() { cropHistGo(-1); },
     cropRedo() { cropHistGo(1); },
     cropAuto() { if (CR.on) cropAuto(); },
@@ -8639,7 +8749,6 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   
   const SRC_M = 0.05;
-  let cropLast = null;
 
   function cropEnd(result) { clearTimeout(CR.shT); clearTimeout(CR.pvT); clearTimeout(UI.crHT); const r = CR.res; CR.on = false; CR.res = null; CR.src = null; CR.src0 = null; CR.base = null; CR.drag = null; CR.pmode = false; UI.crH = null; renderCrop(); if (r) r(result); }
   
@@ -9246,7 +9355,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const slot = bulk ? slotFromFilename(f.name, D) : ED.pick;
       if (!slot) { skipped++; continue; }
       try {
-        cropLast = null;
+        
         const d = bulk ? await fileToCard(f, slot) : await cropFile(f, slotDim(slot)[0], slotDim(slot)[1], slotFill(slot, D), false);
         if (!d) return;
         await backend.set('designs/' + id + '/img/' + slot, typeof d === 'string' ? { d } : d); ok++;
@@ -9268,7 +9377,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const mg = (X.imgm || {})[key] || 0;
     const sf = (X.imgf || {})[key];
     const init = s ? { zoom: 1 + 2 * (+s.m || SRC_M), br: +s.br || 100, ct: +s.ct || 100, sa: +s.sa || 100 } : Object.assign(mg ? { zoom: 1 + 2 * mg } : {}, sf ? Object.assign(fFull(sf), { f0: fFull(sf) }) : {});
-    cropLast = null;
+    
     let d = null;
     try { d = await cropFile(s ? s.d : cur, slotDim(key)[0], slotDim(key)[1], slotFill(key, X.D), false, init); } catch (e) { toast('Dieses Bild konnte nicht geöffnet werden.'); return; }
     if (!d) return;
@@ -9319,12 +9428,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function morphNode(a, b) {
     if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) { a.nodeValue = b.nodeValue; UI.mDirty = true; } return; }
     let src = null;
-    if (RSK.on && b.matches && b.matches(REGION_SEL)) { src = b.outerHTML; if (a.__src === src) { RSK.hit++; return; } RSK.miss++; UI.mDirty = true; if (a.parentNode && a.parentNode.matches && a.parentNode.matches('main.game > section.mine')) UI.mDirtyMine = true; }
+    if (RSK.on && b.matches && b.matches(REGION_SEL)) { src = b.outerHTML; if (a.__src === src) { RSK.hit++; return; } RSK.miss++; UI.mDirty = true; if (UI.dirtyR) UI.dirtyR.add(a); if (a.parentNode && a.parentNode.matches && a.parentNode.matches('main.game > section.mine')) UI.mDirtyMine = true; }
     morphNode0(a, b);
     a.__src = src;
   }
   function morphNode0(a, b) {
     if (a.tagName === 'OUTPUT' && a.querySelector('input.numin')) return;
+    // Gekürzter Name („Maximili..“), dessen voller Name gleich bleibt: so lassen – sonst wird er bei jeder Änderung im Fenster neu gekürzt und neu vermessen
+    if (a.__fit && a.dataset.full && b.childElementCount === 0 && b.textContent === a.dataset.full && a.classList.contains('nm') && (b.getAttribute('class') || '') === a.className && !b.hasAttribute('style') && !b.hasAttribute('title')) return;
     const ba = b.attributes;
     
     const keepSt = a.classList.contains('seat') || a.classList.contains('center');
@@ -9351,6 +9462,23 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   try { new PerformanceObserver(l => { if (UI.lite || UI.liteHinted || document.hidden) return; const t = Date.now(); UI.janks = (UI.janks || []).filter(x => t - x < 120000); l.getEntries().forEach(e => { if (e.duration > 150) UI.janks.push(t); }); if (UI.janks.length >= 5) { UI.liteHinted = true; toast('Ruckelt es? Unter Menü → Hilfe und Technik hilft der Leistungsmodus.'); } }).observe({ entryTypes: ['longtask'] }); } catch (e) { }
   window.addEventListener('focus', () => { const was = UI.bgSave; UI.bgSave = false; if (was && UI.bgDirty) { UI.bgDirty = false; requestRender(); } });
   window.addEventListener('scroll', () => { UI.scrolled = true; }, { passive: true });
+  // Versionsprüfung: Nutzt jemand eine andere Version, die veröffentlichte Seite fragen. Ist meine veraltet, einmal automatisch neu laden
+  // (Spielleitung während eines laufenden Spiels nicht – sie führt das Spiel; dort bleibt der Hinweis)
+  function verCheck() {
+    if (UI.verBusy || Date.now() - (UI.verAt || 0) < 60000 || !/^https?:$/.test(location.protocol)) return;
+    UI.verBusy = true; UI.verAt = Date.now();
+    fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+      const m = /var APP_V = '([0-9a-f]{8})'/.exec(t || ''); if (!m) return;
+      UI.verNew = m[1] !== APP_V ? m[1] : null;
+      if (!UI.verNew) return;   // ich bin aktuell – die anderen laden selbst neu
+      const done = (() => { try { return sessionStorage.getItem('wiz.autoreload'); } catch (e) { return null; } })();
+      if (done === UI.verNew) { requestRender(); return; }   // schon einmal versucht (z. B. Zwischenspeicher): nicht in Schleife laden
+      const hostPlaying = S.meta && S.meta.status === 'playing' && isHost();
+      if (hostPlaying) { toast('Es gibt eine neuere Version. Nach dem Spiel bitte neu laden.'); requestRender(); return; }
+      try { sessionStorage.setItem('wiz.autoreload', UI.verNew); } catch (e) { }
+      toast('Neuere Version gefunden – lade neu …'); setTimeout(() => location.reload(), 1200);
+    }).catch(() => { }).finally(() => { UI.verBusy = false; });
+  }
   function requestRender() {
     if (UI.renderQ) return;
     UI.renderQ = true;
@@ -9416,7 +9544,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const nm = esc(pname(hv.v)), turn = S.meta && S.meta.tw && Array.isArray(S.meta.tw.ps) && S.meta.tw.ps.indexOf(hv.v) >= 0;
     c.innerHTML = '<div class="hsbox">' + avatar(hv.v) + '<h2>Gib das Gerät an ' + nm + '</h2><p class="fine">' + (turn ? nm + ' ist dran.' : 'Gleich geht es weiter.') + ' Die Karten bleiben verdeckt, bis ' + nm + ' tippt.</p><button class="btn primary big" data-act="hsShow" data-id="' + esc(hv.v) + '">Ich bin ' + nm + ' – Karten zeigen</button></div>';
   }
-  function render0() {
+  function render1() {
     RSK.renders = (RSK.renders || 0) + 1;
     const root = $('#app'), X = tableX();
     { const cn = 'dzT' + scopeCls(X.D), ov = String(Math.max(0, Math.min(80, settings().overlap || 0)) / 100); if (root.className !== cn) root.className = cn; if (root.style.getPropertyValue('--ov') !== ov) root.style.setProperty('--ov', ov); }   // nur bei Änderung setzen (sonst Neuberechnung der Stile)
@@ -9446,7 +9574,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const RGN = 'main.game > section.seats > .seat, main.game > section.center', szOf = el => el.offsetWidth + 'x' + el.offsetHeight;
     const pre = UI.rgnSz || new Map();   // Größen vom letzten Zeichnen (kein Messen vor dem Abgleich nötig)
     const preTc = root.querySelectorAll('main.game section.center .tc').length;
-    UI.mDirty = false; UI.mDirtyMine = false;
+    UI.mDirty = false; UI.mDirtyMine = false; UI.dirtyR = new Set();
     morph(root, html);
     // Ausrichtung nur, wenn sich ein Bereich geändert hat oder die Fenstergröße/Zoom anders ist
     const geoChg = UI.geoSig !== geo, needLay = UI.mDirty || geoChg || !root.querySelector('main.game'); UI.geoSig = geo;
@@ -9454,7 +9582,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (needLay) {
     seatMinis(root);
     // Namen kürzen gleich hier: liest im selben Layout wie die Größenmessung, die Position der Plätze ändert die Namensbreite nicht
-    fitNames(root);
+    fitNames(root, !geoChg);
     // Neu ausrichten nur, wenn sich eine Größe, die Zahl der Fenster oder der gelegten Karten geändert hat – eine geänderte Zahl im Fenster reicht dafür nicht
     let geoNeed = geoChg || !pre.size;
     { const now = root.querySelectorAll(RGN), nm = new Map(); now.forEach(el => nm.set(el, szOf(el))); if (!geoNeed) { if (now.length !== pre.size) geoNeed = true; else for (const el of now) { if (pre.get(el) !== nm.get(el)) { geoNeed = true; break; } } } UI.rgnSz = nm; }
@@ -9474,7 +9602,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     document.body.classList.toggle('ingame', !!root.querySelector('main.game .topbar .emotb'));
     try { if (pcNoScroll() && UI.scrolled) { UI.scrolled = false; if (window.scrollX || window.scrollY) window.scrollTo(0, 0); } } catch (e) { if (typeof __kw === 'function') __kw(e); }
     try { autoPickSeats(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
-    if (needLay) { alignTags(root); try { tipApply(); } catch (e) { } }
+    if (needLay) { alignTags(root, !geoChg); try { tipApply(); } catch (e) { } }
     const eb = $('#emobar');
     if (eb) { eb.hidden = !(S.code && emoMay()); if (eb.hidden) eb.classList.remove('open'); }
     try { emoPlace(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
@@ -9556,19 +9684,41 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   function autoNext() {
     const m = S.meta;
-    if (!m || m.status !== 'playing' || !runsGame() || S.modal) return;
+    if (!m || m.status !== 'playing' || !runsGame()) return;
     const ord = m.order || [];
-    if (!ord.length || !ord.every(p => isRealBot(p))) return;
+    const sim = simOn();
+    if (S.modal && !sim) return;
+    if (!ord.length || !(sim || ord.every(p => isRealBot(p)))) return;
+    if (sim) {
+      // Simulation: Spielende erreicht → Simulation beenden; Wortspione: Spiel selbst starten
+      if ($('.sumfoot [data-act=rematch]') && !$('.sumfoot .btn.primary:not([data-act=toLobby]):not([data-act=rematch])')) { simStop(true); return; }
+      const go = $('[data-act=xg][data-a=go]'); if (go && UI.simGo !== S.code + ':' + m.g) { UI.simGo = S.code + ':' + m.g; setTimeout(() => { const g2 = $('[data-act=xg][data-a=go]'); if (g2 && simOn()) g2.click(); }, 1500); }
+    }
     const b = $('.sumfoot .btn.primary:not([data-act=toLobby]):not([data-act=rematch])');
     if (!b) return;
-    const k = S.code + ':' + m.g + ':' + (b.dataset.act || '') + ':' + b.textContent + ':' + (S.rounds || []).length;
+    // Überschrift der Auswertung mit im Schlüssel: Bei manchen Spielen heißt der Knopf jede Runde gleich („Weiter“)
+    const sh = $('.summary h2, .summary h3'), k = S.code + ':' + m.g + ':' + (b.dataset.act || '') + ':' + b.textContent + ':' + (S.rounds || []).length + ':' + (sh ? sh.textContent : '');
     if (UI.autoK === k) return;
     UI.autoK = k; clearTimeout(UI.autoT);
     UI.autoT = setTimeout(() => {
       if (UI.autoK !== k) return;
       const b2 = $('.sumfoot .btn.primary:not([data-act=toLobby])');
       if (b2 && S.meta && S.meta.status === 'playing') { const f = A[b2.dataset.act]; if (f) f(b2, { preventDefault() {} }); }
-    }, 5000);
+    }, sim ? 3000 : 5000);
+  }
+  // ---- Simulation (Spielleitung, vorübergehend für Tests mit eigenen Geräten): Computer spielt für alle, Runden laufen von selbst weiter ----
+  const simOn = () => !!(S.meta && S.meta.status === 'playing' && S.meta.settings && S.meta.settings.sim && S.meta.settings.sim === S.meta.g && isHost());
+  function simStart() {
+    const m = S.meta; if (!isHost() || !m || m.status !== 'playing') return;
+    const pl = {}; (m.order || []).forEach(p => { const x = (m.players || {})[p]; if (x && !x.bot && !x.auto) pl[p] = { auto: true, autoS: null, simA: true }; });
+    w(backend.update(gamePath(), { settings: { sim: m.g }, players: pl }));
+    toast('Simulation läuft: Der Computer spielt für alle, Runden gehen von selbst weiter – bis zum Spielende.');
+  }
+  function simStop(end) {
+    const m = S.meta; if (!isHost() || !m) return;
+    const pl = {}; Object.keys(m.players || {}).forEach(p => { const x = m.players[p]; if (x && x.simA) pl[p] = { auto: false, simA: null }; });
+    w(backend.update(gamePath(), { settings: { sim: false }, players: pl }));
+    toast(end ? 'Simulation beendet: Das Spiel ist zu Ende.' : 'Simulation beendet – alle spielen wieder selbst.');
   }
   function renderToast() { const t = $('#toast'); t.textContent = rb(S.toast || ''); t.className = S.toast ? 'show' : ''; }
 
@@ -9616,7 +9766,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const m = S.meta, st = m ? settings() : {}, vv = window.visualViewport, app = document.getElementById('app');
     let lsBytes = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); lsBytes += (k.length + (localStorage.getItem(k) || '').length) * 2; } } catch (e) { lsBytes = -1; }
     const sz = k => { const v = +LS.get('wiz.' + k); return v ? v + ' %' : 'Standard'; };
-    const players = m && m.players ? Object.keys(m.players) : [], bots = players.filter(p => m.players[p].bot).length;
+    const players = m && m.players ? Object.keys(m.players).filter(p => m.players[p]) : [], bots = players.filter(p => m.players[p].bot).length;
     const vers = UI.peerV ? Object.keys(UI.peerV).map(p => pname(p) + ' ' + (UI.peerV[p] || '?')).join(', ') : '';
     const mem = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : '–';
     const pm = q => { try { return matchMedia(q).matches; } catch (e) { return false; } };
@@ -9644,6 +9794,360 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       '<p><button class="btn small primary" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button> ' + (S.code ? '<button class="btn small" data-act="diagLive">Laufende Verbindungen prüfen</button> ' : '') + '<button class="btn small" data-act="diagCopy">Protokoll kopieren</button></p>' + lanBox() +
       '<p class="fine">Version ' + esc(APP_V) + '</p>';
   }
+  // ---- Leistung messen (nur wenn eingeschaltet; endet von selbst um 6 Uhr) ----
+  // Zwei unabhängige Wege: (1) eigene Messung auf diesem Gerät (gespeichert hier),
+  // (2) von der Spielleitung für alle eingeschaltet: Die Geräte messen und schicken laufend an die Spielleitung – gespeichert wird nur dort.
+  // Aufgezeichnet: Zeiten und Zähler; bei (2) zusätzlich Zeitpunkte von Zügen, Nachrichten und Würfen (Art und Emoji, nie Text),
+  // alles in der Uhrzeit der Spielleitung – so lässt sich vergleichen, wann ein Zug auf welchem Gerät zu sehen war.
+  const PERF_K = 'wiz.perf', PERF_D = 'wiz.perfData', PERF_R = 'wiz.perfRemote', PF_KEEP = 48 * 3600e3;
+  const perfUntil = () => { const v = +LS.get(PERF_K) || 0; return v > Date.now() ? v : 0; };
+  const pf6 = () => { const e = new Date(); e.setHours(6, 0, 0, 0); if (e.getTime() <= Date.now()) e.setDate(e.getDate() + 1); return e.getTime(); };
+  let PF = null, PF_ON = false, PR = null, pfLagT = 0, pfFrameT = 0, pfFrameUntil = 0, pfLastF = 0, pfHid = 0, pfSaveT = 0, prSendT = 0;
+  const pfNew = until => ({ v: 1, until, t0: Date.now(), r: {}, fr: { n: 0, f34: 0, f100: 0, f500: 0, max: 0 }, lag: { n100: 0, n500: 0, n2000: 0, max: 0 }, vis: { n: 0, ms: 0, max: 0, host: 0 }, net0: { i: DIAG.nIn || 0, o: DIAG.nOut || 0 }, net: { i: 0, o: 0 }, dom: 0, mem: 0, errs: 0, roles: {}, zv: { n: 0, ms: 0, max: 0, s1: 0 }, rtt: { n: 0, ms: 0, max: 0 } });
+  const pfStores = () => { const a = []; if (PF_ON && PF) a.push(PF); if (PR) a.push(PR.d); return a; };
+  // Ereignis für die Zeitachse (nur bei Messung durch die Spielleitung); Zeit in der Uhr der Spielleitung
+  const prNow = () => Date.now() + (PR ? PR.off : 0);
+  const pfEv = (k, a, b) => { if (PR && PR.ev.length < 5000) PR.ev.push([prNow(), k, a == null ? null : a, b == null ? null : b]); };
+  // Zähler, die nicht laufend mitgeschrieben werden, auf den neuesten Stand bringen
+  function pfSnap(d) {
+    d.net.i += (DIAG.nIn || 0) - d.net0.i; d.net.o += (DIAG.nOut || 0) - d.net0.o; d.net0 = { i: DIAG.nIn || 0, o: DIAG.nOut || 0 };
+    try { d.dom = Math.max(d.dom, document.getElementsByTagName('*').length); } catch (e) { if (typeof __kw === 'function') __kw(e); }
+    if (performance.memory) d.mem = Math.max(d.mem, Math.round(performance.memory.usedJSHeapSize / 1048576));
+    d.errs = __errs.length; d.t1 = Date.now();
+  }
+  function pfLoad() {
+    const u = perfUntil();
+    let d = null; try { d = JSON.parse(LS.get(PERF_D) || 'null'); } catch (e) { d = null; }
+    PF = d && d.v === 1 ? d : null;
+    PF_ON = !!u;
+    // 48 Stunden nach der letzten Messung wird ein Bericht von selbst gelöscht
+    if (PF && !PF_ON && Date.now() - (PF.t1 || PF.t0 || 0) > PF_KEEP) { LS.del(PERF_D); PF = null; }
+    if (PF_ON && (!PF || PF.until !== u)) PF = pfNew(u);
+    if (PF_ON) { PF.net0 = { i: DIAG.nIn || 0, o: DIAG.nOut || 0 }; pfLag(); }
+  }
+  function pfSave() { if (!PF || !PF_ON) return; pfSnap(PF); LS.set(PERF_D, JSON.stringify(PF)); }
+  function pfTick() {
+    clearTimeout(pfSaveT);
+    if (PF_ON && !perfUntil()) { pfSave(); PF_ON = false; }
+    if (PF_ON) { pfSave(); pfSaveT = setTimeout(pfTick, 30000); }
+  }
+  // Hänger: Ein Zeitgeber alle 0,5 s – kommt er spät, war die Seite so lange blockiert
+  function pfLag() {
+    clearTimeout(pfLagT); if (!pfStores().length) return;
+    const t = performance.now();
+    pfLagT = setTimeout(() => {
+      const st = pfStores(); if (!st.length) return;
+      const d = performance.now() - t - 500;
+      if (!document.hidden && d < 60000) { st.forEach(x => { if (d > 100) x.lag.n100++; if (d > 500) x.lag.n500++; if (d > 2000) x.lag.n2000++; if (d > x.lag.max) x.lag.max = Math.round(d); }); if (d > 500) pfEv('h', Math.round(d)); }
+      pfLag();
+    }, 500);
+  }
+  // Ruckler: Bildabstände als Stichprobe messen – nur bei jedem 10. Neuzeichnen, höchstens 1,5 s und nur, solange etwas animiert wird.
+  // Dauerhaftes Messen fordert selbst ständig Bilder an und belastet das Gerät spürbar (gemessen: rund +30 % Rechenzeit).
+  let pfSampleN = 0;
+  function pfFrames() {
+    if (pfFrameT || window.__noFr || (pfSampleN++ % 10)) return;
+    const t0 = performance.now(); pfFrameUntil = t0 + 1500; pfLastF = 0; let fi = 0;
+    const f = ts => {
+      const st = pfStores();
+      if (!st.length || document.hidden || ts > pfFrameUntil) { pfFrameT = 0; return; }
+      // alle 10 Bilder prüfen, ob noch etwas läuft (nach den ersten 0,3 s)
+      if (ts - t0 > 300 && ++fi % 10 === 0) { let busy = false; try { busy = document.getAnimations().some(a => a.playState === 'running'); } catch (e) { busy = false; } if (!busy) { pfFrameT = 0; return; } }
+      if (pfLastF) { const d = ts - pfLastF; st.forEach(x => { x.fr.n++; if (d > 34) x.fr.f34++; if (d > 100) x.fr.f100++; if (d > 500) x.fr.f500++; if (d > x.fr.max && d < 60000) x.fr.max = Math.round(d); }); }
+      pfLastF = ts; pfFrameT = requestAnimationFrame(f);
+    };
+    pfFrameT = requestAnimationFrame(f);
+  }
+  // Nach dem Zeichnen: neue Spieländerung zu sehen (Nummer und Uhrzeit der Spielleitung)? Nachricht/Wurf von jemand anderem zu sehen?
+  function pfSeen() {
+    if (!PR) return;
+    if (PR.pend) {
+      const [hs, ht] = PR.pend; PR.pend = null;
+      if (PR.offOk && typeof ht === 'number') { const d = Math.max(0, prNow() - ht), z = PR.d.zv; z.n++; z.ms += d; if (d > z.max) z.max = Math.round(d); if (d > 1000) z.s1++; pfEv('z', hs, Math.round(d)); }
+      if (PR.host) prMove(hs, ht);
+    }
+    const m = S.meta; if (!m) return;
+    const em = m.emo || {};
+    Object.keys(em).forEach(p => { const x = em[p]; if (!x || typeof x.t !== 'number' || p === S.pid) return; if (PR.emo[p] === x.t) return; PR.emo[p] = x.t; if (x.t >= PR.t0) pfEv('s', p + ':' + x.t); });
+  }
+  function render0() {
+    prSync();
+    const st = pfStores();
+    if (!st.length) return render1();
+    const t = performance.now(), sk = RSK.renders, ls = UI.lastSig;
+    try { return render1(); } finally {
+      const d = performance.now() - t, k = (S.meta && S.meta.status === 'playing' ? S.meta.game : S.code ? 'Warteraum' : 'Startseite') || '?', skip = UI.lastSig === ls && RSK.renders === sk + 1;
+      const role = !S.code ? '' : isHost() ? 'Spielleitung' : S.joined ? 'Mitspieler' : 'Zuschauer';
+      st.forEach(x => {
+        const r = x.r[k] || (x.r[k] = { n: 0, ms: 0, max: 0, sk: 0, b: [0, 0, 0, 0, 0, 0] });
+        r.n++; r.ms += d; if (d > r.max) r.max = Math.round(d);
+        r.b[d < 8 ? 0 : d < 16 ? 1 : d < 33 ? 2 : d < 50 ? 3 : d < 100 ? 4 : 5]++;
+        if (skip) r.sk++;
+        if (role) x.roles[role] = 1;
+      });
+      if (d > 100) pfEv('l', Math.round(d));
+      try { pfSeen(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
+      pfFrames();
+    }
+  }
+  // Eigene Nachricht/Wurf gesendet (Art und Emoji, nie Text); Schlüssel = eigene Kennung + Zeitstempel des Eintrags
+  function pfSent(kind, sym, t) { if (PR) pfEv('e', S.pid + ':' + t, kind + (sym ? ' ' + String(sym).slice(0, 8) : '')); }
+  document.addEventListener('visibilitychange', () => {
+    const st = pfStores(); if (!st.length) return;
+    if (document.hidden) { pfHid = Date.now(); pfEv('b'); pfSave(); prSend(); return; }
+    if (pfHid) { const d = Date.now() - pfHid, hb = !!(S.meta && S.meta.status === 'playing' && isHost()); st.forEach(x => { x.vis.n++; x.vis.ms += d; if (d > x.vis.max) x.vis.max = d; if (hb) x.vis.host++; }); pfEv('v', d); pfHid = 0; }
+    pfLag();
+  });
+  window.addEventListener('pagehide', () => { if (PF_ON) pfSave(); prSend(); });
+  function perfTog() {
+    if (perfUntil()) { pfSave(); LS.set(PERF_K, '0'); PF_ON = false; toast('Eigene Leistungsmessung beendet. Der Bericht bleibt, bis du ihn löschst.'); }
+    else { LS.set(PERF_K, String(pf6())); LS.del(PERF_D); pfLoad(); pfTick(); toast('Eigene Leistungsmessung läuft bis 6 Uhr morgens (nur auf diesem Gerät).'); }
+    if (S.modal) renderModal(true);
+  }
+  // ---- Messung bei allen (von der Spielleitung eingeschaltet) ----
+  const prUntil = () => { const v = S.meta && S.meta.settings ? +S.meta.settings.perfAll || 0 : 0; return v > Date.now() ? v : 0; };
+  // Jedes Gerät (auch die Spielleitung selbst) misst, solange die Raum-Einstellung an ist; Mitspieler speichern nichts
+  function prSync() {
+    const u = S.code && S.mode === 'peer' ? prUntil() : 0;
+    if (u && (!PR || PR.until !== u)) {
+      const host = isHost();
+      PR = { until: u, sid: genId(), spec: false, d: pfNew(u), ev: [], off: host ? 0 : (UI.clkOff || 0), offOk: host, rttBest: host ? 0 : 1e9, pend: null, emo: {}, t0: Date.now() - 2000, host };
+      if (host && backend && backend.perfStamp) backend.perfStamp(true);
+      pfEv('n'); pfLag();
+      clearTimeout(prSendT); prSendT = setTimeout(prLoop, 1500);
+    } else if (!u && PR) { prSend(); if (PR.host && backend && backend.perfStamp) backend.perfStamp(false); PR = null; clearTimeout(prSendT); }
+  }
+  function prLoop() { clearTimeout(prSendT); if (!PR) return; prSync(); if (!PR) return; prSend(); prSendT = setTimeout(prLoop, 10000); }
+  // Gerätedaten nur einmal (je Sitzung), danach laufend Zähler und neue Ereignisse; dazu eine Uhrzeit-Abfrage (Hin und zurück)
+  function prSend() {
+    if (!PR) return;
+    pfSnap(PR.d);
+    const m = { sid: PR.sid, d: PR.d, ev: PR.ev.splice(0, 600), c0: Date.now(), cn: PR.host ? '' : String(DIAG.sel || '') };
+    if (!PR.spec) m.spec = errReport().filter(g => g[0] === 'Seite' || g[0] === 'Gerät und Browser' || g[0] === 'Darstellung');
+    if (PR.host) { onPerf(S.pid, m, 'self'); PR.spec = true; return; }
+    if (backend && typeof backend.perf === 'function' && backend.perf(m)) PR.spec = true;
+    else PR.ev = m.ev.concat(PR.ev).slice(0, 600);
+  }
+  // Antwort der Spielleitung: Uhrzeit abgleichen (die Abfrage mit der kürzesten Laufzeit gilt)
+  function onPerfPong(c0, ts) {
+    if (!PR || PR.host || typeof c0 !== 'number' || typeof ts !== 'number') return;
+    const now = Date.now(), rtt = now - c0; if (rtt < 0 || rtt > 60000) return;
+    const r = PR.d.rtt; r.n++; r.ms += rtt; if (rtt > r.max) r.max = rtt;
+    if (rtt <= PR.rttBest * 1.5 || !PR.offOk) { PR.off = ts + rtt / 2 - now; PR.offOk = true; PR.rttBest = Math.min(PR.rttBest, rtt); }
+  }
+  // Spielleitung: eingehende Messdaten prüfen und je Gerät (und Sitzung) speichern
+  const pfNum = (v, max) => { v = +v; return isFinite(v) && v >= 0 ? Math.min(v, max || 1e9) : 0; };
+  function pfClean(d) {
+    if (!d || typeof d !== 'object') return null;
+    const o = pfNew(0); o.t0 = pfNum(d.t0, 4e12); o.t1 = pfNum(d.t1, 4e12);
+    const R = d.r && typeof d.r === 'object' ? d.r : {};
+    Object.keys(R).slice(0, 40).forEach(k => { const r = R[k]; if (!r || typeof r !== 'object' || !/^[a-zA-Z0-9äöüÄÖÜ]{1,20}$/.test(k)) return; const b = Array.isArray(r.b) ? r.b.slice(0, 6).map(x => pfNum(x)) : [0, 0, 0, 0, 0, 0]; while (b.length < 6) b.push(0); o.r[k] = { n: pfNum(r.n), ms: pfNum(r.ms), max: pfNum(r.max, 1e7), sk: pfNum(r.sk), b }; });
+    ['fr', 'lag', 'vis', 'net', 'zv', 'rtt'].forEach(g => { const s = d[g] && typeof d[g] === 'object' ? d[g] : {}; Object.keys(o[g]).forEach(k => { o[g][k] = pfNum(s[k]); }); });
+    o.dom = pfNum(d.dom); o.mem = pfNum(d.mem); o.errs = pfNum(d.errs);
+    const ro = d.roles && typeof d.roles === 'object' ? d.roles : {}; ['Spielleitung', 'Mitspieler', 'Zuschauer'].forEach(k => { if (ro[k]) o.roles[k] = 1; });
+    delete o.net0; return o;
+  }
+  const pfEvClean = l => (Array.isArray(l) ? l : []).slice(0, 5000).filter(e => Array.isArray(e) && typeof e[0] === 'number' && /^[znesblhv]$/.test(e[1])).map(e => [pfNum(e[0], 4e12), e[1], typeof e[2] === 'number' ? e[2] : e[2] == null ? null : String(e[2]).slice(0, 40), typeof e[3] === 'number' ? e[3] : e[3] == null ? null : String(e[3]).slice(0, 24)]);
+  // Bericht aller Geräte: im Arbeitsspeicher, gesichert in IndexedDB in Stücken – gespeichert wird nur, was neu ist
+  // (ein ganzer Abend auf einmal gespeichert würde das Gerät jedes Mal spürbar anhalten: gemessen 50–160 ms bei 20 000–60 000 Einträgen)
+  const PCH = 2000;   // Einträge je Stück
+  const PDB = (() => {
+    let dbp = null;
+    const db = () => dbp || (dbp = new Promise((res, rej) => { try { const r = indexedDB.open('wiz-perf', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }));
+    const tx = (m, f) => db().then(d => new Promise((res, rej) => { const x = d.transaction('kv', m), q = f(x.objectStore('kv')); x.oncomplete = () => res(q && q.result); x.onerror = () => rej(x.error); }));
+    return {
+      get: k => tx('readonly', s => s.get(k)),
+      getMany: ks => db().then(d => new Promise((res, rej) => { const x = d.transaction('kv', 'readonly'), st = x.objectStore('kv'), out = {}; ks.forEach(k => { const q = st.get(k); q.onsuccess = () => { out[k] = q.result; }; }); x.oncomplete = () => res(out); x.onerror = () => rej(x.error); })),
+      putMany: (kv, dels) => tx('readwrite', s => { Object.keys(kv).forEach(k => s.put(kv[k], k)); (dels || []).forEach(k => s.delete(k)); return null; }),
+      clear: () => tx('readwrite', s => s.clear())
+    };
+  })();
+  let prR = null, prWT = 0, prReady = false, prQ = [];
+  const prOk = d => d && d.dev ? d : null;
+  // Kopf (alles außer Ereignissen und Änderungen) und die Stücke
+  const pkE = (dk, c) => 'pr:e:' + dk + ':' + c, pkM = c => 'pr:m:' + c;
+  function prHead(R) { const h = Object.assign({}, R, { mv: null, dev: {} }); Object.keys(R.dev).forEach(k => { const d = R.dev[k]; h.dev[k] = Object.assign({}, d, { ev: null, evN: d.ev.length }); }); h.mvC = Object.keys(R.mvC || {}).map(Number); delete h.mvD; delete h.gone; delete h.dirtyAll; delete h.old; return h; }
+  // neu geladen: Stücke wieder zusammensetzen
+  function prJoin(h) {
+    const ks = [];
+    Object.keys(h.dev).forEach(k => { const d = h.dev[k], b = d.evB || 0, n = Math.ceil((d.evN || 0) / PCH); for (let c = 0; c < n; c++) ks.push(pkE(k, b + c)); });
+    (h.mvC || []).forEach(c => ks.push(pkM(c)));
+    return PDB.getMany(ks).then(o => {
+      const R = Object.assign({}, h, { mv: {}, mvC: {}, dirty: null });
+      Object.keys(h.dev).forEach(k => { const d = h.dev[k], b = d.evB || 0, n = Math.ceil((d.evN || 0) / PCH); let ev = []; for (let c = 0; c < n; c++) ev = ev.concat(o[pkE(k, b + c)] || []); R.dev[k] = Object.assign({}, d, { ev, evS: ev.length }); delete R.dev[k].evN; });
+      (h.mvC || []).forEach(c => { R.mvC[c] = 1; Object.assign(R.mv, o[pkM(c)] || {}); });
+      return R;
+    });
+  }
+  // beim Start laden (ältere Speicherformen werden übernommen)
+  (() => {
+    let ls = null; try { ls = prOk(JSON.parse(LS.get(PERF_R) || 'null')); } catch (e) { ls = null; }
+    const old = R => { if (!R) return null; R.mvC = {}; Object.keys(R.mv || {}).forEach(k => { R.mvC[Math.floor(k / PCH)] = 1; }); Object.values(R.dev).forEach(d => { d.evB = 0; d.evS = 0; }); R.dirtyAll = true; R.old = true; return R; };
+    const done = d => {
+      if (!prR) prR = d || old(ls);
+      if (prR && Date.now() - (prR.t1 || prR.t0 || 0) > PF_KEEP && !prUntil()) { prR = null; ls = null; prDelAll(); }
+      prReady = true; const q = prQ; prQ = []; q.forEach(f => f());
+      if (ls) LS.del(PERF_R);
+      if (prR && prR.dirtyAll) prPut();
+    };
+    try {
+      PDB.get('pr:h').then(h => h && h.dev ? prJoin(h) : PDB.get(PERF_R).then(o => old(prOk(o))))
+        .then(done, () => done(null));
+    } catch (e) { done(null); }
+  })();
+  const prGet = () => prR;
+  // Nur Neues speichern: Kopf, die angefangenen Ereignis-Stücke jedes Geräts und geänderte Änderungs-Stücke
+  function prSave() {
+    const R = prR; if (!R) return;
+    const kv = { 'pr:h': prHead(R) }, dels = [];
+    Object.keys(R.dev).forEach(k => {
+      const d = R.dev[k], b = d.evB || 0, from = R.dirtyAll ? 0 : Math.floor((d.evS || 0) / PCH), to = Math.ceil(d.ev.length / PCH);
+      for (let c = from; c < to; c++) kv[pkE(k, b + c)] = d.ev.slice(c * PCH, (c + 1) * PCH);
+      d.evS = d.ev.length;
+    });
+    const dm = R.dirtyAll ? Object.keys(R.mvC || {}) : Object.keys(R.mvD || {});
+    dm.forEach(c => { c = +c; const o = {}; for (let hs = c * PCH; hs < (c + 1) * PCH; hs++) if (R.mv[hs]) o[hs] = R.mv[hs]; kv[pkM(c)] = o; });
+    (R.gone || []).forEach(k => dels.push(k));
+    R.mvD = {}; R.gone = []; R.dirtyAll = false;
+    if (R.old) { dels.push(PERF_R); R.old = false; }
+    PDB.putMany(kv, dels).catch(() => { R.dirtyAll = true; });
+  }
+  const prPut = () => { clearTimeout(prWT); prWT = setTimeout(prSave, 3000); };
+  const prDelAll = () => { prR = null; clearTimeout(prWT); LS.del(PERF_R); try { PDB.clear().catch(() => { }); } catch (e) { if (typeof __kw === 'function') __kw(e); } };
+  DIAG.perfR = () => prR;
+  // Spielleitung: Zug merken (Uhrzeit und Eintrag aus dem Spielverlauf) – damit die Zeitachse zeigt, welcher Zug es war
+  function prMove(hs, ht) {
+    if (!S.meta || S.meta.status !== 'playing') return;
+    const R = prGet(); if (!R) return; R.mv = R.mv || {}; R.mvC = R.mvC || {}; R.mvD = R.mvD || {};
+    let txt = ''; try { const l = histLines(); const x = l[l.length - 1]; txt = logTxt(typeof x === 'string' ? x : x && (x.t || x.s) || '').replace(/<[^>]+>/g, '').replace(/^[\u0002\u0003]/, '').slice(0, 80); } catch (e) { txt = ''; }
+    const c = Math.floor(hs / PCH);
+    R.mv[hs] = [ht, txt, S.meta.game]; R.mvC[c] = 1; R.mvD[c] = 1;
+    // höchstens 30 Stücke (60 000 Änderungen): älteste Stücke ganz entfernen
+    const cs = Object.keys(R.mvC).map(Number).sort((a, b) => a - b);
+    if (cs.length > 30) { const c0 = cs[0]; delete R.mvC[c0]; Object.keys(R.mv).forEach(k => { if (Math.floor(k / PCH) === c0) delete R.mv[k]; }); (R.gone = R.gone || []).push(pkM(c0)); }
+    prPut();
+  }
+  // Spielleitung: eingehende Daten je Gerät speichern. Schlüssel ist das Gerät – ein neuer Name wird nur vermerkt
+  function onPerf(pid, m, dev) {
+    if (!prReady) { prQ.push(() => onPerf(pid, m, dev)); return; }
+    if (!isHost() || !prUntil() || !m || typeof m !== 'object' || typeof m.sid !== 'string' || m.sid.length > 40) return;
+    const d = pfClean(m.d); if (!d) return;
+    let R = prGet(); if (!R || (R.until !== prUntil() && Math.abs((R.until || 0) - prUntil()) > 3600e3)) { if (R) prDelAll(); prR = R = { until: prUntil(), t0: Date.now(), dev: {}, mv: {}, mvC: {}, mvD: {} }; } R.until = prUntil();
+    const key = dev === 'self' ? 'self' : dev ? String(dev).slice(0, 40) : 'p:' + pid;
+    const dv = R.dev[key] || (R.dev[key] = { ss: {}, names: [], ev: [], evB: 0, evS: 0 });
+    const nm = String(pname(pid) || '?').slice(0, 30);
+    if (dv.names.indexOf(nm) < 0) dv.names.push(nm);
+    dv.name = nm; dv.pid = pid; dv.t1 = R.t1 = Date.now(); dv.self = key === 'self';
+    if (Array.isArray(m.spec)) dv.spec = m.spec.slice(0, 4).map(g => [String(g[0]).slice(0, 40), (Array.isArray(g[1]) ? g[1] : []).slice(0, 25).map(r => [String(r[0]).slice(0, 60), String(r[1]).slice(0, 300)])]);
+    dv.ss[m.sid] = d;
+    { const ks = Object.keys(dv.ss); if (ks.length > 20) delete dv.ss[ks[0]]; }
+    if (typeof m.cn === 'string' && m.cn) { dv.cn = m.cn.slice(0, 40); dv.cns = dv.cns || []; if (dv.cns.indexOf(dv.cn) < 0 && dv.cns.length < 10) dv.cns.push(dv.cn); }
+    dv.ev = dv.ev.concat(pfEvClean(m.ev));
+    // höchstens 60 000 Ereignisse je Gerät: älteste Stücke ganz entfernen
+    while (dv.ev.length > 60000) { (R.gone = R.gone || []).push(pkE(key, dv.evB || 0)); dv.evB = (dv.evB || 0) + 1; dv.ev = dv.ev.slice(PCH); dv.evS = Math.max(0, (dv.evS || 0) - PCH); }
+    prPut();
+    if (S.modal === 'perf') { clearTimeout(UI.prRT); UI.prRT = setTimeout(() => renderModal(true), 1000); }
+  }
+  // Sitzungen eines Geräts zusammenzählen (nach Neuladen beginnt ein Gerät eine neue Sitzung)
+  function pfMerge(list) {
+    const o = pfNew(0); o.t0 = Math.min(...list.map(d => d.t0 || Date.now())); o.t1 = Math.max(...list.map(d => d.t1 || 0));
+    list.forEach(d => {
+      Object.keys(d.r).forEach(k => { const a = o.r[k] || (o.r[k] = { n: 0, ms: 0, max: 0, sk: 0, b: [0, 0, 0, 0, 0, 0] }), r = d.r[k]; a.n += r.n; a.ms += r.ms; a.sk += r.sk; a.max = Math.max(a.max, r.max); r.b.forEach((x, i) => { a.b[i] += x; }); });
+      ['fr', 'lag', 'vis', 'net', 'zv', 'rtt'].forEach(g => Object.keys(o[g]).forEach(k => { const v = (d[g] || {})[k] || 0; o[g][k] = k === 'max' ? Math.max(o[g][k], v) : o[g][k] + v; }));
+      o.dom = Math.max(o.dom, d.dom); o.mem = Math.max(o.mem, d.mem); o.errs += d.errs; Object.assign(o.roles, d.roles);
+    });
+    return o;
+  }
+  function prTog() {
+    if (!isHost()) return;
+    const on = !!prUntil();
+    // Starten löscht nichts: Am selben Abend (gleiches Ende 6 Uhr) wird der Bericht weitergeführt, auch in einem neuen Raum
+    w(backend.update(gamePath(), { settings: { perfAll: on ? 0 : pf6() } }));
+    toast(on ? 'Messung bei allen beendet. Der Bericht bleibt, bis du ihn löschst.' : 'Alle Geräte (auch deins) messen jetzt bis 6 Uhr morgens; die Werte kommen bei dir an.');
+    if (S.modal) setTimeout(() => renderModal(true), 300);
+  }
+  const pfMs = ms => ms < 1000 ? Math.round(ms) + ' ms' : ms < 120000 ? (ms / 1000).toFixed(1).replace('.', ',') + ' s' : Math.round(ms / 60000) + ' min';
+  const avg = (o) => o.n ? pfMs(o.ms / o.n) : '–';
+  // Bericht aus einem Datensatz (eigener oder eines Geräts)
+  function pfRows(d, live) {
+    const gname = k => (GAMES[k] || {}).name || k;
+    const rows = Object.keys(d.r).sort((a, b) => d.r[b].n - d.r[a].n).map(k => { const r = d.r[k]; return [gname(k), r.n + '× gezeichnet (davon ' + r.sk + '× nichts geändert) · Ø ' + (r.ms / Math.max(1, r.n)).toFixed(1).replace('.', ',') + ' ms · längstes ' + r.max + ' ms · Verteilung unter 8/16/33/50/100/darüber ms: ' + r.b.join('/')]; });
+    const out = [
+      ['Messung', [['Zeitraum', new Date(d.t0).toLocaleString('de-DE') + ' bis ' + new Date(d.t1 || Date.now()).toLocaleString('de-DE') + (live ? ' (läuft noch)' : '')], ['Rolle', Object.keys(d.roles).join(', ') || '–'], ['Fehler aufgezeichnet', String(d.errs)]]],
+      ['Neuzeichnen je Spiel', rows.length ? rows : [['–', 'noch nichts gemessen']]],
+      ['Ruckler bei Bewegungen (Stichprobe)', [['Bilder gemessen', String(d.fr.n)], ['länger als 34 ms (sichtbar ruckelig)', String(d.fr.f34)], ['länger als 100 ms', String(d.fr.f100)], ['länger als 0,5 s', String(d.fr.f500)], ['längstes Bild', pfMs(d.fr.max)]]],
+      ['Hänger (Seite blockiert)', [['über 0,1 s', String(d.lag.n100)], ['über 0,5 s', String(d.lag.n500)], ['über 2 s', String(d.lag.n2000)], ['längster', pfMs(d.lag.max)]]],
+      ['Im Hintergrund', [['wie oft', String(d.vis.n)], ['davon als Spielleitung im laufenden Spiel', String(d.vis.host)], ['insgesamt', pfMs(d.vis.ms)], ['längstes Mal', pfMs(d.vis.max)]]],
+      ['Verbindung und Speicher', [['Nachrichten empfangen / gesendet', d.net.i + ' / ' + d.net.o], ['meiste Seitenelemente', String(d.dom)], ['Arbeitsspeicher (höchster Wert)', d.mem ? d.mem + ' MB' : 'zeigt dieser Browser nicht']]]
+    ];
+    if (d.zv && (d.zv.n || d.rtt.n)) out.push(['Verzögerung', [['Spieländerung zu sehen nach (ab Spielleitung)', d.zv.n ? 'Ø ' + avg(d.zv) + ' · längste ' + pfMs(d.zv.max) + ' · über 1 s: ' + d.zv.s1 + ' von ' + d.zv.n : '–'], ['Antwortzeit zur Spielleitung (hin und zurück)', d.rtt.n ? 'Ø ' + avg(d.rtt) + ' · längste ' + pfMs(d.rtt.max) : '–']]]);
+    return out;
+  }
+  function perfReport() {
+    if (PF_ON) pfSave();
+    const d = PF || (() => { try { return JSON.parse(LS.get(PERF_D) || 'null'); } catch (e) { return null; } })();
+    if (!d) return null;
+    return errReport().filter(g => g[0] === 'Seite' || g[0] === 'Gerät und Browser').concat(pfRows(d, PF_ON));
+  }
+  const devName = dv => (dv.self ? (dv.name || '?') + ' (Spielleitung, dieses Gerät)' : dv.name || '?') + (dv.names && dv.names.length > 1 ? ' – auch als ' + dv.names.filter(n => n !== dv.name).join(', ') : '');
+  // Bericht: je Gerät die einmal geschickten Gerätedaten und die zusammengezählten Messwerte
+  function prReport() {
+    const R = prGet(); if (!R || !Object.keys(R.dev).length) return null;
+    const live = !!prUntil();
+    return Object.keys(R.dev).sort((a, b) => (R.dev[b].self ? 1 : 0) - (R.dev[a].self ? 1 : 0) || String(R.dev[a].name).localeCompare(String(R.dev[b].name))).map(k => { const dv = R.dev[k], d = pfMerge(Object.values(dv.ss)), ns = Object.keys(dv.ss).length; return { name: devName(dv) + (ns > 1 ? ' (' + ns + ' Sitzungen)' : ''), groups: (dv.spec || [['Gerät', [['–', 'noch keine Gerätedaten']]]]).concat(dv.self ? [] : [['Verbindung zur Spielleitung', [['Weg (zuletzt)', dv.cn || 'unbekannt'], ['Wege an diesem Abend', (dv.cns || []).join(' · ') || 'unbekannt']]]]).concat(pfRows(d, live && Date.now() - (dv.t1 || 0) < 30000)) }; });
+  }
+  // Zeitachse aller Geräte in der Uhrzeit der Spielleitung: je Zug, wann er auf welchem Gerät zu sehen war; Nachrichten/Würfe mit Anzeige bei den anderen
+  function prTimeline(max) {
+    const R = prGet(); if (!R) return [];
+    const devs = Object.values(R.dev), nm = dv => dv.self ? 'Spielleitung' : dv.name || '?', mv = R.mv || {};
+    const zug = {}, sent = {}, seen = {}, other = [];
+    devs.forEach(dv => dv.ev.forEach(e => {
+      if (e[1] === 'z') (zug[e[2]] = zug[e[2]] || []).push([nm(dv), e[3]]);
+      else if (e[1] === 'e') sent[e[2]] = [e[0], nm(dv), e[3]];
+      else if (e[1] === 's') (seen[e[2]] = seen[e[2]] || []).push([nm(dv), e[0]]);
+      else other.push([e[0], nm(dv), e[1], e[2]]);
+    }));
+    const hh = t => { const d = new Date(t); return d.toLocaleTimeString('de-DE') + '.' + String(d.getMilliseconds()).padStart(3, '0'); };
+    const L = [];
+    Object.keys(zug).forEach(k => { const m = mv[k], t = m ? m[0] : null; L.push([t || 0, (t ? hh(t) : '?') + '  Spiel' + (m && m[1] ? ': ' + m[1] : 'änderung') + ' · zu sehen: ' + zug[k].map(x => x[0] + ' +' + pfMs(x[1])).join(', ')]); });
+    Object.keys(sent).forEach(k => { const s = sent[k], v = seen[k] || []; L.push([s[0], hh(s[0]) + '  ' + s[1] + ' sendet ' + s[2] + (v.length ? ' · angezeigt: ' + v.map(x => x[0] + ' +' + pfMs(Math.max(0, x[1] - s[0]))).join(', ') : '')]); });
+    const OT = { n: 'Sitzung beginnt (Seite geladen)', b: 'Seite in den Hintergrund', v: 'Seite wieder vorne nach', h: 'Hänger', l: 'langes Neuzeichnen' };
+    other.forEach(o => L.push([o[0], hh(o[0]) + '  ' + o[1] + ': ' + OT[o[2]] + (typeof o[3] === 'number' ? ' ' + pfMs(o[3]) : '')]));
+    L.sort((a, b) => a[0] - b[0]);
+    return (max ? L.slice(-max) : L).map(x => x[1]);
+  }
+  // ganzer Bericht aller Geräte als Text, mit vollständiger Zeitachse
+  function prText() { const r = prReport(); if (!r) return ''; const tl = prTimeline(0); return '# Leistungsbericht aller Geräte\n\n' + r.map(x => '# Gerät: ' + x.name + '\n\n' + pfTxt(x.groups)).join('\n\n') + (tl.length ? '\n\n# Zeitachse (Uhrzeit der Spielleitung, ' + tl.length + ' Einträge)\n' + tl.join('\n') : ''); }
+  const pfTxt = gs => gs.map(g => '## ' + g[0] + '\n' + g[1].map(x => x[0] + ': ' + x[1]).join('\n')).join('\n\n');
+  const pfTab = gs => gs.map(g => '<h4 class="msub">' + esc(g[0]) + '</h4><table class="errtab">' + g[1].map(r => '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(String(r[1])) + '</td></tr>').join('') + '</table>').join('');
+  function perfHTML() {
+    // abgelaufene Berichte (48 Stunden nach der letzten Messung) auch bei geöffneter Seite löschen
+    if (PF && !PF_ON && Date.now() - (PF.t1 || PF.t0 || 0) > PF_KEEP) { LS.del(PERF_D); PF = null; }
+    if (prR && !prUntil() && Date.now() - (prR.t1 || prR.t0 || 0) > PF_KEEP) prDelAll();
+    const u = perfUntil(), rep = perfReport(), hm = S.code && isHost() && S.mode === 'peer', pu = hm ? prUntil() : 0, pr = hm ? prReport() : null;
+    const hhmm = t => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    let h = '<p class="fine">Misst, wie flüssig das Spiel läuft: Dauer des Neuzeichnens, Ruckler, Hänger, wie oft die Seite im Hintergrund war. Jede Messung endet von selbst um 6 Uhr morgens; die Berichte werden 48 Stunden nach der letzten Messung von selbst gelöscht.</p>';
+    if (hm) {
+      const tl = pr ? prTimeline(25) : [];
+      h += '<h4 class="msub">Bei allen messen</h4><p class="fine">Alle Geräte – auch deins – messen und schicken ihre Werte laufend an dich (Gerätedaten einmal, danach Zähler und Ereignisse). Dazu kommen Zeitpunkte: wann ein Zug auf welchem Gerät zu sehen war, wann jemand eine Nachricht oder einen Wurf geschickt hat (nur Art und Emoji, nie Text). Gespeichert wird nur auf diesem Gerät, je Gerät – ein neuer Name wird nur vermerkt. Die anderen bekommen keinen Hinweis (vorübergehend, nur für eigene Geräte gedacht).</p>' +
+        '<p><button class="btn' + (pu ? '' : ' primary') + '" data-act="prTog">' + (pu ? '⏹ Bei allen beenden (läuft bis ' + hhmm(pu) + ' Uhr)' : '▶ Bei allen starten') + '</button>' +
+        (pr ? ' <button class="btn primary" data-act="prCopy">📋 Bericht aller Geräte kopieren</button> <button class="btn" data-act="prFile">💾 als Datei speichern</button> <button class="btn" data-act="prDel">löschen</button>' : '') + '</p>' +
+        (UI.prTxt ? '<textarea class="errtxt" readonly rows="8">' + esc(UI.prTxt) + '</textarea><p class="fine">Kopieren war nicht möglich – markiere den Text oben und kopiere ihn selbst.</p>' : '') +
+        (pr ? pr.map(x => '<details class="pfdev"><summary><b>' + esc(x.name) + '</b></summary>' + pfTab(x.groups) + '</details>').join('') : pu ? '<p class="fine">Noch keine Werte angekommen (die Geräte schicken alle 10 Sekunden).</p>' : '') +
+        (tl.length ? '<details class="pfdev"><summary><b>Zeitachse</b> (letzte Einträge, vollständig im kopierten Bericht)</summary><pre class="diaglog">' + esc(tl.join('\n')) + '</pre></details>' : '');
+      const playing = S.meta && S.meta.status === 'playing', sim = simOn();
+      h += '<h4 class="msub">Simulation</h4><p class="fine">Der Computer spielt für alle Plätze, Runden gehen von selbst weiter – bis zum Spielende. Die Geräte zeigen alles an wie im echten Spiel; nur die Spielleitung rechnet zusätzlich die Züge aller Plätze. Wer selbst eingreifen will, tippt bei sich „Ich spiele wieder selbst“.</p>' +
+        '<p><button class="btn' + (sim ? '' : ' primary') + '" data-act="simTog"' + (playing || sim ? '' : ' disabled') + '>' + (sim ? '⏹ Simulation beenden' : '🤖 Simulation starten') + '</button>' + (playing || sim ? '' : ' <span class="fine">(erst im laufenden Spiel)</span>') + '</p>';
+      h += '<h4 class="msub">Nur auf diesem Gerät messen</h4>';
+    }
+    h += '<p class="fine">Hier werden nur Zeiten und Zähler aufgezeichnet – keine Karten, Namen oder Nachrichten.</p>' +
+      '<p><button class="btn' + (u ? '' : ' primary') + '" data-act="perfTog">' + (u ? '⏹ Eigene Messung beenden (läuft bis ' + hhmm(u) + ' Uhr)' : '▶ Eigene Messung für heute Abend starten') + '</button>' +
+      (rep ? ' <button class="btn primary" data-act="perfCopy">📋 Bericht kopieren</button> <button class="btn" data-act="perfDel">Bericht löschen</button>' : '') + '</p>' +
+      (UI.perfTxt ? '<textarea class="errtxt" readonly rows="8">' + esc(UI.perfTxt) + '</textarea><p class="fine">Kopieren war nicht möglich – markiere den Text oben und kopiere ihn selbst.</p>' : '') +
+      (rep ? pfTab(rep) : '<p class="fine">Noch kein eigener Bericht vorhanden.</p>');
+    return h;
+  }
+  pfLoad(); if (PF_ON) pfTick();
   function homeHTML(X) {
     const fan = ['a10', 'a11', 'a12', 'a13', 'a14'].map((c, i) => '<span class="fc" style="--i:' + (i - 2) + '">' + (XG.poker ? XG.poker.card(c, X) : cardHTML(c, X)) + '</span>').join('');
     let how;
@@ -10035,6 +10539,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const g = (S.meta && S.meta.game) || settings().game, known = !!(GAMES[g] || (typeof XG !== 'undefined' && XG[g]));
     if (!UI.waitT0) UI.waitT0 = Date.now();
     const long = Date.now() - UI.waitT0 > 6000;
+    // Hängt das Austeilen, den Zustand einmal für die Fehleranalyse festhalten (Menü → Hilfe und Technik → Fehleranalyse)
+    if (long && UI.waitLogged !== UI.waitT0) { UI.waitLogged = UI.waitT0; try {
+      const m = S.meta || {}, ver = UI.peerV ? Object.keys(UI.peerV).map(p => pname(p) + ':' + UI.peerV[p]).join(' ') : '–';
+      __errs.push(new Date().toLocaleTimeString() + ' Austeilen hängt: Spiel ' + g + (known ? '' : ' (unbekannt)') + ', Status ' + m.status + ', Partie ' + m.g + ', ' + (isHost() ? 'Spielleitung' : 'Gast') + ', Verbindung ' + (S.mode || '?') + ', Daten: ' + Object.keys(m).filter(k => m[k] != null).sort().join(',') + ', Spielzustand ' + (() => { try { return XG[g] ? (xState(g) ? 'da' : 'fehlt') : 'eigen'; } catch (e) { return 'Fehler ' + e.message; } })() + ', Spielerzahl ' + Object.keys(m.players || {}).length + ', Reihenfolge ' + ((m.order || []).length) + ', Versionen ' + ver + ', eigene ' + APP_V);
+      if (__errs.length > 30) __errs.shift();
+    } catch (e) { } verCheck(); }
     // einmal nach 6 s neu zeichnen, damit der Hinweis erscheint – danach kein weiteres Neuzeichnen
     if (!long && !UI.waitTick) UI.waitTick = setTimeout(() => { UI.waitTick = null; try { render(); } catch (e) { } }, UI.waitT0 + 6100 - Date.now());
     const hint = !known ? '<p class="wait">Dieses Spiel kennt deine Version noch nicht. Bitte neu laden.</p>' : long ? '<p class="wait small">Dauert ungewöhnlich lange. Wahrscheinlich hat jemand eine ältere Version: bitte alle neu laden.</p>' : '';
@@ -10705,19 +11215,21 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const me = document.querySelector('main.game .mebar'), r = me && me.getBoundingClientRect();
     box.style.left = (r ? r.left + r.width / 2 : window.innerWidth / 2) + 'px'; box.style.top = Math.max(60, (r ? r.top : window.innerHeight - 120) - 44) + 'px';
   }
-  function alignTags(root) {
-    
-    const rows = [...root.querySelectorAll('.gm-passt .seat .pnrow')]; rows.forEach(r => r.style.removeProperty('--pcw'));
-    const rw = rows.map(r => r.clientWidth); rows.forEach((r, i) => { if (rw[i] > 0) r.style.setProperty('--pcw', Math.max(20, Math.floor((rw[i] - 4 * 4) / 5)) + 'px'); });
+  function alignTags(root, onlyDirty) {
+    const pick = sel => { const a = [...root.querySelectorAll(sel)]; return onlyDirty ? a.filter(regDirty) : a; };
+    const rows = pick('.gm-passt .seat .pnrow');
+    const seats = pick('.seat.minss').map(seat => ({ tags: seat.querySelectorAll(':scope > .st > .tag'), mi: seat.querySelector(':scope > .ss > .minis') }));
+    if (!rows.length && !seats.length) return;
+    // erst alles zurücksetzen (schreiben), dann alles messen (lesen), dann setzen (schreiben) – statt abwechselnd
+    rows.forEach(r => r.style.removeProperty('--pcw'));
+    seats.forEach(o => { o.tags.forEach(t => { if (t.style.marginRight) t.style.marginRight = ''; }); });
+    const rw = rows.map(r => r.clientWidth);
     const jobs = [];
-    root.querySelectorAll('.seat.minss').forEach(seat => {
-      const tags = seat.querySelectorAll(':scope > .st > .tag'), mi = seat.querySelector(':scope > .ss > .minis');
-      // Mau-Mau-Varianten: Kartenrücken stehen rechts neben dem Namen – dann Schilder nicht darunter schieben
-      if (mi && getComputedStyle(mi.parentNode).position === 'absolute') { tags.forEach(t => { t.style.marginRight = ''; }); return; }
-      if (tags.length && mi) { const t = tags[tags.length - 1]; t.style.marginRight = ''; jobs.push([t, mi]); }
-    });
-    const ds = jobs.map(([t, mi]) => mi.getBoundingClientRect().right - t.getBoundingClientRect().right);
-    jobs.forEach(([t], i) => { const zr = t.offsetWidth ? t.getBoundingClientRect().width / t.offsetWidth : 1, d = ds[i] / (zr || 1); if (Math.abs(d) > 0.5) t.style.marginRight = (-d) + 'px'; });
+    // Mau-Mau-Varianten: Kartenrücken stehen rechts neben dem Namen – dann Schilder nicht darunter schieben
+    seats.forEach(o => { if (o.tags.length && o.mi && getComputedStyle(o.mi.parentNode).position !== 'absolute') jobs.push([o.tags[o.tags.length - 1], o.mi]); });
+    const ds = jobs.map(([t, mi]) => { const tr = t.getBoundingClientRect(), zr = t.offsetWidth ? tr.width / t.offsetWidth : 1; return (mi.getBoundingClientRect().right - tr.right) / (zr || 1); });
+    rows.forEach((r, i) => { if (rw[i] > 0) r.style.setProperty('--pcw', Math.max(20, Math.floor((rw[i] - 4 * 4) / 5)) + 'px'); });
+    jobs.forEach(([t], i) => { const d = ds[i]; if (Math.abs(d) > 0.5) t.style.marginRight = (-d) + 'px'; });
   }
   // Gekürzte Namen („..“): beim Drüberfahren oder Antippen den vollen Namen zeigen
   (function () {
@@ -10739,26 +11251,41 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const el = nmOf(e.target); if (el) show(el, 2000); else hide(); }, true);
     document.addEventListener('scroll', hide, true);
   })();
-  function fitNames(root) {
-    
-    
-    const els = [...root.querySelectorAll('.st > .nm, .mebar > .nm, .plist li > .nm, .wlist li > .nm')].filter(el => !(el.__fit && el.__fit.w === el.clientWidth && el.__fit.t === el.textContent));
-    els.forEach(el => { if (el.dataset.full && el.textContent !== el.dataset.full) el.textContent = el.dataset.full; });
-    const over = els.filter(el => el.scrollWidth > el.clientWidth + 1);
-    UI.fitC = UI.fitC || new Map();
-    over.forEach(el => {
-      const full = el.dataset.full || el.textContent;
-      el.dataset.full = full; el.style.textOverflow = 'clip'; el.title = full;
-      // Ergebnis merken (Text + Breite + Schrift): nach dem Neuzeichnen nicht erneut Buchstabe für Buchstabe messen
-      const ck = full + '|' + el.clientWidth + '|' + getComputedStyle(el).font, hit = UI.fitC.get(ck);
-      if (hit != null) { el.textContent = hit; return; }
-      const chars = Array.from(full);
-      for (let k = chars.length - 1; k > 0; k--) { el.textContent = chars.slice(0, k).join('') + '..'; if (el.scrollWidth <= el.clientWidth + 1) break; }
-      if (UI.fitC.size > 400) UI.fitC.clear(); UI.fitC.set(ck, el.textContent);
-    });
-    els.forEach(el => { el.__fit = { w: el.clientWidth, t: el.textContent }; });
-    
-    root.querySelectorAll('.nm').forEach(el => {
+  // Nur in Bereichen nacharbeiten, die beim letzten Abgleich neu gezeichnet wurden (unveränderte Spielerfenster bleiben, wie sie sind)
+  const regDirty = el => { const r = el.closest ? el.closest(REGION_SEL) : null; return !r || !r.__src || !!(UI.dirtyR && UI.dirtyR.has(r)); };
+  // Stil nur setzen, wenn er sich wirklich ändert (sonst rechnet der Browser die Seite unnötig neu)
+  const sSet = (el, k, v) => { if (el.style.getPropertyValue(k) !== v) el.style.setProperty(k, v); };
+  function fitNames(root, onlyDirty) {
+    let els = [...root.querySelectorAll('.st > .nm, .mebar > .nm, .plist li > .nm, .wlist li > .nm')];
+    if (onlyDirty) els = els.filter(regDirty);
+    // 1) lesen (eine Layout-Berechnung): Breite, und ob der Name schon passend gekürzt ist
+    const W = new Map(); els.forEach(el => W.set(el, el.clientWidth));
+    els = els.filter(el => !(el.__fit && el.__fit.w === W.get(el) && el.__fit.t === el.textContent));
+    if (els.length) {
+      // 2) schreiben: vollen Namen zurück, wo er gekürzt war; dann einmal lesen, welche überstehen
+      els.forEach(el => { if (el.dataset.full && el.textContent !== el.dataset.full) el.textContent = el.dataset.full; });
+      const over = els.filter(el => el.scrollWidth > W.get(el) + 1);
+      const fonts = over.map(el => getComputedStyle(el).font);
+      UI.fitC = UI.fitC || new Map();
+      // 3) gemerkte Kürzungen nur schreiben; nur neue Namen werden Buchstabe für Buchstabe gemessen (selten)
+      const slow = [];
+      over.forEach((el, i) => {
+        const full = el.dataset.full || el.textContent;
+        if (el.dataset.full !== full) el.dataset.full = full;
+        if (el.style.textOverflow !== 'clip') el.style.textOverflow = 'clip';
+        if (el.title !== full) el.title = full;
+        const ck = full + '|' + W.get(el) + '|' + fonts[i], hit = UI.fitC.get(ck);
+        if (hit != null) el.textContent = hit; else slow.push([el, full, ck]);
+      });
+      slow.forEach(([el, full, ck]) => {
+        const chars = Array.from(full), w = W.get(el);
+        for (let k = chars.length - 1; k > 0; k--) { el.textContent = chars.slice(0, k).join('') + '..'; if (el.scrollWidth <= w + 1) break; }
+        if (UI.fitC.size > 400) UI.fitC.clear(); UI.fitC.set(ck, el.textContent);
+      });
+      // Breite von vorhin merken (nicht neu messen – das wäre eine weitere Layout-Berechnung)
+      els.forEach(el => { el.__fit = { w: W.get(el), t: el.textContent }; });
+    }
+    (onlyDirty ? [...root.querySelectorAll('.nm')].filter(regDirty) : root.querySelectorAll('.nm')).forEach(el => {
       if (el.children.length || !/[0-9]/.test(el.textContent)) return;
       el.innerHTML = esc(el.textContent).replace(/[0-9]+/g, m => '<span class="dg">' + m + '</span>');
     });
@@ -10844,7 +11371,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       cw = Math.max(34, Math.floor(cwb * Math.max(eff / 100, 0.3)));
       UI.pileCy = bcy; UI.pileAuto = auto; UI.pileEff = Math.round(cw / cwb * 100);
     }
-    tr.style.setProperty('--cw', cw + 'px'); tr.dataset.cwa = String(cw);
+    sSet(tr, '--cw', cw + 'px'); if (tr.dataset.cwa !== String(cw)) tr.dataset.cwa = String(cw);
     const ch = cw * 1.5625;
     const L = tcs.map((t, i) => {
       const p = t.dataset.p, k = ring.indexOf(p) >= 0 ? ring.indexOf(p) : i;
@@ -10852,14 +11379,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     });
     L.forEach((o, i) => {
       const dx = o.sl.dx * cw, dy = o.sl.dy * ch, rot = Math.max(-6, Math.min(6, o.sl.ux * 6));
-      o.t.style.setProperty('--px', dx.toFixed(1) + 'px'); o.t.style.setProperty('--py', dy.toFixed(1) + 'px'); o.t.style.setProperty('--pr', rot.toFixed(1) + 'deg');
-      o.t.style.zIndex = String(i + 1);
+      sSet(o.t, '--px', dx.toFixed(1) + 'px'); sSet(o.t, '--py', dy.toFixed(1) + 'px'); sSet(o.t, '--pr', rot.toFixed(1) + 'deg');
+      if (o.t.style.zIndex !== String(i + 1)) o.t.style.zIndex = String(i + 1);
     });
     const W = Math.ceil(G.w * cw + 12), H = Math.ceil(G.h * ch + 16);
-    tr.style.width = W + 'px'; tr.style.height = H + 'px';
-    // waagerecht genau in die Mitte des Tisches (auch wenn der Kreis breiter ist als die Spalte zwischen den Plätzen)
-    tr.style.left = '0px';
-    { const mr = main.getBoundingClientRect().zz, rb = tr.getBoundingClientRect().zz; tr.style.left = Math.round(mr.left + mr.width / 2 - (rb.left + rb.width / 2)) + 'px'; }
+    if (tr.style.width !== W + 'px') tr.style.width = W + 'px'; if (tr.style.height !== H + 'px') tr.style.height = H + 'px';
+    // waagerecht genau in die Mitte des Tisches (auch wenn der Kreis breiter ist als die Spalte zwischen den Plätzen) – mit der jetzigen Verschiebung messen
+    { const L0 = parseFloat(tr.style.left) || 0, mr = main.getBoundingClientRect().zz, rb = tr.getBoundingClientRect().zz, l = Math.round(L0 + mr.left + mr.width / 2 - (rb.left + rb.width / 2)) + 'px'; if (tr.style.left !== l) tr.style.left = l; }
   }
   // Ankerelement der Tischmitte: Ablagestapel bzw. Stich (nicht Hinweistexte)
   function pinAnchor(kids) { return kids.find(k => k.classList.contains('pinme')) || kids.find(k => k.tagName !== 'P' && !k.classList.contains('status') && !k.classList.contains('summary') && !k.classList.contains('dealdeck') && !k.classList.contains('pendnote')) || null; }
@@ -10867,106 +11393,108 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function pinCenter() {
     const main = $('main.game'); if (!main || main.classList.contains('round')) return;
     const ce = main.querySelector('.center'); if (!ce) return;
-    ce.style.setProperty('--cdy', '0px');
-    if (ce.querySelector('.summary')) return;
+    if (ce.querySelector('.summary')) { sSet(ce, '--cdy', '0px'); return; }
+    // mit der jetzigen Verschiebung messen und herausrechnen (statt erst zurückzusetzen und neu zu messen)
+    const c0 = parseFloat(ce.style.getPropertyValue('--cdy')) || 0;
     const kids = [...ce.children].filter(k => k.offsetHeight && getComputedStyle(k).position !== 'absolute'), an = pinAnchor(kids);
-    if (!kids.length || !an) return;
-    const cr = ce.getBoundingClientRect().zz, ab = an.getBoundingClientRect().zz;
-    const r0 = Math.min.apply(null, kids.map(k => k.getBoundingClientRect().zz.top)), r1 = Math.max.apply(null, kids.map(k => k.getBoundingClientRect().zz.bottom));
+    if (!kids.length || !an) { sSet(ce, '--cdy', '0px'); return; }
+    const cr = ce.getBoundingClientRect().zz, rs = cdyRects(kids, c0), ab = rs[kids.indexOf(an)];
+    const r0 = Math.min.apply(null, rs.map(r => r.top)), r1 = Math.max.apply(null, rs.map(r => r.bottom));
     let dy = (cr.top + cr.bottom) / 2 - (ab.top + ab.bottom) / 2;
     dy = Math.max(cr.top + 4 - r0, Math.min(cr.bottom - 4 - r1, dy));
-    ce.style.setProperty('--cdy', Math.round(dy) + 'px');
+    sSet(ce, '--cdy', Math.round(dy) + 'px');
   }
   // „Zoom gesamt“ (CSS-zoom auf #app): Messwerte (getBoundingClientRect) sind dann in Bildschirm-Pixeln, Positionen (style.left/top, offsetWidth) in Seiten-Pixeln – .zz rechnet Messwerte in Seiten-Pixel um
   const appZ = () => { const a = document.getElementById('app'), z = a ? parseFloat(a.style.zoom) : NaN; return z > 0 ? z : 1; };
   // Ältere Browser liefern Messwerte im gezoomten Bereich schon in Seiten-Pixeln: tatsächlichen Faktor messen statt annehmen
   const rectZ = () => { const t = performance.now(); if (UI.rzT && t - UI.rzT < 200) return UI.rzV; const a = document.getElementById('app'), z = appZ(); let v = z; if (a && z !== 1 && a.offsetWidth) { const r = a.getBoundingClientRect().width / a.offsetWidth; v = Math.abs(r - 1) < 0.02 ? 1 : r; } UI.rzT = t; UI.rzV = v; return v; };
   try { Object.defineProperty(DOMRect.prototype, 'zz', { configurable: true, get() { const z = rectZ(); return z === 1 ? this : { left: this.left / z, right: this.right / z, top: this.top / z, bottom: this.bottom / z, width: this.width / z, height: this.height / z, x: this.x / z, y: this.y / z }; } }); } catch (e) { }
+  // Lage der Inhalte der Mitte ohne die jetzige Verschiebung (--cdy): nur Inhalte, die gerade um --cdy verschoben sind, zurückrechnen
+  function cdyRects(kids, c0) {
+    return kids.map(k => { const r = k.getBoundingClientRect().zz, s = c0 && Math.abs((parseFloat(getComputedStyle(k).top) || 0) - c0) < 0.5 ? c0 : 0; return { top: r.top - s, bottom: r.bottom - s }; });
+  }
   function layoutRound() {
     const main = $('main.game');
     if (!main) return;
     const seats = Array.from(main.querySelectorAll('.seats > .seat'));
     const on = viewRound() && seats.length && (window.innerWidth / appZ()) >= 720 && (window.innerHeight / appZ()) >= 520;
     main.classList.toggle('round', !!on);
-    if (!on) { UI.lrSig = ''; seats.forEach(el => { el.style.left = el.style.top = ''; }); return; }
-    
-    {
-      const ce0 = main.querySelector('.center'), mine0 = main.querySelector('section.mine'), tb0 = main.querySelector('.topbar');
-      const sig = [(window.innerWidth / appZ()), (window.innerHeight / appZ()), window.scrollY, seats.length, main.offsetWidth, tb0 ? tb0.offsetHeight : 0, mine0 ? mine0.offsetHeight + ':' + mine0.offsetTop : '',
-        seats.map(el => el.offsetWidth + 'x' + el.offsetHeight).join(','), ce0 ? (ce0.querySelector('.summary') ? 'S' : '') + [...ce0.children].map(k => k.offsetHeight).join(',') : ''].join('|');
-      if (sig === UI.lrSig && seats.every(el => el.style.left)) return;
-      UI.lrSig = sig;
-    }
-    const ce00 = main.querySelector('.center'), ct00 = ce00 ? ce00.offsetTop : 0, kw00 = ce00 ? Math.max(120, ...[...ce00.children].filter(k => k.offsetWidth && k.tagName !== 'P').map(k => k.offsetWidth)) : 120;
-    seats.forEach(el => { el.style.left = el.style.top = ''; });
-    const top = (main.querySelector('.topbar') || main).getBoundingClientRect().zz.bottom, mine = main.querySelector('section.mine'), bot = mine ? mine.getBoundingClientRect().zz.top : (window.innerHeight / appZ()), mr = main.getBoundingClientRect().zz;
-    // Größen einmal lesen, dann nur noch schreiben (vorher: Lesen nach jedem Schreiben = eine Layout-Berechnung pro Platz)
+    if (!on) { UI.lrSig = ''; UI.lrCen = ''; seats.forEach(el => { if (el.style.left) el.style.left = ''; if (el.style.top) el.style.top = ''; }); return; }
+    // Plätze und Tischmitte getrennt: Liegt nur eine Karte mehr in der Mitte, bleiben die Plätze stehen und nur die Mitte wird ausgerichtet
+    const ce00 = main.querySelector('.center'), mine0 = main.querySelector('section.mine'), tb0 = main.querySelector('.topbar');
     const dims = seats.map(el => [el.offsetWidth, el.offsetHeight]);
-    const sw = Math.max(200, Math.max.apply(null, dims.map(d => d[0])) || 200), sh = Math.max.apply(null, dims.map(d => d[1])) || 70;
+    const seatSig = [(window.innerWidth / appZ()), (window.innerHeight / appZ()), window.scrollY, seats.length, main.offsetWidth, tb0 ? tb0.offsetHeight : 0, mine0 ? mine0.offsetHeight + ':' + mine0.offsetTop : '',
+      dims.map(d => d[0] + 'x' + d[1]).join(',')].join('|');
+    const kids00 = ce00 ? [...ce00.children] : [];
+    const cenSig = ce00 ? (ce00.querySelector('.summary') ? 'S' : '') + kids00.map(k => k.offsetHeight).join(',') : '';
+    const seatsOk = seatSig === UI.lrSig && seats.every(el => el.style.left);
+    if (seatsOk && cenSig === UI.lrCen) return;
+    UI.lrSig = seatSig; UI.lrCen = cenSig;
+    const ct00 = ce00 ? ce00.offsetTop : 0, kw00 = ce00 ? Math.max(120, ...kids00.filter(k => k.offsetWidth && k.tagName !== 'P').map(k => k.offsetWidth)) : 120;
+    // Neu setzen: Größen ohne die bisherige Lage messen (ein Platz am Rand wäre sonst schmaler); sonst die Größen vom letzten Setzen
+    let dm = UI.lrDims && UI.lrDims.length === seats.length ? UI.lrDims : dims;
+    if (!seatsOk) { seats.forEach(el => { el.style.left = el.style.top = ''; }); dm = seats.map(el => [el.offsetWidth, el.offsetHeight]); UI.lrDims = dm; }
+    const top = (tb0 || main).getBoundingClientRect().zz.bottom, bot = mine0 ? mine0.getBoundingClientRect().zz.top : (window.innerHeight / appZ()), mr = main.getBoundingClientRect().zz;
+    const sw = Math.max(200, Math.max.apply(null, dm.map(d => d[0])) || 200), sh = Math.max.apply(null, dm.map(d => d[1])) || 70;
     const cx = mr.width / 2, cy = (top - mr.top) + (bot - top) / 2, rx = Math.max(60, mr.width / 2 - sw / 2 - 10), ry = Math.max(40, (bot - top) / 2 - sh / 2 - 6), n = seats.length;
-    seats.forEach((el, i) => {
-      
-      const t = Math.PI * 2 * (i + 1) / (n + 1);
-      el.style.left = (cx - rx * Math.sin(t) - dims[i][0] / 2) + 'px';
-      el.style.top = (cy + ry * Math.cos(t) - dims[i][1] / 2) + 'px';
-    });
-    
-    const box = (el, i) => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top), h: dims[i][1], w: dims[i][0] });
-    const bs = seats.map(box);
-    for (let it = 0; it < 6; it++) {
-      let moved = false;
-      for (let i = 0; i < bs.length; i++) for (let j = 0; j < bs.length; j++) {
-        if (i === j) continue;
-        const A = bs[i], B = bs[j];
-        if (A.x + A.w <= B.x || B.x + B.w <= A.x || A.y > B.y || (A.y === B.y && i > j)) continue;
-        const ov = A.y + A.h + 8 - B.y;
-        if (ov > 0) { A.y -= ov / 2; B.y += ov / 2; moved = true; }
+    let bs;
+    if (seatsOk) bs = seats.map((el, i) => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top), h: dm[i][1], w: dm[i][0] }));
+    else {
+      // Größen einmal lesen (oben), dann nur noch rechnen und am Ende schreiben
+      bs = seats.map((el, i) => { const tt = Math.PI * 2 * (i + 1) / (n + 1); return { el, x: cx - rx * Math.sin(tt) - dm[i][0] / 2, y: cy + ry * Math.cos(tt) - dm[i][1] / 2, h: dm[i][1], w: dm[i][0] }; });
+      for (let it = 0; it < 6; it++) {
+        let moved = false;
+        for (let i = 0; i < bs.length; i++) for (let j = 0; j < bs.length; j++) {
+          if (i === j) continue;
+          const A = bs[i], B = bs[j];
+          if (A.x + A.w <= B.x || B.x + B.w <= A.x || A.y > B.y || (A.y === B.y && i > j)) continue;
+          const ov = A.y + A.h + 8 - B.y;
+          if (ov > 0) { A.y -= ov / 2; B.y += ov / 2; moved = true; }
+        }
+        if (!moved) break;
       }
-      if (!moved) break;
+      const minY = top - mr.top + 4;
+      // Lücke zwischen oberer Leiste und dem obersten Platz halbieren: alle Plätze um die halbe Lücke nach oben
+      const gap = Math.min.apply(null, bs.map(b => b.y)) - minY;
+      if (gap > 0) bs.forEach(b => { b.y -= gap / 2; });
+      bs.forEach(b => { if (b.y < minY) b.y = minY; b.el.style.left = b.x + 'px'; b.el.style.top = b.y + 'px'; });
     }
-    const minY = top - mr.top + 4;
-    // Lücke zwischen oberer Leiste und dem obersten Platz halbieren: alle Plätze um die halbe Lücke nach oben
-    const gap = Math.min.apply(null, bs.map(b => b.y)) - minY;
-    if (gap > 0) bs.forEach(b => { b.y -= gap / 2; });
-    bs.forEach(b => { if (b.y < minY) b.y = minY; b.el.style.top = b.y + 'px'; });
-    
-    const ce = main.querySelector('.center');
-    if (ce) {
-      ce.style.paddingTop = ce.style.paddingBottom = ce.style.paddingLeft = ce.style.paddingRight = '';
-      const ct = ce === ce00 ? ct00 : ce.offsetTop, cl = sw + 20, sum = ce.querySelector('.summary');
-      let need = 0;
-      // Nur Plätze, die wirklich über dem Inhalt der Mitte liegen (Spalte so breit wie Stapel/Stich), nicht die seitlichen
-      const kw = ce === ce00 ? kw00 : Math.max(120, ...[...ce.children].filter(k => k.offsetWidth && k.tagName !== 'P').map(k => k.offsetWidth)), lo = mr.width / 2 - kw / 2 - 10, hi = mr.width / 2 + kw / 2 + 10;
-      bs.forEach(b => { if (b.y + b.h / 2 < cy && b.x + b.w > Math.max(cl, lo) && b.x < Math.min(mr.width - cl, hi)) need = Math.max(need, b.y + b.h - ct + 10); });
-      // Größten bisher nötigen Abstand behalten (gleiches Spiel, gleiche Fenstergröße): wächst ein oberer Platz kurz, springt die Mitte nicht hin und her
-      { const nk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()); if (UI.needK !== nk) { UI.needK = nk; UI.needMax = 0; } UI.needMax = Math.max(UI.needMax || 0, need); need = UI.needMax; }
-      ce.classList.toggle('sumover', !!sum);
-      if (sum) {
-        // Auswertung zwischen die seitlichen Plätze setzen, wenn dort genug Platz ist; sonst wie bisher fast volle Breite
-        const side = Math.max(0, ...bs.filter(b => b.y + b.h > ct && (b.x + b.w < mr.width * 0.3 || b.x > mr.width * 0.7)).map(b => b.x + b.w < mr.width / 2 ? b.x + b.w : mr.width - b.x)) + 10;
-        const pad = mr.width - 2 * side >= 380 ? side : 12;
-        ce.style.paddingLeft = ce.style.paddingRight = pad + 'px';
-        // obere Plätze in der Mitte nicht überdecken
-        const top = Math.max(0, ...bs.filter(b => b.x + b.w > pad && b.x < mr.width - pad && b.y + b.h / 2 < cy).map(b => b.y + b.h - ct + 8));
-        if (top > 0 && mr.height - ct - top >= 260) ce.style.paddingTop = top + 'px';
-        ce.style.setProperty('--cdy', '0px'); return;
-      }
-      ce.style.paddingLeft = ce.style.paddingRight = cl + 'px';
-      
-      ce.style.setProperty('--cdy', '0px');
-      const kids = [...ce.children].filter(k => k.offsetHeight);
-      if (kids.length) {
-        const r0 = Math.min.apply(null, kids.map(k => k.getBoundingClientRect().zz.top)), r1 = Math.max.apply(null, kids.map(k => k.getBoundingClientRect().zz.bottom));
-        // Nicht den ganzen Block mitteln, sondern Stapel/Stich: so wandert er nicht, wenn darunter Text dazukommt oder wegfällt
-        const an = pinAnchor(kids), ab = an && an.getBoundingClientRect().zz;
-        // Kreis-Ansicht: an die Höhe setzen, bei der die Karten am größten Platz finden
-        const cr = ce.getBoundingClientRect().zz, want = an && an.classList.contains('pile') && UI.pileCy ? UI.pileCy : mr.top + cy;
-        let dy = want - (ab ? (ab.top + ab.bottom) / 2 : (r0 + r1) / 2);
-        // Kreis-Ansicht: Lage ist schon so berechnet, dass nichts überdeckt wird – genau dort hinsetzen
-        if (!(an && an.classList.contains('pile') && UI.pileCy)) dy = Math.max(cr.top + (need > 0 ? need : 0) - r0, Math.min(cr.bottom - 6 - r1, dy));
-        ce.style.setProperty('--cdy', Math.round(dy) + 'px');
-      }
+    const ce = ce00;
+    if (!ce) return;
+    const ct = ct00, cl = sw + 20, sum = ce.querySelector('.summary');
+    const pad = (l, r, tp, bt) => { const st = ce.style; if (st.paddingLeft !== l) st.paddingLeft = l; if (st.paddingRight !== r) st.paddingRight = r; if (st.paddingTop !== tp) st.paddingTop = tp; if (st.paddingBottom !== bt) st.paddingBottom = bt; };
+    let need = 0;
+    // Nur Plätze, die wirklich über dem Inhalt der Mitte liegen (Spalte so breit wie Stapel/Stich), nicht die seitlichen
+    const kw = kw00, lo = mr.width / 2 - kw / 2 - 10, hi = mr.width / 2 + kw / 2 + 10;
+    bs.forEach(b => { if (b.y + b.h / 2 < cy && b.x + b.w > Math.max(cl, lo) && b.x < Math.min(mr.width - cl, hi)) need = Math.max(need, b.y + b.h - ct + 10); });
+    // Größten bisher nötigen Abstand behalten (gleiches Spiel, gleiche Fenstergröße): wächst ein oberer Platz kurz, springt die Mitte nicht hin und her
+    { const nk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()); if (UI.needK !== nk) { UI.needK = nk; UI.needMax = 0; } UI.needMax = Math.max(UI.needMax || 0, need); need = UI.needMax; }
+    ce.classList.toggle('sumover', !!sum);
+    if (sum) {
+      // Auswertung zwischen die seitlichen Plätze setzen, wenn dort genug Platz ist; sonst wie bisher fast volle Breite
+      const side = Math.max(0, ...bs.filter(b => b.y + b.h > ct && (b.x + b.w < mr.width * 0.3 || b.x > mr.width * 0.7)).map(b => b.x + b.w < mr.width / 2 ? b.x + b.w : mr.width - b.x)) + 10;
+      const pd = mr.width - 2 * side >= 380 ? side : 12;
+      // obere Plätze in der Mitte nicht überdecken
+      const tp = Math.max(0, ...bs.filter(b => b.x + b.w > pd && b.x < mr.width - pd && b.y + b.h / 2 < cy).map(b => b.y + b.h - ct + 8));
+      pad(pd + 'px', pd + 'px', tp > 0 && mr.height - ct - tp >= 260 ? tp + 'px' : '', '');
+      sSet(ce, '--cdy', '0px'); return;
     }
+    pad(cl + 'px', cl + 'px', '', '');
+    // Lage der Inhalte mit der jetzigen Verschiebung messen und herausrechnen (statt erst zurückzusetzen und neu zu messen)
+    const c0 = parseFloat(ce.style.getPropertyValue('--cdy')) || 0;
+    const kids = kids00.filter(k => k.offsetHeight);
+    if (kids.length) {
+      const rs = cdyRects(kids, c0);
+      const r0 = Math.min.apply(null, rs.map(r => r.top)), r1 = Math.max.apply(null, rs.map(r => r.bottom));
+      // Nicht den ganzen Block mitteln, sondern Stapel/Stich: so wandert er nicht, wenn darunter Text dazukommt oder wegfällt
+      const an = pinAnchor(kids), ab = an && rs[kids.indexOf(an)];
+      // Kreis-Ansicht: an die Höhe setzen, bei der die Karten am größten Platz finden
+      const cr = ce.getBoundingClientRect().zz, want = an && an.classList.contains('pile') && UI.pileCy ? UI.pileCy : mr.top + cy;
+      let dy = want - (ab ? (ab.top + ab.bottom) / 2 : (r0 + r1) / 2);
+      // Kreis-Ansicht: Lage ist schon so berechnet, dass nichts überdeckt wird – genau dort hinsetzen
+      if (!(an && an.classList.contains('pile') && UI.pileCy)) dy = Math.max(cr.top + (need > 0 ? need : 0) - r0, Math.min(cr.bottom - 6 - r1, dy));
+      sSet(ce, '--cdy', Math.round(dy) + 'px');
+    } else sSet(ce, '--cdy', '0px');
   }
   window.addEventListener('resize', () => { clearTimeout(UI.rzT); UI.rzT = setTimeout(() => { layoutRound(); layoutPile(); layoutRound(); pinCenter(); fitNames(document); alignTags(document); }, 120); });
   
@@ -11536,6 +12064,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     u += '<button class="btn" data-act="hardReload">🔄 Seite neu laden (neueste Version holen)</button>';
     if (S.mode === 'peer') u += '<button class="btn" data-act="modal" data-m="diag">📶 Verbindung testen und Protokoll</button>';
     u += '<button class="btn" data-act="modal" data-m="fehler">🩺 Fehleranalyse (Infos für Fehlermeldungen)</button>';
+    u += '<button class="btn" data-act="modal" data-m="perf">📈 Leistung messen' + (perfUntil() ? ': läuft (Bericht ansehen)' : ' (für einen Abend)') + '</button>';
     if (!isApp()) u += '<button class="btn" data-act="modal" data-m="install">📲 Zum Home-Bildschirm hinzufügen</button>';
     u += '<p class="fine">Version dieser Seite: <b>' + esc(APP_V) + '</b> – auf allen Geräten muss dieselbe stehen.</p>';
     h += sec('Bedienung <small>nur auf diesem Gerät</small>', subClean(u));
@@ -11779,6 +12308,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     else if (S.modal === 'keys') { title = 'Tastenkürzel'; body = keysHTML(); cls += ' mid keysm'; }
     else if (S.modal === 'diag') { title = 'Verbindungsprotokoll'; body = diagHTML(); cls += ' mid'; }
     else if (S.modal === 'fehler') { title = 'Fehleranalyse'; body = errHTML(); cls += ' mid'; }
+    else if (S.modal === 'perf') { title = 'Leistung messen'; body = perfHTML(); cls += ' mid'; }
     else if (S.modal === 'install') { title = 'Als App auf den Home-Bildschirm'; body = installHTML(); cls += ' narrow'; }
     else if (S.modal === 'avatar') { title = 'Dein Bild'; body = avatarModalHTML(); cls += ' mid'; }
     else if (S.modal === 'rename') {
@@ -15717,7 +16247,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         return !p ? skip(s) : isB(p) ? botAct(s, p) : null;
       },
       delay: s => (!VOTE[s.phase] && !actor(s) ? 2500 + Math.floor(rnd() * 2500) : 1100),
-      score: s => '<p class="fine">Nacht ' + s.night + '. Am Leben: ' + alive(s).length + ' von ' + s.order.length + '.</p>' + xTable(['Person', 'Status'], s.order.map(p => ({ p: p, cells: [esc(pname(p)), s.alive[p] ? 'lebt' : 'ausgeschieden: ' + R[s.role[p]][0]] }))),
+      score: s => '<p class="fine">Nacht ' + s.night + '. Am Leben: ' + alive(s).length + ' von ' + s.order.length + '.</p>' + xTable(['Person', 'Status'], s.order.map(p => ({ p: p, cells: [esc(pname(p)), s.alive[p] ? 'lebt' : 'ausgeschieden' + (R[s.role[p]] ? ': ' + R[s.role[p]][0] : '')] }))),
       html(X, s, me) {
         const U = UI.x, ph = s.phase, seated = s.order.indexOf(me) >= 0, amAlive = seated && s.alive[me], role = s.role[me], al = alive(s), v = votes(s), act = actor(s), meAct = act === me;
         const all = !!s.winner || (seated && !amAlive), wolf = amAlive && role === 'wolf', lover = seated && s.lovers && s.lovers.indexOf(me) >= 0, cnt = VOTE[ph] && (ph === 'wolf' ? wolf || all : all) ? tally(s) : {};
@@ -15725,8 +16255,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         
         const seen = role === 'seher' && seated ? (s.see || []).map(x => x.p) : [];
         const open = p => !s.alive[p] || all || p === me || seen.indexOf(p) >= 0 || (wolf && isW(s, p));
-        const wcard = p => '<span class="wwcs">' + (open(p) ? card(s.role[p], X, { cls: 'tiny wwc' }) : backHTML(X, K, { cls: 'tiny wwc' })) + (s.captain === p ? card('hauptmann', X, { cls: 'tiny wwc' }) : '') + '</span>';
-        const chip = (p, pk) => '<div class="seat wwp' + (s.alive[p] ? '' : ' dead') + (offline(p) ? ' off' : '') + (pk ? ' wwpick' + (pk.sel ? ' wwsel' : '') : '') + '"' + (pk ? ' role="button" tabindex="0" data-act="xg" data-a="' + pk.a + '" data-p="' + esc(p) + '"' : '') + '>' + avatar(p) + '<span class="nm">' + esc(pname(p)) + (p === me ? ' (du)' : '') + '</span>' + wcard(p) + (!s.alive[p] || all ? '<span class="tag' + (s.role[p] === 'wolf' ? ' red' : '') + '">' + R[s.role[p]][0] + '</span>' : wolf && isW(s, p) && p !== me ? '<span class="tag red">Werwolf</span>' : '') +
+        const wcard = p => '<span class="wwcs">' + (open(p) && s.role && R[s.role[p]] ? card(s.role[p], X, { cls: 'tiny wwc' }) : backHTML(X, K, { cls: 'tiny wwc' })) + (s.captain === p ? card('hauptmann', X, { cls: 'tiny wwc' }) : '') + '</span>';
+        const chip = (p, pk) => '<div class="seat wwp' + (s.alive[p] ? '' : ' dead') + (offline(p) ? ' off' : '') + (pk ? ' wwpick' + (pk.sel ? ' wwsel' : '') : '') + '"' + (pk ? ' role="button" tabindex="0" data-act="xg" data-a="' + pk.a + '" data-p="' + esc(p) + '"' : '') + '>' + avatar(p) + '<span class="nm">' + esc(pname(p)) + (p === me ? ' (du)' : '') + '</span>' + wcard(p) + ((!s.alive[p] || all) && R[s.role[p]] ? '<span class="tag' + (s.role[p] === 'wolf' ? ' red' : '') + '">' + R[s.role[p]][0] + '</span>' : wolf && isW(s, p) && p !== me ? '<span class="tag red">Werwolf</span>' : '') +
           ((lover || all) && s.lovers && s.lovers.indexOf(p) >= 0 ? '<span class="tag">♥</span>' : '') + (s.alive[p] && vs.indexOf(p) >= 0 && (ph !== 'wolf' || wolf || all) ? '<span class="tag dim">' + (v[p] ? (ph === 'wolf' || all ? '→ ' + esc(pname(v[p])) : 'hat gewählt') : '…') + '</span>' : '') + (cnt[p] ? '<span class="tag gold">' + cnt[p] + (cnt[p] === 1 ? ' Stimme' : ' Stimmen') + '</span>' : '') + '</div>';
         let seats = '';
         const targets = (list, a, sel) => list.map(q => xBtn(a, esc(pname(q)), ' data-p="' + esc(q) + '"', (sel || []).indexOf(q) >= 0 ? 'primary' : '')).join('');
@@ -16165,7 +16695,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       s.cmd = cmd; s.turn = s.order.indexOf(cmd);
       s.open = xShuffle(TASKS.filter(c => gone.indexOf(c) < 0)).slice(0, nTasks(s.level)); s.tasks = []; s.pickT = s.turn;
       s.phase = s.open.length ? 'tasks' : 'play'; s.trick = []; s.last = null; s.won = {}; s.order.forEach(p => { s.won[p] = []; });
-      s.sig = {}; s.over = null; s.lead = s.turn;
+      s.sig = {}; s.voids = {}; s.over = null; s.lead = s.turn;
     }
     const taskOf = (s, c) => s.tasks.find(t => t.c === c);
     const legal = (s, p) => { const h = s.hands[p] || []; if (!s.trick.length) return h.slice(); const ls = su(s.trick[0].c), f = h.filter(c => su(c) === ls); return f.length ? f : h.slice(); };
@@ -16188,7 +16718,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     function play(s0, p, c) {
       if (s0.phase !== 'play' || s0.over || s0.order[s0.turn] !== p || legal(s0, p).indexOf(c) < 0) return null;
-      const s = xClone(s0); s.hands[p].splice(s.hands[p].indexOf(c), 1); s.trick.push({ p: p, c: c });
+      const s = xClone(s0); s.hands[p].splice(s.hands[p].indexOf(c), 1);
+      if (s.trick.length && su(c) !== su(s.trick[0].c)) { s.voids = s.voids || {}; (s.voids[p] = s.voids[p] || {})[su(s.trick[0].c)] = 1; }   // öffentlich: kann Farbe nicht bedienen
+      s.trick.push({ p: p, c: c });
       if (s.sig[p] && s.sig[p].c === c) s.sig[p].used = true;
       if (s.trick.length < s.order.length) { s.turn = (s.turn + 1) % s.order.length; s.seq++; return s; }
       const w = winnerOf(s.trick); s.won[w.p] = s.won[w.p].concat(s.trick.map(x => x.c));
@@ -16211,41 +16743,88 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     // ---- Computer (kooperativ) ----
     function botPick(s, p) {
-      const h = s.hands[p];
+      // Auftrag wählen, den man selbst sicher holen kann: hohe Karten und Länge in der Farbe, Raketen, Auftragskarte selbst auf der Hand
+      const h = s.hands[p], rock = h.filter(x => su(x) === 'r'), rs = rock.reduce((a, x) => a + (rv(x) >= 3 ? 1.5 : 0.7), 0);
       let best = s.open[0], bs = -1e9;
-      s.open.forEach(c => { const mine = h.indexOf(c) >= 0, hi = h.filter(x => su(x) === su(c) && rv(x) > rv(c)).length, rock = h.filter(x => su(x) === 'r').length; const sc = (mine ? 3 : 0) + hi * 2 + rock + (h.filter(x => su(x) === su(c)).length <= 2 ? 1 : 0) + rv(c) * 0.1; if (sc > bs) { bs = sc; best = c; } });
+      s.open.forEach(c => {
+        const inS = h.filter(x => su(x) === su(c)), hi = inS.filter(x => rv(x) > rv(c)), mine = h.indexOf(c) >= 0, top = inS.some(x => rv(x) === 9);
+        let sc = hi.length * 2 + (top ? 3 : 0) + inS.length * 0.6 + rs * 0.6;
+        if (mine) sc += rv(c) >= 7 ? 4 : rv(c) >= 5 ? 1.5 : -1;   // eigene hohe Auftragskarte ist leicht, eine niedrige schwer selbst zu gewinnen
+        if (!inS.length && !mine) sc -= 2;
+        if (sc > bs) { bs = sc; best = c; }
+      });
       return best;
     }
     function botPlay(s, p, L) {
       const lg = legal(s, p); if (lg.length === 1 || L <= 1) return lg[Math.floor(rnd() * lg.length)];
-      const open = s.tasks.filter(t => !t.done), mineT = open.filter(t => t.p === p).map(t => t.c), othersT = open.filter(t => t.p !== p).map(t => t.c);
+      const P = s.order.length, h = s.hands[p], open = s.tasks.filter(t => !t.done), mineT = open.filter(t => t.p === p).map(t => t.c);
+      const ownerOf = c => { const t = open.find(t => t.c === c); return t ? t.p : null; };
+      // öffentlich bekannt: gespielte Karten, aussortierte Karten, eigene Hand
+      const seen = new Set([].concat.apply([], Object.keys(s.won).map(q => s.won[q])).concat(s.trick.map(x => x.c)).concat(s.gone || []).concat(h));
+      const unk = DECK.filter(c => !seen.has(c)), unkRock = unk.filter(x => su(x) === 'r'), voids = s.voids || {};
+      const higherUnk = c => unk.filter(x => su(x) === su(c) && rv(x) > rv(c)).length;
       const low = a => a.slice().sort((x, y) => (su(x) === 'r') - (su(y) === 'r') || rv(x) - rv(y))[0];
       const high = a => a.slice().sort((x, y) => (su(y) === 'r') - (su(x) === 'r') || rv(y) - rv(x))[0];
+      const noRock = a => { const f = a.filter(c => su(c) !== 'r'); return f.length ? f : a; };
+      const notOthersT = a => { const f = a.filter(c => !ownerOf(c) || ownerOf(c) === p); return f.length ? f : a; };
+      const after = []; for (let k = s.trick.length + 1; k < P; k++) after.push(s.order[(s.turn + k - s.trick.length) % P]);
+      // Kann jemand nach mir diese Karte noch schlagen?
+      const beatLater = (c, ls) => {
+        if (!after.length) return false;
+        if (su(c) === 'r') return unkRock.some(r => rv(r) > rv(c));
+        if (su(c) === ls && higherUnk(c) > 0) return true;
+        return unkRock.length > 0 && after.some(q => voids[q] && voids[q][ls]);
+      };
       if (!s.trick.length) {
-        // eigenen Auftrag selbst anspielen, wenn er sicher hoch genug ist; sonst niedrig anspielen, ohne fremde Aufträge zu verschenken
-        const safe = mineT.filter(c => lg.indexOf(c) >= 0 && rv(c) >= 7);
-        if (safe.length) return safe[0];
-        const cand = lg.filter(c => othersT.indexOf(c) < 0 && mineT.indexOf(c) < 0 && su(c) !== 'r');
-        return low(cand.length ? cand : lg);
+        // eigene Auftragskarte selbst anspielen, wenn sie niemand schlagen kann
+        const sure = mineT.filter(c => lg.indexOf(c) >= 0 && higherUnk(c) === 0 && !(unkRock.length && Object.keys(voids).some(q => q !== p && voids[q][su(c)])));
+        if (sure.length) return sure[0];
+        // eigene Auftragskarte auf der Hand, aber noch schlagbar: mit sicheren hohen Karten der Farbe die höheren herausziehen
+        for (const c of mineT) { if (h.indexOf(c) < 0) continue; const top = h.filter(x => su(x) === su(c) && x !== c && higherUnk(x) === 0); if (top.length) return high(top); }
+        // eigener Auftrag liegt bei jemand anderem: mit der höchsten Karte der Farbe anspielen, um ihn herauszulocken
+        for (const c of mineT) { if (h.indexOf(c) >= 0) continue; const top = h.filter(x => su(x) === su(c) && rv(x) > rv(c)); if (top.length && higherUnk(high(top)) === 0) return high(top); }
+        // eigene Auftragskarte ist niedrig: eine sichere hohe Karte der Farbe anspielen hilft nicht – lieber andere Farbe niedrig
+        const quiet = lg.filter(c => su(c) !== 'r' && !ownerOf(c) && !open.some(t => su(t.c) === su(c) && h.indexOf(t.c) < 0));
+        if (quiet.length) return low(quiet);
+        // Farbe eines fremden Auftrags niedrig anspielen – dessen Besitzer kann mit hoher Karte gewinnen
+        const help = lg.filter(c => su(c) !== 'r' && !ownerOf(c));
+        if (help.length) return low(help);
+        return low(notOthersT(lg));
       }
-      const ls = su(s.trick[0].c), w = winnerOf(s.trick), inTrick = s.trick.map(x => x.c), tIn = open.find(t => inTrick.indexOf(t.c) >= 0);
-      const wins = lg.filter(c => beats(c, w.c, ls));
+      const ls = su(s.trick[0].c), w = winnerOf(s.trick), wins = lg.filter(c => beats(c, w.c, ls)), loses = lg.filter(c => !beats(c, w.c, ls));
+      const tIn = open.find(t => s.trick.some(x => x.c === t.c));
+      const myCardsOfT = lg.filter(c => mineT.indexOf(c) >= 0);
       if (tIn) {
-        if (tIn.p === p) return wins.length ? low(wins) : low(lg);
-        // Auftrag eines anderen liegt im Stich: der soll ihn gewinnen – nicht überstechen
-        if (w.p === tIn.p) { const lose = lg.filter(c => !beats(c, w.c, ls)); return lose.length ? low(lose.filter(c => othersT.indexOf(c) < 0).length ? lose.filter(c => othersT.indexOf(c) < 0) : lose) : low(lg); }
-        return low(lg);
+        if (tIn.p === p) { const safe = wins.filter(c => !beatLater(c, ls)); if (safe.length) return low(safe); if (wins.length) return high(wins); return low(notOthersT(lg)); }
+        const ownerPlayed = s.trick.some(x => x.p === tIn.p);
+        if (ownerPlayed && w.p === tIn.p) { if (loses.length) return high(noRock(notOthersT(loses))); return low(notOthersT(lg)); }
+        if (!ownerPlayed) { if (loses.length) return low(notOthersT(loses)); return low(lg); }
+        return low(notOthersT(lg));
       }
-      // eigener Auftrag kann jetzt gewonnen werden
-      const myIn = lg.filter(c => mineT.indexOf(c) >= 0 && beats(c, w.c, ls) && s.trick.length === s.order.length - 1);
-      if (myIn.length) return myIn[0];
-      // fremden Auftrag nur abwerfen, wenn dessen Besitzer gerade gewinnt
-      const giveT = lg.filter(c => othersT.indexOf(c) >= 0 && open.find(t => t.c === c).p === w.p && !beats(c, w.c, ls));
-      if (giveT.length && s.trick.length === s.order.length - 1) return giveT[0];
-      const safe = lg.filter(c => othersT.indexOf(c) < 0 && mineT.indexOf(c) < 0);
-      const pool = safe.length ? safe : lg;
-      const nonWin = pool.filter(c => !beats(c, w.c, ls));
-      return nonWin.length ? high(nonWin.filter(c => su(c) !== 'r').length ? nonWin.filter(c => su(c) !== 'r') : nonWin) : low(pool);
+      // fremden Auftrag verschenken, wenn dessen Besitzer den Stich sicher gewinnt
+      const wSafe = !after.length || (!beatLater(w.c, ls) && higherUnk(w.c) === 0);
+      const gift = lg.filter(c => ownerOf(c) && ownerOf(c) !== p && ownerOf(c) === w.p && !beats(c, w.c, ls));
+      if (gift.length && wSafe) return gift[0];
+      // eigene Auftragskarte gewinnt jetzt sicher
+      const myWin = myCardsOfT.filter(c => beats(c, w.c, ls) && !beatLater(c, ls));
+      if (myWin.length) return myWin[0];
+      // ein Auftrag eines anderen könnte noch fallen: Besitzer gewinnt gerade → nicht überstechen
+      if (open.some(t => t.p === w.p && t.p !== p) && loses.length) return high(noRock(notOthersT(loses.filter(c => mineT.indexOf(c) < 0).length ? loses.filter(c => mineT.indexOf(c) < 0) : loses)));
+      const followS = lg.some(c => su(c) === ls);
+      if (!followS) {
+        // abwerfen: gefährliche hohe Karten in Farben mit fremden Aufträgen loswerden, Raketen und eigene Aufträge behalten
+        const pool = lg.filter(c => !ownerOf(c) && su(c) !== 'r');
+        if (pool.length) { const risky = pool.filter(c => open.some(t => t.p !== p && su(t.c) === su(c))); return risky.length ? high(risky) : low(pool); }
+        // nur noch Raketen oder eigene Aufträge: lieber mit Rakete stechen als den eigenen Auftrag wegwerfen
+        const rk = lg.filter(c => su(c) === 'r'); if (rk.length && lg.some(c => mineT.indexOf(c) >= 0)) return low(rk);
+        return low(notOthersT(lg));
+      }
+      // bedienen: möglichst nicht gewinnen (keine fremden Aufträge abbekommen), dabei hohe Karten loswerden – aber nie einen fremden Auftrag an den Falschen geben
+      const duck = loses.filter(c => !ownerOf(c) && mineT.indexOf(c) < 0);
+      if (duck.length) return high(duck);
+      const winNoT = wins.filter(c => !ownerOf(c) || ownerOf(c) === p);
+      if (winNoT.length) return low(winNoT);
+      return low(notOthersT(lg.filter(c => mineT.indexOf(c) < 0).length ? lg.filter(c => mineT.indexOf(c) < 0) : lg));
     }
     if (typeof VIEWS !== 'undefined') VIEWS[K] = handsGame('hands');
     const goalOf = st => Math.max(1, Math.min(20, +(st && st.msGoal) || 8));
