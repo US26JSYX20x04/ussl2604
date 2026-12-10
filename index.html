@@ -2044,7 +2044,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'bd7d302a';
+var APP_V = '39501b94';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6540,7 +6540,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     thrLayer().appendChild(d); setTimeout(() => d.remove(), 15000);
   }
   // ---- Treffer-Effekte (ohne Töne) ----
-  function thrBox(rect, cls, ms, html) { if (!rect) return null; const d = document.createElement('div'); d.className = 'thrfx ' + cls; d.setAttribute('aria-hidden', 'true'); d.style.left = rect.left + 'px'; d.style.top = rect.top + 'px'; d.style.width = rect.width + 'px'; d.style.height = rect.height + 'px'; if (html) d.innerHTML = html; thrLayer().appendChild(d); setTimeout(() => d.remove(), ms); return d; }
+  // Gedrehtes Ziel (z. B. schräg liegende Karte in der Mitte): echte Größe, Drehung und Rundung statt des umgebenden Rechtecks
+  function thrGeo(el, rect) {
+    if (!el || !el.offsetWidth) return null; let ang = 0;
+    for (let n = el, k = 0; n && n !== document.body && k < 8; n = n.parentElement, k++) { const cs = getComputedStyle(n); const t = cs.transform; if (t && t !== 'none') { const m = /matrix\(([^,]+),\s*([^,]+)/.exec(t); if (m) ang += Math.atan2(+m[2], +m[1]); } const r = cs.rotate; if (r && r !== 'none') { const v = parseFloat(r); if (!isNaN(v)) ang += (/rad/.test(r) ? v : /turn/.test(r) ? v * 2 * Math.PI : v * Math.PI / 180); } }
+    if (Math.abs(ang) < 0.01) return null;
+    const c = Math.abs(Math.cos(ang)), sn = Math.abs(Math.sin(ang)); let w = el.offsetWidth, h = el.offsetHeight; const f = rect.width / (w * c + h * sn || 1); w *= f; h *= f;
+    let br = getComputedStyle(el).borderRadius; if (!br || br === '0px') { const cd = el.querySelector('.card'); if (cd) br = getComputedStyle(cd).borderRadius; }
+    return { left: rect.left + rect.width / 2 - w / 2, top: rect.top + rect.height / 2 - h / 2, width: w, height: h, deg: ang * 180 / Math.PI, br: br && br !== '0px' ? br.split(' ').map(x => (parseFloat(x) * f).toFixed(1) + 'px').join(' ') : '' };
+  }
+  function thrBox(rect, cls, ms, html) { if (!rect) return null; const g = UI.thrCur && rect === UI.thrCur.R ? thrGeo(UI.thrCur.el, rect) : null; if (g) rect = g; const d = document.createElement('div'); d.className = 'thrfx ' + cls; d.setAttribute('aria-hidden', 'true'); d.style.left = rect.left + 'px'; d.style.top = rect.top + 'px'; d.style.width = rect.width + 'px'; d.style.height = rect.height + 'px'; if (g) { d.style.rotate = g.deg.toFixed(2) + 'deg'; if (g.br) d.style.borderRadius = g.br; } if (html) d.innerHTML = html; thrLayer().appendChild(d); setTimeout(() => d.remove(), ms); return d; }
   function thrLabel(x, y, txt, cls) { const d = document.createElement('div'); d.className = 'thrlabel ' + (cls || ''); d.textContent = txt; d.style.left = x + 'px'; d.style.top = y + 'px'; thrLayer().appendChild(d); setTimeout(() => d.remove(), 1800); }
   function thrRain(rect, chars, n, mode) {
     if (thrLvl() < 2) return; n = Math.max(1, Math.round(n * 0.75));
@@ -6551,6 +6560,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function thrFx(e, seat, x, y, seed, sp) {
     if (UI.lite) return;
     const R = seat ? seat.getBoundingClientRect() : { left: x - 50, top: y - 40, width: 100, height: 80, right: x + 50, bottom: y + 40 };
+    UI.thrCur = seat ? { R, el: seat } : null;
     const avEl = seat && seat.querySelector('.av'), AV = avEl && avEl.getBoundingClientRect().width ? avEl.getBoundingClientRect() : null;
     const cls = c => { if (!seat) return; seat.classList.remove(c); void seat.offsetWidth; seat.classList.add(c); setTimeout(() => seat.classList.remove(c), 1600); };
     switch (e) {
