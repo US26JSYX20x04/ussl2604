@@ -2073,7 +2073,7 @@ body.lite .thrduck,body.lite .thrbug,body.lite .thrsun{display:none}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '5cdd9a72';
+var APP_V = '804ba893';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -7967,7 +7967,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     liteTog() { UI.lite = !UI.lite; LS.set('wiz.lite', UI.lite ? '1' : '0'); document.body.classList.toggle('lite', UI.lite); toast(UI.lite ? 'Leistungsmodus an: weniger Effekte, kürzere Animationen.' : 'Leistungsmodus aus.'); renderModal(true); },
     tbTog() { LS.set('wiz.tbc', LS.get('wiz.tbc') !== '0' ? '0' : '1'); render(); },
     gCompact() { LS.set('wiz.gcompact', LS.get('wiz.gcompact') !== '0' ? '0' : '1'); render(); },
-    midStep(el) { const d = +el.dataset.d; if (!d) LS.del('wiz.mrel'); else midSet(Math.max(50, Math.min(250, midEff() + d)), UI.pileAuto || 100); layoutRound(); layoutPile(); layoutRound(); renderModal(true); },
+    midStep(el) { const d = +el.dataset.d, au = UI.pileAuto; if (!d) LS.del('wiz.mrel'); else if (!au) { const r = String(LS.get('wiz.mrel') || ''), x = r[0] === 'd' ? parseFloat(r.slice(2)) || 0 : 0; LS.set('wiz.mrel', 'd:' + Math.max(-130, Math.min(0, x + d))); } else { const v = Math.max(50, Math.min(au, midEff() + d)); midSet(v, au); UI.pileEff = v; } layoutRound(); layoutPile(); layoutRound(); renderModal(true); },   // Wert gleich merken: liegen gerade keine Karten in der Mitte, wird der Kreis erst später neu gesetzt
     locStep(el) {
       const k = el.dataset.k, d = +el.dataset.d, cur = k === 'zoom' ? zoomLvl() : k === 'hscale' ? handScale() : k === 'sscale' ? seatScale() : k === 'tscale' ? tableScale() : k === 'pkbscale' ? pkBoardScale() : k === 'mescale' ? meScale() : ['msgscale', 'uiscale', 'occscale'].indexOf(k) >= 0 ? lsc(k) : cardScale();
       const v = d === 0 ? 100 : Math.max(50, Math.min(200, cur + d));
@@ -9654,8 +9654,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (a.__fit && a.dataset.full && b.childElementCount === 0 && b.textContent === a.dataset.full && a.classList.contains('nm') && (b.getAttribute('class') || '') === a.className && !b.hasAttribute('style') && !b.hasAttribute('title')) return;
     const ba = b.attributes;
     
-    const keepSt = a.classList.contains('seat') || a.classList.contains('center') || a.classList.contains('topbar');
-    for (let i = a.attributes.length - 1; i >= 0; i--) { const n = a.attributes[i].name; if (!b.hasAttribute(n) && !(n === 'style' && keepSt)) a.removeAttribute(n); }
+    const keepSt = a.classList.contains('seat') || a.classList.contains('center') || a.classList.contains('topbar') || (a.classList.contains('pile') && a.classList.contains('trick')) || (a.classList.contains('tc') && !!a.parentElement && a.parentElement.classList.contains('pile'));   // Kreis: Lage (--px/--py, Größe) vom Ausrichten behalten
+    for (let i = a.attributes.length - 1; i >= 0; i--) { const n = a.attributes[i].name; if (!b.hasAttribute(n) && !(keepSt && (n === 'style' || n === 'data-cwb' || n === 'data-cwa'))) a.removeAttribute(n); }   // Kreis: auch die Grundgröße der Karten (data-cwb) behalten, sonst zählt die schon vergrößerte Größe als 100 %
     const keepRound = a.tagName === 'MAIN' && a.classList.contains('round');   // von der Ausrichtung gesetzt – beim Abgleich nicht verlieren
     const nfx = a === nofxEl;   // Bereich unter der Maus: Klasse gegen Übergänge behalten (ohne Hin und Her)
     for (let i = 0; i < ba.length; i++) { const x = ba[i], v = nfx && x.name === 'class' ? x.value + ' nofx' : x.value; if (a.getAttribute(x.name) !== v) a.setAttribute(x.name, v); }
@@ -10337,6 +10337,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const R = prGet(); if (!R) return; R.mv = R.mv || {}; R.mvC = R.mvC || {}; R.mvD = R.mvD || {};
     let txt = ''; try { const l = histLines(); const x = l[l.length - 1]; txt = logTxt(typeof x === 'string' ? x : x && (x.t || x.s) || '').replace(/<[^>]+>/g, '').replace(/^[\u0002\u0003]/, '').slice(0, 80); } catch (e) { txt = ''; }
     const c = Math.floor(hs / PCH);
+    // Kein neuer Eintrag im Spielverlauf (z. B. eigene verdeckte Ansage): nicht den vorigen Eintrag wiederholen
+    if (txt && txt === R.mvLast) txt = ''; else R.mvLast = txt;
     R.mv[hs] = [ht, pfDu(txt), S.meta.game]; R.mvC[c] = 1; R.mvD[c] = 1;
     // höchstens 30 Stücke (60 000 Änderungen): älteste Stücke ganz entfernen
     const cs = Object.keys(R.mvC).map(Number).sort((a, b) => a - b);
@@ -12462,7 +12464,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const playing = S.meta && S.meta.status === 'playing', host = isHost(), st = settings(), game = (playing ? S.meta.game : st.game) || 'stich';
     const stepBtns = (k, d, lo, hi, val, unit, lab) => '<span class="steps">' + (lab || '') + '<button class="rb" data-act="num" data-k="' + k + '" data-d="-' + d + '" data-lo="' + lo + '" data-hi="' + hi + '" aria-label="Weniger">−</button><output>' + val + unit + '</output><button class="rb" data-act="num" data-k="' + k + '" data-d="' + d + '" data-lo="' + lo + '" data-hi="' + hi + '" aria-label="Mehr">+</button></span>';
     // Karten in der Mitte: zeigt den geltenden Wert (auch den automatischen); − / + setzen einen eigenen Wert, „Automatisch“ hebt ihn auf
-    const midLoc = () => '<div class="animctl"><b>Karten in der Mitte</b><span class="steps"><button class="rb" data-act="midStep" data-d="-5" aria-label="Karten in der Mitte kleiner">−</button><output>' + midEff() + ' %</output><button class="rb" data-act="midStep" data-d="5" aria-label="Karten in der Mitte größer">+</button></span>' + (midScale() ? '<button class="btn small ghost" data-act="midStep" data-d="0">Automatisch</button>' : '<span class="fine">automatisch</span>') + '</div>';
+    const midLoc = () => '<div class="animctl"><b>Karten in der Mitte</b><span class="steps"><button class="rb" data-act="midStep" data-d="-5" aria-label="Karten in der Mitte kleiner">−</button><output>' + (UI.pileAuto ? midEff() + ' %' : (() => { const r = String(LS.get('wiz.mrel') || ''), x = r[0] === 'd' ? parseFloat(r.slice(2)) || 0 : 0; return 'größtmöglich' + (x ? ' ' + x + ' %' : ''); })()) + '</output><button class="rb" data-act="midStep" data-d="5" aria-label="Karten in der Mitte größer">+</button></span>' + (midScale() ? '<button class="btn small ghost" data-act="midStep" data-d="0">Automatisch</button>' : '<span class="fine">automatisch</span>') + '</div>';
     const loc = (k, lab, v, d) => '<div class="animctl"><b>' + lab + '</b><span class="steps"><button class="rb" data-act="locStep" data-k="' + k + '" data-d="-' + d + '" aria-label="' + lab + ' kleiner">−</button><output>' + v + ' %</output><button class="rb" data-act="locStep" data-k="' + k + '" data-d="' + d + '" aria-label="' + lab + ' größer">+</button></span>' + (v !== 100 ? '<button class="btn small ghost" data-act="locStep" data-k="' + k + '" data-d="0">100 %</button>' : '') + '</div>';
     // Alle Menüpunkte einklappbar, standardmäßig eingeklappt (geöffnete bleiben offen, solange die Seite offen ist)
     const sec = (title, body, cls) => { if (!body) return ''; const k = title.replace(/<[^>]*>/g, '').trim(); UI.mopen = UI.mopen || {};
