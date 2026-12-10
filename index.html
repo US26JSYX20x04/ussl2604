@@ -2073,7 +2073,7 @@ body.lite .thrduck,body.lite .thrbug,body.lite .thrsun{display:none}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '804ba893';
+var APP_V = 'e385429c';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -10565,7 +10565,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const sm = document.querySelector('.summary, .sumover'), sh = sm && sm.querySelector('h2, h3');
     if (sm) { const k = m.g + ':' + (S.rounds || []).length + ':' + (sh ? sh.textContent : ''); if (k !== t.lastK) { t.lastK = k; t.sums = (t.sums || 0) + 1; t.chg = now; save(); if (t.short && t.sums >= t.n) { setTimeout(() => { const t2 = tmGet(); if (t2 && t2.i === t.i) next(); }, 2500); return; } } }
     // Hängt das Spiel (keine Änderung mehr), nach 90 s weiter
-    const rs = (window.WIZ_RSKIP && WIZ_RSKIP.renders) || 0; if (rs !== t.rs) { t.rs = rs; t.chg = now; } else if (t.chg && now - t.chg > 90000) { next('Testmodus: ' + rb(G.name) + ' kam nicht weiter – übersprungen.'); return; }
+    const rs = (S.rounds || []).map(r => r.id + ':' + (r.data ? JSON.stringify(r.data).length : 0)).join('|') + '|' + m.g; if (rs !== t.rs) { t.rs = rs; t.chg = now; }   // Fortschritt am Spielstand messen (Würfe/Sprüche zählen nicht) else if (t.chg && now - t.chg > 90000) { next('Testmodus: ' + rb(G.name) + ' kam nicht weiter – übersprungen.'); return; }
     if (t.extra && now - (t.ex || 0) > 6000 + Math.random() * 5000) { t.ex = now; try { testExtra(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }
   }
   setInterval(() => { try { testTick(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, 1000);
@@ -10966,6 +10966,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       __errs.push(new Date().toLocaleTimeString() + ' Austeilen hängt: Spiel ' + g + (known ? '' : ' (unbekannt)') + ', Status ' + m.status + ', Partie ' + m.g + ', ' + (isHost() ? 'Spielleitung' : 'Gast') + ', Verbindung ' + (S.mode || '?') + ', Daten: ' + Object.keys(m).filter(k => m[k] != null).sort().join(',') + ', Spielzustand ' + (() => { try { return XG[g] ? (xState(g) ? 'da' : 'fehlt') : 'eigen'; } catch (e) { return 'Fehler ' + e.message; } })() + ', Spielerzahl ' + Object.keys(m.players || {}).length + ', Reihenfolge ' + ((m.order || []).length) + ', Versionen ' + ver + ', eigene ' + APP_V);
       if (__errs.length > 30) __errs.shift();
     } catch (e) { } verCheck(); }
+    // Spielleitung: Fehlt der Spielstand nach 6 s immer noch (z. B. Austeilen beim Start unterbrochen), einmal neu starten – sonst hängen alle
+    if (long && isHost() && S.meta && S.meta.status === 'playing' && !S.busy) { UI.healG = UI.healG || {}; const hk = S.code + ':' + S.meta.g + ':' + g; if (!UI.healG[hk]) { UI.healG[hk] = 1; setTimeout(async () => { try { if (!S.meta || S.meta.status !== 'playing' || !document.querySelector('main.home p.wait')) return; __errs.push(new Date().toLocaleTimeString() + ' Austeilen neu gestartet: Spiel ' + g + ', Partie ' + S.meta.g); await w(backend.update(gamePath(), { status: 'lobby' })); setTimeout(() => { try { startGame(); } catch (e) { } }, 300); } catch (e) { } }, 50); } }
     // einmal nach 6 s neu zeichnen, damit der Hinweis erscheint – danach kein weiteres Neuzeichnen
     if (!long && !UI.waitTick) UI.waitTick = setTimeout(() => { UI.waitTick = null; try { render(); } catch (e) { } }, UI.waitT0 + 6100 - Date.now());
     const hint = !known ? '<p class="wait">Dieses Spiel kennt deine Version noch nicht. Bitte neu laden.</p>' : long ? '<p class="wait small">Dauert ungewöhnlich lange. Wahrscheinlich hat jemand eine ältere Version: bitte alle neu laden.</p>' : '';
