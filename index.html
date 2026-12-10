@@ -2037,7 +2037,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '3b494713';
+var APP_V = '9bb06649';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6460,7 +6460,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       thrGroup([...thrLayer().children].filter(n => !before.has(n) && n !== sp));
       if (onTable) { sp.classList.add('miss'); setTimeout(() => sp.remove(), 1400); return; }
       if (zap) { b.classList.add('zapped'); setTimeout(() => b.classList.remove('zapped'), 500); }
-      try { b.animate([{ marginLeft: '0px' }, { marginLeft: '-4px' }, { marginLeft: '4px' }, { marginLeft: '-2px' }, { marginLeft: '0px' }], { duration: 500, easing: 'ease-in-out' }); } catch (x) { }   // Wackeln über den Rand statt transform: auf dem iPad flackerte sonst der Platz (eigene Grafikebene wird an- und abgebaut) const life = /stay/.test(sp.className) ? 3000 : 1400; setTimeout(() => { sp.remove(); }, life);
+      try { b.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '-2px 0' }, { translate: '0 0' }], { duration: 500, easing: 'ease-in-out' }); } catch (x) { }   // Wackeln nur seitlich verschoben (nicht über den Rand: mittig gesetzte Fenster sprangen sonst weit nach links) const life = /stay/.test(sp.className) ? 3000 : 1400; setTimeout(() => { sp.remove(); }, life);
     };
     an.onfinish = done; setTimeout(() => { if (f.isConnected) done(); }, ms + 300);
   }
@@ -9665,6 +9665,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let geoNeed = geoChg || !pre.size;
     { const now = root.querySelectorAll(RGN), nm = new Map(); now.forEach(el => nm.set(el, szOf(el))); if (!geoNeed) { if (now.length !== pre.size) geoNeed = true; else for (const el of now) { if (pre.get(el) !== nm.get(el)) { geoNeed = true; break; } } } UI.rgnSz = nm; }
     if (!geoNeed && tcSig() !== preTc) geoNeed = true;
+    // Kreis-Stapel: hat der Abgleich die gesetzte Lage/Größe entfernt (z. B. weil eine Karte nicht mehr „neu“ ist), neu ausrichten – sonst rutschte die Karte bis zur nächsten in die Mitte
+    if (!geoNeed && root.querySelector('main.game section.center .trick.pile:not([style*="height"]), main.game section.center .trick.pile > .tc[data-p]:not([style*="--px"])')) geoNeed = true;
     pfU(2);
     if (geoNeed) {
     if (PFU) PFU[10] = 1;
