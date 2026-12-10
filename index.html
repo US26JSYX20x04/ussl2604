@@ -2037,7 +2037,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'd1f13b91';
+var APP_V = '6371c546';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -4697,7 +4697,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (!ok) {
           clearTimeout(to);
           
-          if (ho && e.type === 'unavailable-id' && n < 15) { try { p2.destroy(); } catch (x) { if (typeof __kw === 'function') __kw(x); } taking = false; setTimeout(() => promote(n + 1, true), 1000); return; }
+          if (ho && e.type === 'unavailable-id' && n < 40) { try { p2.destroy(); } catch (x) { if (typeof __kw === 'function') __kw(x); } taking = false; setTimeout(() => promote(n + 1, true), 1000); return; }
           giveUp();
         } else if (e.type === 'unavailable-id' && role === 'host') demote();
       });
@@ -4770,7 +4770,19 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (msg.t === 'bkx') { bkMine = null; bkBlob = null; }
         else if (msg.t === 'bkq') { if (bkMine && bkMine.h && bkMine.kid === msg.kid) sendTo(c, { t: 'bkr', kid: msg.kid, s: bkMine.s[0] }); }
         else if (msg.t === 'actr') { if (typeof hooks.onActT === 'function') hooks.onActT(1); const f = actP.get(msg.id); if (f) { actP.delete(msg.id); f(msg.r || {}); } }
-        else if (msg.t === 'ho') { if (msg.pid && msg.pid === myPid) hoMe = true; }
+        else if (msg.t === 'ho') {
+          if (msg.pid && msg.pid === myPid) {
+            hoMe = true;
+            // Nicht darauf verlassen, dass das Schließen der alten Verbindung gemeldet wird (manche Browser melden es spät oder nie):
+            // kurz nachdem die alte Spielleitung abgibt (nach 1,2 s), selbst übernehmen
+            setTimeout(() => {
+              if (!hoMe || closed || role !== 'client' || taking) return;
+              hoMe = false; lostAt = null; clearTimeout(to);
+              const oc = conn; conn = null; try { if (oc) oc.close(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
+              promote(0, true);
+            }, 1700);
+          }
+        }
         else if (msg.t === 'ready2') {
           if (seen) { [...mem.docs.keys()].forEach(p => { if (p.indexOf('designs/') === 0 && !seen.has(p)) mem.put(p, null); }); seen = null; }
         }
@@ -6587,6 +6599,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function showEmotes(meta, quiet) {
     const em = meta.emo || {};
     UI.emoSeen = UI.emoSeen || {};
+    // Erstes Mal in diesem Raum (auch nach dem Warten auf Einlass): Vorhandenes nur als gesehen merken – keine alten Würfe/Nachrichten abspielen
+    if (UI.emoRoom !== S.code) { UI.emoRoom = S.code; quiet = true; }
+    if (!quiet) try { pfEmo(em); } catch (e) { if (typeof __kw === 'function') __kw(e); }
     Object.keys(em).forEach(p => {
       const x = em[p];
       if (x && typeof x.c === 'string' && x.c && meta.settings && meta.settings.chatOff) { UI.emoSeen[p] = Math.max(UI.emoSeen[p] || 0, x.t || 0); return; }
@@ -7799,6 +7814,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     lbTab(el) { UI.lbTab = el.dataset.v || 'all'; render(); renderModal(true); },
     pileTog() { LS.set('wiz.pile', pileOn() ? '0' : '1'); layoutPile(); renderModal(true); },
     perfTog() { perfTog(); },
+    testGo() { testGo(); },
+    testStop() { testStop(); },
+    testAll(el) { document.querySelectorAll('#modal [data-tg]').forEach(x => { x.checked = el.dataset.v === '1'; }); },
     perfDel() { LS.del(PERF_D); PF = PF_ON ? pfNew(perfUntil()) : null; UI.perfTxt = ''; if (S.modal) renderModal(true); },
     perfCopy() { const r = perfReport(); if (!r) return; const t = '# Leistungsbericht (dieses Gerät)\n\n' + pfTxt(r); try { navigator.clipboard.writeText(t).then(() => toast('Leistungsbericht kopiert – füge ihn in deine Nachricht ein.'), () => { UI.perfTxt = t; renderModal(true); }); } catch (e) { UI.perfTxt = t; renderModal(true); } },
     prTog() { prTog(); },
@@ -9802,18 +9820,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const m = S.meta; if (!isHost() || !m || m.status !== 'playing') return;
     const pl = {}; (m.order || []).forEach(p => { const x = (m.players || {})[p]; if (x && !x.bot && !x.auto) pl[p] = { auto: true, autoS: null, simA: true }; });
     w(backend.update(gamePath(), { settings: { sim: m.g }, players: pl }));
-    toast('Simulation läuft: Der Computer spielt für alle, Runden gehen von selbst weiter – bis zum Spielende.');
+    if (!tmGet()) toast('Simulation läuft: Der Computer spielt für alle, Runden gehen von selbst weiter – bis zum Spielende.');
   }
   function simStop(end) {
     const m = S.meta; if (!isHost() || !m) return;
     const pl = {}; Object.keys(m.players || {}).forEach(p => { const x = m.players[p]; if (x && x.simA) pl[p] = { auto: false, simA: null }; });
     w(backend.update(gamePath(), { settings: { sim: false }, players: pl }));
-    toast(end ? 'Simulation beendet: Das Spiel ist zu Ende.' : 'Simulation beendet – alle spielen wieder selbst.');
+    if (!tmGet()) toast(end ? 'Simulation beendet: Das Spiel ist zu Ende.' : 'Simulation beendet – alle spielen wieder selbst.');
   }
   function renderToast() { const t = $('#toast'); t.textContent = rb(S.toast || ''); t.className = S.toast ? 'show' : ''; }
 
   function banner() {
-    let b = '';
+    let b = testBanner();
     if (S.code && S.offline && backend && backend.isOffline && backend.isOffline() && !(S.meta && S.meta.status === 'playing')) b += '<div class="banner warn offl"><b>Ohne Internet:</b> Dieser Raum läuft nur auf diesem Gerät. Spielen geht mit Computergegnern und „Mitspieler an diesem Gerät“. Andere Geräte können erst beitreten, wenn wieder Internet da ist. <button class="btn small" data-act="offRetry">Erneut verbinden</button></div>';
     if (!S.connected) {
       let extra = '';
@@ -9968,6 +9986,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     const m = S.meta; if (!m) return;
     const em = m.emo || {};
+    pfEmo(em);
+  }
+  // Nachricht/Wurf eines anderen angezeigt: sofort vermerken (nicht erst beim nächsten Neuzeichnen – Würfe allein lösen keins aus)
+  function pfEmo(em) {
+    if (!PR || !PR.emo || !em) return;
     Object.keys(em).forEach(p => { const x = em[p]; if (!x || typeof x.t !== 'number' || p === S.pid) return; if (PR.emo[p] === x.t) return; PR.emo[p] = x.t; if (x.t >= PR.t0) pfEv('s', p + ':' + x.t); });
   }
   function render0() {
@@ -10299,6 +10322,88 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return h;
   }
   pfLoad(); if (PF_ON) pfTick();
+
+  // ---- Testmodus (vorübergehend, nur für Tests mit eigenen Geräten): von der Startseite aus mehrere Spiele nacheinander
+  //      automatisch durchspielen lassen – wahlweise verkürzt und mit Würfen, Sprüchen und Nachrichten der Computerspieler ----
+  const tmGet = () => { try { const t = JSON.parse(LS.get('wiz.test') || 'null'); return t && t.on ? t : null; } catch (e) { return null; } };
+  const tmSet = t => { if (t) LS.set('wiz.test', JSON.stringify(t)); else LS.del('wiz.test'); };
+  const tmCur = () => { const t = tmGet(); return t && S.code && t.code === S.code && isHost() ? t : null; };
+  function testHTML() {
+    const t = tmGet() || {}, sel = t.games || gameList(), on = k => sel.indexOf(k) >= 0;
+    return '<p class="fine">Erstellt einen Raum, setzt Computergegner dazu und spielt die gewählten Spiele nacheinander von selbst durch. Andere Geräte können mit dem Raumcode beitreten und zuschauen bzw. mitlaufen – der Computer spielt dann auch für sie.</p>' +
+      '<h4 class="msub">Spiele</h4><p class="tmgames">' + gameList().map(k => '<label class="chk"><input type="checkbox" data-tg="' + esc(k) + '"' + (on(k) ? ' checked' : '') + '> ' + esc(rb(GAMES[k].name)) + '</label>').join(' ') + '</p>' +
+      '<p><button class="btn small" data-act="testAll" data-v="1">alle</button> <button class="btn small" data-act="testAll" data-v="0">keine</button></p>' +
+      '<h4 class="msub">Ablauf</h4>' +
+      '<p><label class="chk"><input type="checkbox" id="tm-short"' + (t.short !== false ? ' checked' : '') + '> verkürzt: nach <input id="tm-n" type="number" min="1" max="20" value="' + (t.n || 2) + '" style="width:4em"> Runden zum nächsten Spiel</label></p>' +
+      '<p><label class="chk"><input type="checkbox" id="tm-extra"' + (t.extra !== false ? ' checked' : '') + '> Zusatzfunktionen: Computerspieler werfen Gegenstände, schicken Emojis, Sprüche und Nachrichten</label></p>' +
+      '<p><label class="chk"><input type="checkbox" id="tm-perf"' + (t.perf !== false ? ' checked' : '') + '> Leistung bei allen Geräten messen</label></p>' +
+      '<p><label>Computergegner: <input id="tm-bots" type="number" min="1" max="7" value="' + (t.bots || 3) + '" style="width:4em"></label> <span class="fine">(werden je Spiel an Mindest- und Höchstzahl angepasst)</span></p>' +
+      '<p><button class="btn primary" data-act="testGo">🧪 Testmodus starten</button></p>';
+  }
+  function testGo() {
+    const q = s => document.querySelector('#modal ' + s);
+    const games = [...document.querySelectorAll('#modal [data-tg]')].filter(x => x.checked).map(x => x.dataset.tg);
+    if (!games.length) { toast('Bitte mindestens ein Spiel auswählen.'); return; }
+    const n = Math.max(1, Math.min(20, parseInt(q('#tm-n').value, 10) || 2)), bots = Math.max(1, Math.min(7, parseInt(q('#tm-bots').value, 10) || 3));
+    tmSet({ on: true, games, i: 0, short: q('#tm-short').checked, n, extra: q('#tm-extra').checked, perf: q('#tm-perf').checked, bots, code: '', at: Date.now() });
+    S.modal = null; renderModal(true);
+    createRoom();
+  }
+  function testStop(msg) {
+    const t = tmGet(); tmSet(null);
+    if (t && S.code && isHost() && S.meta) { if (simOn()) simStop(false); if (S.meta.status === 'playing') w(backend.update(gamePath(), lobbyPatch())); }
+    toast(msg || 'Testmodus beendet.'); requestRender();
+  }
+  function testBanner() {
+    const t = tmCur(); if (!t) return '';
+    const g = t.games[t.i];
+    return '<div class="banner"><b>🧪 Testmodus</b> · Spiel ' + Math.min(t.i + 1, t.games.length) + ' von ' + t.games.length + (g && GAMES[g] ? ': ' + esc(rb(GAMES[g].name)) : '') + (t.short ? ' · je ' + t.n + ' Runden' : '') + ' <button class="btn small" data-act="testStop">beenden</button></div>';
+  }
+  const TM_CHAT = ['Test 1, 2, 3', 'Gut gespielt!', 'Na warte …', 'Das war knapp.', 'Wer ist dran?', 'Schon wieder ich?', 'Läuft bei mir 😎'];
+  function testExtra() {
+    const m = S.meta, bots = Object.keys(m.players || {}).filter(p => m.players[p] && m.players[p].bot), all = (m.order || []).filter(p => m.players && m.players[p]);
+    if (!bots.length) return;
+    const p = bots[Math.floor(Math.random() * bots.length)], r = Math.random(), now = Date.now(), base = { to: null, fx: null, fy: null, x: null, a: null, k: null, e: null, q: null, i: null, c: null, t: now };
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    let e;
+    if (r < 0.45) { const tg = all.filter(x => x !== p); e = tg.length && Math.random() < 0.75 ? Object.assign(base, { e: pick(THROWS), to: pick(tg) }) : Object.assign(base, { e: pick(THROWS), a: 1, fx: 0.25 + Math.random() * 0.5, fy: 0.25 + Math.random() * 0.4 }); }
+    else if (r < 0.7) e = Object.assign(base, { e: pick(EMOS) });
+    else if (r < 0.85) { botSay(p); return; }
+    else e = Object.assign(base, { c: pick(TM_CHAT) });
+    w(backend.update(gamePath(), { emo: { [p]: e } }));
+  }
+  function testTick() {
+    const t0 = tmGet(); if (!t0 || !S.code || !S.meta || !isHost() || S.busy) return;
+    if (!t0.code) { if (Date.now() - (t0.at || 0) > 60000) { tmSet(null); return; } t0.code = S.code; tmSet(t0); if (t0.perf) w(backend.update(gamePath(), { settings: { perfAll: pf6() } })); }
+    if (t0.code !== S.code) return;
+    const t = t0, m = S.meta, now = Date.now(), save = () => tmSet(t);
+    if (t.i >= t.games.length) { testStop('Testmodus fertig: alle ' + t.games.length + ' Spiele durchgelaufen.'); return; }
+    const g = t.games[t.i], G = GAMES[g];
+    const next = why => { t.i++; t.sums = 0; t.st = 0; t.lastK = ''; save(); if (why) toast(why); if (m.status === 'playing') { if (simOn()) simStop(false); w(backend.update(gamePath(), lobbyPatch())); } };
+    if (!G) { next(); return; }
+    if (m.status === 'lobby') {
+      if ((m.settings || {}).game !== g) { w(backend.update(gamePath(), { settings: { game: g, sim: false } })); return; }
+      const ps = players(), bots = ps.filter(p => p.bot), want = Math.max(G.min, Math.min(G.max, ps.length - bots.length + t.bots));
+      if (ps.length < want) { A.addBot(); return; }
+      if (ps.length > want && bots.length) { A.kick({ dataset: { id: bots[bots.length - 1].id } }); return; }
+      if (ps.length > G.max) { next('Testmodus: ' + rb(G.name) + ' übersprungen (zu viele Personen).'); return; }
+      if (!t.st) { t.st = now; save(); startGame(); return; }
+      if (now - t.st > 20000) next('Testmodus: ' + rb(G.name) + ' ließ sich nicht starten – übersprungen.');
+      return;
+    }
+    if (m.status !== 'playing') return;
+    if (!t.st) { t.st = now; save(); }
+    if (!simOn() && !(m.settings && m.settings.sim === m.g) && t.simG !== m.g) { t.simG = m.g; save(); simStart(); return; }
+    // Spielende (Simulation beendet sich dort selbst) → nächstes Spiel
+    if (document.querySelector('.sumfoot [data-act=rematch]') && !document.querySelector('.sumfoot .btn.primary:not([data-act=toLobby]):not([data-act=rematch])')) { next(); return; }
+    // Runden zählen (jede neue Auswertung) – verkürzt: nach n Runden weiter
+    const sm = document.querySelector('.summary, .sumover'), sh = sm && sm.querySelector('h2, h3');
+    if (sm) { const k = m.g + ':' + (S.rounds || []).length + ':' + (sh ? sh.textContent : ''); if (k !== t.lastK) { t.lastK = k; t.sums = (t.sums || 0) + 1; t.chg = now; save(); if (t.short && t.sums >= t.n) { setTimeout(() => { const t2 = tmGet(); if (t2 && t2.i === t.i) next(); }, 2500); return; } } }
+    // Hängt das Spiel (keine Änderung mehr), nach 90 s weiter
+    const rs = (window.WIZ_RSKIP && WIZ_RSKIP.renders) || 0; if (rs !== t.rs) { t.rs = rs; t.chg = now; } else if (t.chg && now - t.chg > 90000) { next('Testmodus: ' + rb(G.name) + ' kam nicht weiter – übersprungen.'); return; }
+    if (t.extra && now - (t.ex || 0) > 6000 + Math.random() * 5000) { t.ex = now; try { testExtra(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }
+  }
+  setInterval(() => { try { testTick(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, 1000);
   function homeHTML(X) {
     const fan = ['a10', 'a11', 'a12', 'a13', 'a14'].map((c, i) => '<span class="fc" style="--i:' + (i - 2) + '">' + (XG.poker ? XG.poker.card(c, X) : cardHTML(c, X)) + '</span>').join('');
     let how;
@@ -10313,7 +10418,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       '<div class="joinbox"><label class="vh" for="in-code">Raumcode</label><input id="in-code" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Raumcode" value="' + esc(S.joinCode) + '"><button class="btn" data-act="join"' + dis + '>Beitreten</button></div></div>' +
       (S.busy && DIAG.st ? '<p class="fine dgline">' + esc(DIAG.st) + ' (' + Math.round((Date.now() - DIAG.t0) / 1000) + ' s)</p>' : '') +
       (S.err ? '<p class="err" role="alert">' + esc(S.err) + '</p>' + (DIAG.log.length ? '<p><button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll anzeigen</button></p>' : '') : '') + '</section>' +
-      '<section class="how">' + (S.mode === 'peer' ? '<p class="howtools"><button class="btn small" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>📶 ' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button> <button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll</button></p>' : '') + how + (S.mode === 'peer' ? turnBox() : '') + '<p><button class="btn small" data-act="modal" data-m="menu">☰ Menü</button> <button class="btn small" data-act="modal" data-m="theme">Farben anpassen</button> <button class="btn small" data-act="hardReload">🔄 Neu laden (neueste Version)</button></p></section></main>';
+      '<section class="how">' + (S.mode === 'peer' ? '<p class="howtools"><button class="btn small" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>📶 ' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button> <button class="btn small" data-act="modal" data-m="testmode">🧪 Testmodus</button> <button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll</button></p>' : '') + how + (S.mode === 'peer' ? turnBox() : '') + '<p><button class="btn small" data-act="modal" data-m="menu">☰ Menü</button> <button class="btn small" data-act="modal" data-m="theme">Farben anpassen</button> <button class="btn small" data-act="hardReload">🔄 Neu laden (neueste Version)</button></p></section></main>';
   }
 
   function avatar(p, extra) { const pl = S.meta && S.meta.players && S.meta.players[p]; return avHTML(pl && pl.av, pname(p), p, p, extra); }
@@ -12489,6 +12594,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     else if (S.modal === 'diag') { title = 'Verbindungsprotokoll'; body = diagHTML(); cls += ' mid'; }
     else if (S.modal === 'fehler') { title = 'Fehleranalyse'; body = errHTML(); cls += ' mid'; }
     else if (S.modal === 'perf') { title = 'Leistung messen'; body = perfHTML(); cls += ' mid'; }
+    else if (S.modal === 'testmode') { title = 'Testmodus'; body = testHTML(); cls += ' mid'; }
     else if (S.modal === 'install') { title = 'Als App auf den Home-Bildschirm'; body = installHTML(); cls += ' narrow'; }
     else if (S.modal === 'avatar') { title = 'Dein Bild'; body = avatarModalHTML(); cls += ' mid'; }
     else if (S.modal === 'rename') {
