@@ -2037,7 +2037,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'ae32add4';
+var APP_V = '139de74d';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5343,7 +5343,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     onHostVer: v => { const d = v !== APP_V; if (d !== !!UI.verHost) { UI.verHost = d; requestRender(); } if (d) verCheck(); },
     onPerf: (pid, m, dev) => onPerf(pid, m, dev),
     onPerfPong: (c0, ts, ns) => onPerfPong(c0, ts, ns),
-    onPerfRecv: (hs, ht) => { if (PR && !PR.host) PR.pend = [hs, ht, Date.now(), document.hidden]; },
+    onPerfRecv: (hs, ht) => { if (PR && !PR.host) { PR.pend = [hs, ht, Date.now(), document.hidden]; const q = PR.pt = [prNow(), performance.now(), null, null]; queueMicrotask(() => { q[3] = performance.now(); }); } },
     onPerfStamp: (hs, ht) => { if (PR && PR.host) PR.pend = [hs, ht, Date.now(), document.hidden]; },
     onPeerVer: (pid, v) => { UI.peerV = UI.peerV || {}; if (UI.peerV[pid] !== v) { UI.peerV[pid] = v; requestRender(); } if (v && v !== APP_V) verCheck(); },
     onAct: (m, pid) => { const t0 = performance.now(), r = hostAct(m, pid); pfHostAct(performance.now() - t0); return r; },
@@ -6371,9 +6371,52 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (at) { const act = el.getAttribute('data-act'); const c0 = el.classList[0], sel = (act ? '[data-act="' + act + '"]' : el.tagName.toLowerCase() + (c0 && /^[a-z][\w-]*$/i.test(c0) ? '.' + c0 : '')) + '[' + at + '="' + el.getAttribute(at).replace(/["\\]/g, '') + '"]'; if (sel.length <= 80) return { el, k: 's:' + sel }; }
     }
     const cell = hit.closest && hit.closest('td, th'); if (cell && root.contains(cell)) { const tr = cell.parentElement, rows = [...root.querySelectorAll('tr')], ri = rows.indexOf(tr); if (ri >= 0) return { el: cell, k: 'c:' + ri + ':' + [...tr.children].indexOf(cell) }; }
+    // Karten in der Tischmitte: über ihre Reihenfolge (ist überall gleich)
+    { const cd = hit.closest && hit.closest('.center .card'); if (cd && root.contains(cd) && !cd.closest('.ph')) { const i = thrMid(root).indexOf(cd); if (i >= 0) return { el: cd, k: 'i:' + i }; } }
+    // Ohne Kennung (z. B. Trumpfkarte oder Text in der oberen Leiste): über eine Klasse, die es nur einmal gibt – in der oberen Leiste bzw. im ganzen Bereich
+    { const tb = hit.closest && hit.closest('header.topbar'), scope = tb && root.contains(tb) ? tb : root, pre = scope === root ? '' : 'header.topbar ';
+      const SKIP = /^(turn|new|sel|on|off|active|hl|ok|dis|nofx|flown|show|open|busy|lead|me|mine|small|btn|tag|fine|big)$/;
+      for (let el = hit, n = 0; el && el !== scope && n < 6; el = el.parentElement, n++) {
+        if (!scope.contains(el)) break;
+        for (const c of el.classList) { if (SKIP.test(c) || !/^[a-z][\w-]*$/i.test(c)) continue; const sel = pre + '.' + c; let cnt = 0; try { cnt = scope.querySelectorAll('.' + c).length; } catch (x) { cnt = 0; } if (cnt === 1 && sel.length <= 80) return { el, k: 's:' + sel }; }
+      }
+      // ganz oben in der Leiste getroffen, aber nichts Eindeutiges: an der Leiste selbst festmachen
+      if (tb && root.contains(tb)) return { el: tb, k: 's:header.topbar' };
+    }
     return null;
   }
+  // Treffer knapp neben einem Gegenstand (Karte, Knopf, Trumpfkarte …): nächsten kleinen, eindeutig benennbaren Gegenstand suchen
+  const THR_NEAR = '.card, button, .chip, .tag, .pickbox, .slot, .mval, .tc, .tb1, .tb3, .rnd, .score, img, .die, .minis';
+  const thrSmall = r => r.width && r.height && r.width <= 260 && r.height <= 220;
+  function thrNear(root, x, y, maxD) {
+    let best = maxD, res = null;
+    for (const el of root.querySelectorAll(THR_NEAR)) {
+      if (el.closest('.throwtgt, section.mine, .hand, .seats, .mebar')) continue;
+      const r = el.getBoundingClientRect(); if (!thrSmall(r)) continue;
+      const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (d >= best) continue;
+      const an = thrKey(el, root); if (!an || an.k === 's:header.topbar') continue;
+      const ar = an.el.getBoundingClientRect(); if (!thrSmall(ar)) continue;
+      const d2 = Math.hypot(Math.max(ar.left - x, 0, x - ar.right), Math.max(ar.top - y, 0, y - ar.bottom)); if (d2 >= best) continue;
+      best = d2; res = { an, r: ar };
+    }
+    return res;
+  }
+  // Stelle relativ zum Gegenstand: außerhalb in Pixeln vom Rand, innerhalb als Anteil
+  function thrRel(n, x, y) {
+    const r = n.r, sx = x < r.left ? 'l' : x > r.right ? 'r' : 'm', sy = y < r.top ? 't' : y > r.bottom ? 'b' : 'm';
+    const v = (s, p, a, b, w) => s === 'm' ? Math.round(Math.max(0, Math.min(1, (p - a) / w)) * 1000) / 1000 : Math.round(p - (s === 'l' || s === 't' ? a : b));
+    return { k: 'a:' + sx + sy + ':' + n.an.k, fx: v(sx, x, r.left, r.right, r.width), fy: v(sy, y, r.top, r.bottom, r.height) };
+  }
+  function thrAround(kk, root, fx, fy) {
+    const m = /^a:([lmr])([tmb]):(.+)$/.exec(kk || ''); if (!m || typeof fx !== 'number' || typeof fy !== 'number') return null;
+    const el = thrFind(m[3], root); if (!el) return null; const r = el.getBoundingClientRect(), c = (v, a, b) => Math.max(a, Math.min(b, v));
+    const x = m[1] === 'l' ? r.left + c(fx, -90, 0) : m[1] === 'r' ? r.right + c(fx, 0, 90) : r.left + r.width * c(fx, 0, 1);
+    const y = m[2] === 't' ? r.top + c(fy, -90, 0) : m[2] === 'b' ? r.bottom + c(fy, 0, 90) : r.top + r.height * c(fy, 0, 1);
+    return { el, x, y };
+  }
+  const thrMid = root => [...root.querySelectorAll('.center .card')].filter(x => !x.closest('.ph'));
   function thrFind(k, root) {
+    if (typeof k === 'string' && k.slice(0, 2) === 'i:' && root) { const el = thrMid(root)[+k.slice(2)]; return el && el.getBoundingClientRect().width ? el : null; }
     if (typeof k === 'string' && k.slice(0, 2) === 'c:' && root) { const m = /^c:(\d+):(\d+)$/.exec(k), tr = m && root.querySelectorAll('tr')[+m[1]], el = tr && tr.children[+m[2]]; return el && el.getBoundingClientRect().width ? el : null; } if (typeof k !== 'string' || k.slice(0, 2) !== 's:' || !root) return null; try { const el = root.querySelector(k.slice(2)); return el && el.getBoundingClientRect().width ? el : null; } catch (e) { return null; } }
   // Wurf-Effekte liegen fest auf dem Bildschirm; beim Scrollen (Seite, Fenster, Listen) mit dem Ziel mitbewegen
   // Wurf-Effekte: 2 = voll, 1 = einfach (ohne Partikel/Flächen), 0 = aus (nur Flug und Landung)
@@ -6423,11 +6466,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (miss === 's' && a) b = a;
     let anc = to && ak && miss !== 's' ? thrAnchorIn(b, ak, to) : null;
     // Element im Fenster bzw. auf dem Bildschirm; fehlt es beim Empfänger, gilt die Stelle im ganzen Bereich – das passt dann nicht genau, also lieber das Element suchen
-    if (!to && (any === 1 || any === 3) && typeof ak === 'string' && ak.slice(0, 2) !== 'n:') { const kk = any === 3 ? ak.split('|')[1] : ak, el = thrFind(kk, any === 3 ? (b.classList.contains('sheet') ? b : null) : b); if (el) anc = el; else if (kk) { fx = 0.5; fy = 0.5; } }
+    let aroundPt = null;
+    if (!to && (any === 1 || any === 3) && typeof ak === 'string' && ak.slice(0, 2) !== 'n:') { const kk = any === 3 ? ak.split('|')[1] : ak, aR = kk && kk.slice(0, 2) === 'a:' ? thrAround(kk, any === 3 ? (b.classList.contains('sheet') ? b : null) : b, fx, fy) : null; if (aR) { anc = aR.el; aroundPt = aR; } else if (kk && kk.slice(0, 2) === 'a:') { fx = 0.5; fy = 0.5; } else { const el = thrFind(kk, any === 3 ? (b.classList.contains('sheet') ? b : null) : b); if (el) anc = el; else if (kk) { fx = 0.5; fy = 0.5; } } }
     if (!to && any === 2 && ak && ak[0] !== 'm' && (b.classList.contains('summary') || b.classList.contains('lbpanel'))) { if (ak === 'h') anc = b.querySelector('h2'); else if (ak.slice(0, 2) === 'b:') { const q = ak.split(':'), bt = [...b.querySelectorAll('button[data-act]')].find(x => x.dataset.act === q[1] && (x.dataset.m || '') === (q[2] || '')); if (bt) anc = bt; else { fx = 0.5; fy = 0.5; } } else { const m = /^t:(\d+):(\d+)$/.exec(ak), tr = m && b.querySelectorAll('tr')[+m[1]]; anc = tr && tr.children[+m[2]] || null; } }
     // Wurf knapp neben ein Spielerfenster (Schlüssel n:Seite:Spieler)
     let nearSeat = null;
     if (!to && any === 1 && typeof ak === 'string' && ak.slice(0, 2) === 'n:') { const side = ak[2], q = ak.slice(4); nearSeat = seatOf(q); if (nearSeat && typeof fx === 'number' && typeof fy === 'number') { anc = nearSeat; } else nearSeat = null; if (nearSeat) { const r = nearSeat.getBoundingClientRect(); nearSeat = { el: nearSeat, x: r.left + r.width * Math.max(-1, Math.min(2, fx)), y: side === 't' ? r.top + Math.max(-90, Math.min(0, fy)) : side === 'b' ? r.bottom + Math.max(0, Math.min(90, fy)) : r.top + r.height * Math.max(0, Math.min(1, fy)) }; } }
+    if (!nearSeat && aroundPt) nearSeat = aroundPt;
     const rb = (anc || b).getBoundingClientRect();
     const x0 = ra.left + ra.width / 2, y0 = ra.top + ra.height / 2, ok = v => typeof v === 'number' && v >= 0 && v <= 1;
     let x1 = rb.left + rb.width * (ok(fx) ? fx : 0.15 + Math.random() * 0.7), y1 = rb.top + rb.height * (ok(fy) ? fy : 0.2 + Math.random() * 0.6);
@@ -8163,7 +8208,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       let near = null;
       if (!to && !sumT && !shT && ev && typeof ev.clientX === 'number') { const pids = S.meta && S.meta.players ? Object.keys(S.meta.players) : []; let best = 70; pids.forEach(q => { const se = seatOf(q); if (!se) return; const r = se.getBoundingClientRect(); if (!r.width) return; const dx = Math.max(r.left - ev.clientX, 0, ev.clientX - r.right), dy = Math.max(r.top - ev.clientY, 0, ev.clientY - r.bottom), d = Math.hypot(dx, dy); if (d > 0 && d < best) { best = d; near = { q, r }; } }); }
       if (near) { const r = near.r, side = ev.clientY < r.top ? 't' : ev.clientY > r.bottom ? 'b' : 'm'; ek = 'n:' + side + ':' + near.q; fx = Math.round((ev.clientX - r.left) / r.width * 1000) / 1000; fy = side === 't' ? Math.round(ev.clientY - r.top) : side === 'b' ? Math.round(ev.clientY - r.bottom) : Math.round((ev.clientY - r.top) / r.height * 1000) / 1000; }
-      else if (!to && !sumT && ev && typeof ev.clientX === 'number') { try { const root = shT ? document.querySelector('#modal.open .sheet') : (document.querySelector('main.game') || document.querySelector('#app main')), hit = root && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => !x.classList.contains('throwtgt') && root.contains(x)), an = hit && thrKey(hit, root); if (an) { const r = an.el.getBoundingClientRect(); if (r.width && r.height) { ek = an.k; fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
+      else if (!to && !sumT && ev && typeof ev.clientX === 'number') { try { const root = shT ? document.querySelector('#modal.open .sheet') : (document.querySelector('main.game') || document.querySelector('#app main')), hit = root && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => !x.classList.contains('throwtgt') && root.contains(x)), an0 = hit && thrKey(hit, root), ar0 = an0 && an0.el.getBoundingClientRect(), an = an0 && an0.k !== 's:header.topbar' && thrSmall(ar0) ? an0 : null, nb = !an && thrNear(root, ev.clientX, ev.clientY, 60); if (nb) { const q = thrRel(nb, ev.clientX, ev.clientY); ek = q.k; fx = q.fx; fy = q.fy; } else if (!an && an0) { const r = ar0; if (r.width && r.height) { ek = an0.k; fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } else if (an) { const r = an.el.getBoundingClientRect(); if (r.width && r.height) { ek = an.k; fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
       throwMode(false);
       if (!e || !S.meta || !emoMay() || emoOff() || throwOff()) return;
       // Auswahl bleibt bestehen, bis rechte Maustaste, Esc oder erneutes Antippen des Gegenstands
@@ -9920,8 +9965,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const PFU_N = ['Seite neu berechnen', 'Namen einpassen', 'Größen prüfen', 'Tisch anordnen', 'Kartenkreis', 'Mitte festhalten', 'Sonstiges', 'Handfächer'];
   function pfU(i) { if (!PFU) return; const t = performance.now(); if (i >= 0) PFU[i + 1] += t - PFU[0]; PFU[0] = t; }   // Zeitpunkte der Schritte beim Neuzeichnen (nur während einer Messung)
   let PF = null, PF_ON = false, PR = null, pfLagT = 0, pfFrameT = 0, pfFrameUntil = 0, pfLastF = 0, pfHid = 0, pfSaveT = 0, prSendT = 0;
-  const pfNew = until => ({ v: 1, until, t0: Date.now(), r: {}, fr: { n: 0, f34: 0, f100: 0, f500: 0, max: 0 }, lag: { n100: 0, n500: 0, n2000: 0, max: 0 }, vis: { n: 0, ms: 0, max: 0, host: 0 }, net0: { i: DIAG.nIn || 0, o: DIAG.nOut || 0 }, net: { i: 0, o: 0 }, dom: 0, mem: 0, errs: 0, roles: {}, zv: { n: 0, ms: 0, max: 0, s1: 0 }, rtt: { n: 0, ms: 0, max: 0 }, ack: { n: 0, ms: 0, max: 0 }, see: { n: 0, ms: 0, max: 0 }, hp: { n: 0, ms: 0, max: 0 }, nb0: { i: DIAG.bIn || 0, o: DIAG.bOut || 0 }, nb: { i: 0, o: 0, max: 0 }, slow: [] });
-  const PF_G = ['fr', 'lag', 'vis', 'net', 'zv', 'rtt', 'ack', 'see', 'hp', 'nb'];
+  const pfNew = until => ({ v: 1, until, t0: Date.now(), r: {}, fr: { n: 0, f34: 0, f100: 0, f500: 0, max: 0 }, lag: { n100: 0, n500: 0, n2000: 0, max: 0 }, vis: { n: 0, ms: 0, max: 0, host: 0 }, net0: { i: DIAG.nIn || 0, o: DIAG.nOut || 0 }, net: { i: 0, o: 0 }, dom: 0, mem: 0, errs: 0, roles: {}, zv: { n: 0, ms: 0, max: 0, s1: 0 }, rtt: { n: 0, ms: 0, max: 0 }, ack: { n: 0, ms: 0, max: 0 }, see: { n: 0, ms: 0, max: 0 }, hp: { n: 0, ms: 0, max: 0 }, qn: { n: 0, ms: 0, max: 0 }, qp: { n: 0, ms: 0, max: 0 }, qw: { n: 0, ms: 0, max: 0 }, qd: { n: 0, ms: 0, max: 0 }, nb0: { i: DIAG.bIn || 0, o: DIAG.bOut || 0 }, nb: { i: 0, o: 0, max: 0 }, slow: [] });
+  const PF_G = ['fr', 'lag', 'vis', 'net', 'zv', 'rtt', 'ack', 'see', 'hp', 'nb', 'qn', 'qp', 'qw', 'qd'];
   const pfAdd = (g, v) => pfStores().forEach(x => { const o = x[g] || (x[g] = { n: 0, ms: 0, max: 0 }); o.n++; o.ms += v; if (v > o.max) o.max = Math.round(v); });
   const pfStores = () => { const a = []; if (PF_ON && PF) a.push(PF); if (PR) a.push(PR.d); return a; };
   // Ereignis für die Zeitachse (nur bei Messung durch die Spielleitung); Zeit in der Uhr der Spielleitung
@@ -9987,6 +10032,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const bg = !!rh || (PR.visAt && rl < PR.visAt);
       if (PR.offOk && typeof ht === 'number') { const d = Math.max(0, prNow() - ht); if (bg) { PR.d.zb = (PR.d.zb || 0) + 1; pfEv('y', hs, Math.round(d)); } else { const z = PR.d.zv; z.n++; z.ms += d; if (d > z.max) z.max = Math.round(d); if (d > 1000) z.s1++; pfEv('z', hs, Math.round(d)); } }
       if (PR.host) prMove(hs, ht);
+      // Wo bleibt die Zeit? Übertragung · Nachricht verarbeiten · Warten aufs Zeichnen · Zeichnen
+      const q = PR.pt; PR.pt = null;
+      if (!bg && q && q[2] != null && typeof ht === 'number' && PR.offOk) {
+        const now = performance.now(), add = (g, v) => { v = Math.max(0, v); const o = PR.d[g] || (PR.d[g] = { n: 0, ms: 0, max: 0 }); o.n++; o.ms += v; if (v > o.max) o.max = Math.round(v); };
+        add('qn', q[0] - ht); add('qp', (q[3] != null ? q[3] : q[1]) - q[1]); add('qw', q[2] - (q[3] != null ? q[3] : q[1])); add('qd', now - q[2]);
+      }
     }
     const m = S.meta; if (!m) return;
     const em = m.emo || {};
@@ -9999,6 +10050,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   function render0() {
     prSync();
+    if (PR && PR.pt && PR.pt[2] == null) PR.pt[2] = performance.now();
     const st = pfStores(); DIAG.pfB = st.length > 0;
     if (!st.length) return render1();
     const t = performance.now(), sk = RSK.renders, ls = UI.lastSig;
@@ -10066,7 +10118,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const host = isHost();
       PR = { until: u, sid: genId(), spec: false, d: pfNew(u), ev: [], off: host ? 0 : (UI.clkOff || 0), offOk: host, rttBest: host ? 0 : 1e9, pend: null, emo: {}, t0: Date.now() - 2000, host };
       if (host && backend && backend.perfStamp) backend.perfStamp(true);
-      pfEv('n'); pfLag();
+      pfEv('n', APP_V); pfLag();
       clearTimeout(prSendT); prSendT = setTimeout(prLoop, 1500);
     } else if (!u && PR) { prSend(); if (PR.host && backend && backend.perfStamp) backend.perfStamp(false); PR = null; clearTimeout(prSendT); }
   }
@@ -10257,7 +10309,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if ((d.ack && d.ack.n) || (d.hp && d.hp.n)) out.push(['Eigene Züge', [['Antwort der Spielleitung nach', gA(d.ack)], ['auf dem eigenen Bildschirm nach', gA(d.see)], ['Züge der Mitspieler verarbeiten (als Spielleitung)', gA(d.hp)]]]);
     if (d.nb) out.push(['Datenmenge', [['empfangen / gesendet', Math.round(d.nb.i / 1024) + ' KB / ' + Math.round(d.nb.o / 1024) + ' KB'], ['größte Nachricht', (d.nb.max / 1024).toFixed(1).replace('.', ',') + ' KB']]]);
     if (d.slow && d.slow.length) out.push(['Langsamste Neuzeichnungen', d.slow.map(e => [new Date(e[1]).toLocaleTimeString('de-DE') + ' · ' + e[0] + ' ms', (k => rb((GAMES[k] || {}).name || k))(e[2]) + (e[3] ? ' · Phase ' + e[3] : '') + ' · ' + e[4] + ' Seitenelemente' + (e[5] && e[5].length === 5 ? ' · Aufbauen ' + pfK(e[5][0]) + ' / Abgleichen ' + pfK(e[5][1]) + ' / Nachmessen ' + pfK(e[5][2]) + ' / Animationen ' + pfK(e[5][3]) + ' / Rest ' + pfK(e[5][4]) + ' ms' : '') + (e[6] && e[6].length === 8 ? ' · davon ' + PFU_N.map((n, i) => e[6][i] >= 0.5 ? n + ' ' + pfK(e[6][i]) + ' ms' : '').filter(Boolean).join(', ') : '')])]);
-    if (d.zv && (d.zv.n || d.rtt.n)) out.push(['Verzögerung', [['Spieländerung zu sehen nach (ab Spielleitung)', d.zv.n ? 'Ø ' + avg(d.zv) + ' · längste ' + pfMs(d.zv.max) + ' · über 1 s: ' + d.zv.s1 + ' von ' + d.zv.n : '–'], ['davon nicht mitgezählt (kam an, während die Seite im Hintergrund war)', String(d.zb || 0)], ['Antwortzeit zur Spielleitung (hin und zurück)', d.rtt.n ? 'Ø ' + avg(d.rtt) + ' · längste ' + pfMs(d.rtt.max) : '–']]]);
+    if (d.zv && (d.zv.n || d.rtt.n)) out.push(['Verzögerung', [['Spieländerung zu sehen nach (ab Spielleitung)', d.zv.n ? 'Ø ' + avg(d.zv) + ' · längste ' + pfMs(d.zv.max) + ' · über 1 s: ' + d.zv.s1 + ' von ' + d.zv.n : '–'], ['davon nicht mitgezählt (kam an, während die Seite im Hintergrund war)', String(d.zb || 0)]].concat(d.qn && d.qn.n ? [['aufgeteilt (Ø / längste)', [['Übertragung', d.qn], ['Nachricht verarbeiten', d.qp], ['Warten aufs Zeichnen', d.qw], ['Zeichnen', d.qd]].map(([n, o]) => n + ' ' + (o && o.n ? avg(o) + ' / ' + pfMs(o.max) : '–')).join(' · ')]] : []).concat([['Antwortzeit zur Spielleitung (hin und zurück)', d.rtt.n ? 'Ø ' + avg(d.rtt) + ' · längste ' + pfMs(d.rtt.max) : '–']])]);
     return out;
   }
   function perfReport() {
@@ -10290,7 +10342,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     Object.keys(zug).forEach(k => { const m = mv[k], t = m ? m[0] : null; L.push([t || 0, (t ? hh(t) : '?') + '  Spiel' + (m && m[1] ? ': ' + m[1] : 'änderung') + ' · zu sehen: ' + zug[k].map(x => x[0] + ' +' + pfMs(x[1]) + (x[2] ? ' (nach Rückkehr aus dem Hintergrund)' : '')).join(', ')]); });
     Object.keys(sent).forEach(k => { const s = sent[k], v = seen[k] || []; L.push([s[0], hh(s[0]) + '  ' + s[1] + ' sendet ' + s[2] + (v.length ? ' · angezeigt: ' + v.map(x => x[0] + ' +' + pfMs(Math.max(0, x[1] - s[0]))).join(', ') : '')]); });
     const OT = { n: 'Sitzung beginnt (Seite geladen)', b: 'Seite in den Hintergrund', v: 'Seite wieder vorne nach', h: 'Hänger', l: 'langes Neuzeichnen' };
-    other.forEach(o => L.push([o[0], hh(o[0]) + '  ' + o[1] + ': ' + OT[o[2]] + (typeof o[3] === 'number' ? ' ' + pfMs(o[3]) : '')]));
+    // Sitzungsbeginn mit Version; wechselt die Version eines Geräts, wird das vermerkt
+    const lastV = {};
+    other.slice().sort((a, b) => a[0] - b[0]).forEach(o => {
+      let ex = typeof o[3] === 'number' ? ' ' + pfMs(o[3]) : '';
+      if (o[2] === 'n' && typeof o[3] === 'string' && o[3]) { ex = ' · Version ' + o[3] + (lastV[o[1]] && lastV[o[1]] !== o[3] ? ' (neue Version, vorher ' + lastV[o[1]] + ')' : ''); lastV[o[1]] = o[3]; }
+      L.push([o[0], hh(o[0]) + '  ' + o[1] + ': ' + OT[o[2]] + ex]);
+    });
     L.sort((a, b) => a[0] - b[0]);
     return (max ? L.slice(-max) : L).map(x => x[1]);
   }
