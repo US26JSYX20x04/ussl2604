@@ -2037,7 +2037,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '9bb06649';
+var APP_V = 'd1f13b91';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -11504,7 +11504,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const tb = (main.querySelector('.topbar') || main).getBoundingClientRect().zz.bottom, cxm = mr.left + mr.width / 2;
       const seatsR = Array.from(main.querySelectorAll('.seats > .seat')).map(e => e.getBoundingClientRect().zz);
       // Feste Reserve für eine Hinweiszeile („… bekommt den Stich“) – so ändert sich die Kartengröße nicht, wenn der Text kommt und geht
-      const other = 34;
+      const other = 24;
       const clash = (x0, y0, x1, y1) => y0 < tb + 4 || y1 > meTop - 4 || x0 < mr.left + 4 || x1 > mr.right - 4 || seatsR.some(b => b.right > x0 - 6 && b.left < x1 + 6 && b.bottom > y0 - 6 && b.top < y1 + 6);
       const fits = (f, cy) => {
         const c = cwb * f, h = c * 1.5625, H = G.h * h + 16;
@@ -11593,19 +11593,27 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Plätze und Tischmitte getrennt: Liegt nur eine Karte mehr in der Mitte, bleiben die Plätze stehen und nur die Mitte wird ausgerichtet
     const ce00 = main.querySelector('.center'), mine0 = main.querySelector('section.mine'), tb0 = main.querySelector('.topbar');
     const dims = seats.map(el => [el.offsetWidth, el.offsetHeight]);
-    const seatSig = [(window.innerWidth / appZ()), (window.innerHeight / appZ()), window.scrollY, seats.length, main.offsetWidth, tb0 ? tb0.offsetHeight : 0, mine0 ? mine0.offsetHeight + ':' + mine0.offsetTop : ''].join('|');
-    // Fenstergrößen mit etwas Spielraum vergleichen: wird ein Platz durch „Stiche: 1“ statt „0“ 2 px schmaler, nicht alle Plätze neu setzen (das kostete jedes Mal zwei volle Neuberechnungen)
-    const dimsOk = UI.lrDimsQ && UI.lrDimsQ.length === dims.length && dims.every((d, i) => Math.abs(d[0] - UI.lrDimsQ[i][0]) <= 6 && Math.abs(d[1] - UI.lrDimsQ[i][1]) <= 6);
+    const seatSig = [(window.innerWidth / appZ()), (window.innerHeight / appZ()), window.scrollY, seats.length, main.offsetWidth, tb0 ? tb0.offsetHeight : 0, mine0 ? String(mine0.offsetHeight) : ''].join('|');
+    // Plätze stehen fest: gerechnet wird mit der größten bisher gesehenen Größe je Platz (gleiches Spiel, gleiche Fenstergröße).
+    // Neu gesetzt wird nur, wenn ein Platz darüber hinaus wächst – nicht bei jedem „Stiche: 1“, Zug-Rahmen oder Zwischenstand
+    { const mk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()); if (UI.lrMaxK !== mk) { UI.lrMaxK = mk; UI.lrMax = {}; UI.lrSeen = null; } }
+    // Wachsen wird an der Größe gemessen, die ein Platz an seiner Stelle hat (am Rand bricht der Text anders um als frei gemessen)
+    let grew = false;
+    if (!UI.lrSeen) UI.lrSeen = {};
+    seats.forEach((el, i) => { const k = el.dataset.p || i, m = UI.lrSeen[k]; if (!m) { UI.lrSeen[k] = dims[i].slice(); if (!UI.lrMax[k]) grew = true; return; } if (dims[i][0] > m[0] + 6 || dims[i][1] > m[1] + 6) grew = true; m[0] = Math.max(m[0], dims[i][0]); m[1] = Math.max(m[1], dims[i][1]); });
     const kids00 = ce00 ? [...ce00.children] : [];
     const cenSig = ce00 ? (ce00.querySelector('.summary') ? 'S' : '') + kids00.map(k => k.offsetHeight).join(',') : '';
-    const seatsOk = seatSig === UI.lrSig && dimsOk && seats.every(el => el.style.left);
+    // Während der Rundenauswertung bleiben die Plätze, wo sie sind (sonst sprang alles beim Weiterspielen zurück)
+    const placed = seats.every(el => el.style.left), sumNow = !!(ce00 && ce00.querySelector('.summary'));
+    const seatsOk = placed && !grew && (seatSig === UI.lrSig || sumNow);
     if (seatsOk && cenSig === UI.lrCen) return;
-    UI.lrSig = seatSig; UI.lrCen = cenSig;
+    if (!(seatsOk && sumNow)) UI.lrSig = seatSig; UI.lrCen = cenSig;
     const ct00 = ce00 ? ce00.offsetTop : 0, kw00 = ce00 ? Math.max(120, ...kids00.filter(k => k.offsetWidth && k.tagName !== 'P').map(k => k.offsetWidth)) : 120;
     // Neu setzen: Größen ohne die bisherige Lage messen (ein Platz am Rand wäre sonst schmaler); sonst die Größen vom letzten Setzen
     let dm = UI.lrDims && UI.lrDims.length === seats.length ? UI.lrDims : dims;
-    if (!seatsOk) { seats.forEach(el => { el.style.left = el.style.top = ''; }); dm = seats.map(el => [el.offsetWidth, el.offsetHeight]); UI.lrDims = dm; }
-    const top = (tb0 || main).getBoundingClientRect().zz.bottom, bot = mine0 ? mine0.getBoundingClientRect().zz.top : (window.innerHeight / appZ()), mr = main.getBoundingClientRect().zz;
+    if (!seatsOk) { seats.forEach(el => { el.style.left = el.style.top = ''; }); dm = seats.map((el, i) => { const k = el.dataset.p || i, m = UI.lrMax[k], d = [Math.max(el.offsetWidth, m ? m[0] : 0), Math.max(el.offsetHeight, m ? m[1] : 0)]; UI.lrMax[k] = d; return d; }); UI.lrDims = dm; UI.lrSeen = null; }
+    // eigenes Fenster ist unten angeheftet: dort steht es, auch wenn die Seite kurz länger ist
+    const top = (tb0 || main).getBoundingClientRect().zz.bottom, bot = mine0 ? Math.min(mine0.getBoundingClientRect().zz.top, window.innerHeight / appZ() - mine0.offsetHeight) : (window.innerHeight / appZ()), mr = main.getBoundingClientRect().zz;
     const sw = Math.max(200, Math.max.apply(null, dm.map(d => d[0])) || 200), sh = Math.max.apply(null, dm.map(d => d[1])) || 70;
     const cx = mr.width / 2, cy = (top - mr.top) + (bot - top) / 2, rx = Math.max(60, mr.width / 2 - sw / 2 - 10), ry = Math.max(40, (bot - top) / 2 - sh / 2 - 6), n = seats.length;
     let bs;
@@ -11629,7 +11637,6 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const gap = Math.min.apply(null, bs.map(b => b.y)) - minY;
       if (gap > 0) bs.forEach(b => { b.y -= gap / 2; });
       bs.forEach(b => { if (b.y < minY) b.y = minY; b.el.style.left = b.x + 'px'; b.el.style.top = b.y + 'px'; });
-      UI.lrDimsQ = seats.map(el => [el.offsetWidth, el.offsetHeight]);
     }
     const ce = ce00;
     if (!ce) return;
