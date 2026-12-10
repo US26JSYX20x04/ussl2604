@@ -1928,6 +1928,13 @@ body.lite .thrfx,body.lite .thrlabel{display:none}
 .emobub.at.lf::before{right:-4px}
 .emobub.at.rt::before{left:-4px}
 .emobub.at.lf{transform-origin:100% var(--ty,50%)}.emobub.at.rt{transform-origin:0 var(--ty,50%)}
+/* Sprechblasen-Spitze: echtes Dreieck außen an der Blase (kein gedrehtes Viereck, das in den Inhalt ragt) */
+.emobub.at::before{transform:translateX(-50%);width:14px;height:10px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.emobub.at.dn::before{top:-8px}
+.emobub.at.up::before{bottom:-8px;clip-path:polygon(0 0,100% 0,50% 100%)}
+.emobub.at.lf::before,.emobub.at.rt::before{width:10px;height:14px;bottom:auto;transform:translateY(-50%)}
+.emobub.at.lf::before{right:-8px;clip-path:polygon(0 0,100% 50%,0 100%)}
+.emobub.at.rt::before{left:-8px;clip-path:polygon(100% 0,0 50%,100% 100%)}
 
 #emobar .emos .thrg button{display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;width:2.4rem !important;height:2.4rem !important;min-width:0 !important;padding:0 !important;margin:0 !important;line-height:1 !important;text-align:center !important;box-sizing:border-box}
 #emobar .emos .thrg>div{justify-content:flex-start}
@@ -2037,7 +2044,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '139de74d';
+var APP_V = 'bd7d302a';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -10424,7 +10431,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   const TM_CHAT = ['Test 1, 2, 3', 'Gut gespielt!', 'Na warte …', 'Das war knapp.', 'Wer ist dran?', 'Schon wieder ich?', 'Läuft bei mir 😎'];
   function testExtra() {
-    const m = S.meta, bots = Object.keys(m.players || {}).filter(p => m.players[p] && (m.players[p].bot || m.players[p].simA || m.players[p].auto))   // auch vom Computer übernommene Personen, all = (m.order || []).filter(p => m.players && m.players[p]);
+    const m = S.meta, bots = Object.keys(m.players || {}).filter(p => m.players[p] && (m.players[p].bot || m.players[p].simA || m.players[p].auto)), all = (m.order || []).filter(p => m.players && m.players[p]);   // auch vom Computer übernommene Personen
     if (!bots.length) return;
     const p = bots[Math.floor(Math.random() * bots.length)], r = Math.random(), now = Date.now(), base = { to: null, fx: null, fy: null, x: null, a: null, k: null, e: null, q: null, i: null, c: null, t: now };
     const pick = a => a[Math.floor(Math.random() * a.length)];
