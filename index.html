@@ -2028,6 +2028,34 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 .flyc .card,.flyp .card,.flyc .card *,.flyp .card *{box-shadow:none !important;filter:none !important;text-shadow:none !important}
 /* iPad: kein grauer Tipp-Blitz über den Wurfzielen (der ganze Bildschirm bzw. der Platz flackerte beim Werfen) */
 .throwtgt{-webkit-tap-highlight-color:transparent}
+/* Neue Würfe */
+.thrduck,.thrbug,.thrsun{position:fixed;z-index:131;pointer-events:none;font-size:1.7rem;line-height:1;transform:translate(-50%,-50%)}
+.thrbug{font-size:1.3rem}.thrbug.fly{font-size:1.05rem}
+.thrsun{transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;width:40px;height:0;overflow:visible}
+.thrsun b{position:absolute;bottom:0;left:50%;font-size:1.8rem;transform:translate(-50%,0) scale(.2);transform-origin:50% 100%;animation:thrsun 4.2s ease-out forwards}
+.thrsun::before{content:'';position:absolute;bottom:0;left:50%;width:4px;margin-left:-2px;height:0;background:#3f9a3a;border-radius:2px;animation:thrstem 4.2s ease-out forwards}
+@keyframes thrsun{0%{transform:translate(-50%,0) scale(.2);opacity:0}15%{opacity:1}40%{transform:translate(-50%,-38px) scale(1)}85%{transform:translate(-50%,-38px) scale(1) rotate(-6deg);opacity:1}100%{transform:translate(-50%,-38px) scale(1);opacity:0}}
+@keyframes thrstem{0%{height:0;opacity:1}40%{height:40px}85%{height:40px;opacity:1}100%{height:40px;opacity:0}}
+.thrfx.cheese{border-radius:0}
+.thrfx.cheese i{position:absolute;top:0;width:4px;height:0;border-radius:2px;background:#f6d25a;animation:thrcheese 4s ease-in forwards}
+.thrfx.cheese i:nth-child(1){left:20%}.thrfx.cheese i:nth-child(2){left:42%;animation-delay:.3s}.thrfx.cheese i:nth-child(3){left:61%;animation-delay:.15s}.thrfx.cheese i:nth-child(4){left:80%;animation-delay:.45s}
+@keyframes thrcheese{0%{height:0}60%{height:80%;opacity:1}100%{height:100%;opacity:0}}
+.thrfx.tp{overflow:hidden;border-radius:inherit}
+.thrfx.tp i{position:absolute;left:-10%;top:50%;width:120%;height:26px;margin-top:-13px;background:repeating-linear-gradient(90deg,#fbfbf6 0 30px,#dcdcd2 30px 31px);box-shadow:0 2px 4px rgba(0,0,0,.3);transform:rotate(-14deg);clip-path:inset(0 100% 0 0);animation:thrtp 4.5s ease-out forwards}
+@keyframes thrtp{0%{clip-path:inset(0 100% 0 0)}25%{clip-path:inset(0 0 0 0)}85%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0}}
+.thrfx.chili{box-shadow:0 0 0 2px #ff5a2a,0 0 22px 6px rgba(255,70,30,.55);background:rgba(255,60,20,.14);animation:thrglow 3s ease-out forwards}
+.thrfx.frost{box-shadow:inset 0 0 0 3px rgba(220,240,255,.85),inset 0 0 18px rgba(170,210,255,.7);background:rgba(200,230,255,.12);animation:thrglow 3.5s ease-in forwards}
+.buzz{animation:thrbuzz .18s linear 16}
+@keyframes thrbuzz{0%,100%{translate:0 0}25%{translate:-1px 1px}50%{translate:1px -1px}75%{translate:-1px 0}}
+.throwsplat.dart{animation:thrdart 4s ease-out forwards}
+@keyframes thrdart{0%{transform:translate(-50%,-50%) scale(1.25) rotate(0)}8%{transform:translate(-50%,-50%) scale(1) rotate(-12deg)}16%{transform:translate(-50%,-50%) rotate(9deg)}24%{transform:translate(-50%,-50%) rotate(-6deg)}32%{transform:translate(-50%,-50%) rotate(3deg)}40%,85%{transform:translate(-50%,-50%) rotate(0);opacity:1}100%{transform:translate(-50%,-50%);opacity:0}}
+.throwsplat.pop{animation:thrpopgift .8s ease-out forwards}
+@keyframes thrpopgift{0%{transform:translate(-50%,-50%) scale(1)}40%{transform:translate(-50%,-50%) scale(1.35)}100%{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+.thrlabel.gift{font-size:2.2rem;animation:thrgift 2.6s ease-out forwards}
+@keyframes thrgift{0%{transform:translate(-50%,-20%) scale(.3);opacity:0}25%{transform:translate(-50%,-70%) scale(1.15);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
+.thrlabel.proph{font-size:.95rem;font-style:italic;color:#e6d7ff;max-width:min(80vw,320px);white-space:normal;text-align:center;background:rgba(40,20,70,.75);padding:4px 10px;border-radius:10px;box-shadow:0 0 12px rgba(160,110,255,.6)}
+.thrduck,.thrbug,.thrsun{filter:opacity(var(--throp,.8))}
+body.lite .thrduck,body.lite .thrbug,body.lite .thrsun{display:none}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2045,7 +2073,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '25745c5e';
+var APP_V = '5cdd9a72';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6102,7 +6130,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     render();
   }
   // Wurf-Reaktionen: fliegen gezielt auf einen Sitzplatz
-  const THROW_G = [['Klassiker', ['🍅', '🥚', '🤡', '💐', '🌹', '🍰', '💩', '🧊', '⭐', '❤️', '🎈']], ['Freundlich', ['🎉', '🍀', '🏆', '👑', '🍪', '🍻']], ['Frech', ['🧦', '🐟', '🥧', '💦', '🍌', '🧀']], ['Spiel', ['🃏', '🎲', '🥇', '💣']], ['Spezial', ['⚡', '🥏', '🌈', '💤']]];
+  const THROW_G = [['Klassiker', ['🍅', '🥚', '🤡', '💐', '🌹', '🍰', '💩', '🧊', '⭐', '❤️', '🎈', '🐔', '🦆', '🍕', '🧻']], ['Freundlich', ['🎉', '🍀', '🏆', '👑', '🍪', '🍻', '🎁', '🌻']], ['Frech', ['🧦', '🐟', '🥧', '💦', '🍌', '🧀', '🐝', '🦟', '🌶️', '🥶']], ['Spiel', ['🃏', '🎲', '🥇', '💣', '💰', '🔮', '🎯']], ['Spezial', ['⚡', '🥏', '🌈', '💤']]];
   const THROWS = [].concat(...THROW_G.map(g => g[1]));
   const EMOS = ['👍', '👎', '😂', '🤣', '😮', '😱', '😢', '😭', '😡', '🤬', '🎉', '🥳', '❤️', '😍', '🤔', '🧐', '👏', '🙌', '🙈', '😎', '😏', '😇', '😈', '🤡', '😴', '🥱', '🤯', '🥶', '🥵', '🤞', '🙏', '💪', '🔥', '💀', '👀', '🍀', '🎯', '🏆', '💩', '🍿', '☕', '🍻', '👋', '🤭', '😵', '🤷'];
   // Kurznachrichten: Man wählt eine Vorauswahl, gezeigt wird zufällig einer der hinterlegten Texte.
@@ -6490,7 +6518,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (miss === 'm') { const tb = document.querySelector('main.game .table, main.game .pile, main.game .center') || null, tr = tb ? tb.getBoundingClientRect() : null, cx = tr && tr.width ? tr.left + tr.width / 2 : window.innerWidth / 2, cy = tr && tr.height ? tr.top + tr.height / 2 : window.innerHeight / 2, k = 0.35 + Math.random() * 0.2; x1 = x1 + (cx - x1) * k + (Math.random() - .5) * 40; y1 = y1 + (cy - y1) * k + (Math.random() - .5) * 40; onTable = true; }
     const f = document.createElement('div'); f.className = 'throwf'; f.textContent = e; f.style.left = x0 + 'px'; f.style.top = y0 + 'px'; thrLayer().appendChild(f);
     const dx = x1 - x0, dy = y1 - y0, dist = Math.hypot(dx, dy), N = 20, kf = [];
-    const zap = e === '⚡', boom = e === '🥏', spin = e === '🥇' || e === '🃏';
+    const zap = e === '⚡', boom = e === '🥏', spin = e === '🥇' || e === '🃏' || e === '💰';
     const lift = zap ? 0 : miss === 's' ? Math.max(220, dist * 0.6 + 200) : Math.min(160, Math.max(30, dist * 0.22)), ms = zap ? 160 : (UI.lite ? 450 : Math.round(Math.min(900, 420 + dist * 0.5))) * (boom ? 1.8 : 1);
     for (let k = 0; k <= N; k++) {
       const t = k / N, u = boom ? (t < .5 ? t * 2 : 2 - t * 2) : t, side = boom ? Math.sin(Math.PI * t) * 90 : 0;
@@ -6507,12 +6535,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Frisbee: der Werfer kann sie auf dem Rückweg fangen
     if (boom && from === S.pid) { f.style.pointerEvents = 'auto'; f.style.cursor = 'pointer'; f.addEventListener('pointerdown', ev => { ev.stopPropagation(); const r = f.getBoundingClientRect(); f.remove(); thrLabel(r.left + r.width / 2, r.top, 'Gefangen!', 'good'); }, { once: true }); }
     if (e === '🌈' && LV === 2) { const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), pa = document.createElementNS(NS, 'path'); let dd = ''; for (let k = 0; k <= 16; k++) { const t = k / 16; dd += (k ? 'L' : 'M') + (x0 + dx * t).toFixed(1) + ' ' + (y0 + dy * t - lift * 4 * t * (1 - t)).toFixed(1); } sv.setAttribute('class', 'thrrbw'); sv.setAttribute('width', window.innerWidth); sv.setAttribute('height', window.innerHeight); pa.setAttribute('d', dd); { const df = document.createElementNS(NS, 'defs'), lg = document.createElementNS(NS, 'linearGradient'), gid = 'rbw' + Date.now(); lg.setAttribute('id', gid); lg.setAttribute('gradientUnits', 'userSpaceOnUse'); lg.setAttribute('x1', x0); lg.setAttribute('y1', y0); lg.setAttribute('x2', x1); lg.setAttribute('y2', y1); ['#ff3b3b', '#ffa531', '#ffe93b', '#3bd65a', '#3b8bff', '#a03bff'].forEach((c, k) => { const st = document.createElementNS(NS, 'stop'); st.setAttribute('offset', (k / 5).toFixed(2)); st.setAttribute('stop-color', c); lg.appendChild(st); }); df.appendChild(lg); sv.appendChild(df); pa.setAttribute('stroke', 'url(#' + gid + ')'); } sv.appendChild(pa); thrLayer().appendChild(sv); const L = pa.getTotalLength(); pa.style.strokeDasharray = L; pa.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: ms, easing: 'linear', fill: 'forwards' }); sv.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: ms + 600, fill: 'forwards' }); setTimeout(() => sv.remove(), ms + 650); }
-    const parts = { '🎉': ['🎊', '✨', '🟥', '🟨', '🟦', '🟩'], '💦': ['💧', '💧', '💧', '💧'], '💣': ['💥', '🔥', '💨', '✨'], '🥚': null }[e];
+    const parts = { '🎉': ['🎊', '✨', '🟥', '🟨', '🟦', '🟩'], '🎁': ['🎊', '✨', '🟥', '🟨', '🟦', '🟩'], '🥶': ['❄️', '❅', '❆', '❄️'], '🐔': ['🐥', '💨', '🐥'], '💦': ['💧', '💧', '💧', '💧'], '💣': ['💥', '🔥', '💨', '✨'], '🥚': null }[e];
     const done = () => {
       f.remove(); if (boom) return;
       { const tg = anc || b; if (tg.isConnected) { const r2 = tg.getBoundingClientRect(); x1 += r2.left - rb.left; y1 += r2.top - rb.top; } }
       const before = new Set(thrLayer().children);
-      const sp = document.createElement('div'); sp.className = 'throwsplat' + ({ '🐟': ' slide', '🥧': ' slide', '🍌': ' slide', '🎲': ' roll', '👑': ' stay', '💤': ' stay', '🥇': ' stay', '🃏': ' stick', '🎈': ' stay sway' }[e] || ''); sp.textContent = e === '💣' ? '💥' : e; sp.style.left = x1 + 'px'; sp.style.top = y1 + 'px'; thrLayer().appendChild(sp);
+      const sp = document.createElement('div'); sp.className = 'throwsplat' + ({ '🐟': ' slide', '🥧': ' slide', '🍌': ' slide', '🎲': ' roll', '👑': ' stay', '💤': ' stay', '🥇': ' stay', '🃏': ' stick', '🎈': ' stay sway', '🍕': ' stick', '🎯': ' stay dart', '💰': ' stay', '🔮': ' stay', '🎁': ' pop' }[e] || ''); sp.textContent = e === '💣' ? '💥' : e === '🥶' ? '❄️' : e; sp.style.left = x1 + 'px'; sp.style.top = y1 + 'px'; thrLayer().appendChild(sp);
       if (parts && LV === 2) parts.concat(parts).slice(0, Math.ceil(parts.length * 1.5)).forEach((q, k) => { const p = document.createElement('div'); p.className = 'thrpart'; p.textContent = q; p.style.left = x1 + 'px'; p.style.top = y1 + 'px'; thrLayer().appendChild(p); const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 60; p.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * r).toFixed(0) + 'px), calc(-50% + ' + (Math.sin(a) * r + 30).toFixed(0) + 'px)) scale(.9) rotate(' + (k * 47) + 'deg)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }); setTimeout(() => p.remove(), 950); });
       if (LV >= 1 && (e === '🍅' || e === '🥚')) thrStain(onTable ? null : b, x1, y1, e === '🍅' ? 'tom' : 'egg');
       if (LV >= 1 && e === '💩') thrFlies(onTable ? null : b, x1, y1);
@@ -6525,7 +6553,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       thrGroup([...thrLayer().children].filter(n => !before.has(n) && n !== sp));
       if (onTable) { sp.classList.add('miss'); setTimeout(() => sp.remove(), 1400); return; }
       if (zap) { b.classList.add('zapped'); setTimeout(() => b.classList.remove('zapped'), 500); }
-      try { b.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '-2px 0' }, { translate: '0 0' }], { duration: 500, easing: 'ease-in-out' }); } catch (x) { }   // Wackeln nur seitlich verschoben (nicht über den Rand: mittig gesetzte Fenster sprangen sonst weit nach links) const life = /stay/.test(sp.className) ? 3000 : 1400; setTimeout(() => { sp.remove(); }, life);
+      try { b.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '-2px 0' }, { translate: '0 0' }], { duration: 500, easing: 'ease-in-out' }); } catch (x) { }   // Wackeln nur seitlich verschoben (nicht über den Rand: mittig gesetzte Fenster sprangen sonst weit nach links)
+      const life = /stay/.test(sp.className) ? 3000 : 1400; setTimeout(() => { sp.remove(); }, life);
     };
     an.onfinish = done; setTimeout(() => { if (f.isConnected) done(); }, ms + 300);
   }
@@ -6551,13 +6580,43 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return { left: rect.left + rect.width / 2 - w / 2, top: rect.top + rect.height / 2 - h / 2, width: w, height: h, deg: ang * 180 / Math.PI, br: br && br !== '0px' ? br.split(' ').map(x => (parseFloat(x) * f).toFixed(1) + 'px').join(' ') : '' };
   }
   function thrBox(rect, cls, ms, html) { if (!rect) return null; const g = UI.thrCur && rect === UI.thrCur.R ? thrGeo(UI.thrCur.el, rect) : null; if (g) rect = g; const d = document.createElement('div'); d.className = 'thrfx ' + cls; d.setAttribute('aria-hidden', 'true'); d.style.left = rect.left + 'px'; d.style.top = rect.top + 'px'; d.style.width = rect.width + 'px'; d.style.height = rect.height + 'px'; if (g) { d.style.rotate = g.deg.toFixed(2) + 'deg'; if (g.br) d.style.borderRadius = g.br; } if (html) d.innerHTML = html; thrLayer().appendChild(d); setTimeout(() => d.remove(), ms); return d; }
-  function thrLabel(x, y, txt, cls) { const d = document.createElement('div'); d.className = 'thrlabel ' + (cls || ''); d.textContent = txt; d.style.left = x + 'px'; d.style.top = y + 'px'; thrLayer().appendChild(d); setTimeout(() => d.remove(), 1800); }
+  function thrLabel(x, y, txt, cls, ms) { const d = document.createElement('div'); d.className = 'thrlabel ' + (cls || ''); d.textContent = txt; d.style.left = Math.max(8, Math.min(window.innerWidth - 8, x)) + 'px'; d.style.top = y + 'px'; if (ms && ms !== 1800) d.style.animationDuration = (ms / 1000) + 's'; thrLayer().appendChild(d); setTimeout(() => d.remove(), ms || 1800); }
   function thrRain(rect, chars, n, mode) {
     if (thrLvl() < 2) return; n = Math.max(1, Math.round(n * 0.75));
     for (let i = 0; i < n; i++) { const p = document.createElement('div'); p.className = 'thrpart'; p.textContent = chars[i % chars.length]; const x = rect.left + Math.random() * rect.width, y = mode === 'up' ? rect.top + rect.height * (0.3 + Math.random() * 0.6) : rect.top - 10 + Math.random() * rect.height * 0.3; p.style.left = x + 'px'; p.style.top = y + 'px'; thrLayer().appendChild(p);
       const dy = mode === 'up' ? -(50 + Math.random() * 60) : rect.height * (0.6 + Math.random() * 0.5), dx = (Math.random() - .5) * 40, dur = 1400 + Math.random() * 1200;
       p.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'translate(calc(-50% + ' + dx.toFixed(0) + 'px), calc(-50% + ' + dy.toFixed(0) + 'px)) rotate(' + Math.round((Math.random() - .5) * 300) + 'deg)', opacity: 0 }], { duration: dur, delay: Math.random() * 500, easing: 'ease-in-out', fill: 'both' }); setTimeout(() => p.remove(), dur + 600); }
   }
+  // Neue Würfe: Geschenk-Inhalt und Vorhersagen (gleich für alle über die mitgeschickte Zufallszahl; verraten nichts über Karten)
+  const THR_GIFT = ['🧸', '🍫', '🎀', '💎', '🦄', '🍩', '🧦', '🥨', '🎈', '🎸', '🐢', '🍾'];
+  const THR_PROPH = ['Der nächste Stich gehört dir', 'Heute wird’s knapp', 'Ein Joker naht …', 'Das Glück wechselt bald die Seite', 'Bald kommt eine hohe Karte', 'Vertrau deinem Bauch', 'Heute gewinnst du … vielleicht', 'Die Sterne sagen: Abwarten', 'Jemand plant etwas gegen dich', 'Große Taten stehen bevor', 'Nicht alles ist, wie es scheint', 'Ein Bluff liegt in der Luft', 'Du wirst gleich etwas bereuen', 'Die nächste Karte ändert alles', 'Heute nicht. Morgen auch nicht.', 'Hinter dir sitzt dein größter Gegner', 'Ein Trumpf kommt selten allein', 'Du denkst zu viel nach', 'Die Karten lügen nicht – du schon', 'Bald lachst du – oder weinst', 'Ein unerwarteter Stich naht', 'Dein Glück ist auf dem Weg … es steht im Stau', 'Ich sehe … Minuspunkte', 'Ich sehe … einen Sieg. Leider nicht deinen', 'Vertraue niemandem an diesem Tisch', 'Die Kugel ist sich unsicher', 'Frag später noch mal', 'Alles wird gut. Irgendwann.', 'Heute ist dein Glückstag – oder eben nicht', 'Du hast mehr Glück als Verstand', 'Der Zufall ist auf deiner Seite', 'Wer zuletzt lacht, hat die Karten gemischt', 'Ein großer Fehler steht bevor', 'Spiel mutig!', 'Halte deine besten Karten zurück', 'Jemand am Tisch blufft gerade', 'Bald bist du dran – und dann wird’s spannend', 'Die Sterne stehen günstig', 'Ein Pechvogel kreist über dir', 'Deine Gegner fürchten dich', 'Nicht verzagen, Kugel fragen', 'Ich sehe Nebel … viel Nebel', 'Diese Runde wird legendär', 'Du wirst siegen – irgendwann im nächsten Jahr', 'Achte auf die leisen Spieler', 'Ein Geschenk kommt geflogen'];
+  const thrEl = (cls, x, y, html, ms) => { const d = document.createElement('div'); d.className = cls; d.setAttribute('aria-hidden', 'true'); d.style.left = x + 'px'; d.style.top = y + 'px'; if (html) d.innerHTML = html; thrLayer().appendChild(d); setTimeout(() => d.remove(), ms); return d; };
+  // 🐔: kurzes Quietschen (nur wenn Ton eingeschaltet)
+  function thrSqueak() { if (!sndOn() || document.hidden) return; const C = audioCtx(); if (!C) return; try { const t = C.currentTime, o = C.createOscillator(), g = C.createGain(); o.type = 'square'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(1500, t + 0.08); o.frequency.exponentialRampToValueAtTime(700, t + 0.25); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28); o.connect(g); g.connect(C.destination); o.start(t); o.stop(t + 0.3); } catch (e) { } }
+  // 🦆: schwimmt am unteren Rand hin und her
+  function thrDuck(R, x, y) {
+    const l = R ? R.left + 10 : x - 50, w = R ? Math.max(40, R.width - 20) : 100, yy = R ? R.bottom - 6 : y + 10;
+    const d = thrEl('thrduck', l, yy, '🦆', 4600); d.animate([{ transform: 'translate(-50%,-50%) scaleX(-1)', left: l + 'px' }, { transform: 'translate(-50%,-50%) scaleX(-1)', left: (l + w) + 'px', offset: .45 }, { transform: 'translate(-50%,-50%) scaleX(1)', left: (l + w) + 'px', offset: .5 }, { transform: 'translate(-50%,-50%) scaleX(1)', left: l + 'px', offset: .95 }, { transform: 'translate(-50%,-50%) scaleX(1)', left: l + 'px', opacity: 0 }], { duration: 4500, easing: 'ease-in-out', fill: 'forwards' });
+  }
+  // 🐝: summt in Schleifen um die Stelle bzw. das Fenster
+  function thrBee(R, x, y) {
+    const cx = R ? R.left + R.width / 2 : x, cy = R ? R.top + R.height / 2 : y, rx = R ? R.width / 2 + 14 : 40, ry = R ? R.height / 2 + 12 : 28, kf = [];
+    for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI * 4, jx = Math.sin(k * 2.3) * 6, jy = Math.cos(k * 1.7) * 6; kf.push({ transform: 'translate(calc(-50% + ' + (Math.cos(a) * rx + jx).toFixed(0) + 'px), calc(-50% + ' + (Math.sin(a) * ry + jy).toFixed(0) + 'px)) scaleX(' + (Math.sin(a) > 0 ? 1 : -1) + ')', opacity: k === 40 ? 0 : 1 }); }
+    thrEl('thrbug', cx, cy, '🐝', 3700).animate(kf, { duration: 3600, easing: 'linear', fill: 'forwards' });
+  }
+  // 🦟: krabbelt über die Karten des Getroffenen; wer selbst getroffen ist, kann sie wegtippen
+  function thrFly(seat, x, y) {
+    const mine = seat && (seat.dataset.p === S.pid || seat.classList.contains('mebar'));
+    let tg = mine ? document.querySelector('main.game section.mine .hand, main.game .hand') : seat && seat.dataset.p ? thrAnchorIn(seat, 'cd', seat.dataset.p) : null; if (!tg) tg = seat;
+    const R = tg ? tg.getBoundingClientRect() : { left: x - 40, top: y - 30, width: 80, height: 60 }, kf = [];
+    let px = R.left + R.width / 2, py = R.top + R.height / 2;
+    let ang = 0; for (let k = 0; k <= 10; k++) { if (k) { const nx = R.left + 8 + Math.random() * Math.max(10, R.width - 16), ny = R.top + 6 + Math.random() * Math.max(10, R.height - 12); ang = Math.atan2(ny - py, nx - px) * 180 / Math.PI + 90; px = nx; py = ny; } kf.push({ left: px.toFixed(0) + 'px', top: py.toFixed(0) + 'px', transform: 'translate(-50%,-50%) rotate(' + Math.round(ang) + 'deg)' }); }
+    const d = thrEl('thrbug fly', R.left + R.width / 2, R.top + R.height / 2, '🦟', 9000); d.animate(kf, { duration: 8800, easing: 'ease-in-out', fill: 'forwards' });
+    d.animate([{ opacity: 1 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: 9000, fill: 'forwards' });
+    if (mine) { d.style.pointerEvents = 'auto'; d.style.cursor = 'pointer'; d.addEventListener('pointerdown', ev => { ev.stopPropagation(); ev.preventDefault(); const r = d.getBoundingClientRect(); d.remove(); thrLabel(r.left + r.width / 2, r.top, 'Weg!', 'good'); }, { once: true }); }
+  }
+  // 🌻: wächst am unteren Rand empor
+  function thrSunflower(R, x, y) { const d = thrEl('thrsun', x, R ? R.bottom : y + 20, '<b>🌻</b>', 4200); return d; }
   function thrFx(e, seat, x, y, seed, sp) {
     if (UI.lite) return;
     const R = seat ? seat.getBoundingClientRect() : { left: x - 50, top: y - 40, width: 100, height: 80, right: x + 50, bottom: y + 40 };
@@ -6580,6 +6639,19 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       case '🍌': cls('slip'); break;
       case '🎲': setTimeout(() => thrLabel(x + 50, y - 10, '🎲 ' + ((Math.abs(seed | 0) % 6) + 1), 'big'), 1000); break;
       case '💣': thrBox(seat && R, 'soot', 3000); break;
+      case '🐔': thrLabel(x, y - 24, 'Quietsch!', 'big'); thrRain(R, ['🐥', '💨'], 6, 'down'); thrSqueak(); break;
+      case '🦆': thrDuck(seat ? R : null, x, y); break;
+      case '🍕': thrBox({ left: x - 24, top: y + 14, width: 48, height: 50 }, 'cheese', 4000, '<i></i><i></i><i></i><i></i>'); break;
+      case '🧻': thrBox(seat ? R : { left: x - 60, top: y - 40, width: 120, height: 80 }, 'tp', 4500, '<i></i>'); break;
+      case '🐝': thrBee(seat ? R : null, x, y); if (seat) { seat.classList.remove('buzz'); void seat.offsetWidth; seat.classList.add('buzz'); setTimeout(() => seat.classList.remove('buzz'), 3200); } break;
+      case '🦟': thrFly(seat, x, y); break;
+      case '🌶️': thrBox(seat && R, 'chili', 3000); thrRain(R, ['💨', '♨️', '💨'], 6, 'up'); thrLabel(x, y - 24, 'Scharf!', 'big'); break;
+      case '🥶': thrBox(seat && R, 'frost', 3500); break;
+      case '🎁': setTimeout(() => thrLabel(x, y - 30, THR_GIFT[Math.abs(seed | 0) % THR_GIFT.length], 'gift', 2600), 450); break;
+      case '🌻': thrSunflower(seat ? R : null, x, y); break;
+      case '💰': setTimeout(() => thrLabel(x, y - 34, (Math.abs(seed | 0) >> 3) % 2 ? '💰 Kopf' : '💰 Zahl', 'good big', 3000), 1000); break;
+      case '🔮': { const r0 = seat ? R : { left: x - 60, top: y - 30, width: 120 }; setTimeout(() => thrLabel(r0.left + r0.width / 2, Math.max(16, r0.top - 14), '🔮 „' + THR_PROPH[Math.abs(seed | 0) % THR_PROPH.length] + '“', 'proph', 4200), 700); break; }
+      case '🎯': thrLabel(x, y - 26, 'Volltreffer!', 'good'); break;
       case '⚡': thrBox(seat && R, 'shock', 900); cls('zapshake'); break;
       case '🌈': thrBox(seat && R, 'rainbow', 2500); break;
       case '💤': { const d = thrBox(AV || (seat ? null : { left: x - 20, top: y - 20, width: 40, height: 40 }), 'sleep', 20000, '<b>😴</b><i>z</i><i>z</i><i>Z</i>'); if (d && seat && seat.dataset.p === S.pid || (seat && seat.classList.contains('mebar'))) { const off = () => { d.remove(); document.removeEventListener('pointerdown', off, true); }; setTimeout(() => document.addEventListener('pointerdown', off, true), 300); } break; }
@@ -7952,7 +8024,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     },
     p10Del(el) { if (!isHost()) return; const l = PT.cleanList(settings().p10List); if (l.length < 2) return; l.splice(+el.dataset.i, 1); w(backend.update(gamePath(), { settings: { p10List: l } })); },
     p10Add() { if (!isHost()) return; const sel = $('#p10-add'), l = PT.cleanList(settings().p10List); if (!sel || !PT.CAT[sel.value] || l.length >= 20) return; l.push(sel.value); w(backend.update(gamePath(), { settings: { p10List: l } })); },
-    setv(el) { const k = el.dataset.k, v = el.dataset.v; if (isHost() && VAL_KEYS[k] && VAL_KEYS[k].indexOf(v) >= 0) w(backend.update(gamePath(), { settings: { [k]: v } })); },
+    setv(el) { const k = el.dataset.k, v = el.dataset.v; if (isHost() && VAL_KEYS[k] && VAL_KEYS[k].indexOf(v) >= 0) { w(backend.update(gamePath(), { settings: { [k]: v } })); if (k === 'arRest' && v !== 'ask') { const xs = xState('arschloch'); if (xs && !xs.winner) xgWrite('arschloch', { $upd: { rest: v } }); toast(S.meta && S.meta.status === 'playing' ? 'Gilt ab der nächsten Runde.' : 'Gespeichert.'); } } },
     xg(el) {
       const k = S.meta && S.meta.game, G = XG[k], s = G && xState(k);
       if (!s) return;
@@ -9582,7 +9654,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (a.__fit && a.dataset.full && b.childElementCount === 0 && b.textContent === a.dataset.full && a.classList.contains('nm') && (b.getAttribute('class') || '') === a.className && !b.hasAttribute('style') && !b.hasAttribute('title')) return;
     const ba = b.attributes;
     
-    const keepSt = a.classList.contains('seat') || a.classList.contains('center');
+    const keepSt = a.classList.contains('seat') || a.classList.contains('center') || a.classList.contains('topbar');
     for (let i = a.attributes.length - 1; i >= 0; i--) { const n = a.attributes[i].name; if (!b.hasAttribute(n) && !(n === 'style' && keepSt)) a.removeAttribute(n); }
     const keepRound = a.tagName === 'MAIN' && a.classList.contains('round');   // von der Ausrichtung gesetzt – beim Abgleich nicht verlieren
     const nfx = a === nofxEl;   // Bereich unter der Maus: Klasse gegen Übergänge behalten (ohne Hin und Her)
@@ -9729,6 +9801,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const geo = window.innerWidth + 'x' + window.innerHeight + '|' + (typeof appZ === 'function' ? appZ() : 1) + '|' + (S.modal || '');
     // Größen von Spielerfenstern und Mitte vor dem Abgleich merken (Layout ist hier meist schon aktuell, das Lesen kostet kaum etwas)
     const RGN = 'main.game > section.seats > .seat, main.game > section.center', szOf = el => el.offsetWidth + 'x' + el.offsetHeight;
+    const rgnName = el => (el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + (el.dataset && el.dataset.p ? '[' + el.dataset.p.slice(0, 6) + ']' : '')).slice(0, 50);
     const pre = UI.rgnSz || new Map();   // Größen vom letzten Zeichnen (kein Messen vor dem Abgleich nötig)
     const tcSig = () => Array.from(root.querySelectorAll('main.game section.center .tc')).map(e => e.dataset.p || '-').join('|'); const preTc = tcSig();
     UI.mDirty = false; UI.mDirtyMine = false; UI.dirtyR = new Set();
@@ -9747,23 +9820,32 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     fitNames(root, !geoChg);
     pfU(1);
     // Neu ausrichten nur, wenn sich eine Größe, die Zahl der Fenster oder der gelegten Karten geändert hat – eine geänderte Zahl im Fenster reicht dafür nicht
-    let geoNeed = geoChg || !pre.size;
-    { const now = root.querySelectorAll(RGN), nm = new Map(); now.forEach(el => nm.set(el, szOf(el))); if (!geoNeed) { if (now.length !== pre.size) geoNeed = true; else for (const el of now) { if (pre.get(el) !== nm.get(el)) { geoNeed = true; break; } } } UI.rgnSz = nm; }
-    if (!geoNeed && tcSig() !== preTc) geoNeed = true;
+    let geoNeed = geoChg || !pre.size, why = geoChg ? 'Fenstergröße/Zoom' : !pre.size ? 'erstes Zeichnen' : '';
+    // seatOnly: nur Spielerfenster haben sich in der Größe geändert und sind nicht größer als beim letzten Anordnen des Kartenkreises
+    let seatOnly = false;
+    { const now = root.querySelectorAll(RGN), nm = new Map(); now.forEach(el => nm.set(el, szOf(el))); if (!geoNeed) { if (now.length !== pre.size) { geoNeed = true; why = 'Zahl der Bereiche'; } else { let other = false, fitsOld = true; for (const el of now) { if (pre.get(el) === nm.get(el)) continue; if (!geoNeed) why = 'Größe: ' + rgnName(el) + ' ' + pre.get(el) + '→' + nm.get(el); geoNeed = true; if (el.matches('section.center')) { if (!(!el.querySelector('.summary') && (pre.get(el) || '').split('x')[0] === nm.get(el).split('x')[0])) other = true; } else if (!el.classList.contains('seat')) other = true; else { const o = (UI.pileSeatSz || {})[el.dataset.p || ''], n = nm.get(el).split('x'); if (!o || +n[0] > o[0] + 6 || +n[1] > o[1] + 6) fitsOld = false; } } seatOnly = geoNeed && !other && fitsOld; } } UI.rgnSz = nm; }
+    if (tcSig() !== preTc) { seatOnly = false; if (!geoNeed) { geoNeed = true; why = 'gelegte Karten'; } }
     // Kreis-Stapel: hat der Abgleich die gesetzte Lage/Größe entfernt (z. B. weil eine Karte nicht mehr „neu“ ist), neu ausrichten – sonst rutschte die Karte bis zur nächsten in die Mitte
-    if (!geoNeed && root.querySelector('main.game section.center .trick.pile:not([style*="height"]), main.game section.center .trick.pile > .tc[data-p]:not([style*="--px"])')) geoNeed = true;
+    if (root.querySelector('main.game section.center .trick.pile:not([style*="height"]), main.game section.center .trick.pile > .tc[data-p]:not([style*="--px"])')) { seatOnly = false; if (!geoNeed) { geoNeed = true; why = 'Kreis-Lage verloren'; } }
+    if (geoNeed && PFU) PFU[11] = why === 'Fenstergröße/Zoom' ? 1 : why === 'erstes Zeichnen' ? 2 : why === 'Zahl der Bereiche' ? 3 : /^Größe: div\.seat/.test(why) ? 4 : /^Größe: section\.center/.test(why) ? 5 : why === 'gelegte Karten' ? 6 : 7;
+    if (geoNeed && PFU) { const k = why.replace(/ \S+→\S+$/, ''); UI.geoWhy = UI.geoWhy || {}; UI.geoWhy[k] = (UI.geoWhy[k] || 0) + 1; UI.geoWhyEx = UI.geoWhyEx || {}; if (!UI.geoWhyEx[k]) UI.geoWhyEx[k] = why; }
     pfU(2);
     if (geoNeed) {
     if (PFU) PFU[10] = 1;
-    layoutRound();   // erst Plätze setzen,
+    const lr1 = layoutRound();   // erst Plätze setzen,
     pfU(3);
+    // Nur ein Spielerfenster ist etwas kleiner/anders geworden und die Plätze bleiben stehen: Kreis und Mitte nicht neu berechnen
+    if (lr1 === 'same' && seatOnly) { RSK.geoLite = (RSK.geoLite || 0) + 1; if (PFU) PFU[12] = 1; pinCenter(); }
+    else {
     layoutPile();    // dann den Kreis an den freien Platz anpassen,
+    { const sz = {}; root.querySelectorAll('main.game > section.seats > .seat').forEach(el => { sz[el.dataset.p || ''] = [el.offsetWidth, el.offsetHeight]; }); UI.pileSeatSz = sz; }
     pfU(4);
     layoutRound();   // dann die Mitte danach ausrichten
     pfU(3);
     pinCenter();
     specSeatCards();
     pfU(5);
+    }
     } else RSK.geoSkip = (RSK.geoSkip || 0) + 1;
     }
     pfU(6);
@@ -10072,7 +10154,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const st = pfStores(); DIAG.pfB = st.length > 0;
     if (!st.length) return render1();
     const t = performance.now(), sk = RSK.renders, ls = UI.lastSig;
-    PFS = [t]; PFU = [t, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    PFS = [t]; PFU = [t, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     try { return render1(); } finally {
       const tE = performance.now(), ps = PFS, pu = PFU; PFS = null; PFU = null;
       // Schritte: Aufbauen, Abgleichen, Nachmessen/Ausrichten, Animationen, Rest
@@ -10083,7 +10165,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const r = x.r[k] || (x.r[k] = { n: 0, ms: 0, max: 0, sk: 0, b: [0, 0, 0, 0, 0, 0] });
         r.n++; r.ms += d; if (d > r.max) r.max = Math.round(d);
         if (stp) { r.st = r.st || [0, 0, 0, 0, 0]; r.sn = (r.sn || 0) + 1; stp.forEach((v, i) => { r.st[i] += v; }); }
-        if (stp && pu) { r.su = r.su || [0, 0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < 8; i++) r.su[i] += pu[i + 1]; if (pu[10]) r.sg = (r.sg || 0) + 1; }
+        if (stp && pu) { r.su = r.su || [0, 0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < 8; i++) r.su[i] += pu[i + 1]; if (pu[10]) { r.sg = (r.sg || 0) + 1; r.gr = r.gr || [0, 0, 0, 0, 0, 0, 0, 0]; if (pu[11] >= 1 && pu[11] <= 7) r.gr[pu[11] - 1]++; if (pu[12]) r.gr[7]++; } }
         r.b[d < 8 ? 0 : d < 16 ? 1 : d < 33 ? 2 : d < 50 ? 3 : d < 100 ? 4 : 5]++;
         if (skip) r.sk++;
         if (role) x.roles[role] = 1;
@@ -10166,7 +10248,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!d || typeof d !== 'object') return null;
     const o = pfNew(0); o.t0 = pfNum(d.t0, 4e12); o.t1 = pfNum(d.t1, 4e12);
     const R = d.r && typeof d.r === 'object' ? d.r : {};
-    Object.keys(R).slice(0, 40).forEach(k => { const r = R[k]; if (!r || typeof r !== 'object' || !/^[a-zA-Z0-9äöüÄÖÜ]{1,20}$/.test(k)) return; const b = Array.isArray(r.b) ? r.b.slice(0, 6).map(x => pfNum(x)) : [0, 0, 0, 0, 0, 0]; while (b.length < 6) b.push(0); o.r[k] = { n: pfNum(r.n), ms: pfNum(r.ms), max: pfNum(r.max, 1e7), sk: pfNum(r.sk), b }; if (Array.isArray(r.st)) { o.r[k].st = r.st.slice(0, 5).map(x => pfNum(x)); o.r[k].sn = pfNum(r.sn); } if (Array.isArray(r.su)) { const su = r.su.slice(0, 8).map(x => pfNum(x)); while (su.length < 8) su.push(0); o.r[k].su = su; o.r[k].sg = pfNum(r.sg); } });
+    Object.keys(R).slice(0, 40).forEach(k => { const r = R[k]; if (!r || typeof r !== 'object' || !/^[a-zA-Z0-9äöüÄÖÜ]{1,20}$/.test(k)) return; const b = Array.isArray(r.b) ? r.b.slice(0, 6).map(x => pfNum(x)) : [0, 0, 0, 0, 0, 0]; while (b.length < 6) b.push(0); o.r[k] = { n: pfNum(r.n), ms: pfNum(r.ms), max: pfNum(r.max, 1e7), sk: pfNum(r.sk), b }; if (Array.isArray(r.st)) { o.r[k].st = r.st.slice(0, 5).map(x => pfNum(x)); o.r[k].sn = pfNum(r.sn); } if (Array.isArray(r.su)) { const su = r.su.slice(0, 8).map(x => pfNum(x)); while (su.length < 8) su.push(0); o.r[k].su = su; o.r[k].sg = pfNum(r.sg); if (Array.isArray(r.gr)) { const gr = r.gr.slice(0, 8).map(x => pfNum(x)); while (gr.length < 8) gr.push(0); o.r[k].gr = gr; } } });
     PF_G.forEach(g => { const s = d[g] && typeof d[g] === 'object' ? d[g] : {}; Object.keys(o[g]).forEach(k => { o[g][k] = pfNum(s[k]); }); });
     o.slow = (Array.isArray(d.slow) ? d.slow : []).slice(0, 5).filter(e => Array.isArray(e)).map(e => [pfNum(e[0], 1e7), pfNum(e[1], 4e12), String(e[2] || '').slice(0, 20), String(e[3] || '').slice(0, 20), pfNum(e[4], 1e6), (Array.isArray(e[5]) ? e[5] : []).slice(0, 5).map(x => pfNum(x, 1e7)), (Array.isArray(e[6]) ? e[6] : []).slice(0, 8).map(x => pfNum(x, 1e7))]);
     o.dom = pfNum(d.dom); o.mem = pfNum(d.mem); o.errs = pfNum(d.errs); o.zb = pfNum(d.zb);
@@ -10288,7 +10370,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function pfMerge(list) {
     const o = pfNew(0); o.t0 = Math.min(...list.map(d => d.t0 || Date.now())); o.t1 = Math.max(...list.map(d => d.t1 || 0));
     list.forEach(d => {
-      Object.keys(d.r).forEach(k => { const a = o.r[k] || (o.r[k] = { n: 0, ms: 0, max: 0, sk: 0, b: [0, 0, 0, 0, 0, 0] }), r = d.r[k]; a.n += r.n; a.ms += r.ms; a.sk += r.sk; a.max = Math.max(a.max, r.max); r.b.forEach((x, i) => { a.b[i] += x; }); if (r.st) { a.st = a.st || [0, 0, 0, 0, 0]; a.sn = (a.sn || 0) + (r.sn || 0); r.st.forEach((x, i) => { a.st[i] += x; }); } if (r.su) { a.su = a.su || [0, 0, 0, 0, 0, 0, 0, 0]; a.sg = (a.sg || 0) + (r.sg || 0); r.su.forEach((x, i) => { a.su[i] += x; }); } });
+      Object.keys(d.r).forEach(k => { const a = o.r[k] || (o.r[k] = { n: 0, ms: 0, max: 0, sk: 0, b: [0, 0, 0, 0, 0, 0] }), r = d.r[k]; a.n += r.n; a.ms += r.ms; a.sk += r.sk; a.max = Math.max(a.max, r.max); r.b.forEach((x, i) => { a.b[i] += x; }); if (r.st) { a.st = a.st || [0, 0, 0, 0, 0]; a.sn = (a.sn || 0) + (r.sn || 0); r.st.forEach((x, i) => { a.st[i] += x; }); } if (r.su) { a.su = a.su || [0, 0, 0, 0, 0, 0, 0, 0]; a.sg = (a.sg || 0) + (r.sg || 0); r.su.forEach((x, i) => { a.su[i] += x; }); } if (r.gr) { a.gr = a.gr || [0, 0, 0, 0, 0, 0, 0, 0]; r.gr.forEach((x, i) => { a.gr[i] += x; }); } });
       o.slow = o.slow.concat(d.slow || []).sort((a, b) => b[0] - a[0]).slice(0, 5);
       PF_G.forEach(g => Object.keys(o[g]).forEach(k => { const v = (d[g] || {})[k] || 0; o[g][k] = k === 'max' ? Math.max(o[g][k], v) : o[g][k] + v; }));
       o.dom = Math.max(o.dom, d.dom); o.mem = Math.max(o.mem, d.mem); o.errs += d.errs; o.zb = (o.zb || 0) + (d.zb || 0); Object.assign(o.roles, d.roles);
@@ -10313,7 +10395,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     Object.keys(d.r).sort((a, b) => d.r[b].n - d.r[a].n).forEach(k => { const r = d.r[k];
       rows.push([gname(k), r.n + '× gezeichnet (davon ' + r.sk + '× nichts geändert) · Ø ' + f1(r.ms / Math.max(1, r.n)) + ' ms · längstes ' + r.max + ' ms · Verteilung unter 8/16/33/50/100/darüber ms: ' + r.b.join('/')]);
       if (r.st && r.sn) rows.push(['  davon je Neuzeichnen (Ø)', ['Aufbauen', 'Abgleichen', 'Nachmessen und Ausrichten', 'Animationen starten', 'Rest'].map((n, i) => n + ' ' + f1(r.st[i] / r.sn) + ' ms').join(' · ')]);
-      if (r.su && r.sn) rows.push(['  davon Nachmessen und Ausrichten (Ø)', PFU_N.map((n, i) => n + ' ' + f1(r.su[i] / r.sn) + ' ms').join(' · ') + ' · neu ausgerichtet bei ' + (r.sg || 0) + ' von ' + r.sn + ' (Ø dann ' + f1((r.su[3] + r.su[4] + r.su[5]) / Math.max(1, r.sg || 0)) + ' ms für Tisch, Kreis und Mitte)']); });
+      if (r.su && r.sn) rows.push(['  davon Nachmessen und Ausrichten (Ø)', PFU_N.map((n, i) => n + ' ' + f1(r.su[i] / r.sn) + ' ms').join(' · ') + ' · neu ausgerichtet bei ' + (r.sg || 0) + ' von ' + r.sn + ' (Ø dann ' + f1((r.su[3] + r.su[4] + r.su[5]) / Math.max(1, r.sg || 0)) + ' ms für Tisch, Kreis und Mitte)']); if (r.gr && r.sg) { const GN = ['Fenstergröße/Zoom', 'erstes Zeichnen', 'Zahl der Bereiche', 'Spielerfenster größer/kleiner', 'Mitte größer/kleiner', 'gelegte Karten', 'Kreis-Lage verloren']; rows.push(['  Anlass fürs Ausrichten', GN.map((n, i) => r.gr[i] ? n + ' ' + r.gr[i] + '×' : '').filter(x => x).join(' · ') + (r.gr[7] ? ' · davon nur Plätze geprüft (Kreis übersprungen) ' + r.gr[7] + '×' : '')]); } });
     const out = [
       ['Messung', [['Zeitraum', new Date(d.t0).toLocaleString('de-DE') + ' bis ' + new Date(d.t1 || Date.now()).toLocaleString('de-DE') + (live ? ' (läuft noch)' : '')], ['Rolle', Object.keys(d.roles).join(', ') || '–'], ['Fehler aufgezeichnet', String(d.errs)]]],
       ['Neuzeichnen je Spiel', rows.length ? rows : [['–', 'noch nichts gemessen']]],
@@ -11691,7 +11773,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const seatsR = Array.from(main.querySelectorAll('.seats > .seat')).map(e => e.getBoundingClientRect().zz);
       // Feste Reserve für eine Hinweiszeile („… bekommt den Stich“) – so ändert sich die Kartengröße nicht, wenn der Text kommt und geht
       const other = 24;
-      const clash = (x0, y0, x1, y1) => y0 < tb + 4 || y1 > meTop - 4 || x0 < mr.left + 4 || x1 > mr.right - 4 || seatsR.some(b => b.right > x0 - 6 && b.left < x1 + 6 && b.bottom > y0 - 6 && b.top < y1 + 6);
+      const clash = (x0, y0, x1, y1) => y0 < tb + 4 || y1 > meTop - 4 || x0 < mr.left + 4 || x1 > mr.right - 4 || seatsR.some(b => b.right > x0 - 12 && b.left < x1 + 12 && b.bottom > y0 - 12 && b.top < y1 + 12);   // 12 px Abstand: die Lage bleibt danach fest, Fenster dürfen noch etwas wachsen
       const fits = (f, cy) => {
         const c = cwb * f, h = c * 1.5625, H = G.h * h + 16;
         for (const sl of G.slots.slice(0, P)) { const x = cxm + sl.dx * c, y = cy + sl.dy * h; if (clash(x - c / 2 - 3, y - h / 2 - 3, x + c / 2 + 3, y + h / 2 + 3)) return false; }
@@ -11705,8 +11787,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const T = 1.8, m0 = S.meta || {};
       const fk = P + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()) + ':' + cwb + ':' + (m0.game || '') + ':' + (m0.g || ''), pf = UI.pileFit;
       let keep = null;
-      if (pf && pf.k === fk) { G = pileGeo(P, pf.v); if (fits(pf.f, pf.cy)) keep = pf; }
-      if (!(keep && keep.f >= T - 0.001)) for (const v of [0]) { // immer die kompakte Anordnung – breitere Varianten ließen die Karten auf breiten Bildschirmen auseinanderfallen
+      // Feste Lage: einmal am Anfang (je Spiel, Spielerzahl, Fenstergröße und Zoom) bestimmt und dann beibehalten – auch wenn Fenster wachsen oder schrumpfen.
+      // Neu bestimmt wird sie nur, wenn sich die Bildschirmgröße (oder das Spiel/die Spielerzahl) ändert.
+      if (pf && pf.k === fk) { G = pileGeo(P, pf.v); keep = pf; }
+      if (!keep) for (const v of [0]) { // immer die kompakte Anordnung – breitere Varianten ließen die Karten auf breiten Bildschirmen auseinanderfallen
         G = pileGeo(P, v);
         let vb = 0, vcy = (tb + meTop) / 2;
         for (let k = 0; k <= 16; k++) {
@@ -11719,8 +11803,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (vb > best + 0.04) { best = vb; bcy = vcy; bG = G; }
         if (best >= T - 0.001) break;
       }
-      // Bisherige Lage nur aufgeben, wenn die neue spürbar größere Karten erlaubt
-      if (keep && !(best > keep.f + 0.08)) { best = keep.f; bcy = keep.cy; bG = pileGeo(P, keep.v); }
+      // Feste Lage beibehalten (siehe oben)
+      if (keep) { best = keep.f; bcy = keep.cy; bG = pileGeo(P, keep.v); }
       else UI.pileFit = { k: fk, v: [0, 1, 2].find(v => pileGeo(P, v) === bG) || 0, f: best, cy: bcy };
       G = bG;
       const auto = Math.round(best * 100), eff = Math.min(auto, midRule(auto));
@@ -11769,12 +11853,25 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function cdyRects(kids, c0) {
     return kids.map(k => { const r = k.getBoundingClientRect().zz, s = c0 && Math.abs((parseFloat(getComputedStyle(k).top) || 0) - c0) < 0.5 ? c0 : 0; return { top: r.top - s, bottom: r.bottom - s }; });
   }
+  // Feste Größen: obere Leiste und (am Tisch) die Spielerfenster bekommen die größte bisher nötige Größe als Mindestgröße –
+  // sie werden dann nicht mehr kleiner und wieder größer. Neu bestimmt bei anderer Bildschirmgröße/Zoom, anderem Spiel oder anderer Spielerzahl.
+  function fixSizes(main, seats, on) {
+    const fk = ((S.meta && S.meta.game) || '') + ':' + ((S.meta && S.meta.g) || '') + ':' + seats.length + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()) + ':' + (on ? 1 : 0);
+    const tb = main.querySelector('.topbar');
+    if (UI.fixK !== fk) { UI.fixK = fk; UI.fixTb = 0; UI.fixSeat = {}; if (tb && tb.style.minHeight) tb.style.minHeight = ''; seats.forEach(el => { if (el.style.minWidth) el.style.minWidth = ''; if (el.style.minHeight) el.style.minHeight = ''; }); }
+    if (tb) { const h = tb.offsetHeight; if (h > UI.fixTb) { UI.fixTb = h; tb.style.minHeight = h + 'px'; } else if (UI.fixTb && tb.style.minHeight !== UI.fixTb + 'px') tb.style.minHeight = UI.fixTb + 'px'; }
+    if (!on) return;
+    // alle Spielerfenster gleich groß: so groß wie das größte bisher – wächst eins, wachsen alle mit (seltener Neuverteilung, ruhigeres Bild)
+    const m = UI.fixSeat.all || (UI.fixSeat.all = [0, 0]); seats.forEach(el => { const w = el.offsetWidth, h = el.offsetHeight; if (w > m[0]) m[0] = w; if (h > m[1]) m[1] = h; });
+    seats.forEach(el => { if (el.style.minWidth !== m[0] + 'px') el.style.minWidth = m[0] + 'px'; if (el.style.minHeight !== m[1] + 'px') el.style.minHeight = m[1] + 'px'; });
+  }
   function layoutRound() {
     const main = $('main.game');
     if (!main) return;
     const seats = Array.from(main.querySelectorAll('.seats > .seat'));
     const on = viewRound() && seats.length && (window.innerWidth / appZ()) >= 720 && (window.innerHeight / appZ()) >= 520;
     main.classList.toggle('round', !!on);
+    fixSizes(main, seats, on);
     if (!on) { UI.lrSig = ''; UI.lrCen = ''; seats.forEach(el => { if (el.style.left) el.style.left = ''; if (el.style.top) el.style.top = ''; }); return; }
     // Plätze und Tischmitte getrennt: Liegt nur eine Karte mehr in der Mitte, bleiben die Plätze stehen und nur die Mitte wird ausgerichtet
     const ce00 = main.querySelector('.center'), mine0 = main.querySelector('section.mine'), tb0 = main.querySelector('.topbar');
@@ -11791,7 +11888,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!UI.lrSeen) UI.lrSeen = {};
     seats.forEach((el, i) => { const k = el.dataset.p || i, m = UI.lrSeen[k]; if (!m) { UI.lrSeen[k] = dims[i].slice(); if (!UI.lrMax[k]) grew = true; return; } if (dims[i][0] > m[0] + 6 || dims[i][1] > m[1] + 6) grew = true; m[0] = Math.max(m[0], dims[i][0]); m[1] = Math.max(m[1], dims[i][1]); });
     const kids00 = ce00 ? [...ce00.children] : [];
-    const cenSig = ce00 ? (ce00.querySelector('.summary') ? 'S' : '') + kids00.map(k => k.offsetHeight).join(',') : '';
+    // Mitte: größte bisher gesehene Höhe je Teil zählen – wird ein Hinweis eine Zeile kürzer oder länger, rückt nicht jedes Mal alles
+    const cenSig = ce00 ? (() => { const sm = ce00.querySelector('.summary') ? 'S' : '', ck = UI.lrMaxK + '|' + sm + kids00.length; if (UI.lrCenK !== ck) { UI.lrCenK = ck; UI.lrCenH = []; } return sm + kids00.map((k, i) => { const h = k.offsetHeight; if (h <= (UI.lrCenH[i] || 0) && h > (UI.lrCenH[i] || 0) - 40) return UI.lrCenH[i]; UI.lrCenH[i] = h; return h; }).join(','); })() : '';
     // Während der Rundenauswertung bleiben die Plätze, wo sie sind (sonst sprang alles beim Weiterspielen zurück)
     const placed = seats.every(el => el.style.left), sumNow = !!(ce00 && ce00.querySelector('.summary'));
     // Ein Platz ist gewachsen (mehr Text): stehen lassen, solange er niemanden überdeckt und im Spielbereich bleibt –
@@ -11804,7 +11902,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!out && !hit) grew = false;
     }
     const seatsOk = placed && !grew && (seatSig === UI.lrSig || sumNow);
-    if (seatsOk && cenSig === UI.lrCen) return;
+    if (seatsOk && cenSig === UI.lrCen) return 'same';
     if (!(seatsOk && sumNow)) UI.lrSig = seatSig; UI.lrCen = cenSig;
     const ct00 = ce00 ? ce00.offsetTop : 0, kw00 = ce00 ? Math.max(120, ...kids00.filter(k => k.offsetWidth && k.tagName !== 'P').map(k => k.offsetWidth)) : 120;
     // Neu setzen: Größen ohne die bisherige Lage messen (ein Platz am Rand wäre sonst schmaler); sonst die Größen vom letzten Setzen
@@ -12385,6 +12483,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (me.auto && me.autoS) g += '<button class="btn" data-act="selfAuto">Ich spiele wieder selbst</button>';
       else if (!me.auto && !st.selfBotOff) g += '<button class="btn" data-act="selfAuto">🤖 Computer spielt für mich</button>';
     }
+    // Arschloch: was mit Karten passiert, die nicht aufgehen (gilt ab der nächsten Runde)
+    if (host && room && game === 'arschloch') { const cur = st.arRest || 'ask', xa = typeof xState === 'function' ? xState('arschloch') : null, now = xa && xa.rest ? xa.rest : cur;
+      g += '<div class="animctl"><b>Karten, die nicht aufgehen</b>' + [['joker', 'mit Jokern auffüllen'], ['cut', 'herausnehmen'], ['keep', 'so lassen']].map(x => '<button class="btn small' + (now === x[0] ? ' on' : '') + '" data-act="setv" data-k="arRest" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>'; }
     if (room) h += sec('Spiel', g);
     // 2. Spielleitung: Ablauf, Computer, Tisch, Übergabe
     if (host) {
@@ -13544,7 +13645,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     };
     const card = (id, X, o) => isJ(id) ? xCard(K, 'j1', 0, '★', X, Object.assign({ label: 'Joker', sym: '' }, o || {})) : xCard(K, String(id), colOf(id), rtx(rk(id)), X, Object.assign({ midSym: true, symHTML: suitSvg(colOf(id)), art: rk(id) >= 11 && rk(id) <= 13 ? faceOf(rk(id), colOf(id)) : pipsOf(rk(id), colOf(id)) }, o || {}));
     const ALL = []; SU.forEach(s => { for (let r = 2; r <= 14; r++) ALL.push(s + r); });
-    const deckOf = s => { const d = ALL.filter(c => !s.skat || rk(c) >= 7).concat(s.joker ? Array.from({ length: s.jn || 2 }, (_, i) => 'j' + (i + 1)) : []); return s.dbl ? d.concat(d) : d; };
+    const deckOf = s => { const nj = (s.joker ? s.jn || 2 : 0) + (s.xj || 0), d = ALL.filter(c => !s.skat || rk(c) >= 7).concat(Array.from({ length: nj }, (_, i) => 'j' + (i + 1))); return s.dbl ? d.concat(d) : d; };   // xj: zum Auffüllen dazugekommene Joker
     const RANKS = s => s.skat ? [7, 8, 9, 10, 11, 12, 13, 14] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
     // a schlägt b? Nach einer Revolution ist die Reihenfolge umgedreht
     const better = (s, a, b) => a === 1 ? false : b === 1 ? true : s.revo ? a < b : a > b; // reine Joker (Wert 1) sind immer am schwächsten
@@ -13568,10 +13669,27 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (v.n === t.n && better(s, v.rank, t.rank)) return true;
       return !!s.more && v.rank === t.rank && v.n > t.n;
     }
+    // Geht das Blatt nicht glatt auf, bekommen sonst die oberen Plätze eine Karte mehr. Vorschlag in der Lobby: mit Jokern auffüllen, Übrige herausnehmen oder so lassen
+    // Was mit Karten passiert, die nicht glatt aufgehen: mit Jokern auffüllen, herausnehmen oder so lassen (gilt für alle Runden, im Menü unter „Spiel“ änderbar)
+    const REST = [['joker', 'Mit Jokern auffüllen', 'Es kommen so viele Joker dazu, dass alle gleich viele Karten haben.'], ['cut', 'Übrige herausnehmen', 'Die übrigen Karten bleiben verdeckt beiseite.'], ['keep', 'So lassen', 'Die oberen Plätze bekommen eine Karte mehr.']];
+    const extraJ = (s, P) => { const base = (s.skat ? 32 : 52) + (s.joker ? s.jn || 2 : 0), mult = s.dbl ? 2 : 1; for (let e = 0; e <= P; e++) if ((base + e) * mult % P === 0) return e; return -1; };
+    function arRestHint(st, h) {
+      const P = (h.ps || []).length; if (P < 3) return '';
+      const mult = st.arDbl || P > 8 ? 2 : 1, jn = st.arJoker ? Math.max(1, Math.min(6, st.arJN || 2)) : 0, N = ((st.arSkat ? 32 : 52) + jn) * mult, rem = N % P;
+      const mode = REST.some(x => x[0] === st.arRest) ? st.arRest : 'ask';
+      const row = '<h3>Wenn die Karten nicht aufgehen</h3>' + h.choice('arRest', mode, REST) + (rem ? '<p class="fine">Gerade: ' + N + ' Karten für ' + P + ' Personen, ' + rem + ' zu viel.</p>' : '');
+      if (mode !== 'ask' || !rem) return row;
+      return '<div class="banner"><b>' + N + ' Karten gehen bei ' + P + ' Personen nicht auf</b> – sonst bekommen ' + rem + (rem === 1 ? ' Person' : ' Personen') + ' (die oberen Plätze) eine Karte mehr. Bitte wählen (gilt für alle Runden):<br>' +
+        REST.map(x => '<button class="btn small' + (x[0] === 'keep' ? ' ghost' : '') + '" data-act="setv" data-k="arRest" data-v="' + x[0] + '"' + h.hdis + '>' + x[1] + '</button>').join(' ') + '</div>' + row;
+    }
     function deal(s) {
       const P = s.order.length;
       s.hands = {}; s.order.forEach(p => { s.hands[p] = []; });
-      xShuffle(deckOf(s)).forEach((c, i) => s.hands[s.order[i % P]].push(c));
+      const rest = s.rest || 'keep'; s.xj = 0;
+      if (rest === 'joker') s.xj = Math.max(0, extraJ(s, P));
+      let dk = xShuffle(deckOf(s));
+      if ((rest === 'cut' || rest === 'joker') && dk.length % P) dk = dk.slice(0, dk.length - dk.length % P);   // Übrige verdeckt beiseite
+      dk.forEach((c, i) => s.hands[s.order[i % P]].push(c));
       s.order.forEach(p => sortH(s.hands[p]));
       s.table = null; s.passes = 0; s.passed = {}; s.fin = []; s.aceOut = []; s.open = {}; s.over = null; s.played = []; s.revo = false; s.recv = {}; s.taxSub = {}; s.taxQ = {};
       // Ab Runde 2 wird gedrückt; beginnen darf (je nach Einstellung) das Arschloch oder der König
@@ -13764,13 +13882,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       name: 'Arschloch', text: 'Für 3 bis 8: Karten loswerden, König werden – und bloß nicht das Arschloch.', min: 3, max: 16, rec: '3 bis 8, mit doppeltem Blatt bis 16', pre: 'ar',
       cols: [['Kreuz', '#22202e', '♣'], ['Pik', '#22202e', '♠'], ['Herz', '#c8402f', '♥'], ['Karo', '#d9682b', '♦']],
       cards: ALL.concat(['j1']), sample: ['c14', 'b13', 'a10', 'd7', 'c2'], colOf: colOf, label: (id, D) => isJ(id) ? 'Joker' : ((D && D.games && D.games[K] && D.games[K].cols[colOf(id)] || {}).name || '') + ' ' + rnm(rk(id)), card: card,
-      def: { arRounds: 10, arSkat: true, arRevo: false, arDbl: false, arGuess: true, arGX: 0, arJoker: false, arJN: 2, arKeepAce: false, arStart: true, arPassOut: true, arBomb: true, arBombAce: false, arAceLast: false, arAces: false, arMore: false, arViceB: false }, nums: ['arRounds', 'arJN', 'arGX'], togs: ['arPassOut', 'arSkat', 'arRevo', 'arDbl', 'arGuess', 'arJoker', 'arKeepAce', 'arStart', 'arBomb', 'arBombAce', 'arAceLast', 'arAces', 'arMore', 'arViceB'],
+      def: { arRounds: 10, arSkat: true, arRevo: false, arDbl: false, arGuess: true, arGX: 0, arJoker: false, arJN: 2, arKeepAce: false, arStart: true, arPassOut: true, arBomb: true, arBombAce: false, arAceLast: false, arAces: false, arMore: false, arViceB: false, arRest: 'ask' }, nums: ['arRounds', 'arJN', 'arGX'], togs: ['arPassOut', 'arSkat', 'arRevo', 'arDbl', 'arGuess', 'arJoker', 'arKeepAce', 'arStart', 'arBomb', 'arBombAce', 'arAceLast', 'arAces', 'arMore', 'arViceB'], vals: { arRest: ['ask', 'joker', 'cut', 'keep'] },
       delay: s => s.phase === 'tax' && (s.tax || []).every(t => (s.taxSub || {})[s.order[t.from]]) ? 2000 : 900,
       lobby: (st, h) => '<h3>Rundenzahl</h3>' + h.stepper('Runden', 'arRounds', Math.max(1, Math.min(30, st.arRounds || 10)), 1, 1, 30) +
         '<h3>Karten</h3>' + h.toggle('Skatblatt (32 Karten)', st.arSkat ? 'An: nur 7 bis Ass – kürzere Runden.' : 'Aus: Pokerblatt mit 52 Karten (2 bis Ass).', 'arSkat', !!st.arSkat) +
         h.toggle('Doppeltes Blatt', 'Jede Karte gibt es zweimal – für mehr Personen. Ab 9 Personen wird automatisch doppelt gespielt (bis 16).', 'arDbl', !!st.arDbl) +
         h.toggle('Passen gilt bis Stichende', 'Wer passt, darf erst im nächsten Stich wieder legen (wie beim Großen ⁅dl⁆). Aus: Wer gepasst hat, darf später im selben Stich wieder legen.', 'arPassOut', st.arPassOut !== false) +
-        h.toggle('Joker', 'Allein ist ein Joker schlechter als jede andere Karte; zusammen mit anderen Karten nimmt er deren Wert an.', 'arJoker', !!st.arJoker) + (st.arJoker ? h.stepper('Joker je Blatt', 'arJN', Math.max(1, Math.min(6, st.arJN || 2)), 1, 1, 6) : '') +
+        h.toggle('Joker', 'Allein ist ein Joker schlechter als jede andere Karte; zusammen mit anderen Karten nimmt er deren Wert an.', 'arJoker', !!st.arJoker) + (st.arJoker ? h.stepper('Joker je Blatt', 'arJN', Math.max(1, Math.min(6, st.arJN || 2)), 1, 1, 6) : '') + arRestHint(st, h) +
         '<h3>Beginn</h3>' + h.toggle('Arschloch beginnt', st.arStart !== false ? 'An: Der letzte Platz (ab Runde 2 das Arschloch) spielt den ersten Stich aus.' : 'Aus: Der erste Platz (ab Runde 2 der König) spielt den ersten Stich aus.', 'arStart', st.arStart !== false) +
         '<h3>Drücken</h3>' + h.toggle('Karten erraten', 'Der König bekommt die Karten des Arschlochs nicht automatisch, sondern rät Werte: Hat das Arschloch den Wert, bekommt er eine solche Karte. Man darf so oft raten, wie man Karten bekommt (König 2-mal, Vizekönig 1-mal) – plus die Zusatzversuche. Zurückgegeben werden so viele Karten, wie man bekommen hat.', 'arGuess', !!st.arGuess) +
           (st.arGuess ? h.stepper('Zusätzliche Rateversuche', 'arGX', Math.max(0, Math.min(5, st.arGX || 0)), 1, 0, 5) : '') +
@@ -13782,7 +13900,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         h.toggle('Ass zuletzt = Arschloch', st.arAceLast === true ? 'An: Wer als letzte Karte ein Ass ablegt, wird automatisch zum Arschloch.' : 'Aus: Mit einem Ass fertig zu werden ist erlaubt.', 'arAceLast', st.arAceLast === true) +
         h.toggle('Drei Asse ansagen, vier offen', 'Wer mit drei Assen startet, muss es ansagen (steht im Verlauf); wer mit vier Assen startet, spielt mit offenen Karten.', 'arAces', !!st.arAces) +
         h.toggle('Revolution bei vier Gleichen', 'Wer vier Karten mit demselben Wert legt, dreht die Reihenfolge bis zum Rundenende um: Dann ist die niedrigste Karte die höchste.', 'arRevo', !!st.arRevo),
-      create(seats, st) { const s = { order: xShuffle(seats), round: 1, rounds: Math.max(1, Math.min(30, st.arRounds || 10)), skat: !!st.arSkat, dbl: !!st.arDbl || seats.length > 8, guess: !!st.arGuess, gx: Math.max(0, Math.min(5, st.arGX || 0)), revoOn: !!st.arRevo, joker: !!st.arJoker, jn: Math.max(1, Math.min(6, st.arJN || 2)), keepAce: !!st.arKeepAce, arsStart: st.arStart !== false, pout: st.arPassOut !== false, bomb: !!st.arBomb, bombAce: !!st.arBombAce, aceLast: st.arAceLast === true, aceRule: !!st.arAces, more: !!st.arMore, viceB: !!st.arViceB, ranked: false, scores: {}, winner: null, log: [], seq: 0 }; seats.forEach(p => { s.scores[p] = 0; }); deal(s); return s; },
+      create(seats, st) { const s = { order: xShuffle(seats), round: 1, rounds: Math.max(1, Math.min(30, st.arRounds || 10)), skat: !!st.arSkat, dbl: !!st.arDbl || seats.length > 8, guess: !!st.arGuess, gx: Math.max(0, Math.min(5, st.arGX || 0)), revoOn: !!st.arRevo, joker: !!st.arJoker, jn: Math.max(1, Math.min(6, st.arJN || 2)), keepAce: !!st.arKeepAce, arsStart: st.arStart !== false, pout: st.arPassOut !== false, bomb: !!st.arBomb, bombAce: !!st.arBombAce, aceLast: st.arAceLast === true, aceRule: !!st.arAces, more: !!st.arMore, viceB: !!st.arViceB, rest: ['joker', 'cut', 'keep'].indexOf(st.arRest) >= 0 ? st.arRest : 'keep', ranked: false, scores: {}, winner: null, log: [], seq: 0 }; seats.forEach(p => { s.scores[p] = 0; }); deal(s); return s; },
       act(a, d, s, me) {
         const U = UI.x, hand = s.hands[me] || [], sel = (U.sel || []).filter(i => Number.isInteger(i) && i >= 0 && i < hand.length);
         if (a === 'next') { if (!canDeal('x' + s.round) || !s.over || s.winner) return; const n = xClone(s); n.order = s.over.order.slice(); n.round++; n.ranked = true; deal(n); n.seq++; return n; }
@@ -14643,7 +14761,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         turn = s.order.indexOf(r.w || r.lead); trick = [];
       }
       const b = bids[me], w = won[me];
-      return (b === 0 ? (w === 0 ? 10 : -10) * s.round : b === w ? 20 * b : -10 * Math.abs(b - w)) + (b === w ? bonus[me] : 0);
+      return (b === 0 ? (w === 0 ? 10 : -10) * (s.cards || s.round) : b === w ? 20 * b : -10 * Math.abs(b - w)) + (b === w ? bonus[me] : 0);
     }
     function skBidMC(s, p) {
       const n = s.hands[p].length, K = n <= 3 ? 24 : 14;
@@ -14764,7 +14882,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const half = Math.floor(d.length / 2), topHalf = xShuffle(d.slice(0, half).concat(['G']));
       d = topHalf.concat(d.slice(half));
       s.hands = {}; s.piles = {};
-      s.order.forEach(p => { s.hands[p] = d.splice(0, n); s.piles[p] = {}; });
+      // Stapel austeilen und zufällig auf die Plätze verteilen – sonst landet die Sonderkarte aus der oberen Hälfte immer bei den ersten Plätzen
+      const stacks = s.order.map(() => d.splice(0, n)), who = xShuffle(s.order.map((_, i) => i));
+      s.order.forEach((p, i) => { s.hands[p] = stacks[who[i]]; s.piles[p] = {}; });
       s.trick = []; s.last = null; s.done = 0; s.over = null; s.played = [];
       s.turn = Math.max(0, s.order.findIndex(p => s.hands[p].indexOf('G') >= 0));
     }
@@ -16851,7 +16971,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       s.cur = fresh();
       let t = s.turn;
       t = (t + 1) % s.order.length;
-      if (t === 0) s.round++;
+      if (t === (s.start || 0)) s.round++;
       s.turn = t;
       if (s.order.every(q => CATS.every(x => s.sheet[q][x[0]] != null))) {
         const tot = {}; s.order.forEach(q => { tot[q] = total(s.sheet[q]); });
@@ -16894,7 +17014,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       def: {}, nums: [], togs: [],
       delay: () => 900,
       lobby: () => '<p class="fine">13 Runden. In jeder Runde bis zu drei Würfe, danach muss eine freie Zeile ausgefüllt werden (notfalls mit 0).</p>',
-      create(seats) { const s = { order: seats.slice(), turn: 0, round: 1, sheet: {}, cur: fresh(), scores: {}, winner: null, log: [], seq: 0 }; seats.forEach(p => { s.sheet[p] = {}; s.scores[p] = 0; }); return s; },
+      create(seats) { const st0 = Math.floor(rnd() * seats.length), s = { order: seats.slice(), turn: st0, start: st0, round: 1, sheet: {}, cur: fresh(), scores: {}, winner: null, log: [], seq: 0 }; seats.forEach(p => { s.sheet[p] = {}; s.scores[p] = 0; }); return s; },
       act(a, d, s, me) {
         const U = UI.x;
         if (a === 'keep') { if (s.order[s.turn] !== me || s.cur.n < 1 || s.cur.n >= 3) return; U.keep = U.keep || s.cur.k.slice(); const i = +d.i; U.keep[i] = !U.keep[i]; return; }
