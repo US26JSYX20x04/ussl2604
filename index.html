@@ -1546,7 +1546,10 @@ i.pkc-w{--chc:#e9e9e9}i.pkc-b{--chc:#2d6fd1}i.pkc-r{--chc:#d0322b}i.pkc-g{--chc:
 .card.gm-arschloch:not(.img) .ci{font-size:calc(var(--cw, 72px) * .18 * var(--cidx, 1))}
 .card.gm-arschloch:not(.img) .ci.tl{top:5%;left:6.5%}.card.gm-arschloch:not(.img) .ci.br{bottom:5%;right:6.5%}
 .card .cm.art .pp{width:18%}
-.card .cm.art .face{left:20%;top:8%;width:60%;height:84%}
+.card .cm.art .face{left:0;top:0;width:100%;height:100%}
+.card .cm.art:has(.face){border-radius:inherit;overflow:hidden}
+.card.gm-arschloch .ci{z-index:1}
+.card:has(.cm.art .face)::after{display:none}
 @container (max-width:46px){.card.gm-arschloch:not(.img) .ci{font-size:calc(var(--cw, 72px) * .21 * var(--cidx, 1))}.card.gm-arschloch:not(.img) .ci.tl{top:8%;left:10%}.card.gm-arschloch:not(.img) .ci.br{bottom:8%;right:10%}}
 
 .scspot.dc1{transform:translate(round(-50%,1px),round(-50%,1px)) rotate(var(--rot,0deg));padding:2px;border-radius:9px}
@@ -2044,7 +2047,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '39501b94';
+var APP_V = '25745c5e';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -13527,7 +13530,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       10: [[36, 19], [64, 19], [50, 29.5], [36, 39.5], [64, 39.5], [36, 60.5], [64, 60.5], [50, 70.5], [36, 81], [64, 81]] };
     const pipsOf = (r, ci) => { if (r === 14) return '<i class="pp ace" style="left:50%;top:50%">' + suitSvg(ci) + '</i>';
       return (PIPS[r] || []).map(([x, y]) => '<i class="pp' + (y > 52 ? ' r' : '') + '" style="left:' + x + '%;top:' + y + '%">' + suitSvg(ci) + '</i>').join(''); };
-    // Bildkarten: eigene, einfache Zeichnung (oben und gespiegelt unten), Gewand je nach Rang, kleines Farbsymbol im Bild
+    // Bildkarten: eigene, einfache Zeichnung (oben und gespiegelt unten), Gewand je nach Rang; füllt die ganze Karte (ohne inneren Rahmen)
     const faceOf = (r, ci) => {
       const robe = r === 13 ? '#b3262e' : r === 12 ? '#2a55a8' : '#7a4a9a', robe2 = r === 13 ? '#2a55a8' : r === 12 ? '#b3262e' : '#d39a1c', ink = ci >= 2 ? '#c41c28' : '#1d1b22';
       const head = r === 13 ? '<path d="M21 13l2-8 4 5 3-7 3 7 4-5 2 8z" fill="#e0b324" stroke="#8a6a10" stroke-width=".6"/><path d="M23 21c1 9 13 9 14 0-2 5-12 5-14 0z" fill="#6b4a2b"/>'
@@ -13538,8 +13541,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         : '<path d="M48 6v38" stroke="#6b4a2b" stroke-width="1.6"/><path d="M48 8c5 1 7 4 7 8-3-2-5-3-7-3z" fill="#9aa3ad"/>';
       const half = '<g><path d="M6 47c1-12 6-19 16-21h16c10 2 15 9 16 21z" fill="' + robe + '"/><path d="M22 26l8 9 8-9z" fill="' + robe2 + '"/><path d="M21 27c3 4 15 4 18 0" stroke="#e0b324" stroke-width="2" fill="none"/>' +
         '<path d="M8 47c3-6 6-9 10-10M52 47c-3-6-6-9-10-10" stroke="#e0b324" stroke-width="1.2" fill="none"/>' + (r === 12 ? '<path d="M21 20c-2-10 4-15 9-15s11 5 9 15c3 6 2 12-1 14l-3-9-5-3-5 3-3 9c-3-2-4-8-1-14z" fill="#7a4a24"/>' : '') + '<ellipse cx="30" cy="18" rx="7" ry="8.5" fill="#f2d3b3" stroke="#7a5a3a" stroke-width=".5"/><circle cx="27.5" cy="17" r=".9" fill="#222"/><circle cx="32.5" cy="17" r=".9" fill="#222"/>' + head + item +
-        '<g transform="translate(5 3) scale(.1)" fill="' + ink + '">' + SVGP[ci] + '</g></g>';
-      return '<svg class="face" viewBox="0 0 60 94" preserveAspectRatio="none" aria-hidden="true"><rect x=".6" y=".6" width="58.8" height="92.8" rx="2" fill="#fffdf4" stroke="' + ink + '" stroke-width="1"/>' + half + '<g transform="rotate(180 30 47)">' + half + '</g><path d="M1 49 59 45" stroke="' + ink + '" stroke-width=".7"/></svg>';
+        '</g>';
+      return '<svg class="face" viewBox="0 0 60 94" preserveAspectRatio="none" aria-hidden="true">' + half + '<g transform="rotate(180 30 47)">' + half + '</g><path d="M1 49 59 45" stroke="' + ink + '" stroke-width=".7"/></svg>';
     };
     const card = (id, X, o) => isJ(id) ? xCard(K, 'j1', 0, '★', X, Object.assign({ label: 'Joker', sym: '' }, o || {})) : xCard(K, String(id), colOf(id), rtx(rk(id)), X, Object.assign({ midSym: true, symHTML: suitSvg(colOf(id)), art: rk(id) >= 11 && rk(id) <= 13 ? faceOf(rk(id), colOf(id)) : pipsOf(rk(id), colOf(id)) }, o || {}));
     const ALL = []; SU.forEach(s => { for (let r = 2; r <= 14; r++) ALL.push(s + r); });
