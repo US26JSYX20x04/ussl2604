@@ -1091,7 +1091,7 @@ section.mine > .bidbar { position: absolute; left: 50%; bottom: calc(100% + 10px
 /* Handy-Ansicht: Tischmitte wie beim Rundtisch um --cdy verschieben, damit der Stapel ruhig liegen bleibt */
 .game:not(.round) .center > *:not(.dealdeck) { position: relative; top: var(--cdy, 0px); }
 /* Austeilen vom Stapel: erst wenn alles verteilt ist, erscheinen Text, Ansage-Leiste und Co. (Platz bleibt reserviert, nichts springt) */
-body.dealing main.game .center:has(> .dealdeck) > :not(.dealdeck), body.dealing main.game:has(.center > .dealdeck) section.mine > .bidbar { visibility: hidden; }
+body.dealing.deckon main.game .center > :not(.dealdeck), body.dealing.deckon main.game section.mine > .bidbar { visibility: hidden; }
 /* „Du bist dran!“ – wie „Mau!“, aber kleiner, blockiert nichts und verschwindet von selbst */
 .turnflash { pointer-events: none; animation: mauin .25s ease-out, tfout .35s ease-in 1.25s forwards; }
 .turnflash b { font-size: clamp(2.2rem, 9vw, 3.8rem); }
@@ -1106,8 +1106,8 @@ body.dealing main.game .center:has(> .dealdeck) > :not(.dealdeck), body.dealing 
 @keyframes flipin { 0% { transform: perspective(600px) rotateY(90deg); } 100% { transform: perspective(600px) rotateY(0deg); } }
 @media (prefers-reduced-motion: reduce) { .card.flipin { animation: none; } }
 /* Kreis-Ansicht: Hinweiszeile unten in der Tischmitte, nicht im Fluss – sie verschiebt nichts und macht die Seite nicht länger */
-main.game .center:has(> .trick.pile) { position: relative; }
-main.game .center:has(> .trick.pile) > .status { position: absolute; left: 0; right: 0; bottom: 4px; top: auto !important; margin: 0; text-align: center; pointer-events: none; }
+main.game .center.haspile { position: relative; }
+main.game .center.haspile > .status { position: absolute; left: 0; right: 0; bottom: 4px; top: auto !important; margin: 0; text-align: center; pointer-events: none; }
 /* Spielerplätze größer/kleiner (Darstellung, nur dieses Gerät): Inhalt der Plätze skaliert, Lage berechnet der Tisch neu */
 main.game .seats > .seat > * { zoom: var(--seatz, 1); }
 .game.round .seats > .seat { min-width: calc(200px * var(--seatz, 1)); max-width: calc(300px * var(--seatz, 1)); }
@@ -1509,7 +1509,7 @@ i.pkc-w{--chc:#e9e9e9}i.pkc-b{--chc:#2d6fd1}i.pkc-r{--chc:#d0322b}i.pkc-g{--chc:
 .gm-poker.pktv .pkseat .seat .pkrow{height:18px;line-height:18px;align-items:center}.gm-poker.pktv .pkseat .seat .pts{line-height:20px}
 @media (min-width:700px){.gm-poker.pktv .center{justify-content:flex-start!important}.gm-poker.pktv .center > *{top:0!important}}
 
-.nofx *,.nofx *::before,.nofx *::after{transition:none!important}
+.nofx,.nofx *,.nofx *::before,.nofx *::after{transition:none!important}
 .gm-poker.pktv .mine .scbtns.top{height:52px;min-height:52px;box-sizing:border-box;align-items:center}
 /* Schocken: Tischansicht wie beim Poker */
 @media (min-width:700px){.gm-schocken.sctv .center{padding-left:12px!important;padding-right:12px!important;justify-content:flex-start!important;position:relative}.gm-schocken.sctv .center > *{top:0!important}}
@@ -1942,7 +1942,7 @@ body.throwing #emobar{z-index:125}
 .throwf,.throwsplat,.thrstain,.thrfx,.thrpart,.thrfreeze,.thrflies,.thrtrail,.thrlabel{filter:opacity(var(--throp,.8))}
 .thrfx.soot{filter:blur(1px) opacity(var(--throp,.8))}
 
-#thrlayer{position:fixed;inset:0;z-index:128;pointer-events:none;contain:strict;overflow:hidden}
+#thrlayer{position:fixed;inset:0;z-index:128;pointer-events:none;contain:strict;overflow:hidden;will-change:transform;transform:translateZ(0)}
 #thrlayer>*{filter:none}
 #thrlayer>.throwf{filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
 #thrlayer>.thrfx.soot{filter:blur(1px)}
@@ -2018,6 +2018,8 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 
 /* Leistung: fliegende Karten ohne Schatten/Filter (weniger Zeichenarbeit auf der Grafikkarte) */
 .flyc .card,.flyp .card,.flyc .card *,.flyp .card *{box-shadow:none !important;filter:none !important;text-shadow:none !important}
+/* iPad: kein grauer Tipp-Blitz über den Wurfzielen (der ganze Bildschirm bzw. der Platz flackerte beim Werfen) */
+.throwtgt{-webkit-tap-highlight-color:transparent}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2035,7 +2037,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '46153c91';
+var APP_V = '3b494713';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5925,6 +5927,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!UI.linger[key]) { UI.linger[key] = Date.now(); setTimeout(() => { requestRender(); botTick(); }, LINGER + 80); }
     return Date.now() - UI.linger[key] < LINGER ? last : null;
   }
+  // Stichzähler: der gerade gewonnene Stich zählt erst, wenn er beim Gewinner gelandet ist (solange er in der Mitte liegt oder fliegt, noch nicht)
+  function wonShow(c, p) {
+    const d = c.d, w = (d.won && d.won[p]) || 0;
+    const lt = lingerTrick(c); if (lt && !lt.bomb && lt.winner === p) return Math.max(0, w - 1);
+    const h = UI.wonHold; if (h && h.p === p && h.g === c.rd.g + '-' + c.rd.n && h.w === w && Date.now() < h.t) return Math.max(0, w - 1);
+    return w;
+  }
   function isNewPlay(c, t, i) {
     const key = c.rd.g + '-' + c.rd.n + '-' + t.idx + '-' + i;
     if (UI.seen[key]) return false;
@@ -6451,7 +6460,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       thrGroup([...thrLayer().children].filter(n => !before.has(n) && n !== sp));
       if (onTable) { sp.classList.add('miss'); setTimeout(() => sp.remove(), 1400); return; }
       if (zap) { b.classList.add('zapped'); setTimeout(() => b.classList.remove('zapped'), 500); }
-      try { b.animate([{ transform: 'none' }, { transform: 'translateX(-4px) rotate(-1deg)' }, { transform: 'translateX(4px) rotate(1deg)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }], { duration: 500, easing: 'ease-in-out' }); } catch (x) { } const life = /stay/.test(sp.className) ? 3000 : 1400; setTimeout(() => { sp.remove(); }, life);
+      try { b.animate([{ marginLeft: '0px' }, { marginLeft: '-4px' }, { marginLeft: '4px' }, { marginLeft: '-2px' }, { marginLeft: '0px' }], { duration: 500, easing: 'ease-in-out' }); } catch (x) { }   // Wackeln über den Rand statt transform: auf dem iPad flackerte sonst der Platz (eigene Grafikebene wird an- und abgebaut) const life = /stay/.test(sp.className) ? 3000 : 1400; setTimeout(() => { sp.remove(); }, life);
     };
     an.onfinish = done; setTimeout(() => { if (f.isConnected) done(); }, ms + 300);
   }
@@ -9432,8 +9441,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   
   function morph(root, html) {
     html = rb(html);
-    try { const t = document.createElement('template'); t.innerHTML = html; morphKids(root, t.content); }
+    try { const t = document.createElement('template'); t.innerHTML = html; try { morphPrep(root, t.content); } catch (e) { if (typeof __kw === 'function') __kw(e); } morphKids(root, t.content); }
     catch (e) { root.innerHTML = html; }
+  }
+  // Was die Nachbearbeitung sonst nach dem Abgleich an- und wieder abbaut, gleich in die neue Vorlage übernehmen:
+  // so ändert der Abgleich nichts, was danach zurückgebaut wird (jedes Hin und Her ließ den Browser die ganze Seite neu berechnen)
+  function morphPrep(root, frag) {
+    const lm = root.querySelector && root.querySelector('main.game'), tm = frag.querySelector('main.game');
+    if (!tm) return;
+    if (lm && lm.classList.contains('round')) tm.classList.add('round');
+    const lt = lm && lm.querySelector('section.center .trick.pile:not(.lasttrick)'), tt = tm.querySelector('section.center .trick:not(.lasttrick)');
+    if (lt && tt) { tt.classList.add('pile'); const tc = tm.querySelector('section.center'); if (tc) tc.classList.add('haspile'); }
+    seatMinis(frag);
   }
   const sameNode = (a, b) => a.nodeType === b.nodeType && (a.nodeType !== 1 || (a.tagName === b.tagName && (a.id || '') === (b.id || '')));
   const keyOf = n => n.nodeType === 1 && n.id ? n.id : null;
@@ -9481,7 +9500,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const keepSt = a.classList.contains('seat') || a.classList.contains('center');
     for (let i = a.attributes.length - 1; i >= 0; i--) { const n = a.attributes[i].name; if (!b.hasAttribute(n) && !(n === 'style' && keepSt)) a.removeAttribute(n); }
     const keepRound = a.tagName === 'MAIN' && a.classList.contains('round');   // von der Ausrichtung gesetzt – beim Abgleich nicht verlieren
-    for (let i = 0; i < ba.length; i++) { const x = ba[i]; if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); }
+    const nfx = a === nofxEl;   // Bereich unter der Maus: Klasse gegen Übergänge behalten (ohne Hin und Her)
+    for (let i = 0; i < ba.length; i++) { const x = ba[i], v = nfx && x.name === 'class' ? x.value + ' nofx' : x.value; if (a.getAttribute(x.name) !== v) a.setAttribute(x.name, v); }
     if (keepRound && !a.classList.contains('round')) a.classList.add('round');
     const tag = a.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') {
@@ -9552,7 +9572,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   // Nach jedem Neuzeichnen kurz keine Übergänge: sonst „wachsen“ Elemente unter der Maus (Hover-Vergrößerung) bei jeder Aktualisierung neu auf
   let nofxT = 0;
-  function noFx() { const d = document.documentElement; d.classList.add('nofx'); cancelAnimationFrame(nofxT); nofxT = requestAnimationFrame(() => { nofxT = requestAnimationFrame(() => d.classList.remove('nofx')); }); }
+  // Nur den Bereich unter der Maus (nicht die ganze Seite: das ließ den Browser bei jedem Neuzeichnen zweimal alles neu berechnen); ohne Maus (Touch) gar nicht nötig
+  const hoverDev = (() => { try { return matchMedia('(hover: hover)').matches; } catch (e) { return true; } })();
+  let nofxEl = null;
+  function noFx() {
+    if (!hoverDev) return;
+    const hv = document.querySelectorAll(':hover'), last = hv[hv.length - 1];
+    const el = last ? (last.closest('main.game > section.seats > .seat, main.game > section.mine, main.game > section.center, main.game > header.topbar, .sheet, .panel') || (last.closest('#app') ? last.parentElement || last : null)) : null;
+    if (!el) return;
+    if (nofxEl && nofxEl !== el) nofxEl.classList.remove('nofx');
+    nofxEl = el; el.classList.add('nofx'); cancelAnimationFrame(nofxT);
+    nofxT = requestAnimationFrame(() => { nofxT = requestAnimationFrame(() => { if (nofxEl) nofxEl.classList.remove('nofx'); nofxEl = null; }); });
+  }
   // Spiel vorzeitig beendet (zurück in die Lobby, neues Spiel, Raum verlassen): laufende Karten-/Würfelflüge sofort beenden
   function flyAbort() {
     const l = document.getElementById('flylayer'); if (l) { try { l.getAnimations({ subtree: true }).forEach(a => a.cancel()); } catch (e) { } l.remove(); }
@@ -9617,11 +9648,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const tcSig = () => Array.from(root.querySelectorAll('main.game section.center .tc')).map(e => e.dataset.p || '-').join('|'); const preTc = tcSig();
     UI.mDirty = false; UI.mDirtyMine = false; UI.dirtyR = new Set();
     morph(root, html);
+    deckSync();
     if (PFS) PFS.push(performance.now());   // Abgleichen fertig
     // Ausrichtung nur, wenn sich ein Bereich geändert hat oder die Fenstergröße/Zoom anders ist
     const geoChg = UI.geoSig !== geo, needLay = UI.mDirty || geoChg || !root.querySelector('main.game'); UI.geoSig = geo;
     pfU(-1);
     if (flipOk()) root.querySelectorAll('main.game [data-mk]').forEach(el => { const c = el.querySelector('.card'), was = faceWas[el.dataset.mk]; if (!c || was === undefined || was === c.classList.contains('back')) return; c.classList.remove('flipin'); void c.offsetWidth; c.classList.add('flipin'); setTimeout(() => c.classList.remove('flipin'), 600); });
+    if (PFU) void document.body.offsetHeight;   // Messung: Neuberechnung der Seite nach dem Abgleich getrennt ausweisen (fiele sonst beim ersten Messen an)
     pfU(0);
     if (needLay) {
     seatMinis(root);
@@ -9858,9 +9891,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const perfUntil = () => { const v = +LS.get(PERF_K) || 0; return v > Date.now() ? v : 0; };
   const pf6 = () => { const e = new Date(); e.setHours(6, 0, 0, 0); if (e.getTime() <= Date.now()) e.setDate(e.getDate() + 1); return e.getTime(); };
   let PFS = null;
-  // Teilschritte von „Nachmessen und Ausrichten“: [letzter Zeitpunkt, 0 Karten umdrehen, 1 Namen einpassen, 2 Größen prüfen, 3 Tisch anordnen, 4 Kartenkreis, 5 Mitte festhalten, 6 (Rest dazwischen), 7 Handfächer, 8 –, 9 neu ausgerichtet ja/nein]
+  // Teilschritte von „Nachmessen und Ausrichten“: [letzter Zeitpunkt, 0 Karten umdrehen und Seite neu berechnen, 1 Namen einpassen, 2 Größen prüfen, 3 Tisch anordnen, 4 Kartenkreis, 5 Mitte festhalten, 6 (Rest dazwischen), 7 Handfächer, 8 –, 9 neu ausgerichtet ja/nein]
   let PFU = null;
-  const PFU_N = ['Karten umdrehen', 'Namen einpassen', 'Größen prüfen', 'Tisch anordnen', 'Kartenkreis', 'Mitte festhalten', 'Sonstiges', 'Handfächer'];
+  const PFU_N = ['Seite neu berechnen', 'Namen einpassen', 'Größen prüfen', 'Tisch anordnen', 'Kartenkreis', 'Mitte festhalten', 'Sonstiges', 'Handfächer'];
   function pfU(i) { if (!PFU) return; const t = performance.now(); if (i >= 0) PFU[i + 1] += t - PFU[0]; PFU[0] = t; }   // Zeitpunkte der Schritte beim Neuzeichnen (nur während einer Messung)
   let PF = null, PF_ON = false, PR = null, pfLagT = 0, pfFrameT = 0, pfFrameUntil = 0, pfLastF = 0, pfHid = 0, pfSaveT = 0, prSendT = 0;
   const pfNew = until => ({ v: 1, until, t0: Date.now(), r: {}, fr: { n: 0, f34: 0, f100: 0, f500: 0, max: 0 }, lag: { n100: 0, n500: 0, n2000: 0, max: 0 }, vis: { n: 0, ms: 0, max: 0, host: 0 }, net0: { i: DIAG.nIn || 0, o: DIAG.nOut || 0 }, net: { i: 0, o: 0 }, dom: 0, mem: 0, errs: 0, roles: {}, zv: { n: 0, ms: 0, max: 0, s1: 0 }, rtt: { n: 0, ms: 0, max: 0 }, ack: { n: 0, ms: 0, max: 0 }, see: { n: 0, ms: 0, max: 0 }, hp: { n: 0, ms: 0, max: 0 }, nb0: { i: DIAG.bIn || 0, o: DIAG.bOut || 0 }, nb: { i: 0, o: 0, max: 0 }, slow: [] });
@@ -10408,7 +10441,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const showWon = d.phase === 'play' || d.phase === 'done';
     return '<div class="seat' + (turn ? ' turn' : '') + (offline(p) ? ' off' : '') + '" data-p="' + esc(p) + '">' +
       '<div class="st">' + ordNum(p) + avatar(p) + suitDot(d, p) + '<span class="nm">' + esc(pname(p)) + '</span>' + dealTags(d, p) + (S.meta.players[p] && S.meta.players[p].auto ? '<span class="tag dim">PC spielt</span>' : offline(p) ? '<span class="tag dim">offline</span>' : '') + cards + '</div>' +
-      '<div class="ss"><span>Stiche: <b>' + (showWon ? d.won[p] : '–') + '</b></span>' + '<span>Angesagt: <b>' + bv.text + '</b></span>' + '<span class="pts">Gesamt: <b>' + (c.table.total[p] || 0) + ' P</b></span></div></div>';
+      '<div class="ss"><span>Stiche: <b>' + (showWon ? wonShow(c, p) : '–') + '</b></span>' + '<span>Angesagt: <b>' + bv.text + '</b></span>' + '<span class="pts">Gesamt: <b>' + (c.table.total[p] || 0) + ' P</b></span></div></div>';
   }
   const cardScale = () => { const v = +LS.get('wiz.cscale'); return v >= 50 && v <= 200 ? v : 100; };
   // Karten in der Mitte (Kreis-Ansicht): ohne eigenen Wert automatisch so groß, dass der freie Bereich gefüllt ist
@@ -10556,7 +10589,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const bv = bidView(c, me);
       mine = '<div class="mebar' + ((d.phase === 'play' && d.turn === me && !lt) || canBid ? ' turn' : '') + '">' + ordNum(me) + avatar(me) + suitDot(d, me) + '<span class="nm">' + esc(pname(me)) + '</span>' + dealTags(d, me) +
         (d.trump && d.trump !== 'none' && SUITS.indexOf(d.trump) >= 0 ? '<span class="trm"><i class="dot" style="background:var(--s' + d.trump + ')"></i>Trumpf ' + esc(X.D.suits[SUITS.indexOf(d.trump)].name) + '</span>' : '') +
-        '<span class="ss">' + (d.phase === 'play' || d.phase === 'done' ? '<span>Stiche: <b>' + d.won[me] + '</b></span>' : '') + '<span>Angesagt: <b>' + bv.text + '</b></span>' + '<span class="pts">Gesamt: <b>' + (c.table.total[me] || 0) + ' P</b></span></span>' +
+        '<span class="ss">' + (d.phase === 'play' || d.phase === 'done' ? '<span>Stiche: <b>' + wonShow(c, me) + '</b></span>' : '') + '<span>Angesagt: <b>' + bv.text + '</b></span>' + '<span class="pts">Gesamt: <b>' + (c.table.total[me] || 0) + ' P</b></span></span>' +
         (m.players[me] && m.players[me].auto ? '<span class="blindnote">Der Computer spielt gerade für dich. <button class="btn small" data-act="selfPlay">Wieder selbst spielen</button></span>' : '') + '</div>';
     } else {
       const humans = m.order.filter(p => !isRealBot(p));
@@ -10731,8 +10764,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!sm) return;
       if (sm.dataset.n === undefined) sm.dataset.n = sm.textContent;
       const n = Math.max(0, (+sm.dataset.n) - hs[p].length);
-      sm.textContent = n;
-      el.querySelectorAll('.minis i').forEach((i, k) => { i.style.display = k < Math.min(n, 8) ? '' : 'none'; });
+      if (sm.textContent !== String(n)) sm.textContent = n;
+      el.querySelectorAll('.minis i').forEach((i, k) => { const v = k < Math.min(n, 8) ? '' : 'none'; if (i.style.display !== v) i.style.display = v; });
+      if (!hs[p].length) delete hs[p];
     });
     
     UI.hideMk = (UI.hideMk || []).filter(x => x.t > now);
@@ -10781,20 +10815,23 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (prev && prev.key !== h.key) ownNew = own.slice();
     
     const cen = centerCards(), snapPrev = UI.cenSnap;
-    UI.cenSnap = cen.map(x => { const r = x.el.getBoundingClientRect(), tc = x.el.closest && x.el.closest('.trick.pile > .tc'), rot = tc ? parseFloat(tc.style.getPropertyValue('--pr')) || 0 : 0, w0 = tc && x.el.offsetWidth ? x.el.offsetWidth : r.width, h0 = tc && x.el.offsetHeight ? x.el.offsetHeight : r.height, mx = r.left + r.width / 2, my = r.top + r.height / 2; return { k: x.k, html: x.el.outerHTML, rot, r: { left: mx - w0 / 2, top: my - h0 / 2, width: w0, height: h0 } }; });
+    UI.cenSnap = cen.map(x => { const r = x.el.getBoundingClientRect(), tc = x.el.closest && x.el.closest('.trick.pile > .tc'), rot = tc ? parseFloat(tc.style.getPropertyValue('--pr')) || 0 : 0, w0 = tc && x.el.offsetWidth ? x.el.offsetWidth : r.width, h0 = tc && x.el.offsetHeight ? x.el.offsetHeight : r.height, mx = r.left + r.width / 2, my = r.top + r.height / 2, ag = tc ? null : arcGeo(x.el); return { k: x.k, html: x.el.outerHTML, rot, ag, r: ag ? ag.r : { left: mx - w0 / 2, top: my - h0 / 2, width: w0, height: h0 } }; });
     
     if (prev && prev.key === h.key && prev.won && h.won) h.order.forEach(p => { if ((h.won[p] || 0) > (prev.won[p] || 0)) UI.trickWin = { p: p, t: Date.now() }; });
     
     const wsum = h.won ? h.order.reduce((t, p) => t + (h.won[p] || 0), 0) : -1, tkey = h.key + ':' + wsum;
     if (UI.trickWin && Date.now() - UI.trickWin.t < 600 && cen.length >= 2 && UI.trickPend !== tkey && st.anim !== false && !(XG[k0] && XG[k0].ownAnim)) {
       const tw = UI.trickWin, order = h.order; UI.trickPend = tkey; UI.trickWin = null;
+      { const c0 = ctx(); if (c0 && c0.rd && c0.d && c0.d.won) UI.wonHold = { p: tw.p, g: c0.rd.g + '-' + c0.rd.n, w: c0.d.won[tw.p] || 0, t: Date.now() + 2000 + 3000 }; }
       UI.trickHold = Date.now() + 2000; document.body.classList.add('tricklock');
       clearTimeout(UI.trickT);
       UI.trickT = setTimeout(() => {
         document.body.classList.remove('tricklock');
-        const now = centerCards(); if (!now.length || UI.trickPend !== tkey) return;
-        const items = now.map(x => { const r = x.el.getBoundingClientRect(), tc = x.el.closest && x.el.closest('.trick.pile > .tc'), rot = tc ? parseFloat(tc.style.getPropertyValue('--pr')) || 0 : 0, w0 = tc && x.el.offsetWidth ? x.el.offsetWidth : r.width, h0 = tc && x.el.offsetHeight ? x.el.offsetHeight : r.height, mx = r.left + r.width / 2, my = r.top + r.height / 2; return { k: x.k, html: x.el.outerHTML, rot, r: { left: mx - w0 / 2, top: my - h0 / 2, width: w0, height: h0 } }; });
+        const now = centerCards(); if (!now.length || UI.trickPend !== tkey) { if (UI.trickPend === tkey && UI.wonHold) { UI.wonHold = null; requestRender(); } return; }
+        const items = now.map(x => { const r = x.el.getBoundingClientRect(), tc = x.el.closest && x.el.closest('.trick.pile > .tc'), rot = tc ? parseFloat(tc.style.getPropertyValue('--pr')) || 0 : 0, w0 = tc && x.el.offsetWidth ? x.el.offsetWidth : r.width, h0 = tc && x.el.offsetHeight ? x.el.offsetHeight : r.height, mx = r.left + r.width / 2, my = r.top + r.height / 2, ag = tc ? null : arcGeo(x.el); return { k: x.k, html: x.el.outerHTML, rot, ag, r: ag ? ag.r : { left: mx - w0 / 2, top: my - h0 / 2, width: w0, height: h0 } }; });
         flyTrick(order, tw.p, items, st);
+        // Zähler genau bei der Landung erhöhen
+        if (UI.wonHold && UI.wonHold.p === tw.p) { const end = Math.max(Date.now(), (UI.flyEnd || 0) - 50); UI.wonHold.t = end; setTimeout(requestRender, end - Date.now() + 10); }
         UI.trickGone = tkey; UI.trickGoneK = items.map(x => x.k).join('§'); now.forEach(x => { (x.el.closest('.trick') || x.el).style.visibility = 'hidden'; });
         botTick();
       }, 2000);
@@ -10888,7 +10925,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const r = it.r; if (!r || !r.width) return;
       const box = document.createElement('div');
       box.className = 'flyp flyt gm-' + g; box.style.left = r.left + 'px'; box.style.top = r.top + 'px'; box.style.width = r.width + 'px';
-      box.innerHTML = it.html; const cl = box.firstChild; if (cl && cl.style) { cl.style.setProperty('--cw', r.width + 'px'); cl.style.visibility = ''; cl.style.margin = '0'; }
+      box.innerHTML = it.html; const cl = box.firstChild; if (cl && cl.style) { cl.style.setProperty('--cw', r.width + 'px'); cl.style.visibility = ''; cl.style.margin = '0'; if (it.ag) arcApply(cl, it.ag); }
       layer.appendChild(box);
       const dx = bx - (r.left + r.width / 2), dy = by - (r.top + r.height / 2), delay = i * 40;
       UI.flyEnd = Math.max(UI.flyEnd || 0, Date.now() + delay + per + 50);
@@ -10947,6 +10984,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     el.__nudge = [dx, dy];
     el.animate([{ transform: 'translate(' + pv[0] + 'px,' + pv[1] + 'px)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)' }], { duration: Math.max(60, ms), easing: 'ease-out', fill: 'forwards' });
   }
+  // Karten im Bogen (Herrscher/Arschloch, Ansicht „im Kreis“): Lage ohne Drehung und die Drehung selbst – damit fliegende Kopien genauso schräg liegen wie die echten
+  function arcGeo(el) {
+    const tc = el && el.closest && el.closest('.dmset > .tc'); if (!tc) return null;
+    const tf = tc.style.transform; if (!tf) return null;
+    const m = tf.match(/translateY\((-?[\d.]+)px\)\s*rotate\((-?[\d.]+)deg\)/); if (!m) return null;
+    const zf = typeof rectZ === 'function' ? rectZ() : 1, w = tc.offsetWidth * zf, h = tc.offsetHeight * zf, ty = +m[1] * zf, a = +m[2] * Math.PI / 180;
+    const R = tc.getBoundingClientRect(), cx = R.left + R.width / 2, cy = R.top + R.height / 2;
+    const bx = cx - h / 2 * Math.sin(a), by = cy + h / 2 * Math.cos(a) - ty;
+    return { r: { left: bx - w / 2, top: by - h, width: w, height: h }, tf: 'translateY(' + ty.toFixed(1) + 'px) rotate(' + m[2] + 'deg)' };
+  }
+  function arcApply(node, g) { if (!g || !node || !node.style) return; node.style.transformOrigin = '50% 100%'; node.style.transform = g.tf; }
   function flyPlay(order, p, items, st, gone) {
     const main = $('main.game'); if (!main) return;
     const seatEls = main.querySelectorAll('.seats > .seat'), around = aroundMe(order);
@@ -10963,18 +11011,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Mehrere Karten eines Zuges (z. B. Paare beim Herrscher): als ein Päckchen fliegen lassen – ein Flugelement, eine Nachmessung
     if (items.length > 1 && !items.some(it => it.el.closest && it.el.closest('.trick.pile > .tc'))) {
       items.forEach(it => { try { (it.el.getAnimations ? it.el.getAnimations() : []).forEach(an => an.finish()); } catch (e) { } it.el.classList.add('flown'); });
-      const rs = items.map(it => it.el.getBoundingClientRect()).filter(r => r.width); if (!rs.length) return;
+      const ag = items.map(it => arcGeo(it.el)), rs = items.map((it, i) => ag[i] ? ag[i].r : it.el.getBoundingClientRect()).filter(r => r.width); if (!rs.length) return;
       const L0 = Math.min(...rs.map(r => r.left)), T0 = Math.min(...rs.map(r => r.top)), R0 = Math.max(...rs.map(r => r.right)), B0 = Math.max(...rs.map(r => r.bottom));
       const box = document.createElement('div'); box.className = 'flyp gm-' + g; box.style.left = L0 + 'px'; box.style.top = T0 + 'px'; box.style.width = (R0 - L0) + 'px'; box.style.height = (B0 - T0) + 'px';
       const wrap = document.createElement('div'); wrap.style.cssText = 'position:absolute;inset:0'; box.appendChild(wrap);
-      items.forEach((it, i) => { const r = rs[i]; if (!r) return; const cl = it.el.cloneNode(true); cl.style.position = 'absolute'; cl.style.left = (r.left - L0) + 'px'; cl.style.top = (r.top - T0) + 'px'; cl.style.setProperty('--cw', r.width + 'px'); cl.style.visibility = ''; cl.style.margin = '0'; wrap.appendChild(cl); });
+      items.forEach((it, i) => { const r = rs[i]; if (!r) return; const cl = it.el.cloneNode(true); cl.style.position = 'absolute'; cl.style.left = (r.left - L0) + 'px'; cl.style.top = (r.top - T0) + 'px'; cl.style.setProperty('--cw', r.width + 'px'); cl.style.visibility = ''; cl.style.margin = '0'; arcApply(cl, ag[i]); wrap.appendChild(cl); });
       layer.appendChild(box);
       const sx = og ? og.reduce((a, o) => a + o.left + o.width / 2, 0) / og.length : ax, sy = og ? og.reduce((a, o) => a + o.top + o.height / 2, 0) / og.length : ay;
       const cx0 = (L0 + R0) / 2, cy0 = (T0 + B0) / 2, land = Date.now() + per, s0 = og ? Math.max(.4, Math.min(1.6, og[0].width / rs[0].width)).toFixed(3) : '.55';
-      (gone || []).forEach(u => { if (!u.r) return; const ub = document.createElement('div'); ub.className = 'flyp flyu gm-' + g; ub.style.left = u.r.left + 'px'; ub.style.top = u.r.top + 'px'; ub.style.width = u.r.width + 'px'; ub.innerHTML = u.html; const uc = ub.firstChild; if (uc && uc.style) { uc.style.setProperty('--cw', u.r.width + 'px'); uc.style.visibility = ''; uc.style.margin = '0'; } layer.insertBefore(ub, layer.firstChild); setTimeout(() => requestAnimationFrame(() => ub.remove()), per + 2); });
+      (gone || []).forEach(u => { if (!u.r) return; const ub = document.createElement('div'); ub.className = 'flyp flyu gm-' + g; ub.style.left = u.r.left + 'px'; ub.style.top = u.r.top + 'px'; ub.style.width = u.r.width + 'px'; ub.innerHTML = u.html; const uc = ub.firstChild; if (uc && uc.style) { uc.style.setProperty('--cw', u.r.width + 'px'); uc.style.visibility = ''; uc.style.margin = '0'; arcApply(uc, u.ag); } layer.insertBefore(ub, layer.firstChild); setTimeout(() => requestAnimationFrame(() => ub.remove()), per + 2); });
       items.forEach(it => (UI.hideCen = UI.hideCen || []).push({ k: it.k, t: land }));
       box.animate([{ transform: 'translate(' + (sx - cx0) + 'px,' + (sy - cy0) + 'px) rotate(' + (p === S.pid ? 0 : -10) + 'deg) scale(' + s0 + ')', opacity: .9 }, { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 }], { duration: per, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
-      const t0f = Date.now(), refit = () => { const e0 = items[0].el; if (!e0.isConnected) return; const r = e0.getBoundingClientRect(); if (!r.width) return; flyNudge(wrap, r.left - rs[0].left, r.top - rs[0].top, per - (Date.now() - t0f)); };
+      const t0f = Date.now(), refit = () => { const e0 = items[0].el; if (!e0.isConnected) return; const g0 = arcGeo(e0), r = g0 ? g0.r : e0.getBoundingClientRect(); if (!r.width) return; flyNudge(wrap, r.left - rs[0].left, r.top - rs[0].top, per - (Date.now() - t0f)); };
       setTimeout(refit, per * 0.6);
       setTimeout(() => { applyHide(); requestAnimationFrame(() => requestAnimationFrame(() => { box.remove(); })); }, per + 2); setTimeout(() => box.remove(), per + 500);
       applyHide(); return;
@@ -10987,7 +11035,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       let b = it.el.getBoundingClientRect(); if (!b.width) return;
       // Kreis-Ansicht: Karte ist gedreht – Flug endet mit echter Größe und derselben Drehung, sonst springt sie am Ende
       const ptc = it.el.closest && it.el.closest('.trick.pile > .tc'), rEnd = ptc ? parseFloat(ptc.style.getPropertyValue('--pr')) || 0 : 0;
-      if (ptc && it.el.offsetWidth) { const w0 = it.el.offsetWidth, h0 = it.el.offsetHeight, mx = b.left + b.width / 2, my = b.top + b.height / 2; b = { left: mx - w0 / 2, top: my - h0 / 2, width: w0, height: h0 }; }
+      if (ptc && it.el.offsetWidth) { const zf = typeof rectZ === 'function' ? rectZ() : 1, w0 = it.el.offsetWidth * zf, h0 = it.el.offsetHeight * zf, mx = b.left + b.width / 2, my = b.top + b.height / 2; b = { left: mx - w0 / 2, top: my - h0 / 2, width: w0, height: h0 }; }
       const box = document.createElement('div'), cl = it.el.cloneNode(true);
       box.className = 'flyp gm-' + g; box.style.left = b.left + 'px'; box.style.top = b.top + 'px'; box.style.width = b.width + 'px';
       cl.style.setProperty('--cw', b.width + 'px'); cl.style.visibility = ''; cl.style.margin = '0'; box.appendChild(cl); layer.appendChild(box);
@@ -10999,7 +11047,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (under) {
         gone.splice(gone.indexOf(under), 1);
         const ub = document.createElement('div'); ub.className = 'flyp flyu gm-' + g; ub.style.left = under.r.left + 'px'; ub.style.top = under.r.top + 'px'; ub.style.width = under.r.width + 'px';
-        ub.innerHTML = under.html; const uc = ub.firstChild; if (uc && uc.style) { uc.style.setProperty('--cw', under.r.width + 'px'); uc.style.visibility = ''; uc.style.margin = '0'; }
+        ub.innerHTML = under.html; const uc = ub.firstChild; if (uc && uc.style) { uc.style.setProperty('--cw', under.r.width + 'px'); uc.style.visibility = ''; uc.style.margin = '0'; arcApply(uc, under.ag); }
         layer.insertBefore(ub, layer.firstChild);
         // Alte Karte darunter genau bei der Landung weg (sonst blitzte sie kurz über der neuen auf)
         setTimeout(() => requestAnimationFrame(() => ub.remove()), delay + per + 2);
@@ -11012,7 +11060,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // Ziel während des Flugs nachmessen: verschiebt sich die Auslage noch (z. B. iPad), landet die Karte trotzdem genau
       // Sanft nachführen (ohne Sprung): die Karte im Flug gleitet bis zur Landung um die Abweichung weiter
       const t0f = Date.now();
-      const refit = () => { if (!it.el.isConnected) return; let r = it.el.getBoundingClientRect(); if (!r.width) return; if (ptc && it.el.offsetWidth) { const w0 = it.el.offsetWidth, h0 = it.el.offsetHeight, mx = r.left + r.width / 2, my = r.top + r.height / 2; r = { left: mx - w0 / 2, top: my - h0 / 2, width: w0 }; }
+      const refit = () => { if (!it.el.isConnected) return; let r = it.el.getBoundingClientRect(); if (!r.width) return; if (ptc && it.el.offsetWidth) { const zf = typeof rectZ === 'function' ? rectZ() : 1, w0 = it.el.offsetWidth * zf, h0 = it.el.offsetHeight * zf, mx = r.left + r.width / 2, my = r.top + r.height / 2; r = { left: mx - w0 / 2, top: my - h0 / 2, width: w0 }; }
         const left = delay + per - (Date.now() - t0f), a = -rEnd * Math.PI / 180, ox = r.left - b.left, oy = r.top - b.top;
         flyNudge(cl, ox * Math.cos(a) - oy * Math.sin(a), ox * Math.sin(a) + oy * Math.cos(a), left); };
       setTimeout(refit, delay + per * 0.6);   // einmal nachmessen reicht
@@ -11022,7 +11070,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     applyHide();
   }
   
-  function dealDeck(on) {
+  // Stapel beim Austeilen da? (Klasse statt :has() – :has() auf main ließ bei jeder Änderung in der Mitte die ganze Spielfläche neu berechnen)
+  function deckSync() { const on = !!document.querySelector('main.game .center > .dealdeck'); if (document.body.classList.contains('deckon') !== on) document.body.classList.toggle('deckon', on); }
+  function dealDeck(on) { try { dealDeck0(on); } finally { deckSync(); } }
+  function dealDeck0(on) {
     const main = $('main.game'), cen = main && main.querySelector('.center');
     if (!cen) return;
     let dk = cen.querySelector('.dealdeck');
@@ -11142,7 +11193,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // Ohne passenden Schlüssel (z. B. neue Runde mit gleichen Karten wie vorher) irgendeinen noch freien Platz in der Hand nehmen
       const spot = j.p === S.pid ? (ownNew[j.k] !== undefined && ownSpot(ownNew[j.k])) || ownAnySpot() : null;
       const tx = spot ? spot.left + spot.width / 2 : tr.mini ? tr.left + tr.width / 2 : tr.left + tr.width / 2 + (j.k % 5 - 2) * 6, ty = spot ? spot.top + spot.height / 2 : tr.mini ? tr.top + tr.height / 2 : tr.top + Math.min(tr.height / 2, 60);
-      j.sc = spot ? (spot.el && fanOn() && spot.el.offsetWidth ? spot.el.offsetWidth : spot.width) / bw : tr.mini ? tr.width / bw : null; j.spot = spot; j.mini = !!tr.mini; j.rot = spot && spot.el ? fanRot(spot.el) : 0;
+      j.sc = spot ? (spot.el && fanOn() && spot.el.offsetWidth ? spot.el.offsetWidth * (typeof rectZ === 'function' ? rectZ() : 1) : spot.width) / bw : tr.mini ? tr.width / bw : null; j.spot = spot; j.mini = !!tr.mini; j.rot = spot && spot.el ? fanRot(spot.el) : 0;
       const box = document.createElement('div');
       box.className = 'flyc gm-' + g;
       // Wer zuerst losfliegt, liegt oben – sonst kommen die Karten unter den noch wartenden hervor
@@ -11432,6 +11483,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     tr.querySelectorAll(':scope > .pilelab').forEach(e => e.remove());
     const on = pileOn();
     tr.classList.toggle('pile', on);
+    { const ce = tr.closest('.center'); if (ce && ce.classList.contains('haspile') !== on) ce.classList.toggle('haspile', on); }
     if (!on) { tr.style.left = ''; if (tr.dataset.cwb && tr.dataset.cwa === tr.style.getPropertyValue('--cw').replace('px', '')) tr.style.setProperty('--cw', tr.dataset.cwb + 'px'); delete tr.dataset.cwa; tr.style.width = tr.style.height = ''; tcs.forEach(t => { ['--px', '--py', '--pr'].forEach(k => t.style.removeProperty(k)); t.style.zIndex = ''; }); return; }
     // Kartengröße an den freien Platz anpassen (z. B. iPad im Querformat mit 6 Spielern): nichts soll aus dem Bild ragen
     const cur = parseFloat(tr.style.getPropertyValue('--cw')) || 72;
@@ -11539,11 +11591,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Plätze und Tischmitte getrennt: Liegt nur eine Karte mehr in der Mitte, bleiben die Plätze stehen und nur die Mitte wird ausgerichtet
     const ce00 = main.querySelector('.center'), mine0 = main.querySelector('section.mine'), tb0 = main.querySelector('.topbar');
     const dims = seats.map(el => [el.offsetWidth, el.offsetHeight]);
-    const seatSig = [(window.innerWidth / appZ()), (window.innerHeight / appZ()), window.scrollY, seats.length, main.offsetWidth, tb0 ? tb0.offsetHeight : 0, mine0 ? mine0.offsetHeight + ':' + mine0.offsetTop : '',
-      dims.map(d => d[0] + 'x' + d[1]).join(',')].join('|');
+    const seatSig = [(window.innerWidth / appZ()), (window.innerHeight / appZ()), window.scrollY, seats.length, main.offsetWidth, tb0 ? tb0.offsetHeight : 0, mine0 ? mine0.offsetHeight + ':' + mine0.offsetTop : ''].join('|');
+    // Fenstergrößen mit etwas Spielraum vergleichen: wird ein Platz durch „Stiche: 1“ statt „0“ 2 px schmaler, nicht alle Plätze neu setzen (das kostete jedes Mal zwei volle Neuberechnungen)
+    const dimsOk = UI.lrDimsQ && UI.lrDimsQ.length === dims.length && dims.every((d, i) => Math.abs(d[0] - UI.lrDimsQ[i][0]) <= 6 && Math.abs(d[1] - UI.lrDimsQ[i][1]) <= 6);
     const kids00 = ce00 ? [...ce00.children] : [];
     const cenSig = ce00 ? (ce00.querySelector('.summary') ? 'S' : '') + kids00.map(k => k.offsetHeight).join(',') : '';
-    const seatsOk = seatSig === UI.lrSig && seats.every(el => el.style.left);
+    const seatsOk = seatSig === UI.lrSig && dimsOk && seats.every(el => el.style.left);
     if (seatsOk && cenSig === UI.lrCen) return;
     UI.lrSig = seatSig; UI.lrCen = cenSig;
     const ct00 = ce00 ? ce00.offsetTop : 0, kw00 = ce00 ? Math.max(120, ...kids00.filter(k => k.offsetWidth && k.tagName !== 'P').map(k => k.offsetWidth)) : 120;
@@ -11574,6 +11627,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const gap = Math.min.apply(null, bs.map(b => b.y)) - minY;
       if (gap > 0) bs.forEach(b => { b.y -= gap / 2; });
       bs.forEach(b => { if (b.y < minY) b.y = minY; b.el.style.left = b.x + 'px'; b.el.style.top = b.y + 'px'; });
+      UI.lrDimsQ = seats.map(el => [el.offsetWidth, el.offsetHeight]);
     }
     const ce = ce00;
     if (!ce) return;
@@ -13559,11 +13613,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const outIdx = []; (outT ? (s.guess ? taxQ(s, s.order[outT.from]).got.slice() : taxBest(s, outT)) : []).concat(s.phase === 'tax' ? (s.taxSub || {})[me] || [] : []).forEach(c => { const k = hand.findIndex((x, j) => x === c && outIdx.indexOf(j) < 0); if (k >= 0) outIdx.push(k); });
         const gotIdx = []; (s.phase === 'play' && s.recv ? s.recv[me] || [] : []).forEach(c => { const k = hand.findIndex((x, j) => x === c && gotIdx.indexOf(j) < 0); if (k >= 0) gotIdx.push(k); });
         const gold = p => s.ranked && s.order.indexOf(p) < (s.order.length >= 4 ? 2 : 1);
-        const seats = aroundMe(s.order).map(p => xSeat(p, cur === p || taxTurn(p), '<span class="tag' + (gold(p) ? ' gold' : '') + '">' + title(s, p) + '</span>' + (s.phase === 'play' && s.table && (s.passed || {})[p] ? '<span class="tag dim">gepasst</span>' : '') + (s.hands[p].length ? (s.open && s.open[p] && s.hands[p][0] !== '?' ? '<span class="openh">' + s.hands[p].map(c => card(c, X, { cls: 'tiny' })).join('') + '</span>' : minisHTML(s.hands[p].length)) : (s.aceOut || []).indexOf(p) >= 0 ? '<span class="tag dim">mit Ass raus – Arschloch</span>' : '<span class="tag gold">fertig, Platz ' + (s.fin.indexOf(p) + 1) + '</span>') + '<span class="pts">Gesamt: <b>' + s.scores[p] + ' P</b></span>')).join('');
+        const seats = aroundMe(s.order).map(p => xSeat(p, cur === p || taxTurn(p), (s.ranked ? '<span class="tag geb' + (gold(p) ? ' gold' : '') + '">' + title(s, p) + '</span>' : '') + (s.phase === 'play' && s.table && (s.passed || {})[p] ? '<span class="tag dim">gepasst</span>' : '') + (s.hands[p].length ? (s.open && s.open[p] && s.hands[p][0] !== '?' ? '<span class="openh">' + s.hands[p].map(c => card(c, X, { cls: 'tiny' })).join('') + '</span>' : minisHTML(s.hands[p].length)) : (s.aceOut || []).indexOf(p) >= 0 ? '<span class="tag dim">mit Ass raus – Arschloch</span>' : '<span class="tag gold">fertig, Platz ' + (s.fin.indexOf(p) + 1) + '</span>') + '<span class="pts">Gesamt: <b>' + s.scores[p] + ' P</b></span>')).join('');
         let center, status = '';
         if (s.over && !sumWait(s)) center = xSum(s, s.winner ? xWin(s, me) : 'Runde ' + s.round + ' ist gespielt', xTable(['Neues Amt', 'Runde', 'Gesamt'], s.over.order.map((p, i) => ({ p: p, win: s.winner === p, cells: [(i + 1) + '. ' + esc(pname(p)), '+' + (s.order.length - 1 - i), '<b>' + s.scores[p] + '</b>'] }))) + arCh(s), 'Nächste Runde austeilen');
         else if (s.phase === 'tax') {
-          center = xLogHTML(s);
+          center = '';   // Mitte frei für die Karten (keine Hinweise)
           const wait = s.tax.filter(t => !(s.taxSub || {})[s.order[t.from]]).map(t => xNm(s.order[t.from]));
           if (giving && s.guess && !taxAskDone(s, tx, me)) {
             const q = taxQ(s, me), to = s.order[tx.to];
@@ -13573,7 +13627,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           else if (outT) status = 'Du musst drücken: Die markierten (höchsten) Karten gehen gleich an ' + esc(pname(s.order[outT.from])) + '. Warte auf ' + wait.join(' und ') + ' …';
           else status = wait.length ? 'Warte auf ' + wait.join(' und ') + ' …' : 'Es wird gedrückt …';
         } else {
-          center = (s.table ? xSet(s.table.cards, Math.round(cw * .8), c => card(c, X)) + '<p class="xlog">' + s.table.n + '× ' + rnm(s.table.rank) + ' von ' + xNm(s.table.by) + '</p>' : '<p class="xlog">Neuer Stich: ' + xNm(cur) + (cur === me ? ' spielst' : ' spielt') + ' aus.</p>') + xLogHTML(s);
+          center = s.table ? xSet(s.table.cards, Math.round(cw * .8), c => card(c, X)) : '';   // nur die Karten – Hinweise stehen in der Statuszeile und im Verlauf
           status = myTurn ? '<b>Du bist am Zug.</b> ' + (s.table ? (canPlayP(s, me) ? 'Lege ' + s.table.n + (s.table.n === 1 ? ' Karte' : ' Karten') + ' mit ' + (s.revo ? 'niedrigerem' : 'höherem') + ' Wert oder passe.' : 'Du kannst nicht höher legen – du wirst in wenigen Sekunden automatisch übersprungen.') : 'Spiele eine Karte oder mehrere mit demselben Wert.') : xNm(cur) + ' ist am Zug …';
         }
         let mine;
