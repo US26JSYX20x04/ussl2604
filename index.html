@@ -2037,7 +2037,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '6371c546';
+var APP_V = 'ba2cc42a';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -10330,7 +10330,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const tmCur = () => { const t = tmGet(); return t && S.code && t.code === S.code && isHost() ? t : null; };
   function testHTML() {
     const t = tmGet() || {}, sel = t.games || gameList(), on = k => sel.indexOf(k) >= 0;
-    return '<p class="fine">Erstellt einen Raum, setzt Computergegner dazu und spielt die gewählten Spiele nacheinander von selbst durch. Andere Geräte können mit dem Raumcode beitreten und zuschauen bzw. mitlaufen – der Computer spielt dann auch für sie.</p>' +
+    return '<p class="fine">Setzt Computergegner dazu und spielt die gewählten Spiele in diesem Raum nacheinander von selbst durch. Wer schon im Raum ist oder noch beitritt, läuft mit – der Computer spielt dann auch für sie.</p>' +
       '<h4 class="msub">Spiele</h4><p class="tmgames">' + gameList().map(k => '<label class="chk"><input type="checkbox" data-tg="' + esc(k) + '"' + (on(k) ? ' checked' : '') + '> ' + esc(rb(GAMES[k].name)) + '</label>').join(' ') + '</p>' +
       '<p><button class="btn small" data-act="testAll" data-v="1">alle</button> <button class="btn small" data-act="testAll" data-v="0">keine</button></p>' +
       '<h4 class="msub">Ablauf</h4>' +
@@ -10345,9 +10345,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const games = [...document.querySelectorAll('#modal [data-tg]')].filter(x => x.checked).map(x => x.dataset.tg);
     if (!games.length) { toast('Bitte mindestens ein Spiel auswählen.'); return; }
     const n = Math.max(1, Math.min(20, parseInt(q('#tm-n').value, 10) || 2)), bots = Math.max(1, Math.min(7, parseInt(q('#tm-bots').value, 10) || 3));
+    if (!S.code || !isHost()) { toast('Den Testmodus kann nur die Spielleitung im Warteraum starten.'); return; }
     tmSet({ on: true, games, i: 0, short: q('#tm-short').checked, n, extra: q('#tm-extra').checked, perf: q('#tm-perf').checked, bots, code: '', at: Date.now() });
-    S.modal = null; renderModal(true);
-    createRoom();
+    S.modal = null; renderModal(true); requestRender();
   }
   function testStop(msg) {
     const t = tmGet(); tmSet(null);
@@ -10418,7 +10418,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       '<div class="joinbox"><label class="vh" for="in-code">Raumcode</label><input id="in-code" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Raumcode" value="' + esc(S.joinCode) + '"><button class="btn" data-act="join"' + dis + '>Beitreten</button></div></div>' +
       (S.busy && DIAG.st ? '<p class="fine dgline">' + esc(DIAG.st) + ' (' + Math.round((Date.now() - DIAG.t0) / 1000) + ' s)</p>' : '') +
       (S.err ? '<p class="err" role="alert">' + esc(S.err) + '</p>' + (DIAG.log.length ? '<p><button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll anzeigen</button></p>' : '') : '') + '</section>' +
-      '<section class="how">' + (S.mode === 'peer' ? '<p class="howtools"><button class="btn small" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>📶 ' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button> <button class="btn small" data-act="modal" data-m="testmode">🧪 Testmodus</button> <button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll</button></p>' : '') + how + (S.mode === 'peer' ? turnBox() : '') + '<p><button class="btn small" data-act="modal" data-m="menu">☰ Menü</button> <button class="btn small" data-act="modal" data-m="theme">Farben anpassen</button> <button class="btn small" data-act="hardReload">🔄 Neu laden (neueste Version)</button></p></section></main>';
+      '<section class="how">' + (S.mode === 'peer' ? '<p class="howtools"><button class="btn small" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>📶 ' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button> <button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll</button></p>' : '') + how + (S.mode === 'peer' ? turnBox() : '') + '<p><button class="btn small" data-act="modal" data-m="menu">☰ Menü</button> <button class="btn small" data-act="modal" data-m="theme">Farben anpassen</button> <button class="btn small" data-act="hardReload">🔄 Neu laden (neueste Version)</button></p></section></main>';
   }
 
   function avatar(p, extra) { const pl = S.meta && S.meta.players && S.meta.players[p]; return avHTML(pl && pl.av, pname(p), p, p, extra); }
@@ -10490,7 +10490,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const hd = host ? '' : ' disabled';
     return '<main class="lobby">' + banner() +
       '<header class="lobhead"><div class="codebox"><span class="eyebrow">Raumcode</span><span class="code">' + esc(S.code) + '</span><span class="fine codever">Version ' + esc(APP_V) + '</span></div>' +
-      '<div class="headbtns">' + (host ? '<button class="btn primary" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten</button>' : '') + '<button class="btn" data-act="copy">' + (S.mode === 'peer' && /^https?:/.test(location.protocol) ? 'Einladungslink kopieren' : 'Code kopieren') + '</button>' + (S.mode === 'peer' ? '<button class="btn ghost" data-act="modal" data-m="diag" title="Verbindung testen und Protokoll">📶 Verbindung</button>' : '') + '<button class="btn ghost" data-act="modal" data-m="menu">☰ Menü</button></div></header>' +
+      '<div class="headbtns">' + (host ? '<button class="btn primary" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten</button>' : '') + '<button class="btn" data-act="copy">' + (S.mode === 'peer' && /^https?:/.test(location.protocol) ? 'Einladungslink kopieren' : 'Code kopieren') + '</button>' + (S.mode === 'peer' ? '<button class="btn ghost" data-act="modal" data-m="diag" title="Verbindung testen und Protokoll">📶 Verbindung</button>' : '') + (host ? '<button class="btn ghost" data-act="modal" data-m="testmode" title="Spiele automatisch durchspielen lassen">🧪 Testmodus</button>' : '') + '<button class="btn ghost" data-act="modal" data-m="menu">☰ Menü</button></div></header>' +
       '<div class="lobgrid"><section class="panel">' + (host ? stepper('Plätze am Tisch', 'seats', cap, 1, 2, 18) + stepper('Namen höchstens', 'nameMax', nameMax() + ' Zeichen', 1, 4, 16) : '') +
       (host ? '<button class="btn small addbot" data-act="addBot"' + (ps.length >= cap ? ' disabled' : '') + '>Computergegner hinzufügen</button><button class="btn small addbot" data-act="addLocal"' + (ps.length >= cap ? ' disabled' : '') +  ' title="Spielt an diesem Gerät mit – das Gerät wird vor jedem Zug weitergegeben">Mitspieler an diesem Gerät</button>' + toggle('Bots mit Charakter', st.botCharOff ? 'Aus: Alle Computergegner spielen genau auf ihrer Stufe.' : 'Der erste Computergegner spielt immer am stärksten; die anderen bekommen zufällig eine Eigenschaft' + (charGame() ? ' (mutig, vorsichtig …)' : '') + ' und greifen ab und zu daneben.', 'botCharOff', !st.botCharOff) : '') +
       (host ? '<div class="tlrow">' + toggle('Zugzeit begrenzen', st.tlOn ? 'Wer länger als ' + tlSec() + ' Sekunden braucht, bekommt einen Computerzug. Alle sehen die Restzeit.' : 'Aus: Jeder hat so viel Zeit, wie er braucht.', 'tlOn', !!st.tlOn) + (st.tlOn ? stepper('Zeit je Zug', 'tlSec', tlSec() + ' s', 15, 15, 300) : '') + '</div>' : st.tlOn ? '<p class="fine">Zugzeit: ' + tlSec() + ' Sekunden, danach spielt der Computer den Zug.</p>' : '') +
