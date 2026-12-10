@@ -1925,8 +1925,8 @@ html.mblur .sheet{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 body.lite .thrfx,body.lite .thrlabel{display:none}
 
 .emobub.at.lf::before,.emobub.at.rt::before{left:auto;top:var(--ty,50%);transform:translateY(-50%) rotate(45deg)}
-.emobub.at.lf::before{right:-5px}
-.emobub.at.rt::before{left:-5px}
+.emobub.at.lf::before{right:-4px}
+.emobub.at.rt::before{left:-4px}
 .emobub.at.lf{transform-origin:100% var(--ty,50%)}.emobub.at.rt{transform-origin:0 var(--ty,50%)}
 
 #emobar .emos .thrg button{display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;width:2.4rem !important;height:2.4rem !important;min-width:0 !important;padding:0 !important;margin:0 !important;line-height:1 !important;text-align:center !important;box-sizing:border-box}
@@ -2037,7 +2037,7 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'ba2cc42a';
+var APP_V = 'ae32add4';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6575,6 +6575,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (p === S.pid) document.querySelectorAll('main.game .bidbar, main.game .pkbtns, main.game .scbtns.top').forEach(x => { if (!x.querySelector('button:not([disabled]), input')) return; const q = x.getBoundingClientRect(); if (q.height && q.bottom <= r.top + 6 && r.top - q.bottom < 60) r = { left: r.left, width: r.width, right: r.right, top: q.top, bottom: r.bottom }; });
       document.querySelectorAll('.emobub.at[data-p="' + (window.CSS && CSS.escape ? CSS.escape(p) : p) + '"]').forEach(x => x.remove());
       b.classList.add('at', up ? 'up' : 'dn'); b.dataset.p = p;
+      // Viele Nachrichten auf einmal: höchstens 5 Blasen gleichzeitig (die ältesten verschwinden)
+      { const all = document.querySelectorAll('body > .emobub.at'); for (let i = 0; i < all.length - 4; i++) all[i].remove(); }
       b.style.left = '0px'; b.style.top = '0px'; document.body.appendChild(b);
       // Breite einmal bei voller Bildschirmbreite messen und festhalten, damit der Text am Rand nicht unnötig umbricht
       const w = b.offsetWidth + 2; b.style.width = w + 'px'; b.style.top = '';
@@ -6588,9 +6590,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (tagTop - 8 - h < lim) {
         const sr = seat.getBoundingClientRect(), av = seat.querySelector('.av'), ar = av && av.getBoundingClientRect().width ? av.getBoundingClientRect() : sr, cy = ar.top + ar.height / 2;
         const top = Math.max(lim, Math.min(window.innerHeight - h - 8, cy - h / 2));
+        // Spitze seitlich nur dort, wo die Blase gerade Kante hat (runde Enden: sonst stehen alle drei Ecken über)
+        const rr = isQm ? Math.min(h / 2, 18) : h / 2, tyOf = () => Math.max(rr, Math.min(h - rr, cy - top)) + 'px';
         b.classList.remove('up', 'dn'); b.style.bottom = '';
-        if (sr.left - 10 - w >= 8) { b.classList.add('lf'); b.style.left = (sr.left - 10 - w) + 'px'; b.style.top = top + 'px'; b.style.setProperty('--ty', (cy - top) + 'px'); }
-        else if (sr.right + 10 + w <= window.innerWidth - 8) { b.classList.add('rt'); b.style.left = (sr.right + 10) + 'px'; b.style.top = top + 'px'; b.style.setProperty('--ty', (cy - top) + 'px'); }
+        if (sr.left - 10 - w >= 8) { b.classList.add('lf'); b.style.left = (sr.left - 10 - w) + 'px'; b.style.top = top + 'px'; b.style.setProperty('--ty', tyOf()); }
+        else if (sr.right + 10 + w <= window.innerWidth - 8) { b.classList.add('rt'); b.style.left = (sr.right + 10) + 'px'; b.style.top = top + 'px'; b.style.setProperty('--ty', tyOf()); }
         else { b.classList.add('dn'); b.style.top = (r.bottom + 8) + 'px'; }
       } else b.style.bottom = (window.innerHeight - tagTop + 8) + 'px';
     } else if (box) box.appendChild(b); else return;
@@ -10354,14 +10358,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (t && S.code && isHost() && S.meta) { if (simOn()) simStop(false); if (S.meta.status === 'playing') w(backend.update(gamePath(), lobbyPatch())); }
     toast(msg || 'Testmodus beendet.'); requestRender();
   }
+  const testInfo = () => { const t = tmCur(); if (!t) return ''; const g = t.games[t.i]; return 'Spiel ' + Math.min(t.i + 1, t.games.length) + ' von ' + t.games.length + (g && GAMES[g] ? ': ' + rb(GAMES[g].name) : '') + (t.short ? ' · je ' + t.n + ' Runden' : ''); };
+  // Hinweis nur im Warteraum – im Spiel kostet er Platz (beenden geht dort über das Menü)
   function testBanner() {
-    const t = tmCur(); if (!t) return '';
-    const g = t.games[t.i];
-    return '<div class="banner"><b>🧪 Testmodus</b> · Spiel ' + Math.min(t.i + 1, t.games.length) + ' von ' + t.games.length + (g && GAMES[g] ? ': ' + esc(rb(GAMES[g].name)) : '') + (t.short ? ' · je ' + t.n + ' Runden' : '') + ' <button class="btn small" data-act="testStop">beenden</button></div>';
+    const t = tmCur(); if (!t || (S.meta && S.meta.status === 'playing')) return '';
+    return '<div class="banner"><b>🧪 Testmodus</b> · ' + esc(testInfo()) + ' <button class="btn small" data-act="testStop">beenden</button></div>';
   }
   const TM_CHAT = ['Test 1, 2, 3', 'Gut gespielt!', 'Na warte …', 'Das war knapp.', 'Wer ist dran?', 'Schon wieder ich?', 'Läuft bei mir 😎'];
   function testExtra() {
-    const m = S.meta, bots = Object.keys(m.players || {}).filter(p => m.players[p] && m.players[p].bot), all = (m.order || []).filter(p => m.players && m.players[p]);
+    const m = S.meta, bots = Object.keys(m.players || {}).filter(p => m.players[p] && (m.players[p].bot || m.players[p].simA || m.players[p].auto))   // auch vom Computer übernommene Personen, all = (m.order || []).filter(p => m.players && m.players[p]);
     if (!bots.length) return;
     const p = bots[Math.floor(Math.random() * bots.length)], r = Math.random(), now = Date.now(), base = { to: null, fx: null, fy: null, x: null, a: null, k: null, e: null, q: null, i: null, c: null, t: now };
     const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -11698,7 +11703,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Plätze und Tischmitte getrennt: Liegt nur eine Karte mehr in der Mitte, bleiben die Plätze stehen und nur die Mitte wird ausgerichtet
     const ce00 = main.querySelector('.center'), mine0 = main.querySelector('section.mine'), tb0 = main.querySelector('.topbar');
     const dims = seats.map(el => [el.offsetWidth, el.offsetHeight]);
-    const seatSig = [(window.innerWidth / appZ()), (window.innerHeight / appZ()), window.scrollY, seats.length, main.offsetWidth, tb0 ? tb0.offsetHeight : 0, mine0 ? String(mine0.offsetHeight) : ''].join('|');
+    // Obere Leiste und eigenes Fenster: größte bisher gesehene Höhe zählen – wird dort Text kurz länger oder kürzer (z. B. Hinweis in der Leiste), rücken die Plätze nicht jedes Mal
+    { const hk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()); if (UI.lrHK !== hk) { UI.lrHK = hk; UI.lrTbH = 0; UI.lrMeH = 0; } }
+    UI.lrTbH = Math.max(UI.lrTbH || 0, tb0 ? tb0.offsetHeight : 0); UI.lrMeH = Math.max(UI.lrMeH || 0, mine0 ? mine0.offsetHeight : 0);
+    const seatSig = [(window.innerWidth / appZ()), (window.innerHeight / appZ()), window.scrollY, seats.length, main.offsetWidth, UI.lrTbH, UI.lrMeH].join('|');
     // Plätze stehen fest: gerechnet wird mit der größten bisher gesehenen Größe je Platz (gleiches Spiel, gleiche Fenstergröße).
     // Neu gesetzt wird nur, wenn ein Platz darüber hinaus wächst – nicht bei jedem „Stiche: 1“, Zug-Rahmen oder Zwischenstand
     { const mk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()); if (UI.lrMaxK !== mk) { UI.lrMaxK = mk; UI.lrMax = {}; UI.lrSeen = null; } }
@@ -11710,6 +11718,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const cenSig = ce00 ? (ce00.querySelector('.summary') ? 'S' : '') + kids00.map(k => k.offsetHeight).join(',') : '';
     // Während der Rundenauswertung bleiben die Plätze, wo sie sind (sonst sprang alles beim Weiterspielen zurück)
     const placed = seats.every(el => el.style.left), sumNow = !!(ce00 && ce00.querySelector('.summary'));
+    // Ein Platz ist gewachsen (mehr Text): stehen lassen, solange er niemanden überdeckt und im Spielbereich bleibt –
+    // sonst rückten alle Plätze, nur weil irgendwo eine Zeile länger wurde
+    if (grew && placed && seatSig === UI.lrSig) {
+      const rs = seats.map(el => el.getBoundingClientRect().zz), mr0 = main.getBoundingClientRect().zz;
+      const tbB = tb0 ? tb0.getBoundingClientRect().zz.bottom : mr0.top, mT = mine0 ? Math.min(mine0.getBoundingClientRect().zz.top, window.innerHeight / appZ() - UI.lrMeH) : window.innerHeight / appZ();
+      const out = rs.some(r => r.left < mr0.left + 2 || r.right > mr0.right - 2 || r.top < tbB + 2 || r.bottom > mT - 2);
+      const hit = rs.some((a, i) => rs.some((b, j) => j > i && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+      if (!out && !hit) grew = false;
+    }
     const seatsOk = placed && !grew && (seatSig === UI.lrSig || sumNow);
     if (seatsOk && cenSig === UI.lrCen) return;
     if (!(seatsOk && sumNow)) UI.lrSig = seatSig; UI.lrCen = cenSig;
@@ -11718,7 +11735,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let dm = UI.lrDims && UI.lrDims.length === seats.length ? UI.lrDims : dims;
     if (!seatsOk) { seats.forEach(el => { el.style.left = el.style.top = ''; }); dm = seats.map((el, i) => { const k = el.dataset.p || i, m = UI.lrMax[k], d = [Math.max(el.offsetWidth, m ? m[0] : 0), Math.max(el.offsetHeight, m ? m[1] : 0)]; UI.lrMax[k] = d; return d; }); UI.lrDims = dm; UI.lrSeen = null; }
     // eigenes Fenster ist unten angeheftet: dort steht es, auch wenn die Seite kurz länger ist
-    const top = (tb0 || main).getBoundingClientRect().zz.bottom, bot = mine0 ? Math.min(mine0.getBoundingClientRect().zz.top, window.innerHeight / appZ() - mine0.offsetHeight) : (window.innerHeight / appZ()), mr = main.getBoundingClientRect().zz;
+    const top = tb0 ? tb0.getBoundingClientRect().zz.top + UI.lrTbH : main.getBoundingClientRect().zz.top, bot = mine0 ? Math.min(mine0.getBoundingClientRect().zz.top, window.innerHeight / appZ() - UI.lrMeH) : (window.innerHeight / appZ()), mr = main.getBoundingClientRect().zz;
     const sw = Math.max(200, Math.max.apply(null, dm.map(d => d[0])) || 200), sh = Math.max.apply(null, dm.map(d => d[1])) || 70;
     const cx = mr.width / 2, cy = (top - mr.top) + (bot - top) / 2, rx = Math.max(60, mr.width / 2 - sw / 2 - 10), ry = Math.max(40, (bot - top) / 2 - sh / 2 - 6), n = seats.length;
     let bs;
@@ -12281,7 +12298,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Leere Zwischenüberschriften (nichts darunter) weglassen
     const subClean = x => x.replace(/<h4 class="msub">[^<]*<\/h4>(?=<h4 class="msub">|<details class="mhid"|$)/g, '');
     const room = !!(S.meta && S.code);
-    let h = room ? '<p class="menuinfo">Raumcode <b>' + esc(S.code) + '</b> · Spielleitung: <b>' + esc(pname(S.meta.host)) + '</b><br><span class="fine">Version ' + esc(APP_V) + '</span></p>' + (playing ? watchersHTML() : '') + '<div class="menu">' : '<div class="menu">';
+    let h = room ? '<p class="menuinfo">Raumcode <b>' + esc(S.code) + '</b> · Spielleitung: <b>' + esc(pname(S.meta.host)) + '</b><br><span class="fine">Version ' + esc(APP_V) + '</span></p>' + (playing ? watchersHTML() : '') + (tmCur() ? '<p class="menuinfo">🧪 Testmodus läuft (' + esc(testInfo()) + ') <button class="btn small" data-act="testStop">beenden</button></p>' : '') + '<div class="menu">' : '<div class="menu">';
     // 1. Spiel: nachlesen und nachschlagen
     let g = '<button class="btn" data-act="modal" data-m="score">Punktetafel</button>';
     if (playing) g += '<button class="btn" data-act="modal" data-m="hist">Spielverlauf</button><button class="btn" data-act="modal" data-m="chart">' + (S.meta && S.meta.game === 'poker' ? 'Chipverlauf' : 'Punkteverlauf') + ' (Grafik)</button>';
