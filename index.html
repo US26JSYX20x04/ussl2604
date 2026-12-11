@@ -2077,7 +2077,7 @@ main.game.round section.center > .fwdice,main.game.round section.center > .fwbtn
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '2d1f316b';
+var APP_V = 'cc8aaa72';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -9716,7 +9716,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (UI.sumNow || !S.meta) return false;
     const k = S.code + ':' + S.meta.game + ':' + (S.meta.g || 0) + ':' + (s && (s.round != null ? s.round : '')) + ':' + (s && s.winner ? 'w' : '');
     UI.sumW = UI.sumW || {};
-    if (!UI.sumW[k]) { UI.sumW[k] = Date.now() + 3000; setTimeout(() => requestRender(), 3060); }
+    if (!UI.sumW[k]) { UI.sumW[k] = Date.now() + 3000; const go = () => { UI.lastSig = null; UI.renderQ = false; requestRender(); }; setTimeout(go, 3060); setTimeout(go, 4200); }   // sicher neu zeichnen (sonst blieb die Auswertung manchmal bis zum Neuladen aus)
     return Date.now() < UI.sumW[k];
   }
   // Wann immer eine Person gewählt werden kann (Knopf mit data-p in der Mitte), ist auch ihr Spielerfenster antippbar
@@ -10981,7 +10981,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return '<main class="home"><p class="wait">Die Karten werden ausgeteilt …</p>' + hint + '<p><button class="btn" data-act="reloadPage">Neu laden</button></p></main>';
   }
   const aroundMe = order => { const mi = order.indexOf(S.pid); return mi >= 0 ? order.slice(mi + 1).concat(order.slice(0, mi)) : order.slice(); };
-  const dzTags = p => { const z = UI.dz; return !z ? '' : (z.st === p ? '<span class="tag' + (z.ng ? '' : ' gold') + ' geb" title="Beginnt diese Runde"><span class="tgl">Startspieler</span><span class="tgs">StartSp.</span></span>' : '') + (z.d === p ? '<span class="tag geb" title="Gibt in dieser Runde">Geber</span>' : ''); };
+  const dzTags = p => { const z = UI.dz; return !z ? '' : (z.st === p ? '<span class="tag' + (z.ng ? '' : ' gold') + ' geb" title="Beginnt diese Runde"><span class="tgl">' + (z.cmd === p ? '🚀 ' : '') + 'Startspieler</span><span class="tgs">' + (z.cmd === p ? '🚀 ' : '') + 'StartSp.</span></span>' : '') + (z.d === p ? '<span class="tag geb" title="Gibt in dieser Runde">Geber</span>' : ''); };
   const seatTags = p => dzTags(p) + (S.meta.players[p] && S.meta.players[p].auto ? '<span class="tag dim">PC spielt</span>' : offline(p) ? '<span class="tag dim">offline</span>' : '');
   
   function minisHTML(n) {
@@ -17394,10 +17394,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       },
       score: s => '<p class="fine">Mission ' + s.level + ' von ' + s.goal + '. Bisher ' + (s.hist || []).length + ' Versuche, davon ' + (s.hist || []).filter(h => h.ok).length + ' geschafft.</p>',
       html(X, s, me) {
+        if (UI.dz) UI.dz.cmd = s.cmd;   // Rakete im Startspieler-Schild, wenn der Kommandant anfängt
         const seated = s.order.indexOf(me) >= 0, cw = cardW(), P = s.order.length, cur = s.phase === 'tasks' ? s.order[s.pickT] : s.order[s.turn], myTurn = seated && !s.over && cur === me;
         const tasksOf = p => s.tasks.filter(t => t.p === p).map(t => '<span class="mstask' + (t.done ? ' done' : '') + '" title="Auftrag ' + cname(t.c) + (t.done ? ' (erfüllt)' : '') + '">' + card(t.c, X, { cls: 'tiny' }) + '</span>').join('');
         const sigOf = p => s.sig[p] && !s.sig[p].used ? '<span class="mssig" title="gezeigt: ' + s.sig[p].how + ' ' + SN[su(s.sig[p].c)] + '">' + card(s.sig[p].c, X, { cls: 'tiny' }) + '<small>' + s.sig[p].how + '</small></span>' : '';
-        const seats = aroundMe(s.order).map(p => xSeat(p, !s.over && cur === p, minisHTML((s.hands[p] || []).length) + (p === s.cmd ? '<span class="mscmd" title="Kommandant">🚀</span>' : '') + '<span class="msts">' + tasksOf(p) + sigOf(p) + '</span>')).join('');
+        const seats = aroundMe(s.order).map(p => xSeat(p, !s.over && cur === p, minisHTML((s.hands[p] || []).length) + (p === s.cmd && !(UI.dz && UI.dz.st === p) ? '<span class="mscmd" title="Kommandant">🚀</span>' : '') + '<span class="msts">' + tasksOf(p) + sigOf(p) + '</span>')).join('');
         let center, status = '';
         if (s.over && !sumWait(s)) center = xSum(s, s.winner ? 'Alle Missionen geschafft! 🚀' : s.over.ok ? 'Mission ' + s.over.level + ' geschafft!' : 'Mission ' + s.over.level + ' gescheitert', '<p>' + esc(s.over.why || (s.over.ok ? 'Alle Aufträge wurden erfüllt.' : '')) + '</p>' + (s.winner ? '' : '<p class="fine">' + (s.over.ok ? 'Als Nächstes: Mission ' + s.level + ' mit ' + nTasks(s.level) + ' Aufträgen.' : 'Ihr versucht Mission ' + s.level + ' noch einmal.') + '</p>'), s.over.ok ? 'Nächste Mission' : 'Nochmal versuchen');
         else if (s.phase === 'tasks') {
@@ -17410,7 +17411,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         let mine;
         if (seated) {
           const hand = s.hands[me] || [], lg = myTurn && s.phase === 'play' ? legal(s, me) : [], sigOk = s.phase === 'play' && !s.sig[me] && !s.trick.length && !s.over;
-          mine = xMe(me, myTurn, (me === s.cmd ? '<span class="mscmd" title="Kommandant">🚀 Kommandant</span>' : '') + '<span class="msts">' + tasksOf(me) + sigOf(me) + '</span>' + (sigOk ? xBtn('sigm', UI.x.sig ? 'Zeigen abbrechen' : 'Karte zeigen', '', 'small ghost') : '')) +
+          mine = xMe(me, myTurn, (me === s.cmd && !(UI.dz && UI.dz.st === me) ? '<span class="mscmd" title="Kommandant">🚀 Kommandant</span>' : '') + '<span class="msts">' + tasksOf(me) + sigOf(me) + '</span>' + (sigOk ? xBtn('sigm', UI.x.sig ? 'Zeigen abbrechen' : 'Karte zeigen', '', 'small ghost') : '')) +
             xFan(hand.length, cw, k => ({ c: UI.x.sig ? 'ok' : myTurn && s.phase === 'play' ? (lg.indexOf(hand[k]) >= 0 ? 'ok' : 'no') : '', a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) }));
         } else mine = specBar(s.order);
         return xMain(K, { chips: '<span class="chip">Mission ' + s.level + '/' + s.goal + '</span><span class="chip">' + s.tasks.filter(t => t.done).length + '/' + (s.tasks.length + s.open.length) + ' Aufträge</span>', seats: seats, center: center, status: status, mine: mine });
