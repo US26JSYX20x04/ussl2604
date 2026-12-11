@@ -2064,6 +2064,14 @@ main.game.round section.center > .fwdice,main.game.round section.center > .fwbtn
 .summary .sumfoot { gap: 8px; }
 .summary .sumfoot > .abortgrp { gap: 8px; }
 .summary .sumfoot .btn { padding-left: 12px; padding-right: 12px; }
+/* Gemeinsame Mission: Marker, Missionstext, Sonderzeichen */
+.mspick,.mstask{position:relative;display:inline-block}
+.mstok{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--brass-2,#c9a646);color:#1b183d;font-size:.7rem;font-weight:800;line-height:18px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.mspick .mstok{min-width:24px;height:24px;line-height:24px;border-radius:12px;font-size:.85rem;top:-8px;right:-8px}
+.mspick.sel .card{outline:3px solid #7fd1ff}
+.msdesc{margin:0 auto 8px;max-width:560px;text-align:center;font-size:.82rem;line-height:1.35;opacity:.9}
+.mstag{font-size:.75rem;margin-left:4px;white-space:nowrap}
+.mstw{display:inline-block;margin-left:6px;min-width:18px;padding:0 5px;border-radius:9px;background:rgba(255,255,255,.12);font-size:.72rem;text-align:center}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2081,7 +2089,7 @@ main.game.round section.center > .fwdice,main.game.round section.center > .fwbtn
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '7c08cf91';
+var APP_V = 'a12b71aa';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -17252,7 +17260,57 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const card = (id, X, o) => xCard(K, id, colOf(id), String(rv(id)), X, Object.assign({ label: SN[su(id)], title: cname(id) }, o || {}));
     const DECK = [].concat.apply([], SU.map(x => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(v => x + v))).concat(['r1', 'r2', 'r3', 'r4']);
     const TASKS = [].concat.apply([], SU.map(x => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(v => x + v)));
-    const nTasks = lvl => Math.max(1, Math.min(10, lvl));
+    // Logbuch: 50 Missionen (nur Spielregeln). t = Aufträge, k = Marker (1–5, > bis >>>>, O = zuletzt), dz = Funkloch (Zeigen ohne Angabe),
+    // dis = Zeigen erst ab Stich Nr., mute = Kommandant bestimmt jemanden ohne Zeigen, steal = nach Stich 1 vom rechten Nachbarn ziehen,
+    // dec = Kommandant gibt alle Aufträge einer Person, dist = Kommandant verteilt einzeln, swap/move = Marker tauschen/versetzen,
+    // five = Fünferregel (zu fünft darf ein Auftrag weitergegeben werden), x = Sonderaufgabe ohne Aufträge, oL = zuletzt im letzten Stich
+    const M = [null,
+      { t: 1 }, { t: 2 }, { t: 2, k: ['1', '2'] }, { t: 3 }, { x: 'sick' },
+      { t: 3, k: ['>', '>>'], dz: 1 }, { t: 3, k: ['O'] }, { t: 3, k: ['1', '2', '3'] }, { x: 'one1' }, { t: 4 },
+      { t: 4, k: ['1'], mute: 1 }, { t: 4, k: ['O'], steal: 1 }, { x: 'rock' }, { t: 4, k: ['>', '>>', '>>>'], dz: 1 }, { t: 4, k: ['1', '2', '3', '4'] },
+      { x: 'no9' }, { t: 2, x: 'no9' }, { t: 5, dis: 2 }, { t: 5, k: ['1'], dis: 3 }, { dec: 2 },
+      { t: 5, k: ['1', '2'], dz: 1 }, { t: 5, k: ['>', '>>', '>>>', '>>>>'] }, { t: 5, k: ['1', '2', '3', '4', '5'], swap: 1 }, { t: 6, dist: 1 }, { t: 6, k: ['>', '>>'], dz: 1, five: 1 },
+      { x: 'two1' }, { dec: 3, five: 1 }, { t: 6, k: ['1', 'O'], dis: 3, five: 1 }, { x: 'even', dz: 1 }, { t: 6, k: ['>', '>>', '>>>'], dis: 2, five: 1 },
+      { t: 6, k: ['1', '2', '3'], five: 1 }, { t: 7, dist: 1, five: 1 }, { x: 'oneT' }, { x: 'evenC' }, { t: 7, k: ['>', '>>', '>>>'], five: 1 },
+      { t: 7, k: ['1', '2'], dist: 1, five: 1 }, { dec: 4, five: 1 }, { t: 8, dis: 3, five: 1 }, { t: 8, k: ['>', '>>', '>>>'], dz: 1, five: 1 }, { t: 8, k: ['1', '2', '3'], move: 1, five: 1 },
+      { x: 'fl' }, { t: 9, five: 1 }, { t: 9, dist: 1, five: 1 }, { x: 'rockO' }, { t: 9, k: ['>', '>>', '>>>'], five: 1 },
+      { x: 'pink' }, { t: 10, five: 1 }, { t: 3, k: ['O'], oL: 1, five: 1 }, { t: 10, k: ['>', '>>', '>>>'], five: 1 }, { x: 'split' }];
+    const MAXM = 50, mis = s => M[Math.max(1, Math.min(MAXM, s.level))] || M[1];
+    const nTasks = lvl => { const m = M[Math.max(1, Math.min(MAXM, lvl))] || {}; return m.dec || m.t || 0; };
+    const TOKN = { '1': 'Marker 1: als Erstes erfüllen', '2': 'Marker 2: als Zweites erfüllen', '3': 'Marker 3: als Drittes erfüllen', '4': 'Marker 4: als Viertes erfüllen', '5': 'Marker 5: als Fünftes erfüllen', '>': 'Pfeil 1: vor den Aufträgen mit mehr Pfeilen', '>>': 'Pfeil 2: nach Pfeil 1', '>>>': 'Pfeil 3: nach Pfeil 2', '>>>>': 'Pfeil 4: nach Pfeil 3', 'O': 'Ω: als Letztes erfüllen' };
+    const tokTxt = k => k === 'O' ? 'Ω' : k[0] === '>' ? '›'.repeat(k.length) : k;
+    const tokRank = k => !k ? 50 : k === 'O' ? 99 : k[0] === '>' ? 20 + k.length : +k;
+    const rockNeed = s => s.order.length === 3 ? ['r2', 'r3', 'r4'] : ['r1', 'r2', 'r3', 'r4'];
+    // Kurzbeschreibung der Mission (für alle sichtbar)
+    function mDesc(s) {
+      const m = mis(s), P = s.order.length, nm = p => p ? pname(p) : '…', a = [];
+      if (m.t && !m.dec) a.push(m.t + (m.t === 1 ? ' Auftrag' : ' Aufträge') + (m.k ? ' mit ' + m.k.map(tokTxt).join(', ') : ''));
+      if (m.dec) a.push('Kommandant gibt alle ' + m.dec + ' Aufträge einer anderen Person');
+      if (m.dist) a.push('Kommandant verteilt die Aufträge einzeln (niemand 2 mehr als andere)');
+      if (m.oL) a.push('Ω muss im letzten Stich erfüllt werden');
+      if (m.swap) a.push('Kommandant darf vorher zwei Marker tauschen');
+      if (m.move) a.push('Kommandant darf vorher einen Marker auf einen Auftrag ohne Marker setzen');
+      if (m.dz) a.push('Funkloch: beim Zeigen ohne Angabe höchste/niedrigste/einzige');
+      if (m.dis) a.push('Funkstörung: Zeigen erst ab Stich ' + m.dis);
+      if (m.mute) a.push('Funkstille für ' + nm(s.mute) + ' (Kommandant bestimmt)');
+      if (m.steal) a.push('Nach Stich 1 zieht jeder eine Karte vom rechten Nachbarn');
+      if (m.five && P === 5) a.push('Zu fünft: vor dem 1. Stich darf ein Auftrag weitergegeben werden');
+      const x = m.x;
+      if (x === 'sick') a.push(nm(s.sp) + ' darf keinen Stich gewinnen (Kommandant bestimmt)');
+      if (x === 'one1') a.push('Eine 1 muss einen Stich gewinnen');
+      if (x === 'two1') a.push('Zwei 1er müssen je einen Stich gewinnen');
+      if (x === 'rock') a.push('Jede Rakete' + (P === 3 ? ' (außer Rakete 1)' : '') + ' muss einen Stich gewinnen');
+      if (x === 'rockO') a.push('Die Raketen' + (P === 3 ? ' 2, 3, 4' : ' 1, 2, 3, 4') + ' müssen in dieser Reihenfolge je einen Stich gewinnen');
+      if (x === 'no9') a.push('Kein Stich darf mit einer 9 gewonnen werden');
+      if (x === 'even' || x === 'evenC') a.push('Niemand darf jemals 2 Stiche mehr haben als jemand anderes');
+      if (x === 'evenC') a.push(nm(s.cmd) + ' (Kommandant) muss den ersten und den letzten Stich gewinnen');
+      if (x === 'oneT') a.push(nm(s.sp) + ' muss genau einen Stich gewinnen, nicht mit einer Rakete');
+      if (x === 'fl') a.push(nm(s.sp) + ' muss nur den ersten und den letzten Stich gewinnen, nicht mit einer Rakete');
+      if (x === 'pink') a.push(nm(s.sp) + ' muss alle rosa Karten gewinnen' + (s.p9 ? ' (links von ' + pname(s.p9) + ', die/der Rosa 9 hat)' : ''));
+      if (x === 'split') a.push((s.sp ? pname(s.sp) : '…') + ': genau die Stiche 1–4 · ' + (s.sp2 ? pname(s.sp2) : '…') + ': nur den letzten · alle anderen: die Stiche dazwischen');
+      return 'Mission ' + s.level + ': ' + a.join(' · ') + '.';
+    }
+    const handScore = h => h.reduce((a, c) => a + (su(c) === 'r' ? (rv(c) >= 3 ? 2 : 1) : rv(c) >= 8 ? 1 : rv(c) >= 6 ? 0.4 : 0), 0);
     function deal(s) {
       const P = s.order.length, d = xShuffle(DECK), gone = [];
       // gleich viele Karten für alle: überzählige Farbkarten aus dem Spiel nehmen (zu dritt eine)
@@ -17260,32 +17318,104 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       s.gone = gone;
       s.hands = {}; s.order.forEach(p => { s.hands[p] = []; });
       d.forEach((c, i) => s.hands[s.order[i % P]].push(c));
-      const so = c => (c[0] === 'r' ? 400 : SU.indexOf(c[0]) * 100) + rv(c);
-      s.order.forEach(p => s.hands[p].sort((a, b) => so(a) - so(b)));
+      sortHands(s);
       const cmd = s.order.find(p => s.hands[p].indexOf('r4') >= 0);
       s.cmd = cmd; s.turn = s.order.indexOf(cmd);
-      s.open = xShuffle(TASKS.filter(c => gone.indexOf(c) < 0)).slice(0, nTasks(s.level)); s.tasks = []; s.pickT = s.turn;
-      s.phase = s.open.length ? 'tasks' : 'play'; s.trick = []; s.last = null; s.won = {}; s.order.forEach(p => { s.won[p] = []; });
-      s.sig = {}; s.voids = {}; s.over = null; s.lead = s.turn;
+      const m = mis(s), n = nTasks(s.level);
+      s.open = xShuffle(TASKS.filter(c => gone.indexOf(c) < 0)).slice(0, n); s.tasks = []; s.pickT = s.turn;
+      s.tok = {}; (m.k || []).forEach((k, i) => { if (s.open[i]) s.tok[s.open[i]] = k; });
+      s.trick = []; s.last = null; s.won = {}; s.tw = {}; s.order.forEach(p => { s.won[p] = []; s.tw[p] = 0; });
+      s.tn = 0; s.wl = []; s.dn = 0; s.rk = []; s.ones = 0;
+      s.sig = {}; s.voids = {}; s.over = null; s.lead = s.turn; s.mute = null; s.sp = null; s.sp2 = null; s.p9 = null; s.ask = null; s.given = false; s.mod = false; s.nt = d.length / P;
+      s.dis = m.dis || 0;
+      if (m.x === 'pink') { s.p9 = s.order.find(p => s.hands[p].indexOf('a9') >= 0) || null; s.sp = s.order[(s.order.indexOf(s.p9 || s.cmd) + 1) % P]; xLog(s, s.p9 ? xc(pname(s.p9) + ' hat Rosa 9 – ' + pname(s.sp) + ' muss alle rosa Karten gewinnen.', ['a9']) : 'Rosa 9 ist aussortiert – ' + pname(s.sp) + ' (links vom Kommandanten) muss alle rosa Karten gewinnen.'); }
+      // Ablauf vor dem Spielen
+      if (m.mute) s.phase = 'choose';
+      else if (m.dec || m.x === 'sick' || m.x === 'oneT' || m.x === 'fl') { s.phase = 'ask'; s.ask = { q: m.x === 'sick' ? 'gut' : 'ja', a: {} }; }
+      else if (m.x === 'split') s.phase = 'choose';
+      else if (m.dist) s.phase = 'dist';
+      else s.phase = s.open.length ? 'tasks' : 'play';
+      if (s.phase === 'play') s.turn = s.order.indexOf(s.cmd);
     }
+    function sortHands(s) { const so = c => (c[0] === 'r' ? 400 : SU.indexOf(c[0]) * 100) + rv(c); s.order.forEach(p => s.hands[p].sort((a, b) => so(a) - so(b))); }
     const taskOf = (s, c) => s.tasks.find(t => t.c === c);
     const legal = (s, p) => { const h = s.hands[p] || []; if (!s.trick.length) return h.slice(); const ls = su(s.trick[0].c), f = h.filter(c => su(c) === ls); return f.length ? f : h.slice(); };
     const beats = (a, b, ls) => { if (su(a) === su(b)) return rv(a) > rv(b); if (su(a) === 'r') return true; if (su(b) === 'r') return false; return su(a) === ls; };
     const winnerOf = tr => { const ls = su(tr[0].c); let w = tr[0]; tr.forEach(x => { if (beats(x.c, w.c, ls)) w = x; }); return w; };
+    const afterPick = s => { if (!s.open.length) { s.phase = 'play'; s.turn = s.order.indexOf(s.cmd); } };
     function pickTask(s0, p, c) {
       if (s0.phase !== 'tasks' || s0.order[s0.pickT] !== p || s0.open.indexOf(c) < 0) return null;
-      const s = xClone(s0); s.open.splice(s.open.indexOf(c), 1); s.tasks.push({ c: c, p: p, done: false });
-      xLog(s, xc(pname(p) + ' übernimmt den Auftrag ' + cname(c) + '.', [c]));
-      if (!s.open.length) { s.phase = 'play'; s.turn = s.order.indexOf(s.cmd); } else s.pickT = (s.pickT + 1) % s.order.length;
+      const s = xClone(s0); s.open.splice(s.open.indexOf(c), 1); s.tasks.push({ c: c, p: p, done: false, k: s.tok[c] || null });
+      xLog(s, xc(pname(p) + ' übernimmt den Auftrag ' + cname(c) + (s.tok[c] ? ' (' + tokTxt(s.tok[c]) + ')' : '') + '.', [c]));
+      if (!s.open.length) afterPick(s); else s.pickT = (s.pickT + 1) % s.order.length;
       s.seq++; return s;
     }
+    // Antworten (gut/schlecht bzw. ja/nein) an den Kommandanten
+    function answer(s0, p, v) {
+      if (s0.phase !== 'ask' || !s0.ask || p === s0.cmd || s0.order.indexOf(p) < 0 || s0.ask.a[p]) return null;
+      const s = xClone(s0); s.ask.a[p] = v ? 1 : 2; xLog(s, pname(p) + ' sagt: ' + (s.ask.q === 'gut' ? (v ? 'gut' : 'schlecht') : (v ? 'ja' : 'nein')) + '.');
+      if (s.order.every(q => q === s.cmd || s.ask.a[q])) s.phase = 'choose';
+      s.seq++; return s;
+    }
+    // Kommandant wählt eine Person (je nach Mission)
+    function choose(s0, p, q) {
+      if (s0.phase !== 'choose' || p !== s0.cmd || s0.order.indexOf(q) < 0) return null;
+      const m = mis(s0), x = m.x;
+      if ((m.dec || m.mute) && q === s0.cmd) return null;
+      if (x === 'split' && s0.sp && q === s0.sp) return null;
+      const s = xClone(s0);
+      if (m.mute) { s.mute = q; xLog(s, pname(q) + ' hat in dieser Mission Funkstille.'); s.phase = s.open.length ? 'tasks' : 'play'; }
+      else if (m.dec) { s.open.forEach(c => s.tasks.push({ c: c, p: q, done: false, k: s.tok[c] || null })); xLog(s, xc(pname(p) + ' gibt alle Aufträge an ' + pname(q) + '.', s.open.slice())); s.open = []; s.phase = 'play'; }
+      else if (x === 'split') { if (!s.sp) { s.sp = q; xLog(s, pname(q) + ' soll genau die Stiche 1 bis 4 gewinnen.'); s.seq++; return s; } s.sp2 = q; xLog(s, pname(q) + ' soll nur den letzten Stich gewinnen.'); s.phase = 'play'; }
+      else { s.sp = q; xLog(s, pname(p) + ' wählt ' + pname(q) + '.'); s.phase = 'play'; }
+      if (s.phase === 'play') s.turn = s.order.indexOf(s.cmd);
+      s.seq++; return s;
+    }
+    // Kommandant verteilt die Aufträge einzeln (niemand bekommt 2 mehr als jemand anderes)
+    const distOk = (s, q) => { const cnt = p => s.tasks.filter(t => t.p === p).length, mn = Math.min.apply(null, s.order.map(cnt)); return cnt(q) === mn; };
+    function distTo(s0, p, q) {
+      if (s0.phase !== 'dist' || p !== s0.cmd || !s0.open.length || s0.order.indexOf(q) < 0 || !distOk(s0, q)) return null;
+      const s = xClone(s0), c = s.open.shift(); s.tasks.push({ c: c, p: q, done: false, k: s.tok[c] || null });
+      xLog(s, xc(pname(p) + ' gibt ' + pname(q) + ' den Auftrag ' + cname(c) + (s.tok[c] ? ' (' + tokTxt(s.tok[c]) + ')' : '') + '.', [c]));
+      afterPick(s); s.seq++; return s;
+    }
+    // Marker tauschen (23) bzw. auf einen Auftrag ohne Marker setzen (40) – einmal, durch den Kommandanten
+    function retok(s0, p, a, b) {
+      const m = mis(s0); if (s0.phase !== 'tasks' || p !== s0.cmd || s0.mod || !(m.swap || m.move) || s0.tasks.length || a === b || s0.open.indexOf(a) < 0 || s0.open.indexOf(b) < 0) return null;
+      if (m.move && (!s0.tok[a] || s0.tok[b])) return null;
+      if (m.swap && (!s0.tok[a] || !s0.tok[b])) return null;
+      const s = xClone(s0), ka = s.tok[a]; if (m.swap) { s.tok[a] = s.tok[b]; s.tok[b] = ka; } else { delete s.tok[a]; s.tok[b] = ka; }
+      s.mod = true; xLog(s, xc(pname(p) + (m.swap ? ' tauscht die Marker von ' : ' setzt den Marker ' + tokTxt(ka) + ' von ') + cname(a) + (m.swap ? ' und ' : ' auf ') + cname(b) + '.', [a, b])); s.seq++; return s;
+    }
+    // Fünferregel: vor dem ersten Stich darf ein Auftrag einmal an eine andere Person gehen
+    const giveOk = s => mis(s).five && s.order.length === 5 && s.phase === 'play' && !s.given && s.tn === 0 && !s.trick.length && !s.over;
+    function give(s0, p, c, q) {
+      if (!giveOk(s0) || p === q || s0.order.indexOf(q) < 0) return null;
+      const t = s0.tasks.find(t => t.c === c && t.p === p); if (!t) return null;
+      const s = xClone(s0); s.tasks.find(t => t.c === c).p = q; s.given = true; xLog(s, xc(pname(p) + ' gibt den Auftrag ' + cname(c) + ' an ' + pname(q) + ' weiter.', [c])); s.seq++; return s;
+    }
+    const sigAllowed = (s, p) => s.phase === 'play' && !s.sig[p] && !s.trick.length && !s.over && s.mute !== p && (!s.dis || s.tn + 1 >= s.dis);
     function signal(s0, p, c) {
-      if (s0.phase !== 'play' || s0.sig[p] || (s0.hands[p] || []).indexOf(c) < 0 || su(c) === 'r' || s0.trick.length) return null;
+      if (!sigAllowed(s0, p) || (s0.hands[p] || []).indexOf(c) < 0 || su(c) === 'r') return null;
       const s = xClone(s0), same = s.hands[p].filter(x => su(x) === su(c)).map(rv), v = rv(c);
       const how = same.length === 1 ? 'einzige' : v === Math.max.apply(null, same) ? 'höchste' : v === Math.min.apply(null, same) ? 'niedrigste' : null;
       if (!how) return null;
-      s.sig[p] = { c: c, how: how }; xLog(s, xc(pname(p) + ' zeigt: ' + cname(c) + ' ist meine ' + how + ' ' + SN[su(c)] + '.', [c])); s.seq++;
+      const dz = !!mis(s).dz;
+      s.sig[p] = { c: c, how: dz ? '?' : how }; xLog(s, xc(pname(p) + ' zeigt: ' + cname(c) + (dz ? ' (Funkloch – ohne Angabe).' : ' ist meine ' + how + ' ' + SN[su(c)] + '.'), [c])); s.seq++;
       return s;
+    }
+    // Reihenfolge der Marker prüfen (mehrere Aufträge im selben Stich: in Marker-Reihenfolge)
+    function orderFail(s, done) {
+      done.sort((a, b) => tokRank(a.k) - tokRank(b.k));
+      const all = s.tasks;
+      for (const t of done) {
+        const before = all.filter(u => u.done && u !== t).length;
+        if (t.k && t.k !== 'O' && t.k[0] !== '>' && before !== +t.k - 1) return t;
+        if (t.k && t.k[0] === '>' && all.some(u => u !== t && u.k && u.k[0] === '>' && u.k.length < t.k.length && !u.done)) return t;
+        if (t.k === 'O' && all.some(u => u !== t && !u.done)) return t;
+        t.done = true;
+      }
+      return null;
     }
     function play(s0, p, c) {
       if (s0.phase !== 'play' || s0.over || s0.order[s0.turn] !== p || legal(s0, p).indexOf(c) < 0) return null;
@@ -17294,15 +17424,51 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       s.trick.push({ p: p, c: c });
       if (s.sig[p] && s.sig[p].c === c) s.sig[p].used = true;
       if (s.trick.length < s.order.length) { s.turn = (s.turn + 1) % s.order.length; s.seq++; return s; }
-      const w = winnerOf(s.trick); s.won[w.p] = s.won[w.p].concat(s.trick.map(x => x.c));
-      s.last = { cards: s.trick, win: w.p }; s.trick = [];
-      let fail = null;
-      s.last.cards.forEach(x => { const t = taskOf(s, x.c); if (t) { if (t.p === w.p) t.done = true; else fail = t; } });
+      const w = winnerOf(s.trick), tr = s.trick.slice(); s.won[w.p] = s.won[w.p].concat(tr.map(x => x.c));
+      s.tn = (s.tn || 0) + 1; s.tw[w.p] = (s.tw[w.p] || 0) + 1; (s.wl = s.wl || []).push(w.p);
+      s.last = { cards: tr, win: w.p }; s.trick = [];
+      const last = !s.order.some(q => s.hands[q].length), m = mis(s), x = m.x, P = s.order.length;
       xLog(s, pname(w.p) + ' gewinnt den Stich.');
-      if (fail) end(s, false, cname(fail.c) + ' hat ' + pname(w.p) + ' statt ' + pname(fail.p) + ' bekommen.');
-      else if (s.tasks.every(t => t.done)) end(s, true);
-      else if (!s.hands[s.order[0]].length && !s.order.some(q => s.hands[q].length)) end(s, false, 'Nicht alle Aufträge wurden erfüllt.');
-      else s.turn = s.order.indexOf(w.p);
+      let fail = null, ok = false;
+      // Aufträge
+      const hit = []; tr.forEach(e => { const t = taskOf(s, e.c); if (t && !t.done) { if (t.p !== w.p && !fail) fail = cname(t.c) + ' hat ' + pname(w.p) + ' statt ' + pname(t.p) + ' bekommen.'; else hit.push(t); } });
+      if (!fail && hit.length) { const bad = orderFail(s, hit); if (bad) fail = 'Auftrag ' + cname(bad.c) + ' (' + tokTxt(bad.k) + ') wurde zur falschen Zeit erfüllt.'; }
+      if (!fail && m.oL && hit.some(t => t.k === 'O') && !last) fail = 'Der Ω-Auftrag muss im letzten Stich erfüllt werden.';
+      // Sonderaufgaben
+      const wc = w.c, cnts = s.order.map(q => s.tw[q] || 0);
+      if (!fail && x === 'no9' && su(wc) !== 'r' && rv(wc) === 9) fail = 'Ein Stich wurde mit einer 9 gewonnen.';
+      if (!fail && x === 'sick' && w.p === s.sp) fail = pname(s.sp) + ' hat einen Stich gewonnen.';
+      if (!fail && (x === 'even' || x === 'evenC') && Math.max.apply(null, cnts) - Math.min.apply(null, cnts) >= 2) fail = pname(w.p) + ' hat jetzt 2 Stiche mehr als jemand anderes.';
+      if (!fail && x === 'evenC' && (s.tn === 1 || last) && w.p !== s.cmd) fail = 'Der Kommandant hat den ' + (s.tn === 1 ? 'ersten' : 'letzten') + ' Stich nicht gewonnen.';
+      if (!fail && x === 'oneT' && w.p === s.sp && (su(wc) === 'r' || s.tw[w.p] > 1)) fail = su(wc) === 'r' ? pname(s.sp) + ' hat mit einer Rakete gewonnen.' : pname(s.sp) + ' hat mehr als einen Stich gewonnen.';
+      if (!fail && x === 'fl') { const fl = s.tn === 1 || last; if (fl && w.p !== s.sp) fail = pname(s.sp) + ' hat den ' + (s.tn === 1 ? 'ersten' : 'letzten') + ' Stich nicht gewonnen.'; else if (!fl && w.p === s.sp) fail = pname(s.sp) + ' hat einen Stich in der Mitte gewonnen.'; else if (w.p === s.sp && su(wc) === 'r') fail = pname(s.sp) + ' hat mit einer Rakete gewonnen.'; }
+      if (!fail && x === 'split') { const N = s.nt || 0, k = s.tn; const want = k <= 4 ? 'a' : k === N ? 'b' : 'm'; if (want === 'a' && w.p !== s.sp) fail = pname(s.sp) + ' hat Stich ' + k + ' nicht gewonnen.'; else if (want === 'b' && w.p !== s.sp2) fail = pname(s.sp2) + ' hat den letzten Stich nicht gewonnen.'; else if (want === 'm' && (w.p === s.sp || w.p === s.sp2)) fail = pname(w.p) + ' hat einen Stich in der Mitte gewonnen.'; }
+      if (!fail && x === 'pink') { const pk = tr.some(e => su(e.c) === 'a'); if (pk && w.p !== s.sp) fail = pname(w.p) + ' hat rosa Karten gewonnen.'; else if (!s.order.some(q => s.hands[q].some(c => su(c) === 'a'))) ok = true; }
+      if (!fail && (x === 'rock' || x === 'rockO')) {
+        const need = rockNeed(s), played = tr.filter(e => su(e.c) === 'r' && need.indexOf(e.c) >= 0).map(e => e.c);
+        if (played.some(c => c !== wc)) fail = 'Eine Rakete hat keinen Stich gewonnen.';
+        else if (played.length) { if (x === 'rockO' && need[s.rk.length] !== wc) fail = 'Die Raketen haben nicht in der richtigen Reihenfolge gewonnen.'; else s.rk.push(wc); }
+        if (!fail && s.rk.length >= need.length) ok = true;
+      }
+      if (!fail && (x === 'one1' || x === 'two1')) {
+        if (su(wc) !== 'r' && rv(wc) === 1) s.ones++;
+        const need = x === 'one1' ? 1 : 2, left = s.order.reduce((a, q) => a + s.hands[q].filter(c => su(c) !== 'r' && rv(c) === 1).length, 0);
+        if (s.ones >= need) ok = true; else if (s.ones + left < need) fail = 'Es gibt nicht mehr genug 1er, die einen Stich gewinnen können.';
+      }
+      // Ende?
+      const tasksAll = s.tasks.length > 0 && s.tasks.every(t => t.done);
+      if (fail) end(s, false, fail);
+      else if (ok && !s.tasks.some(t => !t.done)) end(s, true);
+      else if (tasksAll && !x) end(s, true);
+      else if (last) { const allOk = s.tasks.every(t => t.done) && !(x === 'oneT' && (s.tw[s.sp] || 0) !== 1) && ['one1', 'two1', 'rock', 'rockO', 'pink'].indexOf(x) < 0; end(s, allOk, allOk ? '' : (s.tasks.some(t => !t.done) ? 'Nicht alle Aufträge wurden erfüllt.' : x === 'oneT' ? pname(s.sp) + ' hat keinen Stich gewonnen.' : 'Die Aufgabe wurde nicht erfüllt.')); }
+      else {
+        s.turn = s.order.indexOf(w.p);
+        if (m.steal && s.tn === 1) {   // jeder zieht zufällig eine Karte vom rechten Nachbarn
+          const pick = s.order.map((q, i) => { const r = s.order[(i - 1 + P) % P], h = s.hands[r]; return h.length ? h[Math.floor(rnd() * h.length)] : null; });
+          s.order.forEach((q, i) => { const r = s.order[(i - 1 + P) % P], c2 = pick[i]; if (c2) { s.hands[r].splice(s.hands[r].indexOf(c2), 1); s.hands[q].push(c2); } });
+          sortHands(s); xLog(s, 'Jeder zieht eine Karte vom rechten Nachbarn.');
+        }
+      }
       s.seq++; return s;
     }
     function end(s, ok, why) {
@@ -17313,18 +17479,79 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       else xLog(s, 'Mission ' + s.level + ' gescheitert: ' + why);
     }
     // ---- Computer (kooperativ) ----
+    // Wie leicht kann diese Hand den Auftrag c selbst holen?
+    function scoreTask(h, c) {
+      const rock = h.filter(x => su(x) === 'r'), rs = rock.reduce((a, x) => a + (rv(x) >= 3 ? 1.5 : 0.7), 0);
+      const inS = h.filter(x => su(x) === su(c)), hi = inS.filter(x => rv(x) > rv(c)), mine = h.indexOf(c) >= 0, top = inS.some(x => rv(x) === 9);
+      let sc = hi.length * 2 + (top ? 3 : 0) + inS.length * 0.6 + rs * 0.6;
+      if (mine) sc += rv(c) >= 7 ? 4 : rv(c) >= 5 ? 1.5 : -1;   // eigene hohe Auftragskarte ist leicht, eine niedrige schwer selbst zu gewinnen
+      if (!inS.length && !mine) sc -= 2;
+      return sc;
+    }
     function botPick(s, p) {
-      // Auftrag wählen, den man selbst sicher holen kann: hohe Karten und Länge in der Farbe, Raketen, Auftragskarte selbst auf der Hand
-      const h = s.hands[p], rock = h.filter(x => su(x) === 'r'), rs = rock.reduce((a, x) => a + (rv(x) >= 3 ? 1.5 : 0.7), 0);
-      let best = s.open[0], bs = -1e9;
-      s.open.forEach(c => {
-        const inS = h.filter(x => su(x) === su(c)), hi = inS.filter(x => rv(x) > rv(c)), mine = h.indexOf(c) >= 0, top = inS.some(x => rv(x) === 9);
-        let sc = hi.length * 2 + (top ? 3 : 0) + inS.length * 0.6 + rs * 0.6;
-        if (mine) sc += rv(c) >= 7 ? 4 : rv(c) >= 5 ? 1.5 : -1;   // eigene hohe Auftragskarte ist leicht, eine niedrige schwer selbst zu gewinnen
-        if (!inS.length && !mine) sc -= 2;
-        if (sc > bs) { bs = sc; best = c; }
-      });
+      // Auftrag wählen, den man selbst sicher holen kann; Marker-Aufträge mit früher Reihenfolge bevorzugt, wenn sicher
+      const h = s.hands[p]; let best = s.open[0], bs = -1e9;
+      s.open.forEach(c => { const sc = scoreTask(h, c); if (sc > bs) { bs = sc; best = c; } });
       return best;
+    }
+    const nines = h => h.filter(c => su(c) !== 'r' && rv(c) >= 8).length;
+    function botAnswer(s, p) {
+      const h = s.hands[p], sc = handScore(h), x = mis(s).x;
+      if (x === 'sick') return sc <= 2;
+      if (x === 'oneT') return nines(h) >= 1 && sc < 5;
+      if (x === 'fl') return nines(h) >= 2;
+      return sc >= 4;   // alle Aufträge übernehmen
+    }
+    function botChoose(s) {
+      const m = mis(s), x = m.x, cmd = s.cmd, a = (s.ask && s.ask.a) || {}, sc = q => handScore(s.hands[q]);
+      const pool = s.order.filter(q => !(m.dec || m.mute) || q !== cmd);
+      const yes = pool.filter(q => q === cmd ? botAnswer(s, q) : a[q] === 1), src = yes.length ? yes : pool;
+      if (m.mute) return pool[Math.floor(rnd() * pool.length)];
+      if (x === 'sick') return src.slice().sort((u, v) => sc(u) - sc(v))[0];
+      if (x === 'split') { const r = s.order.filter(q => q !== s.sp).sort((u, v) => sc(v) - sc(u)); return s.sp ? r[0] : r[0]; }
+      return src.slice().sort((u, v) => sc(v) - sc(u))[0];
+    }
+    function botDist(s) {
+      const c = s.open[0], ok = s.order.filter(q => distOk(s, q));
+      return ok.slice().sort((u, v) => scoreTask(s.hands[v], c) - scoreTask(s.hands[u], c))[0];
+    }
+    // Sonderaufgaben: will diese Person den laufenden Stich gewinnen (1), lieber nicht (-1) oder egal (0)?
+    function botIntent(s, p) {
+      const x = mis(s).x, k = (s.tn || 0) + 1, N = s.nt || 0, fl = k === 1 || k === N, tw = s.tw || {}, cnt = s.order.map(q => tw[q] || 0), mn = Math.min.apply(null, cnt);
+      if (x === 'sick') return p === s.sp ? -1 : 0;
+      if (x === 'even' || x === 'evenC') { if (x === 'evenC' && fl) return p === s.cmd ? 1 : -1; return (tw[p] || 0) > mn ? -1 : 0; }
+      if (x === 'oneT') return p === s.sp ? ((tw[p] || 0) === 0 && k >= N - 2 ? 1 : -1) : 0;
+      if (x === 'fl') return p === s.sp ? (fl ? 1 : -1) : (fl ? -1 : 0);
+      if (x === 'split') { const want = k <= 4 ? s.sp : k === N ? s.sp2 : null; if (want) return p === want ? 1 : -1; return p === s.sp || p === s.sp2 ? -1 : 0; }
+      if (x === 'pink') { const pk = s.trick.some(e => su(e.c) === 'a') || (!s.trick.length && false); return pk ? (p === s.sp ? 1 : -1) : 0; }
+      return 0;
+    }
+    function botSpecial(s, p, L) {
+      const x = mis(s).x, lg = legal(s, p), h = s.hands[p];
+      if (!x || lg.length === 1 || L <= 1) return null;
+      const low = a => a.slice().sort((u, v) => (su(u) === 'r') - (su(v) === 'r') || rv(u) - rv(v))[0];
+      const high = a => a.slice().sort((u, v) => (su(v) === 'r') - (su(u) === 'r') || rv(v) - rv(u))[0];
+      const nonR = a => { const f = a.filter(c => su(c) !== 'r'); return f.length ? f : a; };
+      const no9 = a => { if (x !== 'no9') return a; const f = a.filter(c => su(c) === 'r' || rv(c) !== 9); return f.length ? f : a; };
+      if (x === 'rock' || x === 'rockO') {
+        const need = rockNeed(s).filter(c => (s.rk || []).indexOf(c) < 0), nxt = x === 'rockO' ? need[0] : null;
+        if (!s.trick.length) { const mine = x === 'rockO' ? (h.indexOf(nxt) >= 0 ? [nxt] : []) : need.filter(c => h.indexOf(c) >= 0 && !need.some(d => rv(d) > rv(c) && h.indexOf(d) < 0)); if (mine.length) return mine[0]; return low(nonR(lg)); }
+        const rIn = s.trick.some(e => su(e.c) === 'r'); if (rIn) return low(nonR(lg));
+        return low(nonR(lg));
+      }
+      if (x === 'one1' || x === 'two1') {
+        if (!s.trick.length) { const vo = s.voids || {}, ones = lg.filter(c => su(c) !== 'r' && rv(c) === 1 && s.order.every(q => q === p || (vo[q] && vo[q][su(c)]))); if (ones.length) return ones[0]; return null; }
+        const ld = s.trick[0].c; if (su(ld) !== 'r' && rv(ld) === 1 && s.trick.length === 1) return low(nonR(lg.filter(c => su(c) !== su(ld)).length ? lg.filter(c => su(c) !== su(ld)) : lg));
+        return null;
+      }
+      const it = botIntent(s, p); if (!it && x !== 'no9') return null;
+      const noRk = x === 'oneT' || x === 'fl';
+      if (!s.trick.length) { if (it < 0) return low(nonR(no9(lg))); if (it > 0) return high(noRk && p === s.sp ? nonR(lg) : lg); return x === 'no9' ? low(no9(lg)) : null; }
+      const ls = su(s.trick[0].c), w = winnerOf(s.trick), wins = lg.filter(c => beats(c, w.c, ls)), loses = lg.filter(c => !beats(c, w.c, ls));
+      if (it < 0) return loses.length ? high(no9(loses)) : low(no9(lg));
+      if (it > 0) { const wn = noRk && p === s.sp ? wins.filter(c => su(c) !== 'r') : wins; return wn.length ? low(no9(wn)) : low(lg); }
+      if (x === 'no9') { const safe = lg.filter(c => su(c) === 'r' || rv(c) !== 9 || !beats(c, w.c, ls)); return safe.length ? (loses.length ? high(loses.filter(c => safe.indexOf(c) >= 0).length ? loses.filter(c => safe.indexOf(c) >= 0) : safe) : low(safe)) : low(lg); }
+      return null;
     }
     function botPlay(s, p, L) {
       const lg = legal(s, p); if (lg.length === 1 || L <= 1) return lg[Math.floor(rnd() * lg.length)];
@@ -17398,19 +17625,30 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       return low(notOthersT(lg.filter(c => mineT.indexOf(c) < 0).length ? lg.filter(c => mineT.indexOf(c) < 0) : lg));
     }
     if (typeof VIEWS !== 'undefined') VIEWS[K] = handsGame('hands');
-    const goalOf = st => Math.max(1, Math.min(20, +(st && st.msGoal) || 8));
+    const goalOf = st => Math.max(1, Math.min(MAXM, +(st && st.msGoal) || MAXM));
+    const startOf = st => Math.max(1, Math.min(MAXM, +(st && st.msStart) || 1));
     xgReg(K, {
-      name: '⁅ms⁆', text: 'Kooperatives Stichspiel für 3 bis 5: Gemeinsam Aufträge erfüllen – jede Mission ein bisschen schwerer.', min: 3, max: 5, rec: '3 bis 5', pre: 'ms',
+      name: '⁅ms⁆', text: 'Kooperatives Stichspiel für 3 bis 5: Gemeinsam 50 Missionen erfüllen – jede ein bisschen schwerer.', min: 3, max: 5, rec: '3 bis 5', pre: 'ms',
       cols: [['Rosa', '#c0567f'], ['Blau', '#3c6fb0'], ['Grün', '#3f8f5a'], ['Gelb', '#c49a24'], ['Rakete', '#2b2b38', '🚀']],
       cards: DECK.slice(), sample: ['a9', 'b3', 'c7', 'r4', 'd1'], colOf: colOf, label: cname, card: card,
-      def: { msGoal: 8 }, nums: ['msGoal'],
+      def: { msGoal: MAXM, msStart: 1 }, nums: ['msGoal', 'msStart'],
       delay: s => s.trick && !s.trick.length && s.last ? 2200 : 900,
-      lobby: (st, h) => '<h3>Missionen</h3>' + h.stepper('Missionen bis zum Ziel', 'msGoal', goalOf(st), 1, 1, 20) + '<p class="fine">Mission 1 hat einen Auftrag, jede weitere einen mehr. Gescheiterte Missionen werden wiederholt. Ihr gewinnt gemeinsam.</p>',
-      create(seats, st) { const s = { order: seats.slice(), level: 1, goal: goalOf(st), winner: null, log: [], seq: 0, round: 1, tries: 0, total: 0, hist: [] }; deal(s); return s; },
+      lobby: (st, h) => '<h3>Missionen</h3>' + h.stepper('Start bei Mission', 'msStart', startOf(st), 1, 1, MAXM) + h.stepper('Bis Mission', 'msGoal', goalOf(st), 1, 1, MAXM) + '<p class="fine">50 Missionen wie im Logbuch: mehr Aufträge, Reihenfolge-Marker, Funkloch, Kommandanten-Entscheidungen und Sonderaufgaben. Gescheiterte Missionen werden wiederholt. Ihr gewinnt gemeinsam.</p>',
+      create(seats, st) { const st0 = startOf(st), s = { order: seats.slice(), level: st0, goal: Math.max(st0, goalOf(st)), winner: null, log: [], seq: 0, round: 1, tries: 0, total: 0, hist: [] }; deal(s); return s; },
       act(a, d, s, me) {
         if (a === 'next') { if (!canDeal('x' + s.round) || !s.over || s.winner) return; const n = xClone(s); n.round++; deal(n); n.seq++; return n; }
-        if (a === 'task') return pickTask(s, me, d.c);
-        if (a === 'sigm') { UI.x.sig = !UI.x.sig; return; }
+        if (a === 'task') {
+          if (UI.x.tk) { const sel = UI.x.tk; if (sel === d.c) { UI.x = {}; return; } if (sel === true) { UI.x.tk = d.c; return; } UI.x = {}; const n = retok(s, me, sel, d.c); if (!n) toast(mis(s).swap ? 'Wähle zwei Aufträge mit Marker.' : 'Erst einen Auftrag mit Marker, dann einen ohne Marker wählen.'); return n; }
+          return pickTask(s, me, d.c);
+        }
+        if (a === 'tkm') { UI.x = UI.x.tk ? {} : { tk: true }; return; }
+        if (a === 'ans') return answer(s, me, d.v === '1');
+        if (a === 'pick') return choose(s, me, d.p);
+        if (a === 'dist') return distTo(s, me, d.p);
+        if (a === 'givem') { UI.x = UI.x.give ? {} : { give: true }; return; }
+        if (a === 'givec') { UI.x = { give: true, gc: d.c }; return; }
+        if (a === 'givep') { const c = UI.x.gc; UI.x = {}; return give(s, me, c, d.p); }
+        if (a === 'sigm') { UI.x = UI.x.sig ? {} : { sig: true }; return; }
         if (a === 'c') {
           const c = (s.hands[me] || [])[+d.i]; if (c === undefined) return;
           if (UI.x.sig) { UI.x = {}; const n = signal(s, me, c); if (!n) toast('Zeigen geht nur vor dem Ausspielen im Stich und nur mit der höchsten, niedrigsten oder einzigen Karte einer Farbe (keine Rakete).'); return n; }
@@ -17421,34 +17659,63 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       },
       bot(s, isB, lvl) {
         if (s.over || s.winner) return null;
+        if (s.phase === 'ask') { const p = s.order.find(q => q !== s.cmd && !s.ask.a[q] && isB(q)); return p ? answer(s, p, botAnswer(s, p)) : null; }
+        if (s.phase === 'choose') return isB(s.cmd) ? choose(s, s.cmd, botChoose(s)) : null;
+        if (s.phase === 'dist') return isB(s.cmd) ? distTo(s, s.cmd, botDist(s)) : null;
         if (s.phase === 'tasks') { const p = s.order[s.pickT]; return isB(p) ? pickTask(s, p, lvl(p) <= 1 ? s.open[Math.floor(rnd() * s.open.length)] : botPick(s, p)) : null; }
-        const p = s.order[s.turn]; return isB(p) ? play(s, p, botPlay(s, p, lvl(p))) : null;
+        const p = s.order[s.turn]; if (!isB(p)) return null;
+        const sp = botSpecial(s, p, lvl(p)); return play(s, p, sp || botPlay(s, p, lvl(p)));
       },
       score: s => '<p class="fine">Mission ' + s.level + ' von ' + s.goal + '. Bisher ' + (s.hist || []).length + ' Versuche, davon ' + (s.hist || []).filter(h => h.ok).length + ' geschafft.</p>',
       html(X, s, me) {
         if (UI.dz) UI.dz.cmd = s.cmd;   // Rakete im Startspieler-Schild, wenn der Kommandant anfängt
-        const seated = s.order.indexOf(me) >= 0, cw = cardW(), P = s.order.length, cur = s.phase === 'tasks' ? s.order[s.pickT] : s.order[s.turn], myTurn = seated && !s.over && cur === me;
-        const tasksOf = p => s.tasks.filter(t => t.p === p).map(t => '<span class="mstask' + (t.done ? ' done' : '') + '" title="Auftrag ' + cname(t.c) + (t.done ? ' (erfüllt)' : '') + '">' + card(t.c, X, { cls: 'tiny' }) + '</span>').join('');
-        const sigOf = p => s.sig[p] && !s.sig[p].used ? '<span class="mssig" title="gezeigt: ' + s.sig[p].how + ' ' + SN[su(s.sig[p].c)] + '">' + card(s.sig[p].c, X, { cls: 'tiny' }) + '<small>' + s.sig[p].how + '</small></span>' : '';
-        const seats = aroundMe(s.order).map(p => xSeat(p, !s.over && cur === p, minisHTML((s.hands[p] || []).length) + (p === s.cmd && !(UI.dz && UI.dz.st === p) ? '<span class="mscmd" title="Kommandant">🚀</span>' : '') + '<span class="msts">' + tasksOf(p) + sigOf(p) + '</span>')).join('');
+        const m = mis(s), seated = s.order.indexOf(me) >= 0, cw = cardW(), P = s.order.length;
+        const cur = s.phase === 'tasks' ? s.order[s.pickT] : s.phase === 'play' ? s.order[s.turn] : s.phase === 'ask' ? null : s.cmd;
+        const myTurn = seated && !s.over && (cur === me || (s.phase === 'ask' && me !== s.cmd && !(s.ask && s.ask.a[me])));
+        const tokB = c => s.tok && s.tok[c] ? '<b class="mstok" title="' + TOKN[s.tok[c]] + '">' + tokTxt(s.tok[c]) + '</b>' : '';
+        const tasksOf = p => s.tasks.filter(t => t.p === p).map(t => '<span class="mstask' + (t.done ? ' done' : '') + '" title="Auftrag ' + cname(t.c) + (t.k ? ' – ' + TOKN[t.k] : '') + (t.done ? ' (erfüllt)' : '') + '">' + card(t.c, X, { cls: 'tiny' }) + (t.k ? '<b class="mstok">' + tokTxt(t.k) + '</b>' : '') + '</span>').join('');
+        const sigOf = p => s.sig[p] && !s.sig[p].used ? '<span class="mssig" title="gezeigt' + (s.sig[p].how === '?' ? ' (Funkloch)' : ': ' + s.sig[p].how + ' ' + SN[su(s.sig[p].c)]) + '">' + card(s.sig[p].c, X, { cls: 'tiny' }) + '<small>' + (s.sig[p].how === '?' ? '?' : s.sig[p].how) + '</small></span>' : '';
+        const tags = p => (p === s.mute ? '<span class="mstag" title="Funkstille">🔇</span>' : '') + (s.sp === p && m.x ? '<span class="mstag" title="Sonderaufgabe">⭐</span>' : '') + (s.sp2 === p ? '<span class="mstag" title="Sonderaufgabe">🌙</span>' : '') + (s.ask && s.ask.a[p] && s.phase !== 'play' ? '<span class="mstag">' + (s.ask.q === 'gut' ? (s.ask.a[p] === 1 ? 'gut' : 'schlecht') : (s.ask.a[p] === 1 ? 'ja' : 'nein')) + '</span>' : '');
+        const seats = aroundMe(s.order).map(p => xSeat(p, !s.over && cur === p, minisHTML((s.hands[p] || []).length) + (p === s.cmd && !(UI.dz && UI.dz.st === p) ? '<span class="mscmd" title="Kommandant">🚀</span>' : '') + tags(p) + '<span class="msts">' + tasksOf(p) + sigOf(p) + '</span>' + (s.tw && s.phase === 'play' && m.x ? '<span class="mstw" title="gewonnene Stiche">' + (s.tw[p] || 0) + '</span>' : ''))).join('');
+        const desc = '<p class="msdesc">' + esc(mDesc(s)) + '</p>';
+        const openT = (s.phase === 'ask' || s.phase === 'choose') && s.open.length ? '<div class="mstasks">' + s.open.map(c => '<span class="mspick">' + card(c, X) + tokB(c) + '</span>').join('') + '</div>' : '';
+        const others = s.order.filter(q => q !== me);
         let center, status = '';
-        if (s.over && !sumWait(s)) center = xSum(s, s.winner ? 'Alle Missionen geschafft! 🚀' : s.over.ok ? 'Mission ' + s.over.level + ' geschafft!' : 'Mission ' + s.over.level + ' gescheitert', '<p>' + esc(s.over.why || (s.over.ok ? 'Alle Aufträge wurden erfüllt.' : '')) + '</p>' + (s.winner ? '' : '<p class="fine">' + (s.over.ok ? 'Als Nächstes: Mission ' + s.level + ' mit ' + nTasks(s.level) + ' Aufträgen.' : 'Ihr versucht Mission ' + s.level + ' noch einmal.') + '</p>'), s.over.ok ? 'Nächste Mission' : 'Nochmal versuchen');
-        else if (s.phase === 'tasks') {
-          center = '<div class="mstasks">' + s.open.map(c => myTurn ? '<button class="mspick" data-act="xg" data-a="task" data-c="' + c + '" title="Auftrag ' + cname(c) + ' übernehmen">' + card(c, X) + '</button>' : '<span class="mspick">' + card(c, X) + '</span>').join('') + '</div>';
-          status = myTurn ? '<b>Wähle einen Auftrag.</b> Du musst später den Stich mit dieser Karte gewinnen.' : xNm(cur) + ' wählt einen Auftrag …';
+        if (s.over && !sumWait(s)) center = xSum(s, s.winner ? 'Alle Missionen geschafft! 🚀' : s.over.ok ? 'Mission ' + s.over.level + ' geschafft!' : 'Mission ' + s.over.level + ' gescheitert', '<p>' + esc(s.over.why || (s.over.ok ? 'Die Mission wurde erfüllt.' : '')) + '</p>' + (s.winner ? '' : '<p class="fine">' + (s.over.ok ? 'Als Nächstes: Mission ' + s.level + '.' : 'Ihr versucht Mission ' + s.level + ' noch einmal.') + '</p>'), s.over.ok ? 'Nächste Mission' : 'Nochmal versuchen');
+        else if (s.phase === 'ask') {
+          const q = m.x === 'sick' ? 'Könntest du die ganze Mission ohne Stich bleiben?' : m.dec ? 'Würdest du alle Aufträge übernehmen?' : m.x === 'oneT' ? 'Könntest du genau einen Stich gewinnen (ohne Rakete)?' : 'Könntest du nur den ersten und den letzten Stich gewinnen (ohne Rakete)?';
+          const open = s.order.filter(p => p !== s.cmd && !s.ask.a[p]);
+          center = desc + openT + (myTurn ? xPick('<b>' + q + '</b> Antworte dem Kommandanten.', xBtn('ans', s.ask.q === 'gut' ? 'Gut' : 'Ja', ' data-v="1"', 'primary') + xBtn('ans', s.ask.q === 'gut' ? 'Schlecht' : 'Nein', ' data-v="0"')) : '');
+          status = myTurn ? '' : 'Warte auf Antworten von ' + open.map(xNm).join(', ') + ' …';
+        } else if (s.phase === 'choose') {
+          const pool = s.order.filter(q => !((m.dec || m.mute) && q === s.cmd) && !(m.x === 'split' && q === s.sp));
+          const what = m.mute ? 'Wer hat in dieser Mission Funkstille?' : m.dec ? 'Wer bekommt alle Aufträge?' : m.x === 'sick' ? 'Wer darf keinen Stich gewinnen?' : m.x === 'oneT' ? 'Wer muss genau einen Stich gewinnen?' : m.x === 'fl' ? 'Wer muss den ersten und den letzten Stich gewinnen?' : !s.sp ? 'Wer gewinnt genau die Stiche 1 bis 4?' : 'Wer gewinnt nur den letzten Stich?';
+          center = desc + openT + (me === s.cmd && !s.over ? xPick('<b>' + what + '</b>', pool.map(q => xBtn('pick', q === me ? 'Ich' : esc(pname(q)), ' data-p="' + esc(q) + '"', 'primary')).join('')) : '');
+          status = me === s.cmd ? '' : xNm(s.cmd) + ' (Kommandant) entscheidet: ' + what;
+        } else if (s.phase === 'dist') {
+          const c = s.open[0], ok = s.order.filter(q => distOk(s, q));
+          center = desc + '<div class="mstasks"><span class="mspick">' + card(c, X) + tokB(c) + '</span></div>' + (me === s.cmd ? xPick('<b>Wer bekommt ' + cname(c) + '?</b> Noch ' + s.open.length + ' Aufträge.', ok.map(q => xBtn('dist', q === me ? 'Ich' : esc(pname(q)), ' data-p="' + esc(q) + '"', 'primary')).join('')) : '');
+          status = me === s.cmd ? '' : xNm(s.cmd) + ' (Kommandant) verteilt die Aufträge …';
+        } else if (s.phase === 'tasks') {
+          const tkOk = me === s.cmd && (m.swap || m.move) && !s.mod && !s.tasks.length, tkMode = !!UI.x.tk;
+          center = desc + '<div class="mstasks">' + s.open.map(c => (myTurn || (tkOk && tkMode)) ? '<button class="mspick' + (UI.x.tk === c ? ' sel' : '') + '" data-act="xg" data-a="task" data-c="' + c + '" title="' + (tkMode ? 'Marker' : 'Auftrag ' + cname(c) + ' übernehmen') + '">' + card(c, X) + tokB(c) + '</button>' : '<span class="mspick">' + card(c, X) + tokB(c) + '</span>').join('') + '</div>' + (tkOk ? '<div class="picks">' + xBtn('tkm', tkMode ? 'Abbrechen' : (m.swap ? 'Zwei Marker tauschen' : 'Einen Marker versetzen'), '', 'small ghost') + '</div>' : '');
+          status = tkMode ? '<b>' + (m.swap ? 'Wähle zwei Aufträge mit Marker.' : 'Wähle den Auftrag mit dem Marker, dann den Auftrag ohne Marker.') + '</b>' : myTurn ? '<b>Wähle einen Auftrag.</b> Du musst später den Stich mit dieser Karte gewinnen.' : xNm(cur) + ' wählt einen Auftrag …';
         } else {
-          center = xTrick(s, c => card(c, X), P);
+          center = (s.trick.length || s.last ? '' : desc) + xTrick(s, c => card(c, X), P);
+          const giveMode = UI.x.give && giveOk(s);
+          if (giveMode) { const mineT = s.tasks.filter(t => t.p === me && !t.done); center += xPick(UI.x.gc ? '<b>An wen geht ' + cname(UI.x.gc) + '?</b>' : '<b>Welchen Auftrag gibst du weiter?</b>', UI.x.gc ? others.map(q => xBtn('givep', esc(pname(q)), ' data-p="' + esc(q) + '"', 'primary')).join('') : mineT.map(t => xBtn('givec', cname(t.c), ' data-c="' + t.c + '"')).join('')); }
           status = myTurn ? (UI.x.sig ? '<b>Tippe die Karte an, die du zeigen willst.</b>' : '<b>Du bist am Zug.</b>') : xNm(cur) + ' ist am Zug …';
         }
         let mine;
         if (seated) {
-          const hand = s.hands[me] || [], lg = myTurn && s.phase === 'play' ? legal(s, me) : [], sigOk = s.phase === 'play' && !s.sig[me] && !s.trick.length && !s.over;
-          mine = xMe(me, myTurn, (me === s.cmd && !(UI.dz && UI.dz.st === me) ? '<span class="mscmd" title="Kommandant">🚀 Kommandant</span>' : '') + '<span class="msts">' + tasksOf(me) + sigOf(me) + '</span>' + (sigOk ? xBtn('sigm', UI.x.sig ? 'Zeigen abbrechen' : 'Karte zeigen', '', 'small ghost') : '')) +
+          const hand = s.hands[me] || [], lg = myTurn && s.phase === 'play' ? legal(s, me) : [], sigOk = sigAllowed(s, me), gOk = giveOk(s) && s.tasks.some(t => t.p === me && !t.done);
+          mine = xMe(me, myTurn, (me === s.cmd && !(UI.dz && UI.dz.st === me) ? '<span class="mscmd" title="Kommandant">🚀 Kommandant</span>' : '') + tags(me) + '<span class="msts">' + tasksOf(me) + sigOf(me) + '</span>' + (sigOk ? xBtn('sigm', UI.x.sig ? 'Zeigen abbrechen' : 'Karte zeigen', '', 'small ghost') : '') + (gOk ? xBtn('givem', UI.x.give ? 'Weitergeben abbrechen' : 'Auftrag weitergeben', '', 'small ghost') : '')) +
             xFan(hand.length, cw, k => ({ c: UI.x.sig ? 'ok' : myTurn && s.phase === 'play' ? (lg.indexOf(hand[k]) >= 0 ? 'ok' : 'no') : '', a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) }));
         } else mine = specBar(s.order);
-        return xMain(K, { chips: '<span class="chip">Mission ' + s.level + '/' + s.goal + '</span><span class="chip">' + s.tasks.filter(t => t.done).length + '/' + (s.tasks.length + s.open.length) + ' Aufträge</span>', seats: seats, center: center, status: status, mine: mine });
+        const nT = s.tasks.length + s.open.length;
+        return xMain(K, { chips: '<span class="chip">Mission ' + s.level + '/' + s.goal + '</span>' + (nT ? '<span class="chip">' + s.tasks.filter(t => t.done).length + '/' + nT + ' Aufträge</span>' : '') + (m.dz ? '<span class="chip" title="Funkloch: beim Zeigen keine Angabe">📡 Funkloch</span>' : '') + (s.dis && s.tn + 1 < s.dis ? '<span class="chip" title="Zeigen erst ab Stich ' + s.dis + '">📵 bis Stich ' + s.dis + '</span>' : ''), seats: seats, center: center, status: status, mine: mine });
       },
-      rules: '<h3>Ziel</h3><p>Gemeinsam spielen: Alle Aufträge einer Mission müssen erfüllt werden. Mission 1 hat einen Auftrag, jede weitere einen mehr.</p><h3>Karten</h3><p>Vier Farben mit 1 bis 9 und vier Raketen (1 bis 4). Raketen sind Trumpf. Wer die Rakete 4 hat, ist Kommandant und spielt den ersten Stich an.</p><h3>Aufträge</h3><p>Zu Beginn werden Auftragskarten aufgedeckt; reihum ab dem Kommandanten nimmt sich jeder einen. Wer einen Auftrag hat, muss den Stich gewinnen, in dem diese Karte liegt. Gewinnt jemand anderes diesen Stich, ist die Mission gescheitert.</p><h3>Spielen</h3><p>Die angespielte Farbe muss bedient werden; sonst darf man beliebig spielen. Den Stich gewinnt die höchste Rakete, sonst die höchste Karte der angespielten Farbe.</p><h3>Absprache</h3><p>Reden über die Karten ist nicht erlaubt. Einmal pro Mission darf jeder vor einem Stich eine Karte zeigen und dabei angeben, ob sie seine höchste, niedrigste oder einzige dieser Farbe ist (keine Rakete). Das erledigt der Knopf „Karte zeigen“.</p>'
+      rules: '<h3>Ziel</h3><p>Gemeinsam spielen: 50 Missionen wie im Logbuch, jede mit eigener Aufgabe. Gescheiterte Missionen werden wiederholt. In der Lobby lässt sich die Start-Mission wählen.</p><h3>Karten</h3><p>Vier Farben mit 1 bis 9 und vier Raketen (1 bis 4). Raketen sind Trumpf. Wer die Rakete 4 hat, ist Kommandant und spielt den ersten Stich an.</p><h3>Aufträge</h3><p>Auftragskarten werden aufgedeckt; reihum ab dem Kommandanten nimmt sich jeder einen. Wer einen Auftrag hat, muss den Stich gewinnen, in dem diese Karte liegt. Gewinnt jemand anderes diesen Stich, ist die Mission gescheitert.</p><h3>Marker</h3><p><b>1, 2, 3 …</b>: der Auftrag muss als Erstes, Zweites … von allen erfüllt werden. <b>› ›› ›››</b>: in dieser Reihenfolge untereinander, andere Aufträge dürfen dazwischen. <b>Ω</b>: als Letztes von allen.</p><h3>Sonderregeln</h3><p><b>Funkloch</b>: beim Zeigen wird nicht gesagt, ob die Karte die höchste, niedrigste oder einzige ist. <b>Funkstörung</b>: Zeigen erst ab dem genannten Stich. <b>Kommandanten-Entscheidung</b>: alle antworten Ja oder Nein, dann gibt der Kommandant alle Aufträge einer anderen Person. <b>Kommandanten-Verteilung</b>: der Kommandant verteilt die Aufträge einzeln, niemand darf am Ende 2 mehr haben als jemand anderes. <b>Fünferregel</b>: zu fünft darf in manchen Missionen vor dem ersten Stich ein Auftrag einmal weitergegeben werden. Sonderaufgaben ohne Aufträge stehen jeweils oben in der Mitte.</p><h3>Spielen</h3><p>Die angespielte Farbe muss bedient werden; sonst darf man beliebig spielen. Den Stich gewinnt die höchste Rakete, sonst die höchste Karte der angespielten Farbe.</p><h3>Absprache</h3><p>Reden über die Karten ist nicht erlaubt. Einmal pro Mission darf jeder vor einem Stich eine Karte zeigen und dabei angeben, ob sie seine höchste, niedrigste oder einzige dieser Farbe ist (keine Rakete). Das erledigt der Knopf „Karte zeigen“.</p>'
     });
   })();
 ;"__WKXE__";
