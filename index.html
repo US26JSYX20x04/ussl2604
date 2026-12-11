@@ -2073,6 +2073,43 @@ main.game.round section.center > .fwdice,main.game.round section.center > .fwbtn
 .mstag{font-size:.75rem;margin-left:4px;white-space:nowrap}
 .mstw{display:inline-block;margin-left:6px;min-width:18px;padding:0 5px;border-radius:9px;background:rgba(255,255,255,.12);font-size:.72rem;text-align:center}
 .game.round .center.sumover .summary{max-height:var(--sumh,none);overflow-y:auto}
+.pkboardT[data-act],.pkbrdC[data-act]{cursor:zoom-in}
+.pkboardT.zoom{transform:translate(-50%,-50%) scale(2);z-index:8;cursor:zoom-out;transition:transform .15s}
+.pkboardT{transition:transform .15s}
+.pkbrdC.zoom{transform:scale(1.5);transform-origin:50% 50%;position:relative;z-index:8;cursor:zoom-out}
+.pkbrdC{transition:transform .15s}
+.pkboardT.zoom>.tc:hover,.pkbrdC.zoom .card:hover{transform:none!important}
+.pkhands{display:grid;gap:6px}
+.pkhr{display:grid;grid-template-columns:24px minmax(130px,1fr) auto;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.04)}
+.pkhr.mine{background:rgba(217,164,65,.16);outline:1px solid var(--brass)}
+.pkhn{font-weight:700;opacity:.7;text-align:right}
+.pkht{display:grid;gap:2px}.pkht small{opacity:.75;font-size:.8rem;line-height:1.25}
+.pkhc{display:flex;gap:3px;--cw:40px}.pkhc .card{width:40px;height:62px;flex:0 0 auto}
+@media (max-width:560px){.pkhr{grid-template-columns:20px 1fr}.pkhc{grid-column:1/-1;justify-content:center}}
+.gm-poker.pktv .pkpotT{flex-direction:row!important;gap:8px;align-items:flex-end}
+.gm-poker.pktv .pkpotT>.pkchips{margin:0}
+.pkmini .tc,.pkboardT .tc,.pkspot .tc{isolation:isolate;position:relative}
+/* Fünf Würfel: links Würfel und alle Spieler, rechts die Tabelle */
+.fwgrid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,auto);gap:18px;align-items:start;width:100%;max-width:1200px;margin:0 auto;padding:6px 10px;box-sizing:border-box}
+.fwleft{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0}
+.fwleft .fwdice{flex-wrap:wrap}
+.fwleft .fwbtns{min-height:40px;margin:0}
+.fwleft .fwst{margin:0;text-align:center}
+.fwplayers{display:flex;flex-direction:column;gap:8px}
+.fwplayers .seat{width:auto!important;max-width:none!important;min-width:0!important;position:static!important;transform:none!important}
+.fwright{min-width:0;max-height:calc(100vh - 90px);overflow:auto}
+.fwright .fwsheet table{font-size:.95rem}
+@media (max-width:640px){.fwgrid{grid-template-columns:1fr}.fwright{max-height:none}}
+.fwplayers .seat{min-height:0!important;height:auto!important;padding:6px 10px!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:10px}
+.fwplayers .seat .ss{margin:0}
+.fwplayers .mebar{width:auto!important;max-width:none!important;margin:0!important;position:static!important;padding:6px 10px!important;border-radius:12px;box-sizing:border-box}
+.fwplayers .seat,.fwplayers .mebar{flex:none!important}
+main.game section.center:has(> .fwgrid){justify-content:flex-start!important;align-items:stretch!important}
+.fwgrid{margin-top:8px}
+.fwplayers{padding:0 50px}
+.fwleft .fwst{padding:0 50px}
+@media (max-width:640px){.fwplayers,.fwleft .fwst{padding:0 44px}}
+main.game section.center > .fwgrid{top:0!important;transform:none!important;margin-top:8px!important}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2090,7 +2127,7 @@ main.game.round section.center > .fwdice,main.game.round section.center > .fwbtn
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '0869a0c4';
+var APP_V = '3da36096';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5605,7 +5642,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const sb = ss.sbSel && typeof ss.sbSel === 'object' && ['hand', 'stock', 'disc'].indexOf(ss.sbSel.t) >= 0 && int(ss.sbSel.i, 40) !== null ? { t: ss.sbSel.t, i: ss.sbSel.i, o: str(ss.sbSel.o, 40) || undefined } : null;
     const ws = Array.isArray(ss.witSel) ? ss.witSel.filter(v => str(v, 16) !== null).slice(0, 8) : [];
     let x = {};
-    try { if (uu.x && typeof uu.x === 'object' && !Array.isArray(uu.x) && JSON.stringify(uu.x).length <= 4000) x = uu.x; } catch (e) { x = {}; }
+    try { if (uu.x && typeof uu.x === 'object' && !Array.isArray(uu.x)) { if (JSON.stringify(uu.x).length <= 4000) x = uu.x; else for (const k of Object.keys(uu.x).slice(0, 60)) { const v = JSON.stringify(uu.x[k]); if (v !== undefined && v.length <= 600) x[k] = uu.x[k]; } } } catch (e) { x = {}; }   // zu groß: nur die kleinen Einträge behalten (sonst gingen z. B. Einsatzbeträge verloren)
     return { s: { sel: str(ss.sel, 60), sbSel: sb, mauPick: int(ss.mauPick, 300), mauAsk: int(ss.mauAsk, 300), mauTwo: ss.mauTwo === true, p10Sel: int(ss.p10Sel, 60), witSel: ws }, u: { x, bidV: typeof uu.bidV === 'number' && isFinite(uu.bidV) && uu.bidV >= 0 && uu.bidV <= 60 ? uu.bidV : undefined } };
   }
   function uiLoad(o) {
@@ -6386,6 +6423,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function emoCool(ms) { if (ms == null) ms = emoCdMs(); document.body.classList.remove('emocool'); if (!ms) return; document.body.style.setProperty('--emocd', ms + 'ms'); void document.body.offsetWidth; document.body.classList.add('emocool'); clearTimeout(UI.emoCT); UI.emoCT = setTimeout(() => document.body.classList.remove('emocool'), ms + 50); }
   
   // Eigene Einstellung: Nachrichten anderer zeigen ('' alles, 'qm' nur Emojis, 'all' nichts)
+  // Zensur für selbst geschriebene Nachrichten (nur Anzeige, je Gerät abschaltbar): grobe Schimpfwörter werden zu „S*******“
+  const censorOn = () => LS.get('wiz.censor') !== '0';
+  const CENSOR_IN = /(fick|f[iu]ck|schei(ß|ss)|geschissen|fotz|hurens|wichs|missgeburt|spasti|schlampe|nutte|bitch|cunt|motherf|arschloch|arschgeig|asshole|kackbratz|drecksau|dreckssau|pisser|bastard|vollidiot|behindi|hurenk|kanake|neger|nigg|schwuchtel|tunte|penner)/,
+    CENSOR_EQ = /^(mongo|arsch|kacke|kack|shit|shitty|dick|dicks|wtf|stfu|hure|huren|idiot|idioten|depp|trottel|hurensohn|scheisse|bullshit|damn|crap|piss|wixer|wixxer|spast|spacko|lappen|bitches)$/;
+  const censor = t => !censorOn() ? t : String(t).replace(/[\p{L}\p{N}]+/gu, w => { const l = w.toLowerCase(); return CENSOR_IN.test(l) || CENSOR_EQ.test(l) ? w[0] + '*'.repeat(Math.max(2, [...w].length - 1)) : w; });
   const emoMute = () => { const v = LS.get('wiz.emomute'); return v === 'qm' || v === 'all' ? v : ''; };
   const emoOff = () => !!(S.meta && S.meta.settings && S.meta.settings.emoOff);
   // Darf dieses Gerät senden? Mitspieler immer, Zuschauer nur, wenn die Spielleitung es erlaubt
@@ -6402,8 +6444,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Sprechblase am Spielerfenster der Person (eigene: über der eigenen Leiste); sonst in der Mitte
   // Nachrichten von Zuschauern: eigene Einstellung (Standard an)
   const specMsgOn = () => LS.get('wiz.emospec') !== '0';
+  // Platz eines Spielers – in der Reihe oben oder (Poker-Tisch) auf dem Tisch
+  const seatQ = p => { const e = window.CSS && CSS.escape ? CSS.escape(p) : p; return document.querySelector('main.game .seats [data-p="' + e + '"]') || document.querySelector('main.game .seat[data-p="' + e + '"]'); };
   // Platz-Element eines Spielers (eigener Platz: eigene Leiste)
-  const seatOf = p => document.querySelector('main.game .seats [data-p="' + (window.CSS && CSS.escape ? CSS.escape(p) : p) + '"]') || document.querySelector('main:not(.game) li[data-lp="' + (window.CSS && CSS.escape ? CSS.escape(p) : p) + '"]') || (p === S.pid ? document.querySelector('main.game .mebar') || document.querySelector('main.game section.mine') || document.querySelector('main.game .hand') : null);
+  const seatOf = p => seatQ(p) || document.querySelector('main:not(.game) li[data-lp="' + (window.CSS && CSS.escape ? CSS.escape(p) : p) + '"]') || (p === S.pid ? document.querySelector('main.game .mebar') || document.querySelector('main.game section.mine') || document.querySelector('main.game .hand') : null);
   // Wurf: Emoji fliegt im Bogen vom Werfer zum Ziel und zerplatzt dort
   // Inhalte im Platz, an denen ein Wurf „hängen“ kann
   const THR_AN = [['nm', '.nm'], ['av', '.av'], ['cd', '.card, .minis, .mback, .seatcard']];
@@ -6416,7 +6460,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return el && el.getBoundingClientRect().width ? el : null;
   }
   // Wurf auf ein bestimmtes Element (z. B. ein Spiel in der Liste, ein Knopf im Fenster): eindeutig benennen, damit es bei allen gefunden wird
-  const THR_ATTR = ['id', 'data-v', 'data-k', 'data-m', 'data-q', 'data-e', 'data-t', 'data-lp', 'data-p', 'data-id'];
+  const THR_ATTR = ['data-tk', 'id', 'data-v', 'data-k', 'data-m', 'data-q', 'data-e', 'data-t', 'data-lp', 'data-p', 'data-id'];
   function thrKey(hit, root) {
     // Tabellenzelle zuerst (Zeile/Spalte sind überall gleich) – Knöpfe darin gibt es oft nur bei der Person, die dran ist
     { const cell0 = hit.closest && hit.closest('td, th'); if (cell0 && root.contains(cell0)) { const tr = cell0.parentElement, rows = [...root.querySelectorAll('tr')], ri = rows.indexOf(tr); if (ri >= 0) return { el: cell0, k: 'c:' + ri + ':' + [...tr.children].indexOf(cell0) }; } }
@@ -6714,7 +6758,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const box = $('#emofly'), b = document.createElement('div');
     b.className = 'emobub' + (isQm ? ' qm' : ''); b.innerHTML = html;
     // Zuschauer: oben rechts mit Namen, untereinander
-    const seat0 = !isSpec && (document.querySelector('main.game .seats [data-p="' + (window.CSS && CSS.escape ? CSS.escape(p) : p) + '"]') || (p === S.pid ? document.querySelector('main.game .mebar') : null));
+    const seat0 = !isSpec && (seatQ(p) || (p === S.pid ? document.querySelector('main.game .mebar') : null));
     // Zuschauer und alle ohne sichtbares Spielerfenster: oben rechts mit Namen
     if (isSpec || !seat0) {
       let sb = $('#emospec'); if (!sb) { sb = document.createElement('div'); sb.id = 'emospec'; document.body.appendChild(sb); }
@@ -6725,7 +6769,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (isSpec && !specMsgOn() && p !== S.pid) { b.remove(); return; }
       b.style.setProperty('--ms', ms0 + 'ms'); setTimeout(() => b.remove(), ms0); return;
     }
-    const seat = document.querySelector('main.game .seats [data-p="' + (window.CSS && CSS.escape ? CSS.escape(p) : p) + '"]') || (p === S.pid ? document.querySelector('main.game .mebar') : null);
+    const seat = seatQ(p) || (p === S.pid ? document.querySelector('main.game .mebar') : null);
     // Am Spielerfenster: Absender ist durch den Ort klar, also ohne Namen
     if (seat && bare) { b.innerHTML = bare; b.classList.add('bare'); }
     const ms = isQm ? Math.min(7000, 2600 + html.replace(/<[^>]*>/g, '').length * 45) : 3400;
@@ -6770,7 +6814,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     Object.keys(em).forEach(p => {
       const x = em[p];
       if (x && typeof x.c === 'string' && x.c && meta.settings && meta.settings.chatOff) { UI.emoSeen[p] = Math.max(UI.emoSeen[p] || 0, x.t || 0); return; }
-      const chat = x && typeof x.c === 'string' && x.c ? x.c.slice(0, 200) : null;
+      const chat = x && typeof x.c === 'string' && x.c ? censor(x.c.slice(0, 200)) : null;
       const q = !chat && x && x.q && EMOS.indexOf(x.e) < 0 ? qmFind(x.q) : null, txt = chat || (q && Number.isInteger(x.i) ? qmText(q, x.i, x.to) : null);
       const thr = !txt && x && !(meta.settings && meta.settings.throwOff) && THROWS.indexOf(x.e) >= 0 && ((typeof x.to === 'string' && meta.players && meta.players[x.to]) || ((x.a === 1 || x.a === 2 || x.a === 3) && typeof x.fx === 'number' && typeof x.fy === 'number'));
       if (!x || (EMOS.indexOf(x.e) < 0 && !txt && !thr) || !(x.t > (UI.emoSeen[p] || 0))) return;
@@ -6968,7 +7012,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // erst, wenn der letzte Stich und die Kartenflüge fertig gezeigt sind
     setTimeout(() => R0.o.forEach(p => {
       const d = (+cur[p] || 0) - (+prev[p] || 0);
-      const el = document.querySelector('main.game .seats [data-p="' + (window.CSS && CSS.escape ? CSS.escape(p) : p) + '"]') || (p === S.pid ? document.querySelector('main.game .mebar') : null);
+      const el = document.querySelector('main.game .seats [data-p="' + (window.CSS && CSS.escape ? CSS.escape(p) : p) + '"]') || document.querySelector('main.game .seat[data-p="' + (window.CSS && CSS.escape ? CSS.escape(p) : p) + '"]') || (p === S.pid ? document.querySelector('main.game .mebar') : null);
       if (!el) return;
       const r = el.getBoundingClientRect(), f = document.createElement('div');
       f.className = 'ptfly ' + ((d > 0) !== !!R0.low ? 'good' : d === 0 ? 'zero' : 'bad');
@@ -8051,6 +8095,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     p10Del(el) { if (!isHost()) return; const l = PT.cleanList(settings().p10List); if (l.length < 2) return; l.splice(+el.dataset.i, 1); w(backend.update(gamePath(), { settings: { p10List: l } })); },
     p10Add() { if (!isHost()) return; const sel = $('#p10-add'), l = PT.cleanList(settings().p10List); if (!sel || !PT.CAT[sel.value] || l.length >= 20) return; l.push(sel.value); w(backend.update(gamePath(), { settings: { p10List: l } })); },
     setv(el) { const k = el.dataset.k, v = el.dataset.v; if (isHost() && VAL_KEYS[k] && VAL_KEYS[k].indexOf(v) >= 0) { w(backend.update(gamePath(), { settings: { [k]: v } })); if (k === 'arRest' && v !== 'ask') { const xs = xState('arschloch'); if (xs && !xs.winner) xgWrite('arschloch', { $upd: { rest: v } }); toast(S.meta && S.meta.status === 'playing' ? 'Gilt ab der nächsten Runde.' : 'Gespeichert.'); } } },
+    pkZoom() { UI.pkZoom = !UI.pkZoom; render(); },   // Poker: Tischkarten per Antippen alle zusammen groß (für Touch, wo es kein Darüberfahren gibt)
     xg(el) {
       const k = S.meta && S.meta.game, G = XG[k], s = G && xState(k);
       if (!s) return;
@@ -8297,6 +8342,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       i.focus();
     },
     specMsgTog() { LS.set('wiz.emospec', specMsgOn() ? '0' : '1'); renderModal(true); },
+    censorTog() { LS.set('wiz.censor', censorOn() ? '0' : '1'); renderModal(true); },
     emoMuteSet(el) { const v = el.dataset.v; LS.set('wiz.emomute', v === 'qm' || v === 'all' ? v : ''); renderModal(true); },
     fsTog() { fsToggle(); },
     fanTog() { LS.set('wiz.fan', fanOn() ? '0' : '1'); renderModal(true); requestRender(); },
@@ -8322,8 +8368,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       let ek = null;
       // knapp neben einem Spielerfenster: Stelle diesem Spieler zuordnen (Abstand in Pixeln zum Fensterrand), damit sie bei allen neben dessen Fenster landet
       let near = null;
-      if (!to && !sumT && !shT && ev && typeof ev.clientX === 'number') { const pids = S.meta && S.meta.players ? Object.keys(S.meta.players) : []; let best = 70; pids.forEach(q => { const se = seatOf(q); if (!se) return; const r = se.getBoundingClientRect(); if (!r.width) return; const dx = Math.max(r.left - ev.clientX, 0, ev.clientX - r.right), dy = Math.max(r.top - ev.clientY, 0, ev.clientY - r.bottom), d = Math.hypot(dx, dy); if (d > 0 && d < best) { best = d; near = { q, r }; } }); }
-      if (near) { const r = near.r, side = ev.clientY < r.top ? 't' : ev.clientY > r.bottom ? 'b' : 'm'; ek = 'n:' + side + ':' + near.q; fx = Math.round((ev.clientX - r.left) / r.width * 1000) / 1000; fy = side === 't' ? Math.round(ev.clientY - r.top) : side === 'b' ? Math.round(ev.clientY - r.bottom) : Math.round((ev.clientY - r.top) / r.height * 1000) / 1000; }
+      // Gegenstand auf dem Tisch, der einem Spieler gehört (Poker: Karten, Chips, Einsätze, Tischkarten): genau dort, bei allen gleich
+      let tkHit = null;
+      if (!to && !sumT && !shT && ev && typeof ev.clientX === 'number') { try { const root = document.querySelector('main.game'), x = root && document.elementsFromPoint(ev.clientX, ev.clientY).find(n => !n.classList.contains('throwtgt') && n.closest && n.closest('[data-tk]') && root.contains(n)), an = x && thrKey(x.closest('[data-tk]'), root); if (an && an.k.indexOf('data-tk') > 0) { const r = an.el.getBoundingClientRect(); if (r.width && r.height) { tkHit = an; ek = an.k; fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
+      if (!tkHit && !to && !sumT && !shT && ev && typeof ev.clientX === 'number') { const pids = S.meta && S.meta.players ? Object.keys(S.meta.players) : []; let best = 70; pids.forEach(q => { const se = seatOf(q); if (!se) return; const r = se.getBoundingClientRect(); if (!r.width) return; const dx = Math.max(r.left - ev.clientX, 0, ev.clientX - r.right), dy = Math.max(r.top - ev.clientY, 0, ev.clientY - r.bottom), d = Math.hypot(dx, dy); if (d > 0 && d < best) { best = d; near = { q, r }; } }); }
+      if (tkHit) { }
+      else if (near) { const r = near.r, side = ev.clientY < r.top ? 't' : ev.clientY > r.bottom ? 'b' : 'm'; ek = 'n:' + side + ':' + near.q; fx = Math.round((ev.clientX - r.left) / r.width * 1000) / 1000; fy = side === 't' ? Math.round(ev.clientY - r.top) : side === 'b' ? Math.round(ev.clientY - r.bottom) : Math.round((ev.clientY - r.top) / r.height * 1000) / 1000; }
       else if (!to && !sumT && ev && typeof ev.clientX === 'number') { try { const root = shT ? document.querySelector('#modal.open .sheet') : (document.querySelector('main.game') || document.querySelector('#app main')), hit = root && document.elementsFromPoint(ev.clientX, ev.clientY).find(x => !x.classList.contains('throwtgt') && root.contains(x)), an0 = hit && thrKey(hit, root), ar0 = an0 && an0.el.getBoundingClientRect(), an = an0 && an0.k !== 's:header.topbar' && thrSmall(ar0) ? an0 : null, nb = !an && thrNear(root, ev.clientX, ev.clientY, 60); if (nb) { const q = thrRel(nb, ev.clientX, ev.clientY); ek = q.k; fx = q.fx; fy = q.fy; } else if (!an && an0) { const r = ar0; if (r.width && r.height) { ek = an0.k; fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } else if (an) { const r = an.el.getBoundingClientRect(); if (r.width && r.height) { ek = an.k; fx = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1000) / 1000; fy = Math.round(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) * 1000) / 1000; } } } catch (x) { } }
       throwMode(false);
       if (!e || !S.meta || !emoMay() || emoOff() || throwOff()) return;
@@ -12109,7 +12159,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       sSet(ce, '--cdy', '0px'); return;
     }
     // Kreis-Stapel wird genau gesetzt (--cdy): oben/unten kein Zusatzabstand, sonst schiebt die Mitte das eigene Fenster nach unten
-    { const pz = ce.querySelector(':scope > .trick.pile, :scope > .fwdice') ? '0px' : ''; pad(cl + 'px', cl + 'px', pz, pz); }   // Fünf Würfel wird oben angesetzt: kein Polster, sonst schiebt die Mitte das eigene Fenster aus dem Bild
+    { const pz = ce.querySelector(':scope > .trick.pile, :scope > .fwdice, :scope > .fwgrid') ? '0px' : ''; pad(cl + 'px', cl + 'px', pz, pz); }   // Fünf Würfel wird oben angesetzt: kein Polster, sonst schiebt die Mitte das eigene Fenster aus dem Bild
     // Lage der Inhalte mit der jetzigen Verschiebung messen und herausrechnen (statt erst zurückzusetzen und neu zu messen)
     const c0 = parseFloat(ce.style.getPropertyValue('--cdy')) || 0;
     const kids = kids00.filter(k => k.offsetHeight);
@@ -12711,7 +12761,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     u += '<p class="fine">Version dieser Seite: <b>' + esc(APP_V) + '</b> – auf allen Geräten muss dieselbe stehen.</p>';
     h += sec('Bedienung <small>nur auf diesem Gerät</small>', subClean(u));
     // Nachrichten (nur dieses Gerät)
-    h += sec('Nachrichten <small>nur auf diesem Gerät</small>', '<div class="animctl"><b>Wurf-Effekte</b><button class="btn small" data-act="thrLvlStep">' + ['aus', 'einfach', 'voll'][thrLvlSet()] + ' ⇄</button>' + (UI.thrAutoLite && thrLvlSet() === 2 ? '<span class="fine">gerade automatisch vereinfacht</span>' : '') + '</div>' + '<button class="btn" data-act="emoFixTog">Nachrichtenfenster: ' + (emoFix() ? 'immer offen (ändern)' : 'nur bei Bedarf (immer offen lassen)') + '</button>' + '<div class="animctl"><b>Nachrichten von anderen</b>' + [['', 'Alles'], ['qm', 'Nur Emojis'], ['all', 'Nichts']].map(x => '<button class="btn small' + (emoMute() === x[0] ? ' on' : '') + '" data-act="emoMuteSet" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + '<button class="btn" data-act="specMsgTog">Nachrichten von Zuschauern: ' + (specMsgOn() ? 'an (ausblenden)' : 'aus (einblenden)') + '</button>');
+    h += sec('Nachrichten <small>nur auf diesem Gerät</small>', '<div class="animctl"><b>Wurf-Effekte</b><button class="btn small" data-act="thrLvlStep">' + ['aus', 'einfach', 'voll'][thrLvlSet()] + ' ⇄</button>' + (UI.thrAutoLite && thrLvlSet() === 2 ? '<span class="fine">gerade automatisch vereinfacht</span>' : '') + '</div>' + '<button class="btn" data-act="emoFixTog">Nachrichtenfenster: ' + (emoFix() ? 'immer offen (ändern)' : 'nur bei Bedarf (immer offen lassen)') + '</button>' + '<div class="animctl"><b>Nachrichten von anderen</b>' + [['', 'Alles'], ['qm', 'Nur Emojis'], ['all', 'Nichts']].map(x => '<button class="btn small' + (emoMute() === x[0] ? ' on' : '') + '" data-act="emoMuteSet" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + '<button class="btn" data-act="censorTog">Schimpfwörter im Chat: ' + (censorOn() ? 'ausgeblendet (zeigen)' : 'sichtbar (ausblenden)') + '</button>' + '<button class="btn" data-act="specMsgTog">Nachrichten von Zuschauern: ' + (specMsgOn() ? 'an (ausblenden)' : 'aus (einblenden)') + '</button>');
     // 4. Darstellung (nur dieses Gerät)
     // Nur zeigen, was im aktuellen Spiel etwas bewirkt
     const noCards = ['schocken', 'werwolf', 'wortspion'].indexOf(game) >= 0, noTrick = ['stich', 'hexstich', 'druiden', 'piraten', 'farbduell', 'mission'].indexOf(game) < 0; // Kreis der gespielten Karten gibt es nur bei Stichspielen
@@ -12943,6 +12993,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     else if (S.modal === 'theme') { title = 'Farben anpassen'; body = themeHTML(); }
     else if (S.modal === 'lasttrick') { title = 'Letzter Stich'; body = lastTrickHTML(); cls += ' mid'; }
+    else if (S.modal === 'pkhands') { title = 'Poker-Blätter (stärkstes oben)'; body = XG.poker && XG.poker.hands ? XG.poker.hands(designX((S.meta && S.meta.designId) || 'default'), S.pid) : ''; cls += ' mid'; }
     else if (S.modal === 'hist') { title = 'Spielverlauf'; body = histHTML(); cls += ' mid'; }
     else if (S.modal === 'lb') { title = 'Rangliste der Sitzung'; body = lbHTML(true); cls += ' mid'; }
     else if (S.modal === 'rules') { title = 'Regeln'; body = '<div class="rules">' + (RULESET[S.meta && S.meta.status === 'playing' ? (S.meta.game || 'stich') : settings().game] || RULES) + '</div>'; }
@@ -16197,7 +16248,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (a === 'draw') { const idx = Object.keys(U.pkSel || {}).filter(i => U.pkSel[i]).map(Number); U.pkSel = {}; return draw(s, me, idx, rnd); }
         if (a === 'amt') { const L = limits(s, me), v = d.v; U.pkAmt = v === 'min' ? L.min : v === 'max' ? L.max : v === 'pot' ? Math.min(L.max, s.h.cur + potSum(s) + L.toCall) : v === 'half' ? Math.max(L.min, Math.min(L.max, s.h.cur + Math.round((potSum(s) + L.toCall) / 2))) : Math.max(L.min, Math.min(L.max, (U.pkAmt || L.min) + (+v) * s.h.bb)); return; }
         if (a === 'fold' || a === 'check' || a === 'call' || a === 'allin') { U.pkAmt = 0; return act(s, me, a, 0, rnd); }
-        if (a === 'raise') { const amt = U.pkAmt || limits(s, me).min; U.pkAmt = 0; return act(s, me, 'raise', amt, rnd); }
+        if (a === 'raise') { const amt = +d.amt || U.pkAmt || limits(s, me).min; U.pkAmt = 0; return act(s, me, 'raise', amt, rnd); }
       },
       bot(s, isB, lvl, R) {
         if (s.phase !== 'play' || s.winner || !s.h) return null;
@@ -16229,11 +16280,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         let TA = 2.1, TWp = 0, MT = 96, MB = 20;
         const HW = typeof handW === 'function' ? handW() : 80, HANDH = Math.round(HW * 1.5625) + 6;
         if (onT) {
-          MT = 96; MB = under ? 8 : 20;
-          // unten: Hinweiszeilen, Knopfreihe, eigener Platz, Handkarten (oder gleich großer Freiraum)
-          const bottom = MB + 70 + 58 + 60 + HANDH + 50 + (under ? 14 : 0);
+          MT = 70; MB = 6;   // oberer Platz knapp unter der oberen Leiste
+          // unten: Knopfreihe, eigener Platz, Handkarten nur wenn sie unter dem eigenen Platz liegen (sonst sitzt der eigene Platz ganz unten); kein Hinweistext dazwischen
+          const bottom = MB + 58 + 60 + 36 + (under ? HANDH + 14 : 0) + (h && h.phase === 'draw' && h.turn === me ? 30 : 0);
           const aw = (innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24 - 2 * (128 + 12), ah = Math.max(200, (innerHeight / (typeof appZ === 'function' ? appZ() : 1)) - 50 - MT - bottom);
-          TA = Math.max(1.9, Math.min(3.1, aw / ah));
+          TA = Math.max(1.45, Math.min(3.1, aw / ah));
           TWp = Math.floor(Math.max(400, Math.min(aw, ah * TA)) * (typeof tableScale === 'function' ? tableScale() / 100 : 1));
         }
         const TH = 1 / TA, TR = TH / 2, TW = Math.max(400, TWp || 1000), px = v => v / TW, SF = Math.max(0.6, Math.min(1, TW / 1100)), pz = v => px(v * SF); // pz: wächst mit dem Tisch
@@ -16264,13 +16315,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           CD.forEach(([v, c], k) => { let n = Math.min(cnt[k], 10); const key = p + ':' + k, o0 = pv[key]; if (!o0 || o0.n !== n) pv[key] = { n, from: o0 ? Math.min(o0.n, n) : n, t: now }; const o = pv[key], age = now - o.t, was = age < 900 && grow ? o.from : n;
             const q0 = R.at(t0), q = R.at(t0 + (k - 2.5) * pz(Math.abs(q0.ny) > 0.97 ? 24 : Math.abs(q0.nx) > 0.97 ? 30 : 17)); let col = '';
             for (let j = 0; j < n; j++) col += '<i class="' + c + (j >= was ? ' nw' : '') + '" style="bottom:' + (j * 3.5 * SF).toFixed(1) + 'px' + (j >= was ? ';animation-delay:' + ((j - was) * 60 - age) + 'ms' : '') + '"></i>';
-            out += '<span class="pkstk" style="' + pcs(q) + ';z-index:' + (1 + Math.round(q.y / TH * 50)) + ';--sh:' + (n ? (n * 3.5 + 3.5) * SF : 0).toFixed(1) + 'px" title="' + v + 'er: ' + cnt[k] + '">' + col + '</span>'; });
+            out += '<span class="pkstk" data-tk="st:' + p + ':' + k + '" style="' + pcs(q) + ';z-index:' + (1 + Math.round(q.y / TH * 50)) + ';--sh:' + (n ? (n * 3.5 + 3.5) * SF : 0).toFixed(1) + 'px" title="' + v + 'er: ' + cnt[k] + '">' + col + '</span>'; });
           return out; };
         const tableHTML = () => {
           const ring = [me].concat(aroundMe(s.order)).filter(p => s.order.indexOf(p) >= 0), P = ring.length, mineIn = s.order.indexOf(me) >= 0;
           const cwU = CWU, Rs = stad(px(16) + pz(26)), stacks = onT ? ring.map((p, i) => s.chips[p] ? stackOf(p, Rs, Rs.bottom + Rs.len * frac(mineIn ? i : i + 0.5, P)) : '').join('') : '';
           // Board senkrecht so legen, dass es mit Pot darunter zwischen die Karten oben und die eigenen Karten unten passt
-          const topY = px(16) + pz(54) + cwU * 1.5625 + pz(8), botY = TH - (px(16) + pz(54) + cwU * 1.5625 * 1.35) - pz(8);
+          const topY = px(16) + Math.max(cwU * 1.5625, pz(54)) + pz(30), botY = TH - (px(16) + Math.max(cwU * 1.5625 * 1.35, pz(54))) - pz(30);
           // Board so groß, wie es zwischen die Karten oben und unten (mit Pot darunter) und in die Breite passt; Regler im Menü skaliert zusätzlich
           const bcwU = Math.max(cwU * 1.2, Math.min(0.56 / 5.4, ((botY - topY) - px(70) - pz(10)) / 1.5625, px(110))) * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100;
           const PKB = onT ? bcwU / cwU : PKB0, bhh = cwU * 0.78125 * PKB;
@@ -16280,24 +16331,27 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             if (!h || !h.hole[p]) return '';
             let qS = null, ang = (90 + 360 * (mineIn ? i : i + 0.5) / P) * Math.PI / 180, nar = typeof innerWidth === 'number' && (innerWidth / (typeof appZ === 'function' ? appZ() : 1)) < 700, x = 50 + (nar ? 32 : 41) * Math.cos(ang), y = 50 + (nar ? 36 : 33) * Math.sin(ang);
             if (onT) { // Karten zwischen Chipstapel und Mitte, Einsätze zwischen Karten und Mitte
-              const half = cwU * 1.5625 * (p === me ? 1.35 : 1) / 2, ci = px(16) + pz(54) + half, f = frac(mineIn ? i : i + 0.5, P), Rc = stad(ci), q = Rc.at(Rc.bottom + Rc.len * f);
+              // Karten neben dem Chipstapel (am Rand), nicht davor
+              const sc = p === me ? 1.35 : 1, half = cwU * 1.5625 * sc / 2, ci = px(16) + half + pz(2), f = frac(mineIn ? i : i + 0.5, P), Rc = stad(ci), q0 = Rc.at(Rc.bottom + Rc.len * f);
+              const spc = pz(Math.abs(q0.ny) > 0.97 ? 24 : Math.abs(q0.nx) > 0.97 ? 30 : 17), nC = h.hole[p].length, dt = 3 * spc + cwU * sc * (1 + 0.25 * (nC - 1)) / 2 + pz(12);
+              const q = Rc.at(Rc.bottom + Rc.len * f - dt), qO = Rc.at(Rc.bottom + Rc.len * f + dt);
               ang = Math.atan2(q.ny, q.nx); x = q.x * 100; y = q.y / TH * 100; qS = q;
-              if (h.bets[p]) { const Rb = stad(ci + half + pz(20) + Math.abs(q.nx) * px(24)); let qb = Rb.at(Rb.bottom + Rb.len * f);
+              if (h.bets[p]) { const Rb = stad(px(16) + pz(54) + pz(22) + Math.abs(q0.nx) * px(24)); let qb = Rb.at(Rb.bottom + Rb.len * f);
                 // Mitte (Board und Pot) frei halten: sonst neben die Karten legen
                 const pkb = PKB, bh = cwU * 0.78125 * pkb, bw = (5 * cwU * pkb + px(30)) / 2, cy0 = BCY;
                 const hit = Math.abs(qb.x - 0.5) < bw + px(40) && (qb.y > cy0 ? qb.y - px(14) < cy0 + bh + px(80) : qb.y + px(14) > cy0 - bh);
-                if (hit) { let tx = -q.ny, ty = q.nx; if (tx < 0) { tx = -tx; ty = -ty; } const d = cwU * 1.7 * (p === me ? 1.35 : 1) / 2 + px(38); qb = { x: q.x + tx * d, y: q.y + ty * d }; }
-                const pb = (U.pkBt = U.pkBt && Object.keys(U.pkBt).length < 300 ? U.pkBt : {}), bk = p + ':' + (s.round || 0) + ':' + h.street; if (!pb[bk] || pb[bk].v !== h.bets[p]) pb[bk] = { v: h.bets[p], t: now }; const ba = now - pb[bk].t;
-                bets += '<div class="pkbetT' + (ba < 400 ? ' nw" style="--bd:-' + ba + 'ms;' : '" style="') + pcs(qb) + '">' + chipStack(h.bets[p]) + '</div>'; }
+                if (hit) qb = { x: qO.x - qO.nx * (half + pz(10)), y: qO.y - qO.ny * (half + pz(10)) };   // Mitte frei halten: auf die andere Seite des Stapels
+                const pb = (UI.pkBt = UI.pkBt && Object.keys(UI.pkBt).length < 300 ? UI.pkBt : {}), bk = p + ':' + (s.round || 0) + ':' + h.street; if (!pb[bk] || pb[bk].v !== h.bets[p]) pb[bk] = { v: h.bets[p], t: now }; const ba = now - pb[bk].t;
+                bets += '<div class="pkbetT' + (ba < 400 ? ' nw" data-tk="bt:' + p + '" style="--bd:-' + ba + 'ms;' : '" data-tk="bt:' + p + '" style="') + pcs(qb) + '">' + chipStack(h.bets[p]) + '</div>'; }
             }
             const open = h.shown[p] || (s.over && s.over.show && !h.folded[p]);
             // Karten zeigen zum jeweiligen Spieler, 75 % überlappend; beim Austeilen gleiten sie aus seiner Richtung herein
             const rot = (ang * 180 / Math.PI - 90).toFixed(1), ddx = (Math.cos(ang) * 70).toFixed(0), ddy = (Math.sin(ang) * 70).toFixed(0), dl = now - U.pkT < 700 ? '-' + (now - U.pkT) + 'ms' : null;
-            const cs = h.hole[p].map((c, k) => '<span class="tc">' + (open || h.up[p][k] || (p === me && faceT) ? card(c, X) : back(X)) + '</span>').join('');
+            const cs = h.hole[p].map((c, k) => '<span class="tc" data-tk="pc:' + p + ':' + k + '">' + (open || h.up[p][k] || (p === me && faceT) ? card(c, X) : back(X)) + '</span>').join('');
             return '<div class="pkspot' + (p === me ? ' me' : '') + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="' + (qS ? pcs(qS) : 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%') + ';--ix:' + (-Math.cos(ang)).toFixed(3) + ';--iy:' + (-Math.sin(ang)).toFixed(3) + '"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + (onT ? '' : chipStack(h.bets[p] || 0)) + (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + '</div>';
           }).join('');
-          const slots = Array.from({ length: s.var === 'holdem' || s.var === 'omaha' ? 5 : Math.min(1, h ? h.board.length : 0) }, (_, k) => h && h.board[k] ? '<span class="tc">' + card(h.board[k], X) + '</span>' : '<span class="tc slot"></span>').join('');
-          return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkb:' + PKB.toFixed(3) + ';--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT">' + slots + '</div><div class="pkpotT">' + chipStack(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0, true) + '<span>Pot ' + (h ? potSum(s) : 0) + '</span></div>' + stacks + spots + bets + seatsOnTable() + '</div>';
+          const slots = Array.from({ length: s.var === 'holdem' || s.var === 'omaha' ? 5 : Math.min(1, h ? h.board.length : 0) }, (_, k) => h && h.board[k] ? '<span class="tc" data-tk="bd:' + k + '">' + card(h.board[k], X) + '</span>' : '<span class="tc slot"></span>').join('');
+          return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkb:' + PKB.toFixed(3) + ';--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT' + (UI.pkZoom && h && h.board.length ? ' zoom' : '') + '"' + (h && h.board.length ? ' data-act="pkZoom" title="Antippen: Tischkarten groß/klein"' : '') + '>' + slots + '</div><div class="pkpotT">' + chipStack(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0, true) + '<span>Pot ' + (h ? potSum(s) : 0) + '</span></div>' + stacks + spots + bets + seatsOnTable() + '</div>';
         };
         const pot = h ? potSum(s) : 0;
         const sname = !h ? '' : s.var === 'draw' ? (h.phase === 'draw' ? 'Tauschen' : h.street === 0 ? 'Vor dem Tausch' : 'Nach dem Tausch') : s.var === 'stud' ? ['3rd Street', '4th Street', '5th Street', '6th Street', '7th Street'][h.street] : ['Preflop', 'Flop', 'Turn', 'River'][h.street];
@@ -16307,9 +16361,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const title = s.winner ? xWin(s, me) : o.pots.filter(r => !r.ret).map(r => r.ws.map(xNm).join(' und ') + (r.ws.length > 1 ? ' teilen ' : (r.ws.indexOf(me) >= 0 && r.ws.length === 1 ? ' gewinnst ' : ' gewinnt ')) + r.amt).join(' · ');
           center = xSum(s, title, (h.board.length ? '<div class="pkboard">' + mini(h.board.map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</div>' : '') + xTable(['', 'Karten', 'Hand', 'Gewinn', 'Chips'], rows), 'Nächste Hand');
         } else {
-          const brd = h && h.board.length ? '<div class="pkbrdC">' + xSet(h.board, Math.round(cw * 2 * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100), c => card(c, X)) + '</div>' : '<div class="pkboard empty"></div>';
-          center = tv ? tableHTML() + '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>' : '<div class="pkpot"><span class="pkchip"></span> Pot: <b>' + pot + '</b></div>' + brd + '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>';
-          if (s.phase === 'play' && h.turn && !myTurn) status = xNm(h.turn) + (h.phase === 'draw' ? ' tauscht …' : ' ist dran …');
+          const brd = h && h.board.length ? '<div class="pkbrdC' + (UI.pkZoom ? ' zoom' : '') + '" data-act="pkZoom">' + xSet(h.board, Math.round(cw * 2 * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100), c => card(c, X)) + '</div>' : '<div class="pkboard empty"></div>';
+          center = tv ? tableHTML() + (onT ? '' : '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>') : '<div class="pkpot"><span class="pkchip"></span> Pot: <b>' + pot + '</b></div>' + brd + '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>';
+          if (s.phase === 'play' && h.turn && !myTurn && !onT) status = xNm(h.turn) + (h.phase === 'draw' ? ' tauscht …' : ' ist dran …');
         }
         let mine;
         if (seated && h && h.hole[me]) {
@@ -16322,15 +16376,26 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             if (L.can) {
               const word = h.cur === 0 ? 'Bet' : 'Raise';
               if (s.struct === 'fl') btns += xBtn('raise', word + ' ' + L.min);
-              else btns += xBtn('raise', (U.pkAmt >= s.chips[me] + h.bets[me] ? 'All-in ' : word + ' auf ') + U.pkAmt) + '<span class="pkamt">' + xBtn('amt', '−', ' data-v="-1"', 'small ghost') + '<output>' + U.pkAmt + '</output>' + xBtn('amt', '+', ' data-v="1"', 'small ghost') + xBtn('amt', '½ Pot', ' data-v="half"', 'small ghost') + xBtn('amt', 'Pot', ' data-v="pot"', 'small ghost') + xBtn('amt', 'Max', ' data-v="max"', 'small ghost') + '</span>'; // Raise direkt rechts neben Call
+              else btns += xBtn('raise', (U.pkAmt >= s.chips[me] + h.bets[me] ? 'All-in ' : word + ' auf ') + U.pkAmt, ' data-amt="' + U.pkAmt + '"') + '<span class="pkamt">' + xBtn('amt', '−', ' data-v="-1"', 'small ghost') + '<output>' + U.pkAmt + '</output>' + xBtn('amt', '+', ' data-v="1"', 'small ghost') + xBtn('amt', '½ Pot', ' data-v="half"', 'small ghost') + xBtn('amt', 'Pot', ' data-v="pot"', 'small ghost') + xBtn('amt', 'Max', ' data-v="max"', 'small ghost') + '</span>'; // Raise direkt rechts neben Call
             }
           }
           if (drawMode) { const n = Object.keys(U.pkSel || {}).filter(i => U.pkSel[i]).length; btns += xBtn('draw', n ? n + (n === 1 ? ' Karte tauschen' : ' Karten tauschen') : 'Keine tauschen', '', 'primary'); status = 'Tippe die Karten an, die du tauschen willst.'; }
           mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + (myBest && !h.folded[me] ? '<span class="pkhand">' + myBest + '</span>' : '')) +
             (tv && !drawMode && !under ? '' : xFan(hand.length, cw, k => ({ c: (h.folded[me] ? 'no' : '') + (drawMode && U.pkSel && U.pkSel[k] ? ' sel' : '') + (h.up[me][k] ? ' pkup' : ''), a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) })));
-          if (tv && !under) mine += (onT ? '' : '<div class="scbtns spacer"></div>') + (onT ? '<div class="pkhsp" style="height:' + HANDH + 'px"></div>' : ''); // gleicher Platz wie für die Handkarten unten
+          if (tv && !under) mine += (onT ? '' : '<div class="scbtns spacer"></div>') + ''; // gleicher Platz wie für die Handkarten unten
         } else mine = seated ? xMe(me, false, info(me)) : specBar(s.order);
-        return xMain(K, { cls: tv ? 'pktv' + (under ? ' pkund' : '') : s.felt ? 'felt' : '', chips: xBtn('view', tv ? '▭ Normale Ansicht' : '🂠 Tischansicht', '', 'small ghost') + '<span class="chip">' + VARS[s.var] + '</span><span class="chip">' + STRUCT[s.struct] + '</span><span class="chip">Hand ' + s.round + '</span>', seats: seats, center: center, status: status, mine: mine });
+        return xMain(K, { cls: tv ? 'pktv' + (under ? ' pkund' : '') : s.felt ? 'felt' : '', chips: xBtn('view', tv ? '▭ Normale Ansicht' : '🂠 Tischansicht', '', 'small ghost') + '<button class="btn small ghost" data-act="modal" data-m="pkhands" title="Welche Blätter es gibt und was höher ist">🏆 Blätter</button>' + '<span class="chip">' + VARS[s.var] + '</span><span class="chip">' + STRUCT[s.struct] + '</span><span class="chip">Hand ' + s.round + '</span>' + (onT && h && s.phase === 'play' ? '<span class="chip">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</span>' : ''), seats: seats, center: center, status: status, mine: mine });
+      },
+      hands(X, me) {   // Übersicht der Blätter (stärkstes zuerst) mit Beispielkarten; eigene beste Hand markiert
+        const xs = xState(K), h = xs && xs.h, myV = h && me && h.hole[me] && h.hole[me].length + h.board.length >= 5 && !h.folded[me] ? Math.floor(best(h.hole[me], h.board, isOm(xs)).v / Math.pow(16, 5)) : -1;
+        const L = [[8, 'Royal Flush', 'Ass bis Zehn in einer Farbe', ['a14', 'a13', 'a12', 'a11', 'a10']], [8, 'Straight Flush', 'Fünf aufeinanderfolgende Karten in einer Farbe', ['b9', 'b8', 'b7', 'b6', 'b5']],
+          [7, 'Vierling', 'Vier gleiche Werte', ['a12', 'b12', 'c12', 'd12', 'a5']], [6, 'Full House', 'Drilling und Paar', ['b10', 'c10', 'd10', 'a4', 'c4']],
+          [5, 'Flush', 'Fünf Karten einer Farbe, egal welche Werte', ['c13', 'c10', 'c7', 'c6', 'c2']], [4, 'Straße', 'Fünf aufeinanderfolgende Werte, gemischte Farben (Ass auch unten: A-2-3-4-5)', ['a9', 'c8', 'b7', 'd6', 'a5']],
+          [3, 'Drilling', 'Drei gleiche Werte', ['a7', 'b7', 'd7', 'c13', 'a3']], [2, 'Zwei Paare', 'Zwei verschiedene Paare', ['b11', 'd11', 'a4', 'c4', 'b14']],
+          [1, 'Paar', 'Zwei gleiche Werte', ['c10', 'a10', 'b13', 'd6', 'a3']], [0, 'Höchste Karte', 'Nichts davon – die höchste Karte zählt', ['d14', 'b11', 'a8', 'c6', 'b2']]];
+        return '<div class="pkhands">' + L.map((r, i) => { const mine = myV === r[0] && (r[0] !== 8 || (i === 0) === (h && Math.floor(best(h.hole[me], h.board, isOm(xs)).v / Math.pow(16, 4)) % 16 === 14));
+          return '<div class="pkhr' + (mine ? ' mine' : '') + '"><span class="pkhn">' + (i + 1) + '</span><div class="pkht"><b>' + r[1] + '</b>' + (mine ? ' <span class="chip">deine Hand</span>' : '') + '<small>' + r[2] + '</small></div><div class="pkhc">' + r[3].map(c => card(c, X)).join('') + '</div></div>'; }).join('') +
+          '<p class="fine">Gleiches Blatt: Die höheren Karten entscheiden (z. B. Paar Asse schlägt Paar Könige, dann die Beikarten). Die Farbe zählt nie.</p></div>';
       },
       rules: "<h3>Ziel</h3><p>Turnier: Alle starten mit gleich vielen Chips. Wer keine Chips mehr hat, ist raus – wer am Ende alle hat, gewinnt. Die Blinds steigen in festen Abständen.</p><h3>Varianten</h3><p><b>Texas Hold'em:</b> 2 eigene Karten, dann Flop (3), Turn (1) und River (1) offen in der Mitte; beste 5 aus 7. <b>Omaha:</b> 4 eigene Karten, genau 2 davon plus 3 aus der Mitte. <b>Five Card Draw:</b> 5 eigene Karten, nach der ersten Setzrunde einmal beliebig viele tauschen. <b>Seven Card Stud:</b> Ante, je Spieler 2 verdeckte + 1 offene Karte, dann drei weitere offene und eine verdeckte; die niedrigste offene Karte bringt ein, später beginnt die höchste offene Hand.</p><h3>Setzen</h3><p>Reihum: Fold (aussteigen), Check (schieben, wenn nichts zu zahlen ist), Call (mitgehen), Bet/Raise (setzen/erhöhen). <b>No-Limit:</b> erhöhen bis All-in, mindestens um die letzte Erhöhung. <b>Pot-Limit:</b> höchstens um die Potgröße. <b>Limit:</b> feste Stufen (kleiner Einsatz = Big Blind in den ersten Runden, danach doppelt), höchstens vier Einsätze je Runde.</p><h3>Showdown</h3><p>Von hoch nach niedrig: Royal Flush, Straight Flush, Vierling, Full House, Flush, Straße, Drilling, Zwei Paare, Paar, höchste Karte. Wer all-in ist, kann nur den Teil des Pots gewinnen, den er abgedeckt hat (Seitentöpfe).</p>"
     });
@@ -17197,23 +17262,25 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       html(X, s, me) {
         const U = UI.x, seated = s.order.indexOf(me) >= 0, cur = s.order[s.turn], myTurn = seated && !s.winner && cur === me, c = s.cur;
         const keep = myTurn && U.keep ? U.keep : c.k;
-        const seats = aroundMe(s.order).map(p => xSeat(p, !s.winner && cur === p, '<span class="pts">Punkte: <b>' + total(s.sheet[p]) + '</b></span>')).join('');
+        // Aufbau: links Würfel über allen Spielern (auch dem eigenen), rechts die Tabelle
+        const seatOf0 = p => xSeat(p, !s.winner && cur === p, '<span class="pts">Punkte: <b>' + total(s.sheet[p]) + '</b></span>');
+        const seats = '', plist = '<div class="fwplayers">' + s.order.map(p => p === me ? xMe(me, !s.winner && cur === me, '<span class="pts">Punkte: <b>' + total(s.sheet[me]) + '</b></span>') : seatOf0(p)).join('') + '</div>';
         let center, status = '';
         const sheetT = () => {
           const P = s.order;
           const row = (k, nm) => '<tr><th scope="row">' + nm + '</th>' + P.map(p => { const v = s.sheet[p][k]; if (v != null) return '<td>' + v + '</td>'; if (myTurn && p === me && c.n > 0) { const pv = val(k, c.d); return '<td><button class="fwopt' + (pv ? '' : ' zero') + '" data-act="xg" data-a="cat" data-k="' + k + '" title="' + nm + ' eintragen">' + pv + '</button></td>'; } return '<td class="dim">–</td>'; }).join('') + '</tr>';
           return '<div class="tablewrap fwsheet"><table><thead><tr><th></th>' + P.map(p => '<th scope="col"' + (p === cur && !s.winner ? ' class="cur"' : '') + '>' + xNm(p) + '</th>').join('') + '</tr></thead><tbody>' +
             CATS.slice(0, 6).map(x => row(x[0], x[1])).join('') + '<tr class="sub"><th scope="row">Oben (Bonus ab 63)</th>' + P.map(p => '<td>' + upSum(s.sheet[p]) + (bonus(s.sheet[p]) ? ' +35' : '') + '</td>').join('') + '</tr>' +
-            CATS.slice(6).map(x => row(x[0], x[1])).join('') + '<tr class="sub"><th scope="row">Gesamt</th>' + P.map(p => '<td><b>' + total(s.sheet[p]) + '</b></td>').join('') + '</tr></tbody></table></div>';
+            CATS.slice(6).map(x => row(x[0], x[1])).join('') + '<tr class="sub"><th scope="row">Unten</th>' + P.map(p => '<td>' + (CATS.slice(6).reduce((t, x) => t + (s.sheet[p][x[0]] || 0), 0) + (s.sheet[p].xb || 0)) + '</td>').join('') + '</tr>' + '<tr class="sub"><th scope="row">Gesamt</th>' + P.map(p => '<td><b>' + total(s.sheet[p]) + '</b></td>').join('') + '</tr></tbody></table></div>';
         };
         if (s.winner && !sumWait(s)) center = xSum(s, s.winners.length > 1 ? 'Es gewinnen ' + s.winners.map(xNm).join(' und ') : xWin(s, me), sheetT());
         else {
           const dice = c.n ? c.d.map((v, i) => myTurn && c.n < 3 ? '<button class="fwd' + (keep[i] ? ' held' : '') + '" data-id="fwd' + i + '" data-act="xg" data-a="keep" data-i="' + i + '" aria-pressed="' + !!keep[i] + '" title="' + (keep[i] ? 'Würfel liegen lassen' : 'Würfel halten') + '">' + die(v) + '</button>' : '<span class="fwd' + (c.k[i] ? ' held' : '') + '" data-id="fwd' + i + '">' + die(v) + '</span>').join('') : '<span class="fine">Noch nicht gewürfelt.</span>';
-          center = '<div class="fwdice">' + dice + '</div>' + (myTurn ? '<div class="fwbtns">' + (c.n < 3 ? xBtn('roll', c.n ? 'Nochmal würfeln (' + (3 - c.n) + ')' : 'Würfeln', '', 'primary') : '') + '</div>' : '') + sheetT();
           status = myTurn ? (c.n === 0 ? '<b>Du bist dran.</b> Würfle.' : c.n < 3 ? 'Tippe Würfel an, um sie zu halten, oder trage eine Zeile ein.' : '<b>Trage eine Zeile ein.</b>') : xNm(cur) + ' ist dran (Wurf ' + c.n + ' von 3) …';
-          status = '<span class="chip">Runde ' + Math.min(13, s.round) + '/13</span> ' + status;
+          center = '<div class="fwgrid"><div class="fwleft"><div class="fwdice">' + dice + '</div><div class="fwbtns">' + (myTurn && c.n < 3 ? xBtn('roll', c.n ? 'Nochmal würfeln (' + (3 - c.n) + ')' : 'Würfeln', '', 'primary') : '') + '</div><p class="status fwst" aria-live="polite">' + status + '</p>' + plist + '</div><div class="fwright">' + sheetT() + '</div></div>';
+          status = '';
         }
-        const mine = seated ? xMe(me, myTurn, '<span class="pts">Punkte: <b>' + total(s.sheet[me]) + '</b></span>') : specBar(s.order);
+        const mine = seated ? (s.winner && !sumWait(s) ? xMe(me, myTurn, '<span class="pts">Punkte: <b>' + total(s.sheet[me]) + '</b></span>') : '') : specBar(s.order);
         return xMain(K, { chips: '<span class="chip">Runde ' + Math.min(13, s.round) + '/13</span>', seats: seats, center: center, status: status, mine: mine });
       },
       rules: '<h3>Ziel</h3><p>Nach 13 Runden die meisten Punkte haben.</p><h3>Dein Zug</h3><p>Du würfelst mit fünf Würfeln bis zu dreimal. Vor dem zweiten und dritten Wurf tippst du die Würfel an, die liegen bleiben sollen. Danach trägst du das Ergebnis in eine freie Zeile ein – passt keine, trägst du in einer Zeile 0 ein.</p><h3>Zeilen</h3><p><b>Einser bis Sechser:</b> Summe der passenden Würfel. Ab 63 Punkten oben gibt es 35 Bonuspunkte.<br><b>Dreierpasch / Viererpasch:</b> mindestens drei bzw. vier Gleiche – Summe aller Würfel.<br><b>Full House:</b> drei Gleiche und zwei Gleiche – 25.<br><b>Kleine Straße:</b> vier in Folge – 30. <b>Große Straße:</b> fünf in Folge – 40.<br><b>Fünf Gleiche:</b> 50; jedes weitere Mal 50 Extrapunkte, wenn die Zeile schon mit 50 gefüllt ist.<br><b>Chance:</b> Summe aller Würfel.</p>'
