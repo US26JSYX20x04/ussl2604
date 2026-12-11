@@ -2072,6 +2072,7 @@ main.game.round section.center > .fwdice,main.game.round section.center > .fwbtn
 .msdesc{margin:0 auto 8px;max-width:560px;text-align:center;font-size:.82rem;line-height:1.35;opacity:.9}
 .mstag{font-size:.75rem;margin-left:4px;white-space:nowrap}
 .mstw{display:inline-block;margin-left:6px;min-width:18px;padding:0 5px;border-radius:9px;background:rgba(255,255,255,.12);font-size:.72rem;text-align:center}
+.game.round .center.sumover .summary{max-height:var(--sumh,none);overflow-y:auto}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2089,7 +2090,7 @@ main.game.round section.center > .fwdice,main.game.round section.center > .fwbtn
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '403cf359';
+var APP_V = '24f5c643';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -10125,12 +10126,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function geoSnap() {
     const m = document.querySelector('main.game'); if (!m) return null;
     const ce = m.querySelector('section.center'), cs = ce ? ce.style : null, seats = {}, pile = m.querySelector('section.center .trick.pile');
-    m.querySelectorAll('section.seats > .seat').forEach(el => { seats[el.dataset.p || '?'] = geoR(el); });
+    m.querySelectorAll('section.seats > .seat').forEach(el => { seats[el.dataset.p || '?'] = [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]; });   // Lage ohne Wackeln (Treffer beim Werfen)
     const px = v => Math.round(parseFloat(v) || 0), hc = m.querySelector('section.mine .hand .hc, section.mine .hand .card'), tc = m.querySelector('section.center .card');
     return {
       vw: Math.round(window.innerWidth), vh: Math.round(window.innerHeight), z: typeof appZ === 'function' ? Math.round(appZ() * 100) / 100 : 1,
       top: geoR(m.querySelector('header.topbar')), seats, cen: geoR(ce), pad: cs ? [px(cs.paddingLeft), px(cs.paddingRight), px(cs.paddingTop), px(cs.paddingBottom)] : null, cdy: ce ? px(ce.style.getPropertyValue('--cdy')) : 0,
-      mine: geoR(m.querySelector('section.mine')), hw: hc ? Math.round(hc.getBoundingClientRect().width) : 0, cw: tc ? Math.round(tc.getBoundingClientRect().width) : 0,
+      mine: geoR(m.querySelector('section.mine')), hw: hc ? Math.round(hc.getBoundingClientRect().width) : 0, cw: tc ? Math.round(tc.offsetWidth * (parseFloat(getComputedStyle(tc).zoom) || 1)) : 0,
       pile: pile ? { r: geoR(pile), fit: UI.pileFit ? String(UI.pileFit.fk || '').slice(0, 30) : '', cards: [...pile.querySelectorAll(':scope > .tc')].map(t => [t.dataset.p || '?', px(t.style.getPropertyValue('--px')), px(t.style.getPropertyValue('--py')), Math.round(parseFloat(t.style.getPropertyValue('--pr')) || 0)]) } : null,
       sum: !!m.querySelector('.summary'), hid: [...m.querySelectorAll('[style*="visibility"], [style*="display: none"]')].filter(e => e.className && typeof e.className === 'string' && (getComputedStyle(e).visibility === 'hidden' || getComputedStyle(e).display === 'none')).slice(0, 6).map(e => e.tagName.toLowerCase() + '.' + String(e.className || '').split(' ').slice(0, 2).join('.'))
     };
@@ -12039,11 +12040,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     const seatsOk = placed && !grew && (seatSig === UI.lrSig || sumNow);
     if (seatsOk && cenSig === UI.lrCen) return 'same';
+    const sameWin = seatSig === UI.lrSig;
     if (!(seatsOk && sumNow)) UI.lrSig = seatSig; UI.lrCen = cenSig;
     const ct00 = ce00 ? ce00.offsetTop : 0, kw00 = ce00 ? Math.max(120, ...kids00.filter(k => k.offsetWidth && k.tagName !== 'P').map(k => k.offsetWidth)) : 120;
     // Neu setzen: Größen ohne die bisherige Lage messen (ein Platz am Rand wäre sonst schmaler); sonst die Größen vom letzten Setzen
     let dm = UI.lrDims && UI.lrDims.length === seats.length ? UI.lrDims : dims;
-    if (!seatsOk) { seats.forEach(el => { el.style.left = el.style.top = ''; }); dm = seats.map((el, i) => { const k = el.dataset.p || i, m = UI.lrMax[k], d = [Math.max(el.offsetWidth, m ? m[0] : 0), Math.max(el.offsetHeight, m ? m[1] : 0)]; UI.lrMax[k] = d; return d; }); UI.lrDims = dm; UI.lrSeen = null; }
+    if (!seatsOk) { UI.lrOld = {}; if (sameWin) seats.forEach((el, i) => { if (el.style.left) UI.lrOld[el.dataset.p || i] = [parseFloat(el.style.left), parseFloat(el.style.top)]; }); seats.forEach(el => { el.style.left = el.style.top = ''; }); dm = seats.map((el, i) => { const k = el.dataset.p || i, m = UI.lrMax[k], d = [Math.max(el.offsetWidth, m ? m[0] : 0), Math.max(el.offsetHeight, m ? m[1] : 0)]; UI.lrMax[k] = d; return d; }); UI.lrDims = dm; UI.lrSeen = null; }
     // eigenes Fenster ist unten angeheftet: dort steht es, auch wenn die Seite kurz länger ist
     const top = tb0 ? tb0.getBoundingClientRect().zz.top + UI.lrTbH : main.getBoundingClientRect().zz.top, bot = mine0 ? Math.min(mine0.getBoundingClientRect().zz.top, window.innerHeight / appZ() - UI.lrMeH) : (window.innerHeight / appZ()), mr = main.getBoundingClientRect().zz;
     const sw = Math.max(200, Math.max.apply(null, dm.map(d => d[0])) || 200), sh = Math.max.apply(null, dm.map(d => d[1])) || 70;
@@ -12068,7 +12070,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // Lücke zwischen oberer Leiste und dem obersten Platz halbieren: alle Plätze um die halbe Lücke nach oben
       const gap = Math.min.apply(null, bs.map(b => b.y)) - minY;
       if (gap > 0) bs.forEach(b => { b.y -= gap / 2; });
-      bs.forEach(b => { if (b.y < minY) b.y = minY; b.el.style.left = b.x + 'px'; b.el.style.top = b.y + 'px'; });
+      // Kleine Verschiebungen (wenige Pixel, z. B. weil ein Platz kurz etwas breiter war) nicht übernehmen: sonst zuckt das Fenster hin und her
+      bs.forEach((b, i) => { if (b.y < minY) b.y = minY; const o = UI.lrOld && UI.lrOld[b.el.dataset.p || i]; if (o && Math.abs(o[0] - b.x) < 8 && Math.abs(o[1] - b.y) < 8) { b.x = o[0]; b.y = o[1]; } b.el.style.left = b.x + 'px'; b.el.style.top = b.y + 'px'; });
     }
     const ce = ce00;
     if (!ce) return;
@@ -12087,7 +12090,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const pd = mr.width - 2 * side >= 380 ? side : 12;
       // obere Plätze in der Mitte nicht überdecken
       const tp = Math.max(0, ...bs.filter(b => b.x + b.w > pd && b.x < mr.width - pd && b.y + b.h / 2 < cy).map(b => b.y + b.h - ct + 8));
-      pad(pd + 'px', pd + 'px', tp > 0 && mr.height - ct - tp >= 260 ? tp + 'px' : '', '');
+      const tpu = tp > 0 && mr.height - ct - tp >= 260 ? tp : 0;
+      pad(pd + 'px', pd + 'px', tpu ? tpu + 'px' : '', '');
+      // Auswertung nicht höher als der Platz bis zum eigenen Fenster: sonst wächst die Mitte und schiebt das eigene Fenster nach unten (und bei der nächsten Runde zurück)
+      { const av = Math.floor(bot - mr.top - ct - tpu - (parseFloat(getComputedStyle(ce).paddingBottom) || 0) - 2); sSet(ce, '--sumh', (av >= 200 ? av : 200) + 'px'); }
       sSet(ce, '--cdy', '0px'); return;
     }
     // Kreis-Stapel wird genau gesetzt (--cdy): oben/unten kein Zusatzabstand, sonst schiebt die Mitte das eigene Fenster nach unten
