@@ -775,7 +775,7 @@ h3 .infot:hover { color: var(--brass-2); border-color: var(--brass); }
 .step2 > .roundsrow { display: block; margin: 0; }
 .step2 > .roundsrow > .opt { height: 100%; }
 /* Rundenübersicht liegt über den Plätzen statt sich mit ihnen zu schneiden */
-.game.round .center.sumover .summary { position: relative; z-index: 6; background: var(--velvet); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 30px rgba(0, 0, 0, .5); padding: 12px 14px; max-width: min(100%, 760px); }
+.game.round .center.sumover .summary { position: relative; z-index: 6; background: var(--velvet); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 30px rgba(0, 0, 0, .5); padding: 12px 14px; max-width: min(100%, 960px); }
 /* eigene Leiste schmaler und mittig, Trumpf genau in der Mitte */
 .mebar { position: relative; width: calc(100% - 24px); max-width: 680px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
 @media (min-width: 560px) {
@@ -2060,6 +2060,10 @@ body.lite .thrduck,body.lite .thrbug,body.lite .thrsun{display:none}
 main.game.round section.center > .fwdice,main.game.round section.center > .fwbtns,main.game.round section.center > .tablewrap,main.game.round section.center:has(> .fwdice) > .status{zoom:var(--fwz,1)}
 .fwdice .sdie.rolled,.fwdice .sdq.rolled{animation:none}
 .seat .st .mxl{margin-left:6px;margin-right:auto;font-size:.8em;white-space:nowrap}
+/* Auswertung: Knöpfe etwas kompakter, damit sie öfter in eine Zeile passen */
+.summary .sumfoot { gap: 8px; }
+.summary .sumfoot > .abortgrp { gap: 8px; }
+.summary .sumfoot .btn { padding-left: 12px; padding-right: 12px; }
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2077,7 +2081,7 @@ main.game.round section.center > .fwdice,main.game.round section.center > .fwbtn
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'a6a238da';
+var APP_V = '7c08cf91';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -9667,12 +9671,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (a.__fit && a.dataset.full && b.childElementCount === 0 && b.textContent === a.dataset.full && a.classList.contains('nm') && (b.getAttribute('class') || '') === a.className && !b.hasAttribute('style') && !b.hasAttribute('title')) return;
     const ba = b.attributes;
     
-    const keepSt = a.classList.contains('seat') || a.classList.contains('center') || a.classList.contains('topbar') || (a.classList.contains('pile') && a.classList.contains('trick')) || (a.classList.contains('tc') && !!a.parentElement && a.parentElement.classList.contains('pile'));   // Kreis: Lage (--px/--py, Größe) vom Ausrichten behalten
+    const keepSt = keepKind(a) && keepKind(b) === keepKind(a);   // nur wenn alt und neu dieselbe Art sind (sonst erbte z. B. die Auswertung die Ausblendung des alten Stichs)
     for (let i = a.attributes.length - 1; i >= 0; i--) { const n = a.attributes[i].name; if (!b.hasAttribute(n) && !(keepSt && (n === 'style' || n === 'data-cwb' || n === 'data-cwa'))) a.removeAttribute(n); }   // Kreis: auch die Grundgröße der Karten (data-cwb) behalten, sonst zählt die schon vergrößerte Größe als 100 %
-    const keepRound = a.tagName === 'MAIN' && a.classList.contains('round');   // von der Ausrichtung gesetzt – beim Abgleich nicht verlieren
+    const keepRound = a.tagName === 'MAIN' && a.classList.contains('round');
+    const keepSum = a.classList.contains('sumover') && !!b.querySelector(':scope > .summary');   // von der Ausrichtung gesetzt (Breite der Auswertung) – beim Abgleich nicht verlieren   // von der Ausrichtung gesetzt – beim Abgleich nicht verlieren
     const nfx = a === nofxEl;   // Bereich unter der Maus: Klasse gegen Übergänge behalten (ohne Hin und Her)
     for (let i = 0; i < ba.length; i++) { const x = ba[i], v = nfx && x.name === 'class' ? x.value + ' nofx' : x.value; if (a.getAttribute(x.name) !== v) a.setAttribute(x.name, v); }
     if (keepRound && !a.classList.contains('round')) a.classList.add('round');
+    if (keepSum && !a.classList.contains('sumover')) a.classList.add('sumover');
     const tag = a.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') {
       if (a !== document.activeElement) { const v = b.getAttribute('value'); if (tag === 'TEXTAREA') a.value = b.textContent; else if (v !== null && a.value !== v) a.value = v; }
@@ -9721,6 +9727,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     else requestAnimationFrame(run);
   }
   // Rundenende-Anzeige erst nach 3 s (alle sehen noch die letzte Karte); gilt einmal je Runde
+  // Art eines Elements, dessen Lage/Größe beim Abgleichen erhalten bleibt (Kreis, Plätze, Leiste)
+  const keepKind = e => !e || !e.classList ? '' : e.classList.contains('seat') ? 'seat' : e.classList.contains('center') ? 'center' : e.classList.contains('topbar') ? 'topbar' : e.classList.contains('pile') && e.classList.contains('trick') ? 'pile' : e.classList.contains('tc') && !!e.parentElement && e.parentElement.classList.contains('pile') ? 'tc' : '';
   function sumWait(s) {
     if (UI.sumNow || !S.meta) return false;
     const k = S.code + ':' + S.meta.game + ':' + (S.meta.g || 0) + ':' + (s && (s.round != null ? s.round : '')) + ':' + (s && s.winner ? 'w' : '');
