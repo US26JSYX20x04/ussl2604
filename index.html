@@ -1816,7 +1816,7 @@ section.mine .hc.tipcard{outline:3px solid #5fd38d;outline-offset:2px;border-rad
 .fwopt.zero{border-color:var(--line);background:transparent;opacity:.7}
 /* Mäxchen */
 .mxcup{display:flex;gap:10px;justify-content:center;align-items:center;min-height:64px;margin:6px 0}
-.mxbecher{font-size:3rem;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.mxbecher{width:84px;height:77px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
 .mxann{text-align:center;font-size:1.15rem;margin:4px 0}
 .mxl{letter-spacing:-2px}
 /* Gemeinsame Mission */
@@ -2056,6 +2056,10 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 .thrlabel.proph{font-size:.95rem;font-style:italic;color:#e6d7ff;max-width:min(80vw,320px);white-space:normal;text-align:center;background:rgba(40,20,70,.75);padding:4px 10px;border-radius:10px;box-shadow:0 0 12px rgba(160,110,255,.6)}
 .thrduck,.thrbug,.thrsun{filter:opacity(var(--throp,.8))}
 body.lite .thrduck,body.lite .thrbug,body.lite .thrsun{display:none}
+/* Fünf Würfel: bei wenig Höhe etwas kleiner, damit die Tabelle über dem eigenen Fenster endet; Würfel wackeln nicht */
+main.game.round section.center > .fwdice,main.game.round section.center > .fwbtns,main.game.round section.center > .tablewrap,main.game.round section.center:has(> .fwdice) > .status{zoom:var(--fwz,1)}
+.fwdice .sdie.rolled,.fwdice .sdq.rolled{animation:none}
+.seat .st .mxl{margin-left:6px;margin-right:auto;font-size:.8em;white-space:nowrap}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2073,7 +2077,7 @@ body.lite .thrduck,body.lite .thrbug,body.lite .thrsun{display:none}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'e385429c';
+var APP_V = 'ddad382e';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6130,7 +6134,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     render();
   }
   // Wurf-Reaktionen: fliegen gezielt auf einen Sitzplatz
-  const THROW_G = [['Klassiker', ['🍅', '🥚', '🤡', '💐', '🌹', '🍰', '💩', '🧊', '⭐', '❤️', '🎈', '🐔', '🦆', '🍕', '🧻']], ['Freundlich', ['🎉', '🍀', '🏆', '👑', '🍪', '🍻', '🎁', '🌻']], ['Frech', ['🧦', '🐟', '🥧', '💦', '🍌', '🧀', '🐝', '🦟', '🌶️', '🥶']], ['Spiel', ['🃏', '🎲', '🥇', '💣', '💰', '🔮', '🎯']], ['Spezial', ['⚡', '🥏', '🌈', '💤']]];
+  const THROW_G = [['Klassiker', ['🍅', '🥚', '🤡', '💐', '🌹', '🍰', '💩', '🧊', '⭐', '❤️', '🎈', '🐔', '🦆', '🍕', '🧻']], ['Freundlich', ['🎉', '🍀', '🏆', '👑', '🍪', '🍻', '🎁', '🌻']], ['Frech', ['🧦', '🐟', '🥧', '💦', '🍌', '🧀', '🐝', '🦟', '🌶️', '🥶']], ['Spiel', ['🃏', '🎲', '🥇', '💣', '🔮']], ['Spezial', ['⚡', '🥏', '🌈', '💤']]];
   const THROWS = [].concat(...THROW_G.map(g => g[1]));
   const EMOS = ['👍', '👎', '😂', '🤣', '😮', '😱', '😢', '😭', '😡', '🤬', '🎉', '🥳', '❤️', '😍', '🤔', '🧐', '👏', '🙌', '🙈', '😎', '😏', '😇', '😈', '🤡', '😴', '🥱', '🤯', '🥶', '🥵', '🤞', '🙏', '💪', '🔥', '💀', '👀', '🍀', '🎯', '🏆', '💩', '🍿', '☕', '🍻', '👋', '🤭', '😵', '🤷'];
   // Kurznachrichten: Man wählt eine Vorauswahl, gezeigt wird zufällig einer der hinterlegten Texte.
@@ -6401,10 +6405,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Wurf auf ein bestimmtes Element (z. B. ein Spiel in der Liste, ein Knopf im Fenster): eindeutig benennen, damit es bei allen gefunden wird
   const THR_ATTR = ['id', 'data-v', 'data-k', 'data-m', 'data-q', 'data-e', 'data-t', 'data-lp', 'data-p', 'data-id'];
   function thrKey(hit, root) {
+    // Tabellenzelle zuerst (Zeile/Spalte sind überall gleich) – Knöpfe darin gibt es oft nur bei der Person, die dran ist
+    { const cell0 = hit.closest && hit.closest('td, th'); if (cell0 && root.contains(cell0)) { const tr = cell0.parentElement, rows = [...root.querySelectorAll('tr')], ri = rows.indexOf(tr); if (ri >= 0) return { el: cell0, k: 'c:' + ri + ':' + [...tr.children].indexOf(cell0) }; } }
     for (let el = hit, n = 0; el && el !== root && n < 8; el = el.parentElement, n++) {
       if (!root.contains(el)) break;
       const at = THR_ATTR.find(a => el.hasAttribute(a) && el.getAttribute(a));
-      if (at) { const act = el.getAttribute('data-act'); const c0 = el.classList[0], sel = (act ? '[data-act="' + act + '"]' : el.tagName.toLowerCase() + (c0 && /^[a-z][\w-]*$/i.test(c0) ? '.' + c0 : '')) + '[' + at + '="' + el.getAttribute(at).replace(/["\\]/g, '') + '"]'; if (sel.length <= 80) return { el, k: 's:' + sel }; }
+      if (at) { const act = el.getAttribute('data-act'); const c0 = el.classList[0], sel = (at === 'data-id' ? '' : act ? '[data-act="' + act + '"]' : el.tagName.toLowerCase() + (c0 && /^[a-z][\w-]*$/i.test(c0) ? '.' + c0 : '')) + '[' + at + '="' + el.getAttribute(at).replace(/["\\]/g, '') + '"]'; if (sel.length <= 80) { let cnt = 1; try { cnt = root.querySelectorAll(sel).length; } catch (x) { cnt = 1; } if (cnt === 1) return { el, k: 's:' + sel }; } }   // nur eindeutige Kennungen (z. B. Würfel mit gleicher Augenzahl nicht verwechseln)
     }
     const cell = hit.closest && hit.closest('td, th'); if (cell && root.contains(cell)) { const tr = cell.parentElement, rows = [...root.querySelectorAll('tr')], ri = rows.indexOf(tr); if (ri >= 0) return { el: cell, k: 'c:' + ri + ':' + [...tr.children].indexOf(cell) }; }
     // Karten in der Tischmitte: über ihre Reihenfolge (ist überall gleich)
@@ -6518,7 +6524,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (miss === 'm') { const tb = document.querySelector('main.game .table, main.game .pile, main.game .center') || null, tr = tb ? tb.getBoundingClientRect() : null, cx = tr && tr.width ? tr.left + tr.width / 2 : window.innerWidth / 2, cy = tr && tr.height ? tr.top + tr.height / 2 : window.innerHeight / 2, k = 0.35 + Math.random() * 0.2; x1 = x1 + (cx - x1) * k + (Math.random() - .5) * 40; y1 = y1 + (cy - y1) * k + (Math.random() - .5) * 40; onTable = true; }
     const f = document.createElement('div'); f.className = 'throwf'; f.textContent = e; f.style.left = x0 + 'px'; f.style.top = y0 + 'px'; thrLayer().appendChild(f);
     const dx = x1 - x0, dy = y1 - y0, dist = Math.hypot(dx, dy), N = 20, kf = [];
-    const zap = e === '⚡', boom = e === '🥏', spin = e === '🥇' || e === '🃏' || e === '💰';
+    const zap = e === '⚡', boom = e === '🥏', spin = e === '🥇' || e === '🃏';
     const lift = zap ? 0 : miss === 's' ? Math.max(220, dist * 0.6 + 200) : Math.min(160, Math.max(30, dist * 0.22)), ms = zap ? 160 : (UI.lite ? 450 : Math.round(Math.min(900, 420 + dist * 0.5))) * (boom ? 1.8 : 1);
     for (let k = 0; k <= N; k++) {
       const t = k / N, u = boom ? (t < .5 ? t * 2 : 2 - t * 2) : t, side = boom ? Math.sin(Math.PI * t) * 90 : 0;
@@ -6540,7 +6546,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       f.remove(); if (boom) return;
       { const tg = anc || b; if (tg.isConnected) { const r2 = tg.getBoundingClientRect(); x1 += r2.left - rb.left; y1 += r2.top - rb.top; } }
       const before = new Set(thrLayer().children);
-      const sp = document.createElement('div'); sp.className = 'throwsplat' + ({ '🐟': ' slide', '🥧': ' slide', '🍌': ' slide', '🎲': ' roll', '👑': ' stay', '💤': ' stay', '🥇': ' stay', '🃏': ' stick', '🎈': ' stay sway', '🍕': ' stick', '🎯': ' stay dart', '💰': ' stay', '🔮': ' stay', '🎁': ' pop' }[e] || ''); sp.textContent = e === '💣' ? '💥' : e === '🥶' ? '❄️' : e; sp.style.left = x1 + 'px'; sp.style.top = y1 + 'px'; thrLayer().appendChild(sp);
+      const sp = document.createElement('div'); sp.className = 'throwsplat' + ({ '🐟': ' slide', '🥧': ' slide', '🍌': ' slide', '🎲': ' roll', '👑': ' stay', '💤': ' stay', '🥇': ' stay', '🃏': ' stick', '🎈': ' stay sway', '🍕': ' stick', '🔮': ' stay', '🎁': ' pop' }[e] || ''); sp.textContent = e === '💣' ? '💥' : e === '🥶' ? '❄️' : e; sp.style.left = x1 + 'px'; sp.style.top = y1 + 'px'; thrLayer().appendChild(sp);
       if (parts && LV === 2) parts.concat(parts).slice(0, Math.ceil(parts.length * 1.5)).forEach((q, k) => { const p = document.createElement('div'); p.className = 'thrpart'; p.textContent = q; p.style.left = x1 + 'px'; p.style.top = y1 + 'px'; thrLayer().appendChild(p); const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 60; p.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * r).toFixed(0) + 'px), calc(-50% + ' + (Math.sin(a) * r + 30).toFixed(0) + 'px)) scale(.9) rotate(' + (k * 47) + 'deg)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }); setTimeout(() => p.remove(), 950); });
       if (LV >= 1 && (e === '🍅' || e === '🥚')) thrStain(onTable ? null : b, x1, y1, e === '🍅' ? 'tom' : 'egg');
       if (LV >= 1 && e === '💩') thrFlies(onTable ? null : b, x1, y1);
@@ -6649,9 +6655,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       case '🥶': thrBox(seat && R, 'frost', 3500); break;
       case '🎁': setTimeout(() => thrLabel(x, y - 30, THR_GIFT[Math.abs(seed | 0) % THR_GIFT.length], 'gift', 2600), 450); break;
       case '🌻': thrSunflower(seat ? R : null, x, y); break;
-      case '💰': setTimeout(() => thrLabel(x, y - 34, (Math.abs(seed | 0) >> 3) % 2 ? '💰 Kopf' : '💰 Zahl', 'good big', 3000), 1000); break;
       case '🔮': { const r0 = seat ? R : { left: x - 60, top: y - 30, width: 120 }; setTimeout(() => thrLabel(r0.left + r0.width / 2, Math.max(16, r0.top - 14), '🔮 „' + THR_PROPH[Math.abs(seed | 0) % THR_PROPH.length] + '“', 'proph', 4200), 700); break; }
-      case '🎯': thrLabel(x, y - 26, 'Volltreffer!', 'good'); break;
       case '⚡': thrBox(seat && R, 'shock', 900); cls('zapshake'); break;
       case '🌈': thrBox(seat && R, 'rainbow', 2500); break;
       case '💤': { const d = thrBox(AV || (seat ? null : { left: x - 20, top: y - 20, width: 40, height: 40 }), 'sleep', 20000, '<b>😴</b><i>z</i><i>z</i><i>Z</i>'); if (d && seat && seat.dataset.p === S.pid || (seat && seat.classList.contains('mebar'))) { const off = () => { d.remove(); document.removeEventListener('pointerdown', off, true); }; setTimeout(() => document.addEventListener('pointerdown', off, true), 300); } break; }
@@ -9830,7 +9834,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (geoNeed && PFU) PFU[11] = why === 'Fenstergröße/Zoom' ? 1 : why === 'erstes Zeichnen' ? 2 : why === 'Zahl der Bereiche' ? 3 : /^Größe: div\.seat/.test(why) ? 4 : /^Größe: section\.center/.test(why) ? 5 : why === 'gelegte Karten' ? 6 : 7;
     if (geoNeed && PFU) { const k = why.replace(/ \S+→\S+$/, ''); UI.geoWhy = UI.geoWhy || {}; UI.geoWhy[k] = (UI.geoWhy[k] || 0) + 1; UI.geoWhyEx = UI.geoWhyEx || {}; if (!UI.geoWhyEx[k]) UI.geoWhyEx[k] = why; }
     pfU(2);
-    if (geoNeed) {
+    // Nur Karten im (fest liegenden) Kreis dazugekommen oder weg: nur den Kreis setzen – Plätze und Mitte bleiben, wie sie sind
+    const cardOnly = geoNeed && why === 'gelegte Karten' && !!UI.pileFit && !!root.querySelector('main.game section.center .trick.pile');
+    if (cardOnly) { if (PFU) { PFU[10] = 1; PFU[12] = 1; } RSK.geoCard = (RSK.geoCard || 0) + 1; layoutPile(); pfU(4); pinCenter(); pfU(5); }
+    else if (geoNeed) {
     if (PFU) PFU[10] = 1;
     const lr1 = layoutRound();   // erst Plätze setzen,
     pfU(3);
@@ -10397,7 +10404,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     Object.keys(d.r).sort((a, b) => d.r[b].n - d.r[a].n).forEach(k => { const r = d.r[k];
       rows.push([gname(k), r.n + '× gezeichnet (davon ' + r.sk + '× nichts geändert) · Ø ' + f1(r.ms / Math.max(1, r.n)) + ' ms · längstes ' + r.max + ' ms · Verteilung unter 8/16/33/50/100/darüber ms: ' + r.b.join('/')]);
       if (r.st && r.sn) rows.push(['  davon je Neuzeichnen (Ø)', ['Aufbauen', 'Abgleichen', 'Nachmessen und Ausrichten', 'Animationen starten', 'Rest'].map((n, i) => n + ' ' + f1(r.st[i] / r.sn) + ' ms').join(' · ')]);
-      if (r.su && r.sn) rows.push(['  davon Nachmessen und Ausrichten (Ø)', PFU_N.map((n, i) => n + ' ' + f1(r.su[i] / r.sn) + ' ms').join(' · ') + ' · neu ausgerichtet bei ' + (r.sg || 0) + ' von ' + r.sn + ' (Ø dann ' + f1((r.su[3] + r.su[4] + r.su[5]) / Math.max(1, r.sg || 0)) + ' ms für Tisch, Kreis und Mitte)']); if (r.gr && r.sg) { const GN = ['Fenstergröße/Zoom', 'erstes Zeichnen', 'Zahl der Bereiche', 'Spielerfenster größer/kleiner', 'Mitte größer/kleiner', 'gelegte Karten', 'Kreis-Lage verloren']; rows.push(['  Anlass fürs Ausrichten', GN.map((n, i) => r.gr[i] ? n + ' ' + r.gr[i] + '×' : '').filter(x => x).join(' · ') + (r.gr[7] ? ' · davon nur Plätze geprüft (Kreis übersprungen) ' + r.gr[7] + '×' : '')]); } });
+      if (r.su && r.sn) rows.push(['  davon Nachmessen und Ausrichten (Ø)', PFU_N.map((n, i) => n + ' ' + f1(r.su[i] / r.sn) + ' ms').join(' · ') + ' · neu ausgerichtet bei ' + (r.sg || 0) + ' von ' + r.sn + ' (Ø dann ' + f1((r.su[3] + r.su[4] + r.su[5]) / Math.max(1, r.sg || 0)) + ' ms für Tisch, Kreis und Mitte)']); if (r.gr && r.sg) { const GN = ['Fenstergröße/Zoom', 'erstes Zeichnen', 'Zahl der Bereiche', 'Spielerfenster größer/kleiner', 'Mitte größer/kleiner', 'gelegte Karten', 'Kreis-Lage verloren']; rows.push(['  Anlass fürs Ausrichten', GN.map((n, i) => r.gr[i] ? n + ' ' + r.gr[i] + '×' : '').filter(x => x).join(' · ') + (r.gr[7] ? ' · davon vereinfacht (nur Kreis oder nur Plätze) ' + r.gr[7] + '×' : '')]); } });
     const out = [
       ['Messung', [['Zeitraum', new Date(d.t0).toLocaleString('de-DE') + ' bis ' + new Date(d.t1 || Date.now()).toLocaleString('de-DE') + (live ? ' (läuft noch)' : '')], ['Rolle', Object.keys(d.roles).join(', ') || '–'], ['Fehler aufgezeichnet', String(d.errs)]]],
       ['Neuzeichnen je Spiel', rows.length ? rows : [['–', 'noch nichts gemessen']]],
@@ -11959,7 +11966,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       sSet(ce, '--cdy', '0px'); return;
     }
     // Kreis-Stapel wird genau gesetzt (--cdy): oben/unten kein Zusatzabstand, sonst schiebt die Mitte das eigene Fenster nach unten
-    { const pz = ce.querySelector(':scope > .trick.pile') ? '0px' : ''; pad(cl + 'px', cl + 'px', pz, pz); }
+    { const pz = ce.querySelector(':scope > .trick.pile, :scope > .fwdice') ? '0px' : ''; pad(cl + 'px', cl + 'px', pz, pz); }   // Fünf Würfel wird oben angesetzt: kein Polster, sonst schiebt die Mitte das eigene Fenster aus dem Bild
     // Lage der Inhalte mit der jetzigen Verschiebung messen und herausrechnen (statt erst zurückzusetzen und neu zu messen)
     const c0 = parseFloat(ce.style.getPropertyValue('--cdy')) || 0;
     const kids = kids00.filter(k => k.offsetHeight);
@@ -11973,6 +11980,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       let dy = want - (ab ? (ab.top + ab.bottom) / 2 : (r0 + r1) / 2);
       // Kreis-Ansicht: Lage ist schon so berechnet, dass nichts überdeckt wird – genau dort hinsetzen
       if (!(an && an.classList.contains('pile') && UI.pileCy)) dy = Math.max(cr.top + (need > 0 ? need : 0) - r0, Math.min(cr.bottom - 6 - r1, dy));
+      // Fünf Würfel: Würfel und Tabelle oben unter die Plätze setzen (mit etwas Abstand); passt die Tabelle nicht bis über das eigene Fenster, etwas kleiner zeichnen
+      if (ce.querySelector(':scope > .fwdice')) {
+        const z0 = parseFloat(ce.style.getPropertyValue('--fwz')) || 1, top0 = cr.top + Math.max(0, need) + 14, me0 = main.querySelector('section.mine'), lim = Math.min(me0 ? me0.getBoundingClientRect().top : cr.bottom, window.innerHeight / rectZ() - (me0 ? me0.offsetHeight : 0)) - 14,
+        st0 = ce.querySelector(':scope > .status'), r1f = st0 && st0.offsetHeight ? Math.max(r1, cdyRects([st0], c0)[0].bottom) : r1 + 34,   // Platz für die Hinweiszeile immer mitrechnen (kommt und geht)
+        hNat = (r1f - r0) / z0, z = Math.max(0.6, Math.min(1, (lim - top0) / Math.max(1, hNat)));
+        const zk = UI.lrHK + ':' + seats.length; if (UI.fwzK !== zk) { UI.fwzK = zk; UI.fwzMin = 1; } UI.fwzMin = Math.min(UI.fwzMin, Math.floor(z * 100) / 100);   // nur kleiner werden, nicht hin und her
+        if (Math.abs(UI.fwzMin - z0) > 0.005) sSet(ce, '--fwz', String(UI.fwzMin));
+        dy = top0 - r0;
+      } else if (ce.style.getPropertyValue('--fwz')) ce.style.removeProperty('--fwz');
       sSet(ce, '--cdy', Math.round(dy) + 'px');
     } else sSet(ce, '--cdy', '0px');
   }
@@ -17049,7 +17065,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         };
         if (s.winner && !sumWait(s)) center = xSum(s, s.winners.length > 1 ? 'Es gewinnen ' + s.winners.map(xNm).join(' und ') : xWin(s, me), sheetT());
         else {
-          const dice = c.n ? c.d.map((v, i) => myTurn && c.n < 3 ? '<button class="fwd' + (keep[i] ? ' held' : '') + '" data-act="xg" data-a="keep" data-i="' + i + '" aria-pressed="' + !!keep[i] + '" title="' + (keep[i] ? 'Würfel liegen lassen' : 'Würfel halten') + '">' + die(v) + '</button>' : '<span class="fwd' + (c.k[i] ? ' held' : '') + '">' + die(v) + '</span>').join('') : '<span class="fine">Noch nicht gewürfelt.</span>';
+          const dice = c.n ? c.d.map((v, i) => myTurn && c.n < 3 ? '<button class="fwd' + (keep[i] ? ' held' : '') + '" data-id="fwd' + i + '" data-act="xg" data-a="keep" data-i="' + i + '" aria-pressed="' + !!keep[i] + '" title="' + (keep[i] ? 'Würfel liegen lassen' : 'Würfel halten') + '">' + die(v) + '</button>' : '<span class="fwd' + (c.k[i] ? ' held' : '') + '" data-id="fwd' + i + '">' + die(v) + '</span>').join('') : '<span class="fine">Noch nicht gewürfelt.</span>';
           center = '<div class="fwdice">' + dice + '</div>' + (myTurn ? '<div class="fwbtns">' + (c.n < 3 ? xBtn('roll', c.n ? 'Nochmal würfeln (' + (3 - c.n) + ')' : 'Würfeln', '', 'primary') : '') + '</div>' : '') + sheetT();
           status = myTurn ? (c.n === 0 ? '<b>Du bist dran.</b> Würfle.' : c.n < 3 ? 'Tippe Würfel an, um sie zu halten, oder trage eine Zeile ein.' : '<b>Trage eine Zeile ein.</b>') : xNm(cur) + ' ist dran (Wurf ' + c.n + ' von 3) …';
           status = '<span class="chip">Runde ' + Math.min(13, s.round) + '/13</span> ' + status;
@@ -17075,12 +17091,28 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const P_AT_LEAST = (() => { const n = {}; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) { const v = valOf([a, b]); n[v] = (n[v] || 0) + 1; } const o = {}; RANK.forEach((v, i) => { o[v] = RANK.slice(i).reduce((s, x) => s + n[x], 0) / 36; }); return o; })();
     const alive = s => s.order.filter(p => s.lives[p] > 0);
     const curP = s => s.order[s.turn];
+    // Würfelbecher aus Leder (umgedreht, Öffnung nach unten), mit Nähten und dunklem Rand
+    const MX_CUP = '<svg class="mxbecher" viewBox="0 0 120 110" aria-label="Würfelbecher" role="img"><defs><linearGradient id="mxL" x1="0" x2="1"><stop offset="0" stop-color="#4a2a17"/><stop offset=".35" stop-color="#8a5530"/><stop offset=".6" stop-color="#6d4021"/><stop offset="1" stop-color="#3a2010"/></linearGradient><linearGradient id="mxR" x1="0" x2="1"><stop offset="0" stop-color="#2b1a0e"/><stop offset=".4" stop-color="#5a3a20"/><stop offset="1" stop-color="#22140a"/></linearGradient></defs>' +
+      '<ellipse cx="60" cy="104" rx="50" ry="5" fill="rgba(0,0,0,.35)"/>' +
+      '<path d="M30 14 L90 14 L104 98 L16 98 Z" fill="url(#mxL)"/>' +
+      '<ellipse cx="60" cy="14" rx="30" ry="6" fill="#5c3a22"/><ellipse cx="60" cy="14" rx="24" ry="4" fill="#3b2414"/>' +
+      '<path d="M16 98 Q60 108 104 98 L102 88 Q60 97 18 88 Z" fill="url(#mxR)"/>' +
+      '<path d="M29 24 Q60 30 91 24" fill="none" stroke="#d9b98a" stroke-width="1.4" stroke-dasharray="4 3" opacity=".7"/>' +
+      '<path d="M19 82 Q60 90 101 82" fill="none" stroke="#d9b98a" stroke-width="1.4" stroke-dasharray="4 3" opacity=".7"/>' +
+      '<path d="M42 20 L36 86" stroke="rgba(255,230,190,.18)" stroke-width="6" stroke-linecap="round"/></svg>';
     function startRound(s, starter) {
       s.turn = s.order.indexOf(starter); s.cup = null; s.ann = null; s.annBy = null; s.phase = 'roll'; s.rev = null; s.seq++;
     }
     function roll(s0, p) {
       if (s0.winner || s0.phase !== 'roll' || curP(s0) !== p) return null;
-      const s = xClone(s0); s.cup = { d: [1 + Math.floor(rnd() * 6), 1 + Math.floor(rnd() * 6)], by: p }; s.phase = 'announce'; s.rev = null; s.seq++;
+      const s = xClone(s0); s.cup = { d: [1 + Math.floor(rnd() * 6), 1 + Math.floor(rnd() * 6)], by: p }; s.phase = 'announce'; s.rev = null; s.blindP = null; s.seq++;
+      return s;
+    }
+    // Option: nach dem Glauben den Becher ungesehen weitergeben – dann muss man trotzdem höher ansagen
+    function passOn(s0, p) {
+      if (!s0.blind || s0.winner || s0.phase !== 'roll' || curP(s0) !== p || !s0.cup || s0.ann == null) return null;
+      const s = xClone(s0); s.phase = 'announce'; s.blindP = p; s.seq++;
+      xLog(s, pname(p) + ' gibt den Becher ungesehen weiter.');
       return s;
     }
     function announce(s0, p, v) {
@@ -17097,7 +17129,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     function decide(s0, p, doubt) {
       if (s0.winner || s0.phase !== 'decide' || curP(s0) !== p) return null;
       const s = xClone(s0);
-      if (!doubt) { s.phase = 'roll'; xLog(s, pname(p) + ' glaubt es und würfelt weiter.'); s.seq++; return s; }
+      if (!doubt) { s.phase = 'roll'; xLog(s, pname(p) + (s.blind ? ' glaubt es.' : ' glaubt es und würfelt weiter.')); s.seq++; return s; }
       const real = valOf(s.cup.d), liar = rk(real) < rk(s.ann), loser = liar ? s.annBy : p, n = s.ann === 21 ? 2 : 1;
       s.rev = { d: s.cup.d.slice(), ann: s.ann, by: s.annBy, doubter: p, loser: loser, n: n };
       xLog(s, xc(pname(p) + ' zweifelt: unter dem Becher ' + nm(real) + ' – ' + pname(loser) + (n > 1 ? ' verliert 2 Leben.' : ' verliert ein Leben.'), s.cup.d.slice()));
@@ -17111,9 +17143,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     const nextAlive = (s, p) => { const O = s.order, i = O.indexOf(p); for (let k = 1; k <= O.length; k++) { const q = O[(i + k) % O.length]; if (s.lives[q] > 0) return q; } return p; };
     function botMove(s, p, L) {
-      if (s.phase === 'roll') return roll(s, p);
+      if (s.phase === 'roll') return s.blind && s.cup && s.ann != null && rk(s.ann) < RANK.length - 3 && rnd() < (L > 1 ? 0.3 : 0.2) ? passOn(s, p) : roll(s, p);
       if (s.phase === 'announce') {
-        const real = valOf(s.cup.d), need = s.ann == null ? -1 : rk(s.ann);
+        const need = s.ann == null ? -1 : rk(s.ann);
+        if (s.cup.by !== p) return announce(s, p, RANK[Math.min(RANK.length - 1, need + 1)]);   // ungesehen: nicht nachschauen, knapp höher ansagen
+        const real = valOf(s.cup.d);
         if (rk(real) > need) {
           // ehrlich ansagen, manchmal etwas hochstapeln
           const up = L > 1 && rk(real) < 6 && rnd() < 0.25 ? Math.min(RANK.length - 1, rk(real) + 1 + Math.floor(rnd() * 3)) : rk(real);
@@ -17133,12 +17167,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       name: 'Mäxchen', text: 'Würfel-Bluffspiel für 2 bis 10: verdeckt würfeln, ansagen, flunkern – glauben oder anzweifeln.', min: 2, max: 10, rec: '3 bis 8', pre: 'mx',
       cols: [['Würfel', '#f6f2e8', '']],
       cards: ['1', '2', '3', '4', '5', '6'], sample: ['2', '1', '6', '6', '3'], colOf: () => 0, label: id => 'Würfel ' + id, card: id => die(id),
-      def: { mxLives: 3 }, nums: ['mxLives'],
+      def: { mxLives: 3, mxBlind: false }, nums: ['mxLives'], togs: ['mxBlind'],
       delay: s => s.rev && s.phase === 'roll' ? 2400 : 1200,
-      lobby: (st, h) => '<h3>Leben</h3>' + h.stepper('Leben pro Person', 'mxLives', Math.max(1, Math.min(9, +st.mxLives || 3)), 1, 1, 9) + '<p class="fine">Wer alle Leben verloren hat, ist raus. Wer übrig bleibt, gewinnt.</p>',
-      create(seats, st) { const L = Math.max(1, Math.min(9, +(st && st.mxLives) || 3)), s = { order: seats.slice(), lives: {}, lives0: L, winner: null, log: [], seq: 0, round: 1 }; seats.forEach(p => { s.lives[p] = L; }); startRound(s, seats[Math.floor(rnd() * seats.length)]); return s; },
+      lobby: (st, h) => '<h3>Leben</h3>' + h.stepper('Leben pro Person', 'mxLives', Math.max(1, Math.min(9, +st.mxLives || 3)), 1, 1, 9) + '<p class="fine">Wer alle Leben verloren hat, ist raus. Wer übrig bleibt, gewinnt.</p>' + '<h3>Weitergeben</h3>' + h.toggle('Ungesehen weitergeben', st.mxBlind ? 'An: Wer glaubt, darf den Becher auch ohne Würfeln und ohne nachzuschauen weitergeben – muss aber trotzdem höher ansagen.' : 'Aus: Wer glaubt, muss selbst würfeln.', 'mxBlind', !!st.mxBlind),
+      create(seats, st) { const L = Math.max(1, Math.min(9, +(st && st.mxLives) || 3)), s = { order: seats.slice(), lives: {}, lives0: L, blind: !!(st && st.mxBlind), winner: null, log: [], seq: 0, round: 1 }; seats.forEach(p => { s.lives[p] = L; }); startRound(s, seats[Math.floor(rnd() * seats.length)]); return s; },
       act(a, d, s, me) {
         if (a === 'roll') return roll(s, me);
+        if (a === 'pass') return passOn(s, me);
         if (a === 'ann') return announce(s, me, +d.v);
         if (a === 'trust') return decide(s, me, false);
         if (a === 'doubt') return decide(s, me, true);
@@ -17154,18 +17189,19 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       html(X, s, me) {
         const seated = s.order.indexOf(me) >= 0, cur = curP(s), my = seated && !s.winner && cur === me;
         const hearts = p => '<span class="mxl">' + (s.lives[p] ? '❤️'.repeat(s.lives[p]) : 'raus') + '</span>';
-        const seats = aroundMe(s.order).map(p => xSeat(p, !s.winner && cur === p, hearts(p) + (s.annBy === p && s.ann != null && s.phase === 'decide' ? '<span class="tag gold">sagt ' + nm(s.ann) + '</span>' : ''))).join('');
+        const seats = aroundMe(s.order).map(p => xSeat(p, !s.winner && cur === p, s.annBy === p && s.ann != null && s.phase === 'decide' ? '<span class="tag gold">sagt ' + nm(s.ann) + '</span>' : '').replace(/(<span class="nm">[^<]*<\/span>)/, '$1' + hearts(p))).join('');   // Leben bzw. „raus“ gleich hinter dem Namen
         let center, status = '';
         if (s.winner && !sumWait(s)) center = xSum(s, xWin(s, me), xTable(['', 'Leben'], s.order.map(p => ({ p: p, win: s.winner === p, cells: [xNm(p), '❤️'.repeat(s.lives[p]) || 'raus'] }))));
         else {
           const cupMine = s.cup && s.cup.by === me && s.phase === 'announce';
           const cup = s.rev && s.phase === 'roll' && !s.cup ? '<div class="mxcup open">' + s.rev.d.map(v => die(v)).join('') + '</div><p class="xlog">Angesagt war <b>' + nm(s.rev.ann) + '</b>, unter dem Becher: <b>' + nm(valOf(s.rev.d)) + '</b> – ' + xNm(s.rev.loser) + (s.rev.n > 1 ? ' verliert 2 Leben.' : ' verliert ein Leben.') + '</p>'
-            : s.cup ? '<div class="mxcup' + (cupMine ? ' open' : '') + '">' + (cupMine ? s.cup.d.map(v => die(v)).join('') : '<span class="mxbecher">🥤</span>') + '</div>' : '<div class="mxcup"><span class="mxbecher">🥤</span></div>';
+            : s.cup ? '<div class="mxcup' + (cupMine ? ' open' : '') + '">' + (cupMine ? s.cup.d.map(v => die(v)).join('') : MX_CUP) + '</div>' : '<div class="mxcup">' + MX_CUP + '</div>';
           center = cup + (s.ann != null ? '<p class="mxann">Ansage: <b>' + nm(s.ann) + '</b>' + (s.annBy ? ' <small>von ' + xNm(s.annBy) + '</small>' : '') + '</p>' : '');
-          if (my && s.phase === 'roll') center += '<div class="fwbtns">' + xBtn('roll', 'Würfeln', '', 'primary') + '</div>';
-          if (my && s.phase === 'announce') { const real = valOf(s.cup.d), lo = s.ann == null ? -1 : rk(s.ann); center += xPick('Du hast <b>' + nm(real) + '</b>. Was sagst du an?' + (rk(real) <= lo ? ' <small>(Das reicht nicht – du musst flunkern.)</small>' : ''), RANK.filter(v => rk(v) > lo).map(v => xBtn('ann', nm(v), ' data-v="' + v + '"', v === real ? 'primary' : '')).join('')); }
-          if (my && s.phase === 'decide') center += xPick(xNm(s.annBy) + ' sagt <b>' + nm(s.ann) + '</b> an. Glaubst du das?', xBtn('trust', 'Glauben und weiterwürfeln', '', 'primary') + xBtn('doubt', 'Anzweifeln – aufdecken!', '', 'danger'));
-          status = my ? (s.phase === 'roll' ? '<b>Du bist dran.</b> Würfle verdeckt.' : s.phase === 'announce' ? '<b>Sag einen Wert an</b> – höher als der vorige.' : '<b>Glauben oder anzweifeln?</b>') : xNm(cur) + (s.phase === 'roll' ? ' würfelt …' : s.phase === 'announce' ? ' schaut unter den Becher …' : ' überlegt, ob ' + (s.annBy === me ? 'du flunkerst' : xNm(s.annBy) + ' flunkert') + ' …');
+          if (my && s.phase === 'roll') center += '<div class="fwbtns">' + xBtn('roll', 'Würfeln', '', 'primary') + (s.blind && s.cup && s.ann != null ? xBtn('pass', 'Ungesehen weitergeben', '', '') : '') + '</div>';
+          if (my && s.phase === 'announce' && s.cup.by !== me) { const lo = s.ann == null ? -1 : rk(s.ann); center += xPick('Du hast nicht unter den Becher geschaut. Was sagst du an? <small>(höher als ' + nm(s.ann) + ')</small>', RANK.filter(v => rk(v) > lo).map(v => xBtn('ann', nm(v), ' data-v="' + v + '"', '')).join('')); }
+          else if (my && s.phase === 'announce') { const real = valOf(s.cup.d), lo = s.ann == null ? -1 : rk(s.ann); center += xPick('Du hast <b>' + nm(real) + '</b>. Was sagst du an?' + (rk(real) <= lo ? ' <small>(Das reicht nicht – du musst flunkern.)</small>' : ''), RANK.filter(v => rk(v) > lo).map(v => xBtn('ann', nm(v), ' data-v="' + v + '"', v === real ? 'primary' : '')).join('')); }
+          if (my && s.phase === 'decide') center += xPick(xNm(s.annBy) + ' sagt <b>' + nm(s.ann) + '</b> an. Glaubst du das?', xBtn('trust', s.blind ? 'Glauben' : 'Glauben und weiterwürfeln', '', 'primary') + xBtn('doubt', 'Anzweifeln – aufdecken!', '', 'danger'));
+          status = my ? (s.phase === 'roll' ? '<b>Du bist dran.</b> Würfle verdeckt.' : s.phase === 'announce' ? '<b>Sag einen Wert an</b> – höher als der vorige.' : '<b>Glauben oder anzweifeln?</b>') : xNm(cur) + (s.phase === 'roll' ? ' würfelt …' : s.phase === 'announce' ? (s.blindP === cur ? ' gibt ungesehen weiter …' : ' schaut unter den Becher …') : ' überlegt, ob ' + (s.annBy === me ? 'du flunkerst' : xNm(s.annBy) + ' flunkert') + ' …');
         }
         const mine = seated ? xMe(me, my, hearts(me)) : specBar(s.order);
         return xMain(K, { chips: '<span class="chip">' + s.lives0 + ' Leben</span>', seats: seats, center: center, status: status, mine: mine });
