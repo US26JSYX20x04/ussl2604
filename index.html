@@ -2090,7 +2090,7 @@ main.game.round section.center > .fwdice,main.game.round section.center > .fwbtn
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '24f5c643';
+var APP_V = '0869a0c4';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -11883,6 +11883,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const w = Math.max(1.1 * 2, 2 * Math.max.apply(null, sl.map(o => Math.abs(o.dx) + .5))), h = Math.max(.95 * 2, 2 * Math.max.apply(null, sl.map(o => Math.abs(o.dy) + .5)));
     return (PILE_GEO[key] = { slots: sl, w, h });
   }
+  // Platz einer Karte im Kreis, mit enger gerückten oberen (sx) und tiefer gesetzten unteren Karten (sy)
+  const pileDx = (sl, sx) => sl.dx * (sl.dy < -0.05 ? sx : 1), pileDy = (sl, sy) => sl.dy * (sl.dy > 0.05 ? sy : 1);
+  const pileH = (G, P, sy) => sy === 1 ? G.h : Math.max(1.9, 2 * Math.max.apply(null, G.slots.slice(0, P).map(sl => Math.abs(pileDy(sl, sy)) + .5)));
   function layoutPile() {
     const main = $('main.game'); if (!main) return;
     const tr = main.querySelector('.center .trick:not(.lasttrick)'); if (!tr) return;
@@ -11911,9 +11914,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // Feste Reserve für eine Hinweiszeile („… bekommt den Stich“) – so ändert sich die Kartengröße nicht, wenn der Text kommt und geht
       const other = 24;
       const clash = (x0, y0, x1, y1) => y0 < tb + 4 || y1 > meTop - 4 || x0 < mr.left + 4 || x1 > mr.right - 4 || seatsR.some(b => b.right > x0 - 12 && b.left < x1 + 12 && b.bottom > y0 - 12 && b.top < y1 + 12);   // 12 px Abstand: die Lage bleibt danach fest, Fenster dürfen noch etwas wachsen
+      // Touch (iPad): obere Karten dürfen enger zusammenrücken (SX) und die unteren weiter nach unten (SY) – so nutzt der Kreis den Platz über dem eigenen Fenster. Am PC bleibt alles wie bisher.
+      let SX = 1, SY = 1;
+      const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
       const fits = (f, cy) => {
-        const c = cwb * f, h = c * 1.5625, H = G.h * h + 16;
-        for (const sl of G.slots.slice(0, P)) { const x = cxm + sl.dx * c, y = cy + sl.dy * h; if (clash(x - c / 2 - 3, y - h / 2 - 3, x + c / 2 + 3, y + h / 2 + 3)) return false; }
+        const c = cwb * f, h = c * 1.5625, H = pileH(G, P, SY) * h + 16;
+        let y0 = 1e9, y1 = -1e9;
+        for (const sl of G.slots.slice(0, P)) { const x = cxm + pileDx(sl, SX) * c, y = cy + pileDy(sl, SY) * h; if (clash(x - c / 2 - 3, y - h / 2 - 3, x + c / 2 + 3, y + h / 2 + 3)) return false; y0 = Math.min(y0, y - h / 2); y1 = Math.max(y1, y + h / 2); }
+        if (coarse) return y1 + 8 <= meTop - 4 - other && y0 - 8 >= tb + 4;   // Touch: an den Karten selbst messen (der Kreis ist dort nicht mehr gleichmäßig)
         // die Hinweiszeile steht unten in der Mitte (über dem eigenen Platz) – dort Platz freihalten
         return cy + H / 2 <= meTop - 4 - other && cy - H / 2 >= tb + 4;
       };
@@ -11927,7 +11935,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // Feste Lage: einmal am Anfang (je Spiel, Spielerzahl, Fenstergröße und Zoom) bestimmt und dann beibehalten – auch wenn Fenster wachsen oder schrumpfen.
       // Neu bestimmt wird sie nur, wenn sich die Bildschirmgröße (oder das Spiel/die Spielerzahl) ändert.
       if (pf && pf.k === fk) { G = pileGeo(P, pf.v); keep = pf; }
-      if (!keep) for (const v of [0]) { // immer die kompakte Anordnung – breitere Varianten ließen die Karten auf breiten Bildschirmen auseinanderfallen
+      if (!keep) UI.pileSX = 1;
+      if (!keep) for (const sx of coarse ? [1, 0.85, 0.7] : [1]) for (const v of [0]) { SX = sx; // immer die kompakte Anordnung – breitere Varianten ließen die Karten auf breiten Bildschirmen auseinanderfallen
         G = pileGeo(P, v);
         let vb = 0, vcy = (tb + meTop) / 2;
         for (let k = 0; k <= 16; k++) {
@@ -11937,12 +11946,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const mid = (tb + meTop) / 2;
           if (lo > vb + 0.03 * T || (lo > vb - 0.03 * T && Math.abs(cy - mid) < Math.abs(vcy - mid))) { if (lo >= vb - 0.03 * T) { vb = Math.max(vb, lo); vcy = cy; } }
         }
-        if (vb > best + 0.04) { best = vb; bcy = vcy; bG = G; }
+        if (vb > best + 0.04) { best = vb; bcy = vcy; bG = G; UI.pileSX = sx; }
         if (best >= T - 0.001) break;
       }
+      if (!keep) { SX = UI.pileSX || 1; G = bG; SY = 1; if (coarse) for (let y = 1.05; y <= 1.8; y += 0.05) { SY = y; if (!fits(best, bcy)) { SY = y - 0.05; break; } } UI.pileSX = SX; UI.pileSY = SY; }
+      else { UI.pileSX = keep.sx || 1; UI.pileSY = keep.sy || 1; }
       // Feste Lage beibehalten (siehe oben)
       if (keep) { best = keep.f; bcy = keep.cy; bG = pileGeo(P, keep.v); }
-      else UI.pileFit = { k: fk, v: [0, 1, 2].find(v => pileGeo(P, v) === bG) || 0, f: best, cy: bcy };
+      if (!coarse) { UI.pileSX = 1; UI.pileSY = 1; }
+      else UI.pileFit = { k: fk, v: [0, 1, 2].find(v => pileGeo(P, v) === bG) || 0, f: best, cy: bcy, sx: UI.pileSX, sy: UI.pileSY };
       G = bG;
       const auto = Math.round(best * 100), eff = Math.min(auto, midRule(auto));
       cw = Math.max(34, Math.floor(cwb * Math.max(eff / 100, 0.3)));
@@ -11955,11 +11967,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       return { t, p, sl: p ? G.slots[k % P] : { ux: 0, uy: 0, dx: 0, dy: 0 } };
     });
     L.forEach((o, i) => {
-      const dx = o.sl.dx * cw, dy = o.sl.dy * ch, rot = Math.max(-6, Math.min(6, o.sl.ux * 6));
+      const dx = pileDx(o.sl, UI.pileSX || 1) * cw, dy = pileDy(o.sl, UI.pileSY || 1) * ch, rot = Math.max(-6, Math.min(6, o.sl.ux * 6));
       sSet(o.t, '--px', dx.toFixed(1) + 'px'); sSet(o.t, '--py', dy.toFixed(1) + 'px'); sSet(o.t, '--pr', rot.toFixed(1) + 'deg');
       if (o.t.style.zIndex !== String(i + 1)) o.t.style.zIndex = String(i + 1);
     });
-    const W = Math.ceil(G.w * cw + 12), H = Math.ceil(G.h * ch + 16);
+    const W = Math.ceil(G.w * cw + 12), H = Math.ceil(pileH(G, P, UI.pileSY || 1) * ch + 16);
     if (tr.style.width !== W + 'px') tr.style.width = W + 'px'; if (tr.style.height !== H + 'px') tr.style.height = H + 'px';
     // waagerecht genau in die Mitte des Tisches (auch wenn der Kreis breiter ist als die Spalte zwischen den Plätzen) – mit der jetzigen Verschiebung messen
     { const L0 = parseFloat(tr.style.left) || 0, mr = main.getBoundingClientRect().zz, rb = tr.getBoundingClientRect().zz, l = Math.round(L0 + mr.left + mr.width / 2 - (rb.left + rb.width / 2)) + 'px'; if (tr.style.left !== l) tr.style.left = l; }
