@@ -2077,7 +2077,7 @@ main.game.round section.center > .fwdice,main.game.round section.center > .fwbtn
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'cc8aaa72';
+var APP_V = 'c9debe86';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -9716,7 +9716,22 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (UI.sumNow || !S.meta) return false;
     const k = S.code + ':' + S.meta.game + ':' + (S.meta.g || 0) + ':' + (s && (s.round != null ? s.round : '')) + ':' + (s && s.winner ? 'w' : '');
     UI.sumW = UI.sumW || {};
-    if (!UI.sumW[k]) { UI.sumW[k] = Date.now() + 3000; const go = () => { UI.lastSig = null; UI.renderQ = false; requestRender(); }; setTimeout(go, 3060); setTimeout(go, 4200); }   // sicher neu zeichnen (sonst blieb die Auswertung manchmal bis zum Neuladen aus)
+    if (!UI.sumW[k]) {
+      UI.sumW[k] = Date.now() + 3000; const go = () => { UI.lastSig = null; UI.renderQ = false; requestRender(); }; setTimeout(go, 3060); setTimeout(go, 4200);   // sicher neu zeichnen (sonst blieb die Auswertung manchmal bis zum Neuladen aus)
+      // Wächter: steht die Auswertung nach 6 s noch nicht da, direkt (ohne Bildwechsel-Abwarten) neu zeichnen und im Fehlerbericht vermerken
+      const same = () => S.meta && S.meta.status === 'playing' && (S.code + ':' + S.meta.game + ':' + (S.meta.g || 0)) === k.split(':').slice(0, 3).join(':');
+      const watch = (n) => setTimeout(() => { try {
+        if (!same() || document.querySelector('main.game .summary')) return;
+        if (UI.sumLastR[k] !== RSK.renders) return;   // zuletzt wurde etwas anderes gezeichnet (Runde geht schon weiter)
+        const built = UI.sumSeen && UI.sumSeen[k];
+        __errs.push(new Date().toLocaleTimeString() + ' Auswertung fehlte (' + (built ? 'gebaut, nicht angezeigt' : 'nicht gebaut') + ', ' + (document.hidden ? 'verdeckt' : 'sichtbar') + ') – neu gezeichnet');
+        UI.lastSig = null; UI.renderQ = false; if (built) { const m = document.querySelector('main.game'); if (m) m.remove(); } render();
+        if (n < 2) watch(n + 1);
+      } catch (e) { if (typeof __kw === 'function') __kw(e); } }, n ? 2000 : 6000);
+      if (S.meta.game !== 'schocken' && !(s && s.winner)) watch(0);   // Schocken zeigt die Auswertung erst nach dem Aufdecken, Spielende hat eine eigene Anzeige
+    }
+    UI.sumLastR = UI.sumLastR || {}; UI.sumLastR[k] = RSK.renders;
+    if (Date.now() >= UI.sumW[k]) { UI.sumSeen = UI.sumSeen || {}; UI.sumSeen[k] = 1; }
     return Date.now() < UI.sumW[k];
   }
   // Wann immer eine Person gewählt werden kann (Knopf mit data-p in der Mitte), ist auch ihr Spielerfenster antippbar
