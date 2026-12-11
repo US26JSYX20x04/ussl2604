@@ -2077,7 +2077,7 @@ main.game.round section.center > .fwdice,main.game.round section.center > .fwbtn
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'ddad382e';
+var APP_V = '2d1f316b';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -17110,7 +17110,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     // Option: nach dem Glauben den Becher ungesehen weitergeben – dann muss man trotzdem höher ansagen
     function passOn(s0, p) {
-      if (!s0.blind || s0.winner || s0.phase !== 'roll' || curP(s0) !== p || !s0.cup || s0.ann == null) return null;
+      if (s0.winner || s0.phase !== 'roll' || curP(s0) !== p || !s0.cup || s0.ann == null) return null;
       const s = xClone(s0); s.phase = 'announce'; s.blindP = p; s.seq++;
       xLog(s, pname(p) + ' gibt den Becher ungesehen weiter.');
       return s;
@@ -17129,7 +17129,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     function decide(s0, p, doubt) {
       if (s0.winner || s0.phase !== 'decide' || curP(s0) !== p) return null;
       const s = xClone(s0);
-      if (!doubt) { s.phase = 'roll'; xLog(s, pname(p) + (s.blind ? ' glaubt es.' : ' glaubt es und würfelt weiter.')); s.seq++; return s; }
+      if (!doubt) { s.phase = 'roll'; xLog(s, pname(p) + ' glaubt es.'); s.seq++; return s; }
       const real = valOf(s.cup.d), liar = rk(real) < rk(s.ann), loser = liar ? s.annBy : p, n = s.ann === 21 ? 2 : 1;
       s.rev = { d: s.cup.d.slice(), ann: s.ann, by: s.annBy, doubter: p, loser: loser, n: n };
       xLog(s, xc(pname(p) + ' zweifelt: unter dem Becher ' + nm(real) + ' – ' + pname(loser) + (n > 1 ? ' verliert 2 Leben.' : ' verliert ein Leben.'), s.cup.d.slice()));
@@ -17143,7 +17143,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     const nextAlive = (s, p) => { const O = s.order, i = O.indexOf(p); for (let k = 1; k <= O.length; k++) { const q = O[(i + k) % O.length]; if (s.lives[q] > 0) return q; } return p; };
     function botMove(s, p, L) {
-      if (s.phase === 'roll') return s.blind && s.cup && s.ann != null && rk(s.ann) < RANK.length - 3 && rnd() < (L > 1 ? 0.3 : 0.2) ? passOn(s, p) : roll(s, p);
+      if (s.phase === 'roll') return s.cup && s.ann != null && rk(s.ann) < RANK.length - 3 && rnd() < (L > 1 ? 0.3 : 0.2) ? passOn(s, p) : roll(s, p);
       if (s.phase === 'announce') {
         const need = s.ann == null ? -1 : rk(s.ann);
         if (s.cup.by !== p) return announce(s, p, RANK[Math.min(RANK.length - 1, need + 1)]);   // ungesehen: nicht nachschauen, knapp höher ansagen
@@ -17167,10 +17167,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       name: 'Mäxchen', text: 'Würfel-Bluffspiel für 2 bis 10: verdeckt würfeln, ansagen, flunkern – glauben oder anzweifeln.', min: 2, max: 10, rec: '3 bis 8', pre: 'mx',
       cols: [['Würfel', '#f6f2e8', '']],
       cards: ['1', '2', '3', '4', '5', '6'], sample: ['2', '1', '6', '6', '3'], colOf: () => 0, label: id => 'Würfel ' + id, card: id => die(id),
-      def: { mxLives: 3, mxBlind: false }, nums: ['mxLives'], togs: ['mxBlind'],
+      def: { mxLives: 3 }, nums: ['mxLives'],
       delay: s => s.rev && s.phase === 'roll' ? 2400 : 1200,
-      lobby: (st, h) => '<h3>Leben</h3>' + h.stepper('Leben pro Person', 'mxLives', Math.max(1, Math.min(9, +st.mxLives || 3)), 1, 1, 9) + '<p class="fine">Wer alle Leben verloren hat, ist raus. Wer übrig bleibt, gewinnt.</p>' + '<h3>Weitergeben</h3>' + h.toggle('Ungesehen weitergeben', st.mxBlind ? 'An: Wer glaubt, darf den Becher auch ohne Würfeln und ohne nachzuschauen weitergeben – muss aber trotzdem höher ansagen.' : 'Aus: Wer glaubt, muss selbst würfeln.', 'mxBlind', !!st.mxBlind),
-      create(seats, st) { const L = Math.max(1, Math.min(9, +(st && st.mxLives) || 3)), s = { order: seats.slice(), lives: {}, lives0: L, blind: !!(st && st.mxBlind), winner: null, log: [], seq: 0, round: 1 }; seats.forEach(p => { s.lives[p] = L; }); startRound(s, seats[Math.floor(rnd() * seats.length)]); return s; },
+      lobby: (st, h) => '<h3>Leben</h3>' + h.stepper('Leben pro Person', 'mxLives', Math.max(1, Math.min(9, +st.mxLives || 3)), 1, 1, 9) + '<p class="fine">Wer alle Leben verloren hat, ist raus. Wer übrig bleibt, gewinnt.</p>' + '<p class="fine">Wer eine Ansage glaubt, darf selbst würfeln oder den Becher ungesehen weitergeben – muss dann aber trotzdem höher ansagen.</p>',
+      create(seats, st) { const L = Math.max(1, Math.min(9, +(st && st.mxLives) || 3)), s = { order: seats.slice(), lives: {}, lives0: L, blind: true, winner: null, log: [], seq: 0, round: 1 }; seats.forEach(p => { s.lives[p] = L; }); startRound(s, seats[Math.floor(rnd() * seats.length)]); return s; },
       act(a, d, s, me) {
         if (a === 'roll') return roll(s, me);
         if (a === 'pass') return passOn(s, me);
@@ -17197,10 +17197,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const cup = s.rev && s.phase === 'roll' && !s.cup ? '<div class="mxcup open">' + s.rev.d.map(v => die(v)).join('') + '</div><p class="xlog">Angesagt war <b>' + nm(s.rev.ann) + '</b>, unter dem Becher: <b>' + nm(valOf(s.rev.d)) + '</b> – ' + xNm(s.rev.loser) + (s.rev.n > 1 ? ' verliert 2 Leben.' : ' verliert ein Leben.') + '</p>'
             : s.cup ? '<div class="mxcup' + (cupMine ? ' open' : '') + '">' + (cupMine ? s.cup.d.map(v => die(v)).join('') : MX_CUP) + '</div>' : '<div class="mxcup">' + MX_CUP + '</div>';
           center = cup + (s.ann != null ? '<p class="mxann">Ansage: <b>' + nm(s.ann) + '</b>' + (s.annBy ? ' <small>von ' + xNm(s.annBy) + '</small>' : '') + '</p>' : '');
-          if (my && s.phase === 'roll') center += '<div class="fwbtns">' + xBtn('roll', 'Würfeln', '', 'primary') + (s.blind && s.cup && s.ann != null ? xBtn('pass', 'Ungesehen weitergeben', '', '') : '') + '</div>';
+          if (my && s.phase === 'roll') center += '<div class="fwbtns">' + xBtn('roll', 'Würfeln', '', 'primary') + (s.cup && s.ann != null ? xBtn('pass', 'Ungesehen weitergeben', '', '') : '') + '</div>';
           if (my && s.phase === 'announce' && s.cup.by !== me) { const lo = s.ann == null ? -1 : rk(s.ann); center += xPick('Du hast nicht unter den Becher geschaut. Was sagst du an? <small>(höher als ' + nm(s.ann) + ')</small>', RANK.filter(v => rk(v) > lo).map(v => xBtn('ann', nm(v), ' data-v="' + v + '"', '')).join('')); }
           else if (my && s.phase === 'announce') { const real = valOf(s.cup.d), lo = s.ann == null ? -1 : rk(s.ann); center += xPick('Du hast <b>' + nm(real) + '</b>. Was sagst du an?' + (rk(real) <= lo ? ' <small>(Das reicht nicht – du musst flunkern.)</small>' : ''), RANK.filter(v => rk(v) > lo).map(v => xBtn('ann', nm(v), ' data-v="' + v + '"', v === real ? 'primary' : '')).join('')); }
-          if (my && s.phase === 'decide') center += xPick(xNm(s.annBy) + ' sagt <b>' + nm(s.ann) + '</b> an. Glaubst du das?', xBtn('trust', s.blind ? 'Glauben' : 'Glauben und weiterwürfeln', '', 'primary') + xBtn('doubt', 'Anzweifeln – aufdecken!', '', 'danger'));
+          if (my && s.phase === 'decide') center += xPick(xNm(s.annBy) + ' sagt <b>' + nm(s.ann) + '</b> an. Glaubst du das?', xBtn('trust', 'Glauben', '', 'primary') + xBtn('doubt', 'Anzweifeln', '', 'danger'));
           status = my ? (s.phase === 'roll' ? '<b>Du bist dran.</b> Würfle verdeckt.' : s.phase === 'announce' ? '<b>Sag einen Wert an</b> – höher als der vorige.' : '<b>Glauben oder anzweifeln?</b>') : xNm(cur) + (s.phase === 'roll' ? ' würfelt …' : s.phase === 'announce' ? (s.blindP === cur ? ' gibt ungesehen weiter …' : ' schaut unter den Becher …') : ' überlegt, ob ' + (s.annBy === me ? 'du flunkerst' : xNm(s.annBy) + ' flunkert') + ' …');
         }
         const mine = seated ? xMe(me, my, hearts(me)) : specBar(s.order);
