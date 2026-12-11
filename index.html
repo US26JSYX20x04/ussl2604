@@ -2058,7 +2058,6 @@ body.emoside main.game .mebar,body.emoside main.game .bidbar{max-width:var(--emo
 body.lite .thrduck,body.lite .thrbug,body.lite .thrsun{display:none}
 /* Fünf Würfel: bei wenig Höhe etwas kleiner, damit die Tabelle über dem eigenen Fenster endet; Würfel wackeln nicht */
 main.game.round section.center > .fwdice,main.game.round section.center > .fwbtns,main.game.round section.center > .tablewrap,main.game.round section.center:has(> .fwdice) > .status{zoom:var(--fwz,1)}
-.fwdice .sdie.rolled,.fwdice .sdq.rolled{animation:none}
 .seat .st .mxl{margin-left:6px;margin-right:auto;font-size:.8em;white-space:nowrap}
 /* Auswertung: Knöpfe etwas kompakter, damit sie öfter in eine Zeile passen */
 .summary .sumfoot { gap: 8px; }
@@ -2126,6 +2125,12 @@ main.game > .banner + .banner + .banner{top:166px}
 
 .pkspot.me.big:hover .pkmini{transform:rotate(var(--rot))}.pkspot.me.big .pkmini{cursor:default}
 .gm-poker.pktv .pkspot.me.big .pkmini.pkrot .tc+.tc{margin-left:calc(var(--cw)*var(--mes,1.35)*-0.3)}
+
+/* Fünf Würfel: Spieler oben, Würfel etwa auf halber Höhe der Tabelle */
+.fwgrid{align-items:stretch}
+.fwleft{display:flex;flex-direction:column}
+.fwroll{display:flex;flex-direction:column;gap:8px;margin:auto 0}
+.fwroll{margin:0}.fwsp{flex:1 1 0;min-height:12px}.fwleft::after{content:'';flex:1.6 1 0}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2143,7 +2148,7 @@ main.game > .banner + .banner + .banner{top:166px}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'bb3c417c';
+var APP_V = 'fe7f32e4';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6339,10 +6344,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       }
     }
     // Poker-Tisch und Fünf Würfel: Das Fenster darf Tisch bzw. Tabelle und Spielernamen nicht überdecken – notfalls flacher und mit Scrollen
-    if (e && b.classList.contains('open')) {
-      if (e.style.transform) e.style.transform = '';
+    if (e && e.style.transform) e.style.transform = '';
+    if (e && b.classList.contains('open') && pos === 'c') {   // nur in der Mitte; an den Rand geschoben gilt die normale Lage
       const fw = document.querySelector('main.game.gm-fuenf .fwleft'), pt = document.querySelector('main.game.gm-poker .pktable');
-      if (fw) { const c = fw.getBoundingClientRect(), pl = fw.querySelector('.fwplayers'), top0 = Math.max(c.top, pl ? pl.getBoundingClientRect().bottom + 10 : c.top), h = Math.floor(window.innerHeight - 8 - top0);
+      if (fw) { const c = fw.getBoundingClientRect(), pl = fw.querySelector('.fwroll') || fw.querySelector('.fwplayers'), top0 = Math.max(c.top, pl ? pl.getBoundingClientRect().bottom + 10 : c.top), h = Math.floor(window.innerHeight - 8 - top0);
         e.style.left = Math.round(c.left) + 'px'; e.style.right = 'auto'; e.style.transform = 'none'; e.style.width = Math.round(Math.min(c.width, 520)) + 'px'; e.style.bottom = '8px';
         e.style.maxHeight = Math.max(120, h) + 'px'; e.style.height = 'auto'; if (e.scrollHeight > Math.max(120, h)) { e.style.height = Math.max(120, h) + 'px'; e.classList.add('emoscroll'); } else e.classList.remove('emoscroll'); }
       else if (pt) { const q = pt.getBoundingClientRect(), er = e.getBoundingClientRect(); if (er.width && er.top < q.bottom + 6 && er.left < q.right && er.right > q.left) { const h = Math.max(110, Math.floor(er.bottom - q.bottom - 6)); e.style.maxHeight = h + 'px'; e.style.height = h + 'px'; e.classList.add('emoscroll'); } }
@@ -17338,7 +17343,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else {
           const dice = c.n ? c.d.map((v, i) => myTurn && c.n < 3 ? '<button class="fwd' + (keep[i] ? ' held' : '') + '" data-id="fwd' + i + '" data-act="xg" data-a="keep" data-i="' + i + '" aria-pressed="' + !!keep[i] + '" title="' + (keep[i] ? 'Würfel liegen lassen' : 'Würfel halten') + '">' + die(v) + '</button>' : '<span class="fwd' + (c.k[i] ? ' held' : '') + '" data-id="fwd' + i + '">' + die(v) + '</span>').join('') : '<span class="fine">Noch nicht gewürfelt.</span>';
           status = myTurn ? (c.n === 0 ? '<b>Du bist dran.</b> Würfle.' : c.n < 3 ? 'Tippe Würfel an, um sie zu halten, oder trage eine Zeile ein.' : '<b>Trage eine Zeile ein.</b>') : xNm(cur) + ' ist dran (Wurf ' + c.n + ' von 3) …';
-          center = '<div class="fwgrid"><div class="fwleft"><div class="fwdice">' + dice + '</div><div class="fwbtns">' + (myTurn && c.n < 3 ? xBtn('roll', c.n ? 'Nochmal würfeln (' + (3 - c.n) + ')' : 'Würfeln', '', 'primary') : '') + '</div><p class="status fwst" aria-live="polite">' + status + '</p>' + plist + '</div><div class="fwright">' + sheetT() + '</div></div>';
+          center = '<div class="fwgrid"><div class="fwleft">' + plist + '<div class="fwsp"></div><div class="fwroll"><div class="fwdice">' + dice + '</div><div class="fwbtns">' + (myTurn && c.n < 3 ? xBtn('roll', c.n ? 'Nochmal würfeln (' + (3 - c.n) + ')' : 'Würfeln', '', 'primary') : '') + '</div><p class="status fwst" aria-live="polite">' + status + '</p></div></div><div class="fwright">' + sheetT() + '</div></div>';
           status = '';
         }
         const mine = seated ? (s.winner && !sumWait(s) ? xMe(me, myTurn, '<span class="pts">Punkte: <b>' + total(s.sheet[me]) + '</b></span>') : '') : specBar(s.order);
