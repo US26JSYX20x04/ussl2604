@@ -1451,9 +1451,9 @@ main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
 .pkc-g{background:repeating-conic-gradient(#1f8a4c 0 20deg,#fff 20deg 40deg)}.pkc-k{background:repeating-conic-gradient(#222 0 20deg,#fff 20deg 40deg)}.pkc-y{background:repeating-conic-gradient(#e2b42a 0 20deg,#fff 20deg 40deg)}
 @media (max-width:700px){.pktable{aspect-ratio:1/1.25;width:100%}.pktable>*{--cw:clamp(22px,9cqw,44px)}.pkfelt{border-width:10px;border-radius:120px}.pkspot .pkbtn{right:-16px}}
 .gm-poker.pktv .seat{min-width:0;max-width:220px}
-.pkspot.me .tc,.pkspot.me .tc .card{width:calc(var(--cw)*1.35)}
-.pkspot.me .tc .card{height:calc(var(--cw)*1.35*1.5625)}
-.pkspot.me .pkmini.pkrot .tc+.tc{margin-left:calc(var(--cw)*1.35*-0.55)}
+.pkspot.me .tc,.pkspot.me .tc .card{width:calc(var(--cw)*var(--mes,1.35))}
+.pkspot.me .tc .card{height:calc(var(--cw)*var(--mes,1.35)*1.5625)}
+.pkspot.me .pkmini.pkrot .tc+.tc{margin-left:calc(var(--cw)*var(--mes,1.35)*-0.55)}
 
 .gm-poker.pktv .seat{width:max-content!important;min-width:0;max-width:none}
 .gm-poker.pktv .seat .ss{flex-direction:column;align-items:flex-start;gap:2px}
@@ -1463,7 +1463,7 @@ main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
 .pkspot.me .pkmini{transition:transform .15s ease;cursor:zoom-in}
 .pkspot.me:hover{z-index:6}
 .pkspot.me:hover .pkmini{transform:rotate(var(--rot)) translateY(-28%) scale(1.9)}
-.pkspot.me:hover .pkmini.pkrot .tc+.tc{margin-left:calc(var(--cw)*1.35*-0.25)}
+.pkspot.me:hover .pkmini.pkrot .tc+.tc{margin-left:calc(var(--cw)*var(--mes,1.35)*-0.25)}
 @media (min-width:700px){.gm-poker.pktv .center{padding-left:12px!important;padding-right:12px!important}}
 
 @media (min-width:700px){.gm-poker.pktv.pkund .pktable{width:calc(min(calc(100% - 420px),calc((100vh - 330px - var(--cw-hand,190px))*2.1)) * var(--tsc,1));margin-top:96px;margin-bottom:22px}}
@@ -2110,6 +2110,22 @@ main.game section.center:has(> .fwgrid){justify-content:flex-start!important;ali
 .fwleft .fwst{padding:0 50px}
 @media (max-width:640px){.fwplayers,.fwleft .fwst{padding:0 44px}}
 main.game section.center > .fwgrid{top:0!important;transform:none!important;margin-top:8px!important}
+/* Hinweise (Verbindung, Version, Beitritt) im Spiel als Überlagerung – verschieben nichts */
+main.game > .banner{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:60;width:max-content;max-width:min(92vw,760px);box-sizing:border-box;border:1px solid var(--bad);border-radius:12px;background:#2a1b24;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+main.game > .banner.reqs{background:var(--panel2,#2a2f45);border-color:var(--gold,#d8b45a)}
+main.game > .banner + .banner{top:112px}
+main.game > .banner + .banner + .banner{top:166px}
+/* Fünf Würfel: Tabelle links (halbe Breite, größer lesbar), Würfel und Spieler rechts daneben */
+@media (min-width:641px){
+  .fwgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:none;gap:14px}
+  .fwright{order:-1;max-height:calc(100vh - 80px)}
+  .fwright .fwsheet table{width:100%;font-size:clamp(.95rem,1.55vw,1.3rem)}
+  .fwright .fwsheet td,.fwright .fwsheet th{padding:clamp(3px,.55vh,8px) 8px}
+  .fwright .fwopt{font-size:inherit;min-width:2.8em}
+}
+
+.pkspot.me.big:hover .pkmini{transform:rotate(var(--rot))}.pkspot.me.big .pkmini{cursor:default}
+.gm-poker.pktv .pkspot.me.big .pkmini.pkrot .tc+.tc{margin-left:calc(var(--cw)*var(--mes,1.35)*-0.3)}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2127,7 +2143,7 @@ main.game section.center > .fwgrid{top:0!important;transform:none!important;marg
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '3da36096';
+var APP_V = 'bb3c417c';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -4846,7 +4862,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           }
           cver.set(msg.p, msg.v);
           // Bestätigt die Spielleitung genau die vorläufige Anzeige, bleibt alles stehen (kein zweites Zeichnen)
-          if (hadPv && JSON.stringify(nd) === JSON.stringify(mem.docs.get(msg.p) || null)) return;
+          if (hadPv && JSON.stringify(nd) === JSON.stringify(mem.docs.get(msg.p) || null)) { if (typeof hooks.onPerfShown === 'function') { try { hooks.onPerfShown(); } catch (e) { if (typeof __kw === 'function') __kw(e); } } return; }
           mem.put(msg.p, nd);
         }
         else if (msg.t === 'pres') { hooks.onPresence(msg.l); if (typeof msg.ts === 'number' && typeof hooks.onClock === 'function') hooks.onClock(msg.ts - Date.now()); }
@@ -5050,6 +5066,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 ;
 (function () {
   'use strict';
+  // Fenstergröße fürs Layout: beim Pinch-Zoom (iPad) liefert innerWidth/innerHeight nur den sichtbaren Ausschnitt – dann die Größe vor dem Zoom behalten
+  const LVP = { w: 0, h: 0 };
+  function lvpUpd() { const vv = window.visualViewport; if (vv && vv.scale > 1.01 && LVP.w) return; LVP.w = window.innerWidth; LVP.h = window.innerHeight; }
+  function LW() { lvpUpd(); return LVP.w; }
+  function LH() { lvpUpd(); return LVP.h; }
   const E = window.StichEngine, K = window.StapelEngine, MG = window.MoreGames, UN = MG.Mm, PT = MG.P10, HX = MG.Hx, N = window.WizNet, clone = N.clone;
   const SUITS = E.SUITS;
   const FAST = !!window.__wizFast;            
@@ -5434,6 +5455,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     onPerf: (pid, m, dev) => onPerf(pid, m, dev),
     onPerfPong: (c0, ts, ns) => onPerfPong(c0, ts, ns),
     onPerfRecv: (hs, ht) => { if (PR && !PR.host) { PR.pend = [hs, ht, Date.now(), document.hidden]; const q = PR.pt = [prNow(), performance.now(), null, null]; queueMicrotask(() => { q[3] = performance.now(); }); } },
+    onPerfShown: () => pfShown(),
     onPerfStamp: (hs, ht) => { if (PR && PR.host) PR.pend = [hs, ht, Date.now(), document.hidden]; },
     onPeerVer: (pid, v) => { UI.peerV = UI.peerV || {}; if (UI.peerV[pid] !== v) { UI.peerV[pid] = v; requestRender(); } if (v && v !== APP_V) verCheck(); },
     onAct: (m, pid) => { const t0 = performance.now(), r = hostAct(m, pid); pfHostAct(performance.now() - t0); return r; },
@@ -5680,6 +5702,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const m = { n: name, ds: Object.assign({}, el.dataset || {}), cls: String(el.className || ''), ux: snap, g: S.meta ? S.meta.g || 0 : 0 };
     let shown = [];
     try { shown = preview(rec); } catch (e) { shown = []; }
+    if (shown.length) UI.pvAt = Date.now();
     setBusy({ at: Date.now() });
     backend.act(m).then(r => {
       setBusy(null);
@@ -6314,6 +6337,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             if (!ww && !UI.emoCrampTry) { UI.emoCramp = window.innerWidth + 'x' + window.innerHeight; UI.emoCrampTry = true; UI.emoPK = null; try { emoPlace(); } finally { UI.emoCrampTry = false; } return; }
             e.style.maxHeight = maxH + 'px'; e.style.height = maxH + 'px'; e.classList.add('emoscroll'); } }
       }
+    }
+    // Poker-Tisch und Fünf Würfel: Das Fenster darf Tisch bzw. Tabelle und Spielernamen nicht überdecken – notfalls flacher und mit Scrollen
+    if (e && b.classList.contains('open')) {
+      if (e.style.transform) e.style.transform = '';
+      const fw = document.querySelector('main.game.gm-fuenf .fwleft'), pt = document.querySelector('main.game.gm-poker .pktable');
+      if (fw) { const c = fw.getBoundingClientRect(), pl = fw.querySelector('.fwplayers'), top0 = Math.max(c.top, pl ? pl.getBoundingClientRect().bottom + 10 : c.top), h = Math.floor(window.innerHeight - 8 - top0);
+        e.style.left = Math.round(c.left) + 'px'; e.style.right = 'auto'; e.style.transform = 'none'; e.style.width = Math.round(Math.min(c.width, 520)) + 'px'; e.style.bottom = '8px';
+        e.style.maxHeight = Math.max(120, h) + 'px'; e.style.height = 'auto'; if (e.scrollHeight > Math.max(120, h)) { e.style.height = Math.max(120, h) + 'px'; e.classList.add('emoscroll'); } else e.classList.remove('emoscroll'); }
+      else if (pt) { const q = pt.getBoundingClientRect(), er = e.getBoundingClientRect(); if (er.width && er.top < q.bottom + 6 && er.left < q.right && er.right > q.left) { const h = Math.max(110, Math.floor(er.bottom - q.bottom - 6)); e.style.maxHeight = h + 'px'; e.style.height = h + 'px'; e.classList.add('emoscroll'); } }
     }
     // Knöpfe direkt über der eigenen Leiste (rechts), dort wo die Auswahl aufgeht
     // Platz neben der Leiste? Dann daneben (mittig zur Leiste), sonst knapp darüber
@@ -8821,7 +8853,6 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     ev.preventDefault();
     cropSet('zoom', CR.zoom * (ev.deltaY < 0 ? (ev.shiftKey ? 1.005 : 1.02) : (ev.shiftKey ? 1 / 1.005 : 1 / 1.02)));
   }, { passive: false });
-  window.addEventListener('resize', () => requestRender());
   // Karten in Rundenübersicht und Spielverlauf beim Drüberfahren groß zeigen (als schwebende Kopie: nichts wird abgeschnitten, nichts verschiebt sich)
   (() => {
     let zEl = null, zSrc = null;
@@ -9890,10 +9921,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Aufdecken/Zudecken (z. B. Tauschkarten): vorher merken, welche Karten verdeckt waren
     const faceWas = {}; root.querySelectorAll('main.game [data-mk]').forEach(el => { const c = el.querySelector('.card'); if (c) faceWas[el.dataset.mk] = c.classList.contains('back'); });
     // Nichts geändert (gleiches HTML, gleiche Fenstergröße, kein offenes Fenster-Wechsel): Abgleich und Nachmessen sparen
-    const sig = html + '|' + window.innerWidth + 'x' + window.innerHeight + '|' + (S.modal || '') + '|' + (typeof appZ === 'function' ? appZ() : 1);
+    UI.rzK = LW() + 'x' + LH() + ':' + (typeof appZ === 'function' ? appZ() : 1);   // gezeichnete Größe (der Resize-Handler vergleicht damit)
+    const sig = html + '|' + LW() + 'x' + LH() + '|' + (S.modal || '') + '|' + (typeof appZ === 'function' ? appZ() : 1);
     if (UI.lastSig === sig && root.firstChild) { try { autoNext(); edgeSync(); lastAuto(); } catch (e) { if (typeof __kw === 'function') __kw(e); } renderModal(false); if (S.pre) { clearTimeout(UI.preT); UI.preT = setTimeout(preTick, 250); } return; }
     UI.lastSig = sig;
-    const geo = window.innerWidth + 'x' + window.innerHeight + '|' + (typeof appZ === 'function' ? appZ() : 1) + '|' + (S.modal || '');
+    const geo = LW() + 'x' + LH() + '|' + (typeof appZ === 'function' ? appZ() : 1) + '|' + (S.modal || '');
     // Größen von Spielerfenstern und Mitte vor dem Abgleich merken (Layout ist hier meist schon aktuell, das Lesen kostet kaum etwas)
     const RGN = 'main.game > section.seats > .seat, main.game > section.center', szOf = el => el.offsetWidth + 'x' + el.offsetHeight;
     const rgnName = el => (el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + (el.dataset && el.dataset.p ? '[' + el.dataset.p.slice(0, 6) + ']' : '')).slice(0, 50);
@@ -9926,7 +9958,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (geoNeed && PFU) { const k = why.replace(/ \S+→\S+$/, ''); UI.geoWhy = UI.geoWhy || {}; UI.geoWhy[k] = (UI.geoWhy[k] || 0) + 1; UI.geoWhyEx = UI.geoWhyEx || {}; if (!UI.geoWhyEx[k]) UI.geoWhyEx[k] = why; }
     pfU(2);
     // Nur Karten im (fest liegenden) Kreis dazugekommen oder weg: nur den Kreis setzen – Plätze und Mitte bleiben, wie sie sind
-    const cardOnly = geoNeed && why === 'gelegte Karten' && !!UI.pileFit && !!root.querySelector('main.game section.center .trick.pile');
+    const cardOnly = geoNeed && (why === 'gelegte Karten' || why === 'Kreis-Lage verloren') && !!UI.pileFit && !!root.querySelector('main.game section.center .trick.pile');
     if (cardOnly) { if (PFU) { PFU[10] = 1; PFU[12] = 1; } RSK.geoCard = (RSK.geoCard || 0) + 1; layoutPile(); pfU(4); pinCenter(); pfU(5); }
     else if (geoNeed) {
     if (PFU) PFU[10] = 1;
@@ -9964,7 +9996,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     try { emoPlace(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
     // Bildschirmrand leuchtet, wenn ich dran bin; Kompaktmodus fürs Handy
     edgeSync();
-    document.body.classList.toggle('compact', !!root.querySelector('main.game') && (cmpMode() === 'on' || (cmpMode() === 'auto' && ((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) <= 600 || isPhone()))));
+    document.body.classList.toggle('compact', !!root.querySelector('main.game') && (cmpMode() === 'on' || (cmpMode() === 'auto' && ((LW() / (typeof appZ === 'function' ? appZ() : 1)) <= 600 || isPhone()))));
     try { ptFlyCheck(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
 
     renderModal(false);
@@ -10129,7 +10161,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const appR = app ? app.getBoundingClientRect() : null;
     return [
       ['Seite', [['Version', APP_V], ['Adresse', location.protocol + '//' + location.host + location.pathname], ['Geöffnet als', pm('(display-mode: standalone)') ? 'App (Home-Bildschirm)' : 'Browser-Tab'], ['Zeit', new Date().toLocaleString('de-DE')]]],
-      ['Gerät und Browser', [['Browser', br || ua], ['System', os], ['Sprache', navigator.language], ['Bildschirm', screen.width + ' × ' + screen.height + ' (Pixeldichte ' + window.devicePixelRatio + ', Windows-Skalierung ca. ' + Math.round(window.devicePixelRatio * 100) + ' %)'], ['Fenster', window.innerWidth + ' × ' + window.innerHeight + (vv ? ' · Browser-Zoom/Pinch ' + Math.round(vv.scale * 100) + ' %' : '')], ['Bedienung', (pm('(pointer: coarse)') ? 'Touch' : 'Maus') + (navigator.maxTouchPoints ? ' · ' + navigator.maxTouchPoints + ' Touchpunkte' : '')], ['Wenig Bewegung gewünscht', pm('(prefers-reduced-motion: reduce)') ? 'ja' : 'nein'], ['Speicher (Seite)', mem], ['Browser-Speicher belegt', lsBytes >= 0 ? Math.round(lsBytes / 1024) + ' KB' : 'nicht verfügbar']]],
+      ['Gerät und Browser', [['Browser', br || ua], ['System', os], ['Sprache', navigator.language], ['Bildschirm', ((sw, sh) => ((window.innerWidth > window.innerHeight) !== (sw > sh) ? sh + ' × ' + sw : sw + ' × ' + sh))(screen.width, screen.height) + ' (Pixeldichte ' + window.devicePixelRatio + (/Windows/.test(os) ? ', Windows-Skalierung ca. ' + Math.round(window.devicePixelRatio * 100) + ' %' : '') + ')'], ['Fenster', window.innerWidth + ' × ' + window.innerHeight + (vv ? ' · Browser-Zoom/Pinch ' + Math.round(vv.scale * 100) + ' %' : '')], ['Bedienung', (pm('(pointer: coarse)') ? 'Touch' : 'Maus') + (navigator.maxTouchPoints ? ' · ' + navigator.maxTouchPoints + ' Touchpunkte' : '')], ['Wenig Bewegung gewünscht', pm('(prefers-reduced-motion: reduce)') ? 'ja' : 'nein'], ['Speicher (Seite)', mem], ['Browser-Speicher belegt', lsBytes >= 0 ? Math.round(lsBytes / 1024) + ' KB' : 'nicht verfügbar']]],
       ['Darstellung', [['Zoom gesamt', sz('zoom')], ['gemessener Zoom-Faktor', (typeof rectZ === 'function' ? rectZ() : 1).toFixed(3) + ' (eingestellt ' + appZ().toFixed(2) + ')'], ['Handkarten', sz('hscale')], ['Karten in der Mitte', sz('cscale')], ['Spielerplätze', sz('sscale')], ['Eigener Spielerplatz', sz('mescale')], ['Gegner-Karten', sz('occscale')], ['Nachrichten', sz('msgscale')], ['Fenster und Menüs', sz('uiscale')], ['Tischgröße', sz('tscale')], ['Ansicht', viewRound() ? 'um den Tisch' : 'alle oben'], ['Gespielte Karten', pileOn() ? 'im Kreis' : 'nebeneinander'], ['Kompakte Fenster', cmpMode()], ['Leistungsmodus', UI.lite ? 'an' : 'aus'], ['Vollbild', document.fullscreenElement ? 'an' : 'aus'], ['Spielbereich', appR ? Math.round(appR.width) + ' × ' + Math.round(appR.height) : '–']]],
       ['Raum und Spiel', [['Raum', S.code || '–'], ['Rolle', !S.code ? '–' : isHost() ? 'Spielleitung' : S.joined ? 'Mitspieler' : 'Zuschauer'], ['Verbindungsart', S.mode || '–'], ['Online', navigator.onLine ? 'ja' : 'nein'], ['Spiel', m ? (GAMES[m.status === 'playing' ? m.game : st.game] || {}).name || m.game || '–' : '–'], ['Status', m ? m.status : '–'], ['Personen', players.length + (bots ? ' (davon ' + bots + ' Computer)' : '')], ['Zuschauer', m && m.watchers ? Object.keys(m.watchers).length : 0], ['Computer spielt für mich', m && m.players && m.players[S.pid] && m.players[S.pid].auto ? 'ja' : 'nein'], ['Versionen der anderen', vers || '–'], ['Übungsmodus', st.tips ? 'an' : 'aus'], ['Originalnamen', brandOn() ? 'an' : 'aus']]],
       ['Letzte Spielaktionen', (() => { let l = []; try { l = histLines(); } catch (e) { l = []; } l = l.map(t => typeof t === 'string' ? t : t && (t.t || t.s) || '').map(t => logTxt(t).replace(/<[^>]+>/g, '')).filter(t => t && t[0] !== '\u0002' && t[0] !== '\u0003').slice(-10); return l.length ? l.map((t, i) => [String(i + 1), t]) : [['–', 'noch keine']]; })()],
@@ -10177,7 +10209,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const m = document.querySelector('main.game'); if (!m) return null;
     const ce = m.querySelector('section.center'), cs = ce ? ce.style : null, seats = {}, pile = m.querySelector('section.center .trick.pile');
     m.querySelectorAll('section.seats > .seat').forEach(el => { seats[el.dataset.p || '?'] = [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]; });   // Lage ohne Wackeln (Treffer beim Werfen)
-    const px = v => Math.round(parseFloat(v) || 0), hc = m.querySelector('section.mine .hand .hc, section.mine .hand .card'), tc = m.querySelector('section.center .card');
+    const px = v => Math.round(parseFloat(v) || 0), hc = m.querySelector('section.mine .hand .hc, section.mine .hand .card'), tc = m.querySelector('section.center .pkboardT .card, section.center .pkbrdC .card, section.center .trick.pile .card') || m.querySelector('section.center .card');
     return {
       vw: Math.round(window.innerWidth), vh: Math.round(window.innerHeight), z: typeof appZ === 'function' ? Math.round(appZ() * 100) / 100 : 1,
       top: geoR(m.querySelector('header.topbar')), seats, cen: geoR(ce), pad: cs ? [px(cs.paddingLeft), px(cs.paddingRight), px(cs.paddingTop), px(cs.paddingBottom)] : null, cdy: ce ? px(ce.style.getPropertyValue('--cdy')) : 0,
@@ -10260,7 +10292,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!d.nb) d.nb = { i: 0, o: 0, max: 0 }; if (d.nb0) { d.nb.i += (DIAG.bIn || 0) - d.nb0.i; d.nb.o += (DIAG.bOut || 0) - d.nb0.o; } d.nb0 = { i: DIAG.bIn || 0, o: DIAG.bOut || 0 }; d.nb.max = Math.max(d.nb.max, DIAG.bMx || 0);
     try { d.dom = Math.max(d.dom, document.getElementsByTagName('*').length); } catch (e) { if (typeof __kw === 'function') __kw(e); }
     if (performance.memory) d.mem = Math.max(d.mem, Math.round(performance.memory.usedJSHeapSize / 1048576));
-    d.errs = __errs.length; d.t1 = Date.now();
+    d.errs = __errs.length; d.errL = __errs.slice(-5).map(x => String(x).slice(0, 200)); d.t1 = Date.now();
   }
   function pfLoad() {
     const u = perfUntil();
@@ -10365,6 +10397,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       pfFrames();
     }
   }
+  // Die Spielleitung bestätigt genau die vorläufige Anzeige des eigenen Zugs: es wird nicht neu gezeichnet, der Zug war schon zu sehen – Messung hier abschließen (sonst liefe sie bis zum nächsten zufälligen Neuzeichnen weiter)
+  function pfShown() {
+    if (!PR) return;
+    if (PR.pend) { const hs = PR.pend[0]; PR.pend = null; PR.pt = null; if (PR.offOk) { const z = PR.d.zv; z.n++; pfEv('z', hs, 0); } }
+    const a = UI.pa; if (a && !a.see && Date.now() - a.t < 10000) { a.see = 1; a.dr = 1; pfAdd('see', Math.max(0, (UI.pvAt && UI.pvAt >= a.t ? UI.pvAt : Date.now()) - a.t)); }
+  }
   // Eigener Zug als Mitspieler: 0 = abgeschickt, 1 = Antwort der Spielleitung da; 2 = erste Spieländerung danach angekommen
   function onActT(k) {
     if (!pfStores().length) { UI.pa = null; return; }
@@ -10433,7 +10471,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     Object.keys(R).slice(0, 40).forEach(k => { const r = R[k]; if (!r || typeof r !== 'object' || !/^[a-zA-Z0-9äöüÄÖÜ]{1,20}$/.test(k)) return; const b = Array.isArray(r.b) ? r.b.slice(0, 6).map(x => pfNum(x)) : [0, 0, 0, 0, 0, 0]; while (b.length < 6) b.push(0); o.r[k] = { n: pfNum(r.n), ms: pfNum(r.ms), max: pfNum(r.max, 1e7), sk: pfNum(r.sk), b }; if (Array.isArray(r.st)) { o.r[k].st = r.st.slice(0, 5).map(x => pfNum(x)); o.r[k].sn = pfNum(r.sn); } if (Array.isArray(r.su)) { const su = r.su.slice(0, 8).map(x => pfNum(x)); while (su.length < 8) su.push(0); o.r[k].su = su; o.r[k].sg = pfNum(r.sg); if (Array.isArray(r.gr)) { const gr = r.gr.slice(0, 8).map(x => pfNum(x)); while (gr.length < 8) gr.push(0); o.r[k].gr = gr; } } if (Array.isArray(r.no)) { const no = r.no.slice(0, 8).map(x => pfNum(x)); while (no.length < 8) no.push(0); o.r[k].no = no; } if (r.fl && typeof r.fl === 'object') { const fl = {}; Object.keys(r.fl).slice(0, 12).forEach(l => { fl[String(l).slice(0, 30)] = pfNum(r.fl[l]); }); o.r[k].fl = fl; } });
     PF_G.forEach(g => { const s = d[g] && typeof d[g] === 'object' ? d[g] : {}; Object.keys(o[g]).forEach(k => { o[g][k] = pfNum(s[k]); }); });
     o.slow = (Array.isArray(d.slow) ? d.slow : []).slice(0, 5).filter(e => Array.isArray(e)).map(e => [pfNum(e[0], 1e7), pfNum(e[1], 4e12), String(e[2] || '').slice(0, 20), String(e[3] || '').slice(0, 20), pfNum(e[4], 1e6), (Array.isArray(e[5]) ? e[5] : []).slice(0, 5).map(x => pfNum(x, 1e7)), (Array.isArray(e[6]) ? e[6] : []).slice(0, 8).map(x => pfNum(x, 1e7))]);
-    o.dom = pfNum(d.dom); o.mem = pfNum(d.mem); o.errs = pfNum(d.errs); o.zb = pfNum(d.zb);
+    o.dom = pfNum(d.dom); o.mem = pfNum(d.mem); o.errs = pfNum(d.errs); o.errL = Array.isArray(d.errL) ? d.errL.filter(x => typeof x === 'string').slice(-5).map(x => x.slice(0, 200)) : []; o.zb = pfNum(d.zb);
     const ro = d.roles && typeof d.roles === 'object' ? d.roles : {}; ['Spielleitung', 'Mitspieler', 'Zuschauer'].forEach(k => { if (ro[k]) o.roles[k] = 1; });
     delete o.net0; delete o.nb0; return o;
   }
@@ -10517,7 +10555,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function prMove(hs, ht) {
     if (!S.meta || S.meta.status !== 'playing') return;
     const R = prGet(); if (!R) return; R.mv = R.mv || {}; R.mvC = R.mvC || {}; R.mvD = R.mvD || {};
-    let txt = ''; try { const l = histLines(); const x = l[l.length - 1]; txt = logTxt(typeof x === 'string' ? x : x && (x.t || x.s) || '').replace(/<[^>]+>/g, '').replace(/^[\u0002\u0003]/, '').slice(0, 80); } catch (e) { txt = ''; }
+    let txt = ''; try { const l = histLines(), n0 = R.mvN || 0, from = l.length > n0 && l.length - n0 <= 3 ? n0 : l.length - 1; R.mvN = l.length;   // alle neuen Zeilen (z. B. „X legt …“ und „Y bekommt den Stich“ in einer Änderung)
+      txt = l.slice(Math.max(0, from)).map(x => logTxt(typeof x === 'string' ? x : x && (x.t || x.s) || '').replace(/<[^>]+>/g, '').replace(/^[\u0002\u0003]/, '')).filter(Boolean).join(' – ').slice(0, 120); } catch (e) { txt = ''; }
     const c = Math.floor(hs / PCH);
     // Kein neuer Eintrag im Spielverlauf (z. B. eigene verdeckte Ansage): nicht den vorigen Eintrag wiederholen
     if (txt && txt === R.mvLast) txt = ''; else R.mvLast = txt;
@@ -10557,7 +10596,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       Object.keys(d.r).forEach(k => { const a = o.r[k] || (o.r[k] = { n: 0, ms: 0, max: 0, sk: 0, b: [0, 0, 0, 0, 0, 0] }), r = d.r[k]; a.n += r.n; a.ms += r.ms; a.sk += r.sk; a.max = Math.max(a.max, r.max); r.b.forEach((x, i) => { a.b[i] += x; }); if (r.st) { a.st = a.st || [0, 0, 0, 0, 0]; a.sn = (a.sn || 0) + (r.sn || 0); r.st.forEach((x, i) => { a.st[i] += x; }); } if (r.su) { a.su = a.su || [0, 0, 0, 0, 0, 0, 0, 0]; a.sg = (a.sg || 0) + (r.sg || 0); r.su.forEach((x, i) => { a.su[i] += x; }); } if (r.gr) { a.gr = a.gr || [0, 0, 0, 0, 0, 0, 0, 0]; r.gr.forEach((x, i) => { a.gr[i] += x; }); } if (r.no) { a.no = a.no || [0, 0, 0, 0, 0, 0, 0, 0]; r.no.forEach((x, i) => { a.no[i] += x; }); } if (r.fl) { a.fl = a.fl || {}; Object.keys(r.fl).forEach(l => { a.fl[l] = (a.fl[l] || 0) + r.fl[l]; }); } });
       o.slow = o.slow.concat(d.slow || []).sort((a, b) => b[0] - a[0]).slice(0, 5);
       PF_G.forEach(g => Object.keys(o[g]).forEach(k => { const v = (d[g] || {})[k] || 0; o[g][k] = k === 'max' ? Math.max(o[g][k], v) : o[g][k] + v; }));
-      o.dom = Math.max(o.dom, d.dom); o.mem = Math.max(o.mem, d.mem); o.errs += d.errs; o.zb = (o.zb || 0) + (d.zb || 0); Object.assign(o.roles, d.roles);
+      o.dom = Math.max(o.dom, d.dom); o.mem = Math.max(o.mem, d.mem); o.errs += d.errs; o.errL = (o.errL || []).concat(d.errL || []).slice(-8); o.zb = (o.zb || 0) + (d.zb || 0); Object.assign(o.roles, d.roles);
     });
     return o;
   }
@@ -10581,7 +10620,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (r.st && r.sn) rows.push(['  davon je Neuzeichnen (Ø)', ['Aufbauen', 'Abgleichen', 'Nachmessen und Ausrichten', 'Animationen starten', 'Rest'].map((n, i) => n + ' ' + f1(r.st[i] / r.sn) + ' ms').join(' · ')]);
       if (r.su && r.sn) rows.push(['  davon Nachmessen und Ausrichten (Ø)', PFU_N.map((n, i) => n + ' ' + f1(r.su[i] / r.sn) + ' ms').join(' · ') + ' · neu ausgerichtet bei ' + (r.sg || 0) + ' von ' + r.sn + ' (Ø dann ' + f1((r.su[3] + r.su[4] + r.su[5]) / Math.max(1, r.sg || 0)) + ' ms für Tisch, Kreis und Mitte)']); if (r.gr && r.sg) { const GN = ['Fenstergröße/Zoom', 'erstes Zeichnen', 'Zahl der Bereiche', 'Spielerfenster größer/kleiner', 'Mitte größer/kleiner', 'gelegte Karten', 'Kreis-Lage verloren']; rows.push(['  Anlass fürs Ausrichten', GN.map((n, i) => r.gr[i] ? n + ' ' + r.gr[i] + '×' : '').filter(x => x).join(' · ') + (r.gr[7] ? ' · davon vereinfacht (nur Kreis oder nur Plätze) ' + r.gr[7] + '×' : '')]); } { const GN = ['Fenstergröße/Zoom', 'erstes Zeichnen', 'Zahl der Bereiche', 'Spielerfenster größer/kleiner', 'Mitte größer/kleiner', 'gelegte Karten', 'Kreis-Lage verloren']; if (r.no && r.no.some(x => x)) rows.push(['  Ausgerichtet ohne Änderung', GN.map((n, i) => r.no[i] ? n + ' ' + r.no[i] + '×' : '').filter(x => x).join(' · ')]); if (r.fl && Object.keys(r.fl).length) rows.push(['  Hin und her (innerhalb 5 s zurück)', Object.keys(r.fl).sort((x, y) => r.fl[y] - r.fl[x]).map(l => l + ' ' + r.fl[l] + '×').join(' · ')]); } });
     const out = [
-      ['Messung', [['Zeitraum', new Date(d.t0).toLocaleString('de-DE') + ' bis ' + new Date(d.t1 || Date.now()).toLocaleString('de-DE') + (live ? ' (läuft noch)' : '')], ['Rolle', Object.keys(d.roles).join(', ') || '–'], ['Fehler aufgezeichnet', String(d.errs)]]],
+      ['Messung', [['Zeitraum', new Date(d.t0).toLocaleString('de-DE') + ' bis ' + new Date(d.t1 || Date.now()).toLocaleString('de-DE') + (live ? ' (läuft noch)' : '')], ['Rolle', Object.keys(d.roles).join(', ') || '–'], ['Fehler aufgezeichnet', String(d.errs)]].concat(d.errL && d.errL.length ? [['Fehlertexte (zuletzt)', d.errL.join(' · ')]] : [])],
       ['Neuzeichnen je Spiel', rows.length ? rows : [['–', 'noch nichts gemessen']]],
       ['Ruckler bei Bewegungen (Stichprobe)', [['Bilder gemessen', String(d.fr.n)], ['länger als 34 ms (sichtbar ruckelig)', String(d.fr.f34)], ['länger als 100 ms', String(d.fr.f100)], ['länger als 0,5 s', String(d.fr.f500)], ['längstes Bild', pfMs(d.fr.max)]]],
       ['Hänger (Seite blockiert)', [['über 0,1 s', String(d.lag.n100)], ['über 0,5 s', String(d.lag.n500)], ['über 2 s', String(d.lag.n2000)], ['längster', pfMs(d.lag.max)]]],
@@ -10615,20 +10654,24 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const devs = Object.values(R.dev), nm = dv => dv.self ? 'Spielleitung' : dv.name || '?', mv = R.mv || {};
     const zug = {}, sent = {}, seen = {}, other = [];
     devs.forEach(dv => dv.ev.forEach(e => {
-      if (e[1] === 'z') (zug[e[2]] = zug[e[2]] || []).push([nm(dv), e[3]]);
-      else if (e[1] === 'y') (zug[e[2]] = zug[e[2]] || []).push([nm(dv), e[3], 1]);
+      if (e[1] === 'z') (zug[e[2]] = zug[e[2]] || []).push([nm(dv), e[3], 0, e[0]]);
+      else if (e[1] === 'y') (zug[e[2]] = zug[e[2]] || []).push([nm(dv), e[3], 1, e[0]]);
       else if (e[1] === 'e') sent[e[2]] = [e[0], nm(dv), e[3]];
       else if (e[1] === 's') (seen[e[2]] = seen[e[2]] || []).push([nm(dv), e[0]]);
       else other.push([e[0], nm(dv), e[1], e[2], e[3]]);
     }));
     const hh = t => { const d = new Date(t); return d.toLocaleTimeString('de-DE') + '.' + String(d.getMilliseconds()).padStart(3, '0'); };
     const L = [];
-    Object.keys(zug).forEach(k => { const m = mv[k], t = m ? m[0] : null; L.push([t || 0, (t ? hh(t) : '?') + '  Spiel' + (m && m[1] ? ': ' + m[1] : 'änderung') + ' · zu sehen: ' + zug[k].map(x => x[0] + ' +' + pfMs(x[1]) + (x[2] ? ' (nach Rückkehr aus dem Hintergrund)' : '')).join(', ')]); });
-    Object.keys(sent).forEach(k => { const s = sent[k], v = seen[k] || []; L.push([s[0], hh(s[0]) + '  ' + s[1] + ' sendet ' + s[2] + (v.length ? ' · angezeigt: ' + v.map(x => x[0] + ' +' + pfMs(Math.max(0, x[1] - s[0]))).join(', ') : '')]); });
+    // je Gerät (Name) nur ein Eintrag: der früheste
+    const uniq = a => { const o = {}; a.forEach(x => { if (!o[x[0]] || x[1] < o[x[0]][1]) o[x[0]] = x; }); return Object.values(o); };
+    Object.keys(zug).forEach(k => { zug[k] = uniq(zug[k]); const m = mv[k], t0 = m ? m[0] : null, tr = !t0 ? Math.min.apply(null, zug[k].map(x => typeof x[3] === 'number' ? x[3] - x[1] : Infinity)) : null, t = t0 || (isFinite(tr) ? tr : null); L.push([t || 0, (t ? hh(t) + (t0 ? '' : '~') : '?') + '  Spiel' + (m && m[1] ? ': ' + m[1] : 'änderung') + ' · zu sehen: ' + zug[k].map(x => x[0] + ' +' + pfMs(x[1]) + (x[2] ? ' (nach Rückkehr aus dem Hintergrund)' : '')).join(', ')]); });
+    Object.keys(sent).forEach(k => { const s = sent[k], v = uniq(seen[k] || []); L.push([s[0], hh(s[0]) + '  ' + s[1] + ' sendet ' + s[2] + (v.length ? ' · angezeigt: ' + v.map(x => x[0] + ' +' + pfMs(Math.max(0, x[1] - s[0]))).join(', ') : '')]); });
     const OT = { n: 'Sitzung beginnt (Seite geladen)', b: 'Seite in den Hintergrund', v: 'Seite wieder vorne nach', h: 'Hänger', l: 'langes Neuzeichnen' };
     // Sitzungsbeginn mit Version; wechselt die Version eines Geräts, wird das vermerkt
     const lastV = {};
+    const inBg = {};
     other.slice().sort((a, b) => a[0] - b[0]).forEach(o => {
+      if (o[2] === 'b') { if (inBg[o[1]]) return; inBg[o[1]] = 1; } else if (o[2] === 'v' || o[2] === 'n') inBg[o[1]] = 0;   // doppeltes „in den Hintergrund“ ohne Rückkehr dazwischen weglassen
       let ex = typeof o[3] === 'number' ? ' ' + pfMs(o[3]) : '';
       if (o[2] === 'n' && typeof o[3] === 'string' && o[3]) { ex = ' · Version ' + o[3] + (lastV[o[1]] && lastV[o[1]] !== o[3] ? ' (neue Version, vorher ' + lastV[o[1]] + ')' : ''); lastV[o[1]] = o[3]; }
       if (o[2] === 'g') { L.push([o[0], hh(o[0]) + '  ' + o[1] + ': ausgerichtet' + (o[4] ? ' (' + o[4] + ')' : '') + ': ' + o[3]]); return; }
@@ -11002,7 +11045,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       }
     }
     if (showTrick && !(d.phase === 'done' && !lt)) {
-      const tw = Math.min(cardW(), Math.floor((Math.min((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24, 760) - (P - 1) * 8) / P));
+      const tw = Math.min(cardW(), Math.floor((Math.min((LW() / (typeof appZ === 'function' ? appZ() : 1)) - 24, 760) - (P - 1) * 8) / P));
       center = '<div class="trick tap" data-act="lastTrick" title="Antippen: letzten Stich ansehen" style="--cw:' + tw + 'px">' + showTrick.cards.map((pl, i) => '<div class="tc' + (showTrick.winner === pl.p ? ' win' : '') + (isNewPlay(c, showTrick, i) ? ' new' : '') + '" data-p="' + esc(pl.p) + '">' + (pl.r === 'XA' ? cardHTML('XA', X, { lbl: 'als ' + cardName(pl.c, X.D) }) : cardHTML(pl.c, X)) + '<span class="who">' + nm(pl.p) + '</span></div>').join('') + (showTrick.cards.length ? '' : '<div class="tc ph"><span class="card slot"></span><span class="who">&nbsp;</span></div>') + '</div>';
       if (lt) status = lt.bomb ? '<b>Bombe:</b> Diesen Stich bekommt niemand. ' + nm(lt.winner) + ' ' + (lt.winner === me ? 'spielst' : 'spielt') + ' an.' : '<b>' + nm(lt.winner) + '</b> ' + (lt.winner === me ? 'bekommst' : 'bekommt') + ' den Stich.';
       const ch = !lt && d.phase === 'play' && d.turn === me && S.sel && (d.left[me] || []).indexOf(S.sel) >= 0 ? wizChoice(d, S.sel) : null;
@@ -11127,9 +11170,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   function fanHTML(n, cw, btn) {
     cw = handW(cw);
-    const W = Math.min((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24, 1000);
+    const W = Math.min((LW() / (typeof appZ === 'function' ? appZ() : 1)) - 24, 1000);
     
-    const maxPer = ((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) <= 600 || isPhone()) ? 10 : 15;
+    const maxPer = ((LW() / (typeof appZ === 'function' ? appZ() : 1)) <= 600 || isPhone()) ? 10 : 15;
     let per = n > maxPer ? Math.ceil(n / Math.ceil(n / maxPer)) : n, step = Math.min(cw + 6, (W - cw) / Math.max(1, per - 1));
     if (step < cw * 0.45 && per > 8) { per = Math.ceil(per / 2); step = Math.min(cw + 6, (W - cw) / Math.max(1, per - 1)); }
     let rows = '', row = '';
@@ -11837,7 +11880,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!box) { box = document.createElement('div'); box.id = 'tipbox'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
     box.textContent = rb('💡 Tipp: ' + txt);
     const me = document.querySelector('main.game .mebar'), r = me && me.getBoundingClientRect();
-    box.style.left = (r ? r.left + r.width / 2 : window.innerWidth / 2) + 'px'; box.style.top = Math.max(60, (r ? r.top : window.innerHeight - 120) - 44) + 'px';
+    box.style.left = (r ? r.left + r.width / 2 : LW() / 2) + 'px'; box.style.top = Math.max(60, (r ? r.top : LH() - 120) - 44) + 'px';
   }
   function alignTags(root, onlyDirty) {
     const pick = sel => { const a = [...root.querySelectorAll(sel)]; return onlyDirty ? a.filter(regDirty) : a; };
@@ -11864,7 +11907,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!tip) { tip = document.createElement('div'); tip.id = 'nmtip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
       tip.textContent = full; tip.hidden = false;
       const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
-      tip.style.left = Math.max(4, Math.min(innerWidth - w - 4, r.left + r.width / 2 - w / 2)) + 'px';
+      tip.style.left = Math.max(4, Math.min(LW() - w - 4, r.left + r.width / 2 - w / 2)) + 'px';
       tip.style.top = (r.top - h - 6 < 4 ? r.bottom + 6 : r.top - h - 6) + 'px';
       clearTimeout(tT); if (ms) tT = setTimeout(hide, ms);
     };
@@ -11958,7 +12001,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // Größte Kartengröße (bis zur normalen), bei der jede Karte des Kreises und der Text darunter zwischen die Plätze passen.
       // Geprüft wird jede Kartenposition einzeln (nicht das umschließende Rechteck) und mehrere Höhen – die beste gewinnt.
       const ce = tr.closest('.center'), me = main.querySelector('section.mine'), mr = main.getBoundingClientRect().zz;
-      const vh = window.innerHeight / appZ(), meTop = Math.min(vh, me && me.getClientRects().length ? Math.min(me.getBoundingClientRect().zz.top, vh - me.offsetHeight) : vh);
+      const vh = LH() / appZ(), meTop = Math.min(vh, me && me.getClientRects().length ? Math.min(me.getBoundingClientRect().zz.top, vh - me.offsetHeight) : vh);
       const tb = (main.querySelector('.topbar') || main).getBoundingClientRect().zz.bottom, cxm = mr.left + mr.width / 2;
       const seatsR = Array.from(main.querySelectorAll('.seats > .seat')).map(e => e.getBoundingClientRect().zz);
       // Feste Reserve für eine Hinweiszeile („… bekommt den Stich“) – so ändert sich die Kartengröße nicht, wenn der Text kommt und geht
@@ -11980,7 +12023,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // Ziel: eigener Wert aus dem Menü oder automatisch bis 180 % (füllt die Mitte)
       // Bei jedem Spielstart neu: automatisch so groß wie möglich (bis 180 %), die eigene Anpassung wird danach relativ angewendet
       const T = 1.8, m0 = S.meta || {};
-      const fk = P + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()) + ':' + cwb + ':' + (m0.game || '') + ':' + (m0.g || ''), pf = UI.pileFit;
+      const fk = P + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()) + ':' + cwb + ':' + (m0.game || '') + ':' + (m0.g || ''), pf = UI.pileFit;
       let keep = null;
       // Feste Lage: einmal am Anfang (je Spiel, Spielerzahl, Fenstergröße und Zoom) bestimmt und dann beibehalten – auch wenn Fenster wachsen oder schrumpfen.
       // Neu bestimmt wird sie nur, wenn sich die Bildschirmgröße (oder das Spiel/die Spielerzahl) ändert.
@@ -12055,7 +12098,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Feste Größen: obere Leiste und (am Tisch) die Spielerfenster bekommen die größte bisher nötige Größe als Mindestgröße –
   // sie werden dann nicht mehr kleiner und wieder größer. Neu bestimmt bei anderer Bildschirmgröße/Zoom, anderem Spiel oder anderer Spielerzahl.
   function fixSizes(main, seats, on) {
-    const fk = ((S.meta && S.meta.game) || '') + ':' + ((S.meta && S.meta.g) || '') + ':' + seats.length + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()) + ':' + (on ? 1 : 0);
+    const fk = ((S.meta && S.meta.game) || '') + ':' + ((S.meta && S.meta.g) || '') + ':' + seats.length + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()) + ':' + (on ? 1 : 0);
     const tb = main.querySelector('.topbar');
     if (UI.fixK !== fk) { UI.fixK = fk; UI.fixTb = 0; UI.fixSeat = {}; if (tb && tb.style.minHeight) tb.style.minHeight = ''; seats.forEach(el => { if (el.style.minWidth) el.style.minWidth = ''; if (el.style.minHeight) el.style.minHeight = ''; }); }
     if (tb) { const h = tb.offsetHeight; if (h > UI.fixTb) { UI.fixTb = h; tb.style.minHeight = h + 'px'; } else if (UI.fixTb && tb.style.minHeight !== UI.fixTb + 'px') tb.style.minHeight = UI.fixTb + 'px'; }
@@ -12068,20 +12111,25 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const main = $('main.game');
     if (!main) return;
     const seats = Array.from(main.querySelectorAll('.seats > .seat'));
-    const on = viewRound() && seats.length && (window.innerWidth / appZ()) >= 720 && (window.innerHeight / appZ()) >= 520;
+    const on = viewRound() && seats.length && (LW() / appZ()) >= 720 && (LH() / appZ()) >= 520;
     main.classList.toggle('round', !!on);
     fixSizes(main, seats, on);
-    if (!on) { UI.lrSig = ''; UI.lrCen = ''; seats.forEach(el => { if (el.style.left) el.style.left = ''; if (el.style.top) el.style.top = ''; }); return; }
+    const minhClr = () => { const st = document.getElementById('meminh'); if (st && st.textContent) st.textContent = ''; };
+    if (!on) { minhClr(); UI.lrSig = ''; UI.lrCen = ''; seats.forEach(el => { if (el.style.left) el.style.left = ''; if (el.style.top) el.style.top = ''; }); return; }
     // Plätze und Tischmitte getrennt: Liegt nur eine Karte mehr in der Mitte, bleiben die Plätze stehen und nur die Mitte wird ausgerichtet
     const ce00 = main.querySelector('.center'), mine0 = main.querySelector('section.mine'), tb0 = main.querySelector('.topbar');
     const dims = seats.map(el => [el.offsetWidth, el.offsetHeight]);
     // Obere Leiste und eigenes Fenster: größte bisher gesehene Höhe zählen – wird dort Text kurz länger oder kürzer (z. B. Hinweis in der Leiste), rücken die Plätze nicht jedes Mal
-    { const hk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()); if (UI.lrHK !== hk) { UI.lrHK = hk; UI.lrTbH = 0; UI.lrMeH = 0; } }
+    { const hk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()); if (UI.lrHK !== hk) { UI.lrHK = hk; UI.lrTbH = 0; UI.lrMeH = 0; minhClr(); } }
     UI.lrTbH = Math.max(UI.lrTbH || 0, tb0 ? tb0.offsetHeight : 0); UI.lrMeH = Math.max(UI.lrMeH || 0, mine0 ? mine0.offsetHeight : 0);
-    const seatSig = [(window.innerWidth / appZ()), (window.innerHeight / appZ()), window.scrollY, seats.length, main.offsetWidth, UI.lrTbH, UI.lrMeH].join('|');
+    // Eigenes Fenster schrumpft während eines Spiels nicht mehr (z. B. Hand wird einzeilig, Auswertung, ausgestiegen): sonst springt die Mitte. Gilt bis Spiel, Plätze oder Fenstergröße wechseln.
+    { let st = document.getElementById('meminh'); if (!st) { st = document.createElement('style'); st.id = 'meminh'; document.head.appendChild(st); }
+      const cs = mine0 ? getComputedStyle(mine0) : null, pad = cs && cs.boxSizing !== 'border-box' ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0) : 0;
+      const t = mine0 && UI.lrMeH > 0 ? 'main.game section.mine{min-height:' + Math.max(0, Math.floor(UI.lrMeH - pad)) + 'px}' : ''; if (st.textContent !== t) st.textContent = t; }
+    const seatSig = [(LW() / appZ()), (LH() / appZ()), window.scrollY, seats.length, main.offsetWidth, UI.lrTbH, UI.lrMeH].join('|');
     // Plätze stehen fest: gerechnet wird mit der größten bisher gesehenen Größe je Platz (gleiches Spiel, gleiche Fenstergröße).
     // Neu gesetzt wird nur, wenn ein Platz darüber hinaus wächst – nicht bei jedem „Stiche: 1“, Zug-Rahmen oder Zwischenstand
-    { const mk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()); if (UI.lrMaxK !== mk) { UI.lrMaxK = mk; UI.lrMax = {}; UI.lrSeen = null; } }
+    { const mk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()); if (UI.lrMaxK !== mk) { UI.lrMaxK = mk; UI.lrMax = {}; UI.lrSeen = null; } }
     // Wachsen wird an der Größe gemessen, die ein Platz an seiner Stelle hat (am Rand bricht der Text anders um als frei gemessen)
     let grew = false;
     if (!UI.lrSeen) UI.lrSeen = {};
@@ -12095,7 +12143,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // sonst rückten alle Plätze, nur weil irgendwo eine Zeile länger wurde
     if (grew && placed && seatSig === UI.lrSig) {
       const rs = seats.map(el => el.getBoundingClientRect().zz), mr0 = main.getBoundingClientRect().zz;
-      const tbB = tb0 ? tb0.getBoundingClientRect().zz.bottom : mr0.top, mT = mine0 ? Math.min(mine0.getBoundingClientRect().zz.top, window.innerHeight / appZ() - UI.lrMeH) : window.innerHeight / appZ();
+      const tbB = tb0 ? tb0.getBoundingClientRect().zz.bottom : mr0.top, mT = mine0 ? Math.min(mine0.getBoundingClientRect().zz.top, LH() / appZ() - UI.lrMeH) : LH() / appZ();
       const out = rs.some(r => r.left < mr0.left + 2 || r.right > mr0.right - 2 || r.top < tbB + 2 || r.bottom > mT - 2);
       const hit = rs.some((a, i) => rs.some((b, j) => j > i && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
       if (!out && !hit) grew = false;
@@ -12109,7 +12157,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let dm = UI.lrDims && UI.lrDims.length === seats.length ? UI.lrDims : dims;
     if (!seatsOk) { UI.lrOld = {}; if (sameWin) seats.forEach((el, i) => { if (el.style.left) UI.lrOld[el.dataset.p || i] = [parseFloat(el.style.left), parseFloat(el.style.top)]; }); seats.forEach(el => { el.style.left = el.style.top = ''; }); dm = seats.map((el, i) => { const k = el.dataset.p || i, m = UI.lrMax[k], d = [Math.max(el.offsetWidth, m ? m[0] : 0), Math.max(el.offsetHeight, m ? m[1] : 0)]; UI.lrMax[k] = d; return d; }); UI.lrDims = dm; UI.lrSeen = null; }
     // eigenes Fenster ist unten angeheftet: dort steht es, auch wenn die Seite kurz länger ist
-    const top = tb0 ? tb0.getBoundingClientRect().zz.top + UI.lrTbH : main.getBoundingClientRect().zz.top, bot = mine0 ? Math.min(mine0.getBoundingClientRect().zz.top, window.innerHeight / appZ() - UI.lrMeH) : (window.innerHeight / appZ()), mr = main.getBoundingClientRect().zz;
+    const top = tb0 ? tb0.getBoundingClientRect().zz.top + UI.lrTbH : main.getBoundingClientRect().zz.top, bot = mine0 ? Math.min(mine0.getBoundingClientRect().zz.top, LH() / appZ() - UI.lrMeH) : (LH() / appZ()), mr = main.getBoundingClientRect().zz;
     const sw = Math.max(200, Math.max.apply(null, dm.map(d => d[0])) || 200), sh = Math.max.apply(null, dm.map(d => d[1])) || 70;
     const cx = mr.width / 2, cy = (top - mr.top) + (bot - top) / 2, rx = Math.max(60, mr.width / 2 - sw / 2 - 10), ry = Math.max(40, (bot - top) / 2 - sh / 2 - 6), n = seats.length;
     let bs;
@@ -12144,7 +12192,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const kw = kw00, lo = mr.width / 2 - kw / 2 - 10, hi = mr.width / 2 + kw / 2 + 10;
     bs.forEach(b => { if (b.y + b.h / 2 < cy && b.x + b.w > Math.max(cl, lo) && b.x < Math.min(mr.width - cl, hi)) need = Math.max(need, b.y + b.h - ct + 10); });
     // Größten bisher nötigen Abstand behalten (gleiches Spiel, gleiche Fenstergröße): wächst ein oberer Platz kurz, springt die Mitte nicht hin und her
-    { const nk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (window.innerWidth / appZ()) + 'x' + (window.innerHeight / appZ()); if (UI.needK !== nk) { UI.needK = nk; UI.needMax = 0; } UI.needMax = Math.max(UI.needMax || 0, need); need = UI.needMax; }
+    { const nk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()); if (UI.needK !== nk) { UI.needK = nk; UI.needMax = 0; } UI.needMax = Math.max(UI.needMax || 0, need); need = UI.needMax; }
     ce.classList.toggle('sumover', !!sum);
     if (sum) {
       // Auswertung zwischen die seitlichen Plätze setzen, wenn dort genug Platz ist; sonst wie bisher fast volle Breite
@@ -12175,7 +12223,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!(an && an.classList.contains('pile') && UI.pileCy)) dy = Math.max(cr.top + (need > 0 ? need : 0) - r0, Math.min(cr.bottom - 6 - r1, dy));
       // Fünf Würfel: Würfel und Tabelle oben unter die Plätze setzen (mit etwas Abstand); passt die Tabelle nicht bis über das eigene Fenster, etwas kleiner zeichnen
       if (ce.querySelector(':scope > .fwdice')) {
-        const z0 = parseFloat(ce.style.getPropertyValue('--fwz')) || 1, top0 = cr.top + Math.max(0, need) + 14, me0 = main.querySelector('section.mine'), lim = Math.min(me0 ? me0.getBoundingClientRect().top : cr.bottom, window.innerHeight / rectZ() - (me0 ? me0.offsetHeight : 0)) - 14,
+        const z0 = parseFloat(ce.style.getPropertyValue('--fwz')) || 1, top0 = cr.top + Math.max(0, need) + 14, me0 = main.querySelector('section.mine'), lim = Math.min(me0 ? me0.getBoundingClientRect().top : cr.bottom, LH() / rectZ() - (me0 ? me0.offsetHeight : 0)) - 14,
         st0 = ce.querySelector(':scope > .status'), r1f = st0 && st0.offsetHeight ? Math.max(r1, cdyRects([st0], c0)[0].bottom) : r1 + 34,   // Platz für die Hinweiszeile immer mitrechnen (kommt und geht)
         hNat = (r1f - r0) / z0, z = Math.max(0.6, Math.min(1, (lim - top0) / Math.max(1, hNat)));
         const zk = UI.lrHK + ':' + seats.length; if (UI.fwzK !== zk) { UI.fwzK = zk; UI.fwzMin = 1; } UI.fwzMin = Math.min(UI.fwzMin, Math.floor(z * 100) / 100);   // nur kleiner werden, nicht hin und her
@@ -12185,7 +12233,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       sSet(ce, '--cdy', Math.round(dy) + 'px');
     } else sSet(ce, '--cdy', '0px');
   }
-  window.addEventListener('resize', () => { clearTimeout(UI.rzT); UI.rzT = setTimeout(() => { layoutRound(); layoutPile(); layoutRound(); pinCenter(); fitNames(document); alignTags(document); }, 120); });
+  // Ein gemeinsamer, entprellter Handler für Größenänderungen: Pinch-Zoom zählt nicht; kehrt die Größe in der Ruhezeit zurück, passiert nichts.
+  // Nach dem Drehen (iPad) noch einmal ausrichten, sobald die Größe stabil ist.
+  const rzRun = () => { layoutRound(); layoutPile(); layoutRound(); pinCenter(); fitNames(document); alignTags(document); };
+  window.addEventListener('resize', () => {
+    const vv = window.visualViewport; if (vv && vv.scale > 1.01) return;
+    clearTimeout(UI.rzT); clearTimeout(UI.rzT2);
+    UI.rzT = setTimeout(() => { const k = LW() + 'x' + LH() + ':' + (typeof appZ === 'function' ? appZ() : 1); if (k === UI.rzK) return; UI.rzK = k; requestRender(); requestAnimationFrame(rzRun); UI.rzT2 = setTimeout(rzRun, 350); }, 150);
+  });
   
   function specSort(k, cards) {
     const id = c => String(c && typeof c === 'object' ? c.v : c);
@@ -12277,7 +12332,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const wChip0 = () => { const n = Object.keys((S.meta && S.meta.watchers) || {}).filter(k => S.meta.watchers[k] && !(S.meta.players || {})[k]).length; return n ? '<button class="btn small ghost wchip" data-act="modal" data-m="menu" aria-label="' + n + ' Zuschauer, ' + (settings().spec !== true ? 'sehen keine Karten' : 'sehen alle Karten') + '">👁 ' + n + '<span class="wtx"> · ' + (settings().spec !== true ? 'Karten verdeckt' : 'sehen Karten') + '</span></button>' : ''; };
   
   
-  const tbMob = () => (window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) <= 600 || isPhone();
+  const tbMob = () => (LW() / (typeof appZ === 'function' ? appZ() : 1)) <= 600 || isPhone();
   const tbCls = () => tbMob() && LS.get('wiz.tbc') !== '0' ? ' tbc' : '';
   const tbTog = () => !tbMob() ? '' : '<button class="tbtog" data-act="tbTog" aria-label="' + (tbCls() ? 'Leiste ausklappen' : 'Leiste einklappen') + '">' + (tbCls() ? '▸' : '▾') + '</button>';
   const topbarHTML = (title, chips) => '<header class="topbar' + tbCls() + '"><div class="tb1">' + tbTog() + '<span class="rnd">' + title + '</span>' + String(chips || '').replace(/<span class="chip">(?=(Runde|Durchgang|Stiche|Phase|Ziel|Gnade ab)\b)/g, '<span class="chip keep">') + '</div><div class="tb3">' + wChip() + '<button class="btn small" data-act="modal" data-m="score">Stand</button>' + (S.joined ? '<button class="btn small emotb" data-act="emoToggle" aria-label="Emoji senden">😊</button>' : '') + '<button class="btn small" data-act="modal" data-m="menu" aria-label="Menü">Menü</button></div></header>';
@@ -12513,7 +12568,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       }
     } else {
       const showTrick = lt || d.cur;
-      const tw = Math.min(cardW(), Math.floor((Math.min((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24, 760) - (P - 1) * 8) / P));
+      const tw = Math.min(cardW(), Math.floor((Math.min((LW() / (typeof appZ === 'function' ? appZ() : 1)) - 24, 760) - (P - 1) * 8) / P));
       center = '<div class="trick tap" data-act="lastTrick" title="Antippen: letzten Stich ansehen" style="--cw:' + tw + 'px">' + showTrick.cards.map((pl, i) => '<div class="tc' + (showTrick.winner === pl.p ? ' win' : '') + (isNewPlay(c, showTrick, i) ? ' new' : '') + '" data-p="' + esc(pl.p) + '">' + witCardHTML(pl.c, X) + '<span class="who">' + nm(pl.p) + '</span></div>').join('') + (showTrick.cards.length ? '' : '<div class="tc ph"><span class="card slot"></span><span class="who">&nbsp;</span></div>') + '</div>';
       if (lt) status = '<b>' + nm(lt.winner) + '</b> ' + (lt.winner === me ? 'bekommst' : 'bekommt') + ' den Stich.';
       else if (d.turn === me) status = '';  // wer dran ist, zeigt der orange Rahmen – der Text kostete Platz in der Tischmitte
@@ -12559,7 +12614,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         minisHTML(hand.length) + '</div>' +
         '<div class="sbrow"><span class="sbstock" title="Spielerstapel">' + pBtn('stock', 0, tinyTop(stock)) + '<b>' + stock.length + '</b></span><span class="sbdiscs" title="Ablagestapel">' + K.PILES.map(i => pBtn('disc', i, tinyTop(s.disc[p][i]))).join('') + '</span></div></div>';
     }).join('');
-    const W = Math.min((window.innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24, 760), cw = Math.min(cardW(), Math.floor((W - 40) / 5));
+    const W = Math.min((LW() / (typeof appZ === 'function' ? appZ() : 1)) - 24, 760), cw = Math.min(cardW(), Math.floor((W - 40) / 5));
     let center, status;
     if (s.winner && !sumWait(s)) {
       const wt = K.teamOf(s, s.winner), hasT = !!s.tot, tv = p => hasT ? s.tot[p] || 0 : -(s.stock[p] || []).length;
@@ -16266,7 +16321,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           '<span class="pkrow">' + (h && h.put[p] ? '<span class="pkput">im Pot: <b>' + h.put[p] + '</b></span>' : '') + (h && h.folded[p] ? '<span class="pklast">Fold</span>' : '') +
           (p !== me && !tv && h && h.bets[p] ? '<span class="pkbet">Einsatz ' + h.bets[p] + '</span>' : '') + (!s.chips[p] && !(h && h.put[p] && !h.folded[p]) ? '<span class="fine">raus</span>' : '') + (tv && p !== me ? '' : tag(p)) + '&#8203;</span>';
         // Tischansicht (pro Gerät umschaltbar): Karten und Chips liegen auf dem Tisch vor jedem Platz
-        const tv = LS.get('wiz.pkView') !== 'classic', pkU = LS.get('wiz.pkUnder'), under = tv && (pkU === '1' || pkU === '2'), faceT = !under || pkU === '2', onT = tv && typeof innerWidth === 'number' && (innerWidth / (typeof appZ === 'function' ? appZ() : 1)) >= 700;
+        const tv = LS.get('wiz.pkView') !== 'classic', pkU = LS.get('wiz.pkUnder'), under = tv && (pkU === '1' || pkU === '2'), faceT = !under || pkU === '2', onT = tv && typeof LW() === 'number' && (LW() / (typeof appZ === 'function' ? appZ() : 1)) >= 700;
         const seatList = aroundMe(s.order).map(p => xSeat(p, h && h.turn === p && s.phase === 'play', info(p), tv ? '' : cardsOf(p)));
         const seats = onT ? '' : seatList.join('');
         const chipStack = (amt, big) => { if (!amt) return ''; const D = [[1000, 'pkc-y'], [500, 'pkc-k'], [100, 'pkc-g'], [25, 'pkc-r'], [5, 'pkc-b'], [1, 'pkc-w']]; let r = amt, st = ''; D.forEach(([v, c]) => { let n = Math.floor(r / v); r -= n * v; n = Math.min(n, big ? 8 : 5); if (n) { let col = ''; for (let k = 0; k < n; k++) col += '<i class="' + c + '" style="bottom:' + (k * 3) + 'px"></i>'; st += '<span class="pkcol">' + col + '</span>'; } }); return '<span class="pkchips' + (big ? ' big' : '') + '">' + st + '<b>' + amt + '</b></span>'; };
@@ -16283,7 +16338,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           MT = 70; MB = 6;   // oberer Platz knapp unter der oberen Leiste
           // unten: Knopfreihe, eigener Platz, Handkarten nur wenn sie unter dem eigenen Platz liegen (sonst sitzt der eigene Platz ganz unten); kein Hinweistext dazwischen
           const bottom = MB + 58 + 60 + 36 + (under ? HANDH + 14 : 0) + (h && h.phase === 'draw' && h.turn === me ? 30 : 0);
-          const aw = (innerWidth / (typeof appZ === 'function' ? appZ() : 1)) - 24 - 2 * (128 + 12), ah = Math.max(200, (innerHeight / (typeof appZ === 'function' ? appZ() : 1)) - 50 - MT - bottom);
+          const aw = (LW() / (typeof appZ === 'function' ? appZ() : 1)) - 24 - 2 * (128 + 12), ah = Math.max(200, (LH() / (typeof appZ === 'function' ? appZ() : 1)) - 50 - MT - bottom);
           TA = Math.max(1.45, Math.min(3.1, aw / ah));
           TWp = Math.floor(Math.max(400, Math.min(aw, ah * TA)) * (typeof tableScale === 'function' ? tableScale() / 100 : 1));
         }
@@ -16321,18 +16376,24 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const ring = [me].concat(aroundMe(s.order)).filter(p => s.order.indexOf(p) >= 0), P = ring.length, mineIn = s.order.indexOf(me) >= 0;
           const cwU = CWU, Rs = stad(px(16) + pz(26)), stacks = onT ? ring.map((p, i) => s.chips[p] ? stackOf(p, Rs, Rs.bottom + Rs.len * frac(mineIn ? i : i + 0.5, P)) : '').join('') : '';
           // Board senkrecht so legen, dass es mit Pot darunter zwischen die Karten oben und die eigenen Karten unten passt
-          const topY = px(16) + Math.max(cwU * 1.5625, pz(54)) + pz(30), botY = TH - (px(16) + Math.max(cwU * 1.5625 * 1.35, pz(54))) - pz(30);
+          // Eigene Karten: liegen sie nur auf dem Tisch, so groß wie die Tischkarten in der Mitte (sonst 1,35-fach)
+          const ownBig = onT && !under; let MES = 1.35, botY = 0, bcwU = 0;
+          const topY = px(16) + pz(14) + Math.max(cwU * 1.5625, pz(54)) + pz(18);
           // Board so groß, wie es zwischen die Karten oben und unten (mit Pot darunter) und in die Breite passt; Regler im Menü skaliert zusätzlich
-          const bcwU = Math.max(cwU * 1.2, Math.min(0.56 / 5.4, ((botY - topY) - px(70) - pz(10)) / 1.5625, px(110))) * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100;
+          for (let it = 0; it < (ownBig ? 4 : 1); it++) {
+            botY = TH - (px(16) + pz(14) + Math.max(cwU * 1.5625 * MES, pz(54))) - pz(18);
+            bcwU = Math.max(cwU * 1.2, Math.min(0.72 / 5.4, ((botY - topY) - px(44) - pz(8)) / 1.5625, px(150))) * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100;
+            if (ownBig) MES = Math.max(1.35, bcwU / cwU);
+          }
           const PKB = onT ? bcwU / cwU : PKB0, bhh = cwU * 0.78125 * PKB;
-          const BCY = onT ? Math.max(topY + bhh, Math.min(0.41 * TH, (topY + botY) / 2 - px(70) / 2)) : 0.41 * TH;
+          const BCY = onT ? Math.max(topY + bhh, Math.min(0.41 * TH, (topY + botY) / 2 - px(44) / 2)) : 0.41 * TH;
           let bets = '';
           const spots = ring.map((p, i) => {
             if (!h || !h.hole[p]) return '';
-            let qS = null, ang = (90 + 360 * (mineIn ? i : i + 0.5) / P) * Math.PI / 180, nar = typeof innerWidth === 'number' && (innerWidth / (typeof appZ === 'function' ? appZ() : 1)) < 700, x = 50 + (nar ? 32 : 41) * Math.cos(ang), y = 50 + (nar ? 36 : 33) * Math.sin(ang);
+            let qS = null, ang = (90 + 360 * (mineIn ? i : i + 0.5) / P) * Math.PI / 180, nar = typeof LW() === 'number' && (LW() / (typeof appZ === 'function' ? appZ() : 1)) < 700, x = 50 + (nar ? 32 : 41) * Math.cos(ang), y = 50 + (nar ? 36 : 33) * Math.sin(ang);
             if (onT) { // Karten zwischen Chipstapel und Mitte, Einsätze zwischen Karten und Mitte
               // Karten neben dem Chipstapel (am Rand), nicht davor
-              const sc = p === me ? 1.35 : 1, half = cwU * 1.5625 * sc / 2, ci = px(16) + half + pz(2), f = frac(mineIn ? i : i + 0.5, P), Rc = stad(ci), q0 = Rc.at(Rc.bottom + Rc.len * f);
+              const sc = p === me ? MES : 1, half = cwU * 1.5625 * sc / 2, ci = px(16) + half + pz(14), f = frac(mineIn ? i : i + 0.5, P), Rc = stad(ci), q0 = Rc.at(Rc.bottom + Rc.len * f);
               const spc = pz(Math.abs(q0.ny) > 0.97 ? 24 : Math.abs(q0.nx) > 0.97 ? 30 : 17), nC = h.hole[p].length, dt = 3 * spc + cwU * sc * (1 + 0.25 * (nC - 1)) / 2 + pz(12);
               const q = Rc.at(Rc.bottom + Rc.len * f - dt), qO = Rc.at(Rc.bottom + Rc.len * f + dt);
               ang = Math.atan2(q.ny, q.nx); x = q.x * 100; y = q.y / TH * 100; qS = q;
@@ -16348,7 +16409,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             // Karten zeigen zum jeweiligen Spieler, 75 % überlappend; beim Austeilen gleiten sie aus seiner Richtung herein
             const rot = (ang * 180 / Math.PI - 90).toFixed(1), ddx = (Math.cos(ang) * 70).toFixed(0), ddy = (Math.sin(ang) * 70).toFixed(0), dl = now - U.pkT < 700 ? '-' + (now - U.pkT) + 'ms' : null;
             const cs = h.hole[p].map((c, k) => '<span class="tc" data-tk="pc:' + p + ':' + k + '">' + (open || h.up[p][k] || (p === me && faceT) ? card(c, X) : back(X)) + '</span>').join('');
-            return '<div class="pkspot' + (p === me ? ' me' : '') + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="' + (qS ? pcs(qS) : 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%') + ';--ix:' + (-Math.cos(ang)).toFixed(3) + ';--iy:' + (-Math.sin(ang)).toFixed(3) + '"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + (onT ? '' : chipStack(h.bets[p] || 0)) + (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + '</div>';
+            return '<div class="pkspot' + (p === me ? ' me' + (ownBig ? ' big' : '') : '') + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="' + (qS ? pcs(qS) : 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%') + (p === me ? ';--mes:' + MES.toFixed(3) : '') + ';--ix:' + (-Math.cos(ang)).toFixed(3) + ';--iy:' + (-Math.sin(ang)).toFixed(3) + '"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + (onT ? '' : chipStack(h.bets[p] || 0)) + (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + '</div>';
           }).join('');
           const slots = Array.from({ length: s.var === 'holdem' || s.var === 'omaha' ? 5 : Math.min(1, h ? h.board.length : 0) }, (_, k) => h && h.board[k] ? '<span class="tc" data-tk="bd:' + k + '">' + card(h.board[k], X) + '</span>' : '<span class="tc slot"></span>').join('');
           return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkb:' + PKB.toFixed(3) + ';--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT' + (UI.pkZoom && h && h.board.length ? ' zoom' : '') + '"' + (h && h.board.length ? ' data-act="pkZoom" title="Antippen: Tischkarten groß/klein"' : '') + '>' + slots + '</div><div class="pkpotT">' + chipStack(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0, true) + '<span>Pot ' + (h ? potSum(s) : 0) + '</span></div>' + stacks + spots + bets + seatsOnTable() + '</div>';
