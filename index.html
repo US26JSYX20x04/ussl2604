@@ -2148,6 +2148,13 @@ main.game > .banner + .banner + .banner{top:166px}
 .gm-mau .sbcenter .bp{position:relative}
 .gm-mau .sbcenter .who.mpend{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);margin:0;white-space:nowrap;font-size:1.05rem;color:var(--brass-2,#e8b43c)}
 .pkloss{color:var(--bad,#e06060)}
+.pkspot.me.turn .pkmini{filter:none}
+/* Fünf Würfel: keine Platz-Nummern in der Spielerliste; Tabelle gleich hoch, egal ob Eintrag-Knöpfe da sind */
+.fwplayers .ordn{display:none}
+.fwsheet td,.fwsheet th{height:2.1em;box-sizing:border-box;padding-top:1px!important;padding-bottom:1px!important}
+.fwsheet .fwopt{height:1.75em;line-height:1;padding:0 6px;box-sizing:border-box;vertical-align:middle;margin:0}
+main.game.gm-poker .mebar .pkhand{display:inline-flex;align-items:center;gap:10px}
+main.game.gm-poker .mebar .pkhand .pkhbtn{pointer-events:auto;margin:0!important;font-weight:600}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2165,7 +2172,7 @@ main.game > .banner + .banner + .banner{top:166px}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '689a957e';
+var APP_V = 'b2aa000d';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -16464,7 +16471,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         let mine;
         if (seated && h && h.hole[me]) {
           const hand = h.hole[me], drawMode = myTurn && h.phase === 'draw';
-          const myBest = h.hole[me].length + h.board.length >= 5 ? hName(best(hand, h.board, isOm(s)).v) : '';
+          const myBest = h.hole[me].length + h.board.length >= 5 ? hName(best(hand, h.board, isOm(s)).v) : (cs0 => {   // weniger als 5 Karten (z. B. vor dem Flop): Paar, Drilling … oder höchste Karte
+            if (!cs0.length) return ''; const cnt = {}; cs0.forEach(c => { cnt[rk(c)] = (cnt[rk(c)] || 0) + 1; }); const g = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a);
+            return cnt[g[0]] >= 4 ? 'Vierling ' + RN[g[0]] : cnt[g[0]] === 3 ? 'Drilling ' + RN[g[0]] : cnt[g[0]] === 2 && g.length > 1 && cnt[g[1]] === 2 ? 'Zwei Paare, ' + RN[g[0]] + ' und ' + RN[g[1]] : cnt[g[0]] === 2 ? 'Paar ' + RN[g[0]] : RS[g[0]] + ' hoch'; })(hand.concat(h.board));
           let btns = '';
           if (myTurn && h.phase === 'bet') {
             const L = limits(s, me); if (!U.pkAmt || U.pkAmt < L.min || U.pkAmt > L.max) U.pkAmt = L.min;
@@ -16476,7 +16485,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             }
           }
           if (drawMode) { const n = Object.keys(U.pkSel || {}).filter(i => U.pkSel[i]).length; btns += xBtn('draw', n ? n + (n === 1 ? ' Karte tauschen' : ' Karten tauschen') : 'Keine tauschen', '', 'primary'); status = 'Tippe die Karten an, die du tauschen willst.'; }
-          mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, '<button class="btn small ghost pkhbtn" data-act="modal" data-m="pkhands" title="Welche Blätter es gibt und was höher ist">🏆 Blätter</button>' + info(me) + (myBest && !h.folded[me] ? '<span class="pkhand">' + myBest + '</span>' : '')) +
+          mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + '<span class="pkhand"><button class="btn small ghost pkhbtn" data-act="modal" data-m="pkhands" title="Welche Blätter es gibt und was höher ist">🏆 Blätter</button>' + (myBest && !h.folded[me] ? '<span>' + myBest + '</span>' : '') + '</span>') +
             (tv && !drawMode && !under ? '' : xFan(hand.length, cw, k => ({ c: (h.folded[me] ? 'no' : '') + (drawMode && U.pkSel && U.pkSel[k] ? ' sel' : '') + (h.up[me][k] ? ' pkup' : ''), a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) })));
           if (tv && !under) mine += (onT ? '' : '<div class="scbtns spacer"></div>') + ''; // gleicher Platz wie für die Handkarten unten
         } else mine = seated ? xMe(me, false, info(me)) : specBar(s.order);
@@ -17341,8 +17350,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       create(seats) { const st0 = Math.floor(rnd() * seats.length), s = { order: seats.slice(), turn: st0, start: st0, round: 1, sheet: {}, cur: fresh(), scores: {}, winner: null, log: [], seq: 0 }; seats.forEach(p => { s.sheet[p] = {}; s.scores[p] = 0; }); return s; },
       act(a, d, s, me) {
         const U = UI.x;
-        if (a === 'keep') { if (s.order[s.turn] !== me || s.cur.n < 1 || s.cur.n >= 3) return; U.keep = U.keep || s.cur.k.slice(); const i = +d.i; U.keep[i] = !U.keep[i]; return; }
-        if (a === 'roll') { const n = doRoll(s, me, U.keep || s.cur.k); UI.x = {}; return n; }
+        if (a === 'keep') { if (s.winner || s.order[s.turn] !== me || s.cur.n < 1 || s.cur.n >= 3) return null; const n = xClone(s), i = +d.i; if (!(i >= 0 && i < 5)) return null; n.cur.k = n.cur.k.slice(); n.cur.k[i] = !n.cur.k[i]; n.seq = (n.seq || 0) + 1; return n; }   // Halten ist für alle sichtbar
+        if (a === 'roll') { const n = doRoll(s, me, s.cur.k); UI.x = {}; return n; }
         if (a === 'cat') { const n = score(s, me, d.k); UI.x = {}; return n; }
       },
       bot(s, isB, lvl) { if (s.winner) return null; const p = s.order[s.turn]; return isB(p) ? botMove(s, p, lvl(p)) : null; },
@@ -17357,7 +17366,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       score: s => xTable(['Platz', 'Punkte'], s.order.slice().sort((a, b) => total(s.sheet[b]) - total(s.sheet[a])).map((p, i) => ({ p: p, win: (s.winners || []).indexOf(p) >= 0, cells: [(i + 1) + '. ' + xNm(p), String(total(s.sheet[p]))] }))),
       html(X, s, me) {
         const U = UI.x, seated = s.order.indexOf(me) >= 0, cur = s.order[s.turn], myTurn = seated && !s.winner && cur === me, c = s.cur;
-        const keep = myTurn && U.keep ? U.keep : c.k;
+        const keep = c.k;
         // Aufbau: links Würfel über allen Spielern (auch dem eigenen), rechts die Tabelle
         const seatOf0 = p => xSeat(p, !s.winner && cur === p, '<span class="pts">Punkte: <b>' + total(s.sheet[p]) + '</b></span>');
         const seats = '', plist = '<div class="fwplayers">' + s.order.map(p => p === me ? xMe(me, !s.winner && cur === me, '<span class="pts">Punkte: <b>' + total(s.sheet[me]) + '</b></span>') : seatOf0(p)).join('') + '</div>';
