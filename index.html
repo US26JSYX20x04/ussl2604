@@ -2140,6 +2140,14 @@ main.game > .banner + .banner + .banner{top:166px}
 .gm-poker.pktv .pkpotT{margin-top:14px}
 .mebar .pkhbtn{padding:2px 8px;min-height:0;font-size:.8rem;margin:0 6px}
 .mebar .pkhbtn{margin-right:auto}
+
+@keyframes sdshake2{0%{transform:translate(0,0) rotate(0)}10%{transform:translate(-5px,-3px) rotate(-18deg)}20%{transform:translate(5px,2px) rotate(16deg)}30%{transform:translate(-4px,3px) rotate(-14deg)}40%{transform:translate(4px,-3px) rotate(12deg)}50%{transform:translate(-3px,2px) rotate(-9deg)}62%{transform:translate(2px,-2px) rotate(6deg)}75%{transform:translate(-1px,1px) rotate(-3deg)}100%{transform:none}}
+.sdie.rolled2{animation:sdshake2 .75s ease-out}
+@media (prefers-reduced-motion:reduce){.sdie.rolled2{animation:none}}
+/* Uno: kein Text unter den Stapeln; nur „+X“ bei laufender Ziehkette, ohne die Stapel zu verschieben */
+.gm-mau .sbcenter .bp{position:relative}
+.gm-mau .sbcenter .who.mpend{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);margin:0;white-space:nowrap;font-size:1.05rem;color:var(--brass-2,#e8b43c)}
+.pkloss{color:var(--bad,#e06060)}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2157,7 +2165,7 @@ main.game > .banner + .banner + .banner{top:166px}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '8d2bf1e9';
+var APP_V = '689a957e';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5200,7 +5208,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const GAME_KEYS = ['stich', 'hexstich', 'stapel', 'mau', 'phasen'];
   
   const XG = {}, XPRE = {}, XDEF = {}, VAL_KEYS = { animMode: ['seq', 'all'] };
-  const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
+  const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, lbAbort: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
   const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'maexchen', 'poker', 'werwolf', 'wortspion'];
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
   const xKey = k => { const m = /^([a-z]{2})_([A-Za-z0-9]+)$/.exec(k || ''), g = m && XPRE[m[1]]; return g ? { g, id: m[2] } : null; };
@@ -5593,7 +5601,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const OLDG_MAP = (() => { const o = Object.create(null); (window.__OLDG || []).forEach(x => { o[x[0]] = x[1]; }); return o; })();
   // Einstellungen zusammensetzen ist teuer (über 100 Grundwerte) und wird pro Zug hunderte Male gebraucht: Ergebnis merken, solange sich der Raumzustand nicht ändert
   let SET_C = null, SET_M, SET_S;
-  const settings0 = () => Object.assign({ emoCd: 6, emjCd: 6, qmCd: 6, thrCd: 6, thrOp: 80, specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {}, (() => { const g = S.meta && S.meta.settings && S.meta.settings.game; return g && OLDG_MAP[g] ? { game: OLDG_MAP[g] } : null; })());
+  const settings0 = () => Object.assign({ emoCd: 6, emjCd: 6, qmCd: 6, thrCd: 6, thrOp: 80, specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbAbort: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {}, (() => { const g = S.meta && S.meta.settings && S.meta.settings.game; return g && OLDG_MAP[g] ? { game: OLDG_MAP[g] } : null; })());
   const settings = () => { const m = S.meta, s = m && m.settings; if (SET_C && SET_M === m && SET_S === s) return SET_C; SET_C = settings0(); SET_M = m; SET_S = s; return SET_C; };
   
   function plan(P, st) {
@@ -7426,16 +7434,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     } else if (!want && UI.wl) { const l = UI.wl; UI.wl = null; l.release().catch(() => {}); }
   }
   // ---- Bestenliste des Abends ----
-  function gameResult() {
+  function gameResult(part) {   // part: abgebrochene Partie – nach dem aktuellen Stand werten (nur wenn es Punkte gibt)
     const m = S.meta; if (!m || m.status !== 'playing') return null;
     const g = m.game || 'stich', ord = (m.order || []).slice();
     if (!ord.length) return null;
     let win = null, sc = null, dir = 0;
-    if (g === 'stich') { const c = ctx(); if (!c || !c.over) return null; sc = c.table.total; dir = 1; }
-    else if (g === 'hexstich') { const c = wctx(); if (!c || !c.over) return null; sc = c.tot.total; dir = -1; }
+    if (g === 'stich') { const c = ctx(); if (!c || (!c.over && !part) || !c.table || !c.table.total) return null; sc = c.table.total; dir = 1; }
+    else if (g === 'hexstich') { const c = wctx(); if (!c || (!c.over && !part) || !c.tot || !c.tot.total) return null; sc = c.tot.total; dir = -1; }
     else {
       const s = g === 'stapel' ? sbState() : xState(g);
-      if (!s || !s.winner) return null;
+      if (!s || (!s.winner && !part)) return null;
+      if (!s.winner) { sc = s.scores || s.tokens || s.chips || null; if (!sc || typeof sc !== 'object') return null; dir = g === 'schocken' ? -1 : 1; }
+      else
       if (g === 'werwolf') { const role = s.role || {}; win = ord.filter(p => s.winner === 'love' ? (s.lovers || []).indexOf(p) >= 0 : s.winner === 'wolf' ? role[p] === 'wolf' : role[p] !== 'wolf'); }
       else {
         win = Array.isArray(s.winners) && s.winners.length ? s.winners.slice() : [s.winner];
@@ -7461,17 +7471,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function lbSetHTML(host, toggle, stepper) {
     const own = lbOwn();
     if (!host) return '<div class="subpanel"><h3>Punkteverteilung der Rangliste</h3><p class="fine">' + lbRule() + '</p></div>';
-    let h = '<div class="subpanel"><h3>Punkteverteilung der Rangliste</h3>' + toggle('Individuelle Punkteverteilung', own ? 'Du legst fest, wie viele Punkte jeder Platz bekommt.' : 'Aus: Platz 1 bekommt x Punkte (x = Personen am Tisch), Platz 2 x/2, Platz 3 x/4.', 'lbOwn', own);
+    let h = '<div class="subpanel"><h3>Punkteverteilung der Rangliste</h3>' + toggle('Abgebrochene Partien zählen', settings().lbAbort ? 'Wird eine Partie abgebrochen, zählt der Stand zu diesem Zeitpunkt (nur Spiele mit Punkten).' : 'Aus: Nur zu Ende gespielte Partien zählen.', 'lbAbort', !!settings().lbAbort) + toggle('Individuelle Punkteverteilung', own ? 'Du legst fest, wie viele Punkte jeder Platz bekommt.' : 'Aus: Platz 1 bekommt x Punkte (x = Personen am Tisch), Platz 2 x/2, Platz 3 x/4.', 'lbOwn', own);
     if (own) h += '<div class="step2">' + [1, 2, 3, 4, 5, 6].map(i => stepper('Platz ' + i, 'lbP' + i, lbOwnPts(i), 1, 0, 50)).join('') + '</div><p class="fine">Gilt für alle Partien, die ab jetzt enden. Bereits gezählte Partien bleiben, wie sie sind.</p>';
     return h + '</div>';
   }
   const lbAdd = (o, won, pts) => { o = o && typeof o === 'object' ? o : {}; o.n = (+o.n || 0) + 1; o.w = (+o.w || 0) + (won ? 1 : 0); o.pts = Math.round(((+o.pts || 0) + pts) * 100) / 100; return o; };
-  function lbCheck() {
+  function lbCheck(part) {
     const m = S.meta;
     if (!m || !runsGame() || m.status !== 'playing') return;
     const game = m.game || 'stich', key = (m.g || 0) + ':' + game;
     if ((m.lb && m.lb.last === key) || UI.lbKey === S.code + key) return;
-    const r = gameResult(); if (!r) return;
+    const r = gameResult(part); if (!r) return;
     UI.lbKey = S.code + key;
     const lb = m.lb && typeof m.lb === 'object' && m.lb.v === 2 ? clone(m.lb) : { v: 2 }, N = r.length, pl = m.players || {};
     lb.last = key; lb.n = (+lb.n || 0) + 1;
@@ -7502,7 +7512,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return head(cnt) + tabs +
       '<div class="tablewrap"><table class="lbt"><thead><tr><th scope="col">Platz</th><th scope="col">Name</th><th scope="col">Punkte</th><th scope="col">Siege</th><th scope="col">Partien</th></tr></thead><tbody>' +
       rows.map((r, i) => { if (!i || r.pts !== rows[i - 1].pts || r.w !== rows[i - 1].w) pl = i + 1; return '<tr class="' + (r.id === S.pid ? 'me' : '') + (pl === 1 ? ' win' : '') + '"><td>' + pl + '</td><td>' + esc(r.name) + (r.bot ? ' <span class="tag dim">Computer</span>' : '') + '</td><td>' + lbFmt(r.pts) + '</td><td>' + r.w + '</td><td>' + r.n + '</td></tr>'; }).join('') +
-      '</tbody></table></div><p class="fine">' + lbRule() + ' Abgebrochene Partien zählen nicht.</p>' +
+      '</tbody></table></div><p class="fine">' + lbRule() + (settings().lbAbort ? ' Abgebrochene Partien zählen mit dem Stand beim Abbruch.' : ' Abgebrochene Partien zählen nicht.') + '</p>' +
       (isHost() ? '<button class="btn small" data-act="lbReset">Rangliste zurücksetzen</button>' : '') + close;
   }
   // ---- Gast: eigener Zug erscheint sofort ----
@@ -8537,7 +8547,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     abortArm(el) {
       if (!isHost()) return;
       const v = el.dataset.v;
-      if (armed(v)) { UI.arm = null; if (v === 'new') A.rematch(); else A.toLobby(); return; }
+      if (armed(v)) { UI.arm = null; if (settings().lbAbort) { try { lbCheck(true); } catch (e) { } } if (v === 'new') A.rematch(); else A.toLobby(); return; }
       UI.arm = { v, k: S.code + ':' + (S.meta && S.meta.g), t: Date.now() + 5000 };
       clearTimeout(UI.armT); UI.armT = setTimeout(() => { UI.arm = null; requestRender(); }, 5050);
       render();
@@ -8545,7 +8555,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     lastTrick() { S.modal = 'lasttrick'; renderModal(true); },
     toStats() { const m = S.meta; if (m) UI.endSeen = S.code + ':' + (m.g || 0); render(); },
     toEnd() { UI.endSeen = null; render(); },
-    abort() { if (isHost()) confirmBox('Das laufende Spiel abbrechen und zur Lobby zurückkehren?', 'Abbrechen', () => w(backend.update(gamePath(), lobbyPatch()))); },
+    abort() { if (isHost()) confirmBox('Das laufende Spiel abbrechen und zur Lobby zurückkehren?', 'Abbrechen', () => { if (settings().lbAbort) { try { lbCheck(true); } catch (e) { } } w(backend.update(gamePath(), lobbyPatch())); }); },
     assign(el) {
       const wid = el.dataset.id, sel = $('#as-' + wid), to = sel && sel.value;
       if (!isHost() || !to || !S.meta.players[to]) return;
@@ -12380,8 +12390,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       center = '<div class="summary"><h2>' + (s.winner === me ? 'Du gewinnst' : esc(pname(s.winner)) + ' gewinnt') + '</h2><div class="tablewrap"><table><thead><tr><th scope="col">Platz</th><th scope="col">Handkarten</th></tr></thead><tbody>' + rank.map((p, i) => '<tr class="' + (p === me ? 'me' : '') + (i === 0 ? ' win' : '') + '"><th scope="row">' + (i + 1) + '. ' + esc(pname(p)) + '</th><td><b>' + (s.done && s.done[p] ? 'fertig' : s.hands[p].length) + '</b></td></tr>').join('') + '</tbody></table></div>' + meanHTML(s.order, s.stat) + hcChart('mau', s) + '<div class="sumfoot">' + lobbyFoot() + '</div></div>';
     } else {
       const t = s.pile[s.pile.length - 1];
-      center = mauDir(s.dir) + '<div class="sbcenter" style="--cw:' + cw + 'px"><button class="bp' + (myTurn && !s.drawn ? ' ok' : '') + '" data-act="mauDraw" aria-label="' + (pend ? pend + ' Karten ziehen' : 'Karte ziehen') + '">' + backHTML(X, 'mau') + '<span class="who">' + (pend ? '<b>' + pend + ' ziehen</b>' : 'Ziehen · ' + s.draw.length) + '</span></button><div class="bp drawp' + (t === 'W' || t === 'F' ? ' wring' : '') + '" style="--wc:var(--s' + s.color + ')" data-seq="' + s.pile.length + '">' + mauCardHTML(t, X) + '<span class="who"><i class="dot" style="background:var(--s' + s.color + ')"></i> ' + esc(suitName(X, s.color, 'mau')) + ' gilt</span></div></div>' +
-        (pend ? '<p class="pendnote">Es liegen <b>+' + pend + '</b> an.</p>' : '') +
+      center = mauDir(s.dir) + '<div class="sbcenter" style="--cw:' + cw + 'px"><button class="bp' + (myTurn && !s.drawn ? ' ok' : '') + '" data-act="mauDraw" aria-label="' + (pend ? pend + ' Karten ziehen' : 'Karte ziehen') + '">' + backHTML(X, 'mau') + (pend ? '<span class="who mpend"><b>+' + pend + '</b></span>' : '') + '</button><div class="bp drawp' + (t === 'W' || t === 'F' ? ' wring' : '') + '" style="--wc:var(--s' + s.color + ')" data-seq="' + s.pile.length + '">' + mauCardHTML(t, X) + '</div></div>' +
         (myTurn && S.mauPick !== null && S.mauPick !== undefined ? '<div class="pickbox"><p>Welche Farbe soll gelten?</p><div class="picks">' + SUITS.map(c => '<button class="pick s-' + c + '" data-act="mauColor" data-c="' + c + '">' + esc(suitName(X, c, 'mau')) + '</button>').join('') + '</div></div>' : '') +
         (ask !== null ? '<div class="pickbox"><p>Du hast ' + esc(mauName(myHand[ask], X.D)) + ' zweimal auf der Hand. Beide zusammen legen?</p><div class="picks"><button class="btn primary" data-act="mauDbl" data-v="1">Beide legen</button><button class="btn" data-act="mauDbl" data-v="0">Nur eine legen</button></div></div>' : '');
       const lg = s.log, last = lg && lg.p !== me ? esc(pname(lg.p)) + (lg.a === 'draw' ? (lg.n > 1 ? ' zieht ' + lg.n + ' Karten.' : ' zieht eine Karte.') : lg.a === 'penalty' ? ' zieht ' + lg.n + ' Karten und ist am Zug.' : lg.a === 'pass' ? ' gibt weiter.' : lg.a === 'play' ? (lg.jump ? ' wirft rein: ' : ' legt ') + (lg.two ? 'zweimal ' : '') + esc(mauName(lg.c, X.D)) + '.' : lg.a === 'caught' ? ' hat nicht ⁅uc⁆ gerufen und zieht ' + lg.n + ' Karten.' : lg.a === 'falseUno' ? ' hat zu früh ⁅uc⁆ gerufen und zieht 1 Strafkarte.' : lg.a === 'voteGo' ? ' ist fertig – es wird um die weiteren Plätze gespielt.' : lg.a === 'voteEnd' ? ' hat gewonnen – die Mehrheit wollte nicht weiterspielen.' : lg.a === 'chal' ? (lg.ok ? ' hat die +4 unerlaubt gelegt und zieht ' + lg.n + ' Karten.' : ' hat die +4 zu Unrecht angezweifelt und zieht ' + lg.n + ' Karten.') : '') : lg && lg.a === 'caught' ? 'Erwischt! Du hast nicht ⁅uc⁆ gerufen und ziehst ' + lg.n + ' Karten.' : lg && lg.a === 'falseUno' ? 'Zu früh ⁅uc⁆ gerufen: Du ziehst 1 Strafkarte.' : lg && lg.a === 'chal' ? (lg.ok ? 'Deine +4 war unerlaubt: Du ziehst ' + lg.n + ' Karten.' : 'Die +4 war erlaubt: Du ziehst ' + lg.n + ' Karten.') : '';
@@ -12408,7 +12417,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       mine = '<div class="mebar' + (myTurn ? ' turn' : '') + '">' + ordNum(me) + avatar(me) + '<span class="nm">' + esc(pname(me)) + '</span>' + (s.done && s.done[me] ? '<span class="tag gold">Fertig: ' + s.done[me] + '. Platz</span>' : '') + '<span class="ss"><span>Karten: <b>' + hand.length + '</b></span></span>' + (myTurn && s.drawn ? '<button class="btn small" data-act="mauPass">Weitergeben</button>' : '') + (UN.callOk(s, me) && !s.winner ? '<button class="btn small primary maucall' + (hand.length > 2 ? ' early' : '') + '" data-act="mauCall">⁅uc⁆!</button>' : '') + autoNote(me) + '</div>' +
         (hand.length ? fanHTML(hand.length, cw, (k, ml) => { const h = hand[k], jmp = !myTurn && UN.jumpOk(s, me, h.i), ok = jmp || myTurn && UN.can(s, h.c) && (!s.drawn || h.i === lastI || (s.rules && s.rules.any)) && !(hand.length === 1 && h.c.slice(1) === 'S'); return '<button class="hc' + (myTurn ? (ok ? ' ok' : ' no') : jmp ? ' ok jmp' : '') + (S.mauPick === h.i || ask === h.i ? ' sel' : '') + (gotN && h.i >= firstNew ? ' got' : '') + '" style="margin-left:' + ml + 'px" data-act="mauCard" data-i="' + h.i + '"' + (myTurn || jmp ? '' : ' tabindex="-1"') + '>' + mauCardHTML(h.c, X) + '</button>'; }) : emptyHand());
     } else mine = specBar(s.order);
-    return '<main class="game gm-mau">' + banner() + topbarHTML(GAMES.mau.name, '<span class="chip">' + s.handSize + ' Startkarten</span>' + (s.rules && s.rules.till ? '<span class="chip">Ziehen, bis es passt</span>' : '') + (s.rules && s.rules.dbl ? '<span class="chip">Doppeln</span>' : '') + (s.rules && s.rules.jump ? '<span class="chip">Reinwerfen</span>' : '')) + flash + '<section class="seats">' + seats + '</section><section class="center">' + center + (status ? '<p class="status" aria-live="polite">' + status + '</p>' : '') + '</section><section class="mine">' + mine + '</section></main>';
+    return '<main class="game gm-mau">' + banner() + topbarHTML(GAMES.mau.name, '<span class="chip">' + s.handSize + ' Startkarten</span>' + (s.rules && s.rules.till ? '<span class="chip">Ziehen, bis es passt</span>' : '') + (s.rules && s.rules.dbl ? '<span class="chip">Doppeln</span>' : '') + (s.rules && s.rules.jump ? '<span class="chip">Reinwerfen</span>' : '')) + flash + '<section class="seats">' + seats + '</section><section class="center">' + center + '' + '</section><section class="mine">' + mine + '</section></main>';
   }
 
   function p10Table(s, final) {
@@ -16392,7 +16401,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const cnt = CD.map(([v]) => { const n = Math.floor(r / v); r -= n * v; return n; }), BR = [2, 5, 4, 5, 5];
           for (let g = 0; g < 60 && cnt.reduce((a, b) => a + b, 0) < 26; g++) { const k = cnt.findIndex((n, k2) => n > 0 && k2 < 5 && cnt[k2 + 1] + BR[k2] <= 10); if (k < 0) break; cnt[k]--; cnt[k + 1] += BR[k]; }
           CD.forEach(([v, c], k) => { let n = Math.min(cnt[k], 10); const key = p + ':' + k, o0 = pv[key]; if (!o0 || o0.n !== n) pv[key] = { n, from: o0 ? Math.min(o0.n, n) : n, t: now }; const o = pv[key], age = now - o.t, was = age < 900 && grow ? o.from : n;
-            const q0 = R.at(t0), q = R.at(t0 + (k - 2.5) * pz(Math.abs(q0.ny) > 0.97 ? 24 : Math.abs(q0.nx) > 0.97 ? 30 : 17)); let col = '';
+            const q0 = R.at(t0), q = R.at(t0 + (k - 2.5) * pz(Math.abs(q0.ny) > 0.97 ? 24 : Math.abs(q0.nx) > 0.97 ? 30 : 27)); let col = '';
             for (let j = 0; j < n; j++) col += '<i class="' + c + (j >= was ? ' nw' : '') + '" style="bottom:' + (j * 3.5 * SF).toFixed(1) + 'px' + (j >= was ? ';animation-delay:' + ((j - was) * 60 - age) + 'ms' : '') + '"></i>';
             out += '<span class="pkstk" data-tk="st:' + p + ':' + k + '" style="' + pcs(q) + ';z-index:' + (1 + Math.round(q.y / TH * 50)) + ';--sh:' + (n ? (n * 3.5 + 3.5) * SF : 0).toFixed(1) + 'px" title="' + v + 'er: ' + cnt[k] + '">' + col + '</span>'; });
           return out; };
@@ -16418,7 +16427,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             if (onT) { // Karten zwischen Chipstapel und Mitte, Einsätze zwischen Karten und Mitte
               // Karten neben dem Chipstapel (am Rand), nicht davor
               const sc = p === me ? MES : 1, half = cwU * 1.5625 * sc / 2, ci = px(16) + half + pz(14), f = frac(mineIn ? i : i + 0.5, P), Rc = stad(ci), q0 = Rc.at(Rc.bottom + Rc.len * f);
-              const spc = pz(Math.abs(q0.ny) > 0.97 ? 24 : Math.abs(q0.nx) > 0.97 ? 30 : 17), nC = h.hole[p].length, dt = 3 * spc + cwU * sc * (1 + 0.25 * (nC - 1)) / 2 + pz(12);
+              const spc = pz(Math.abs(q0.ny) > 0.97 ? 24 : Math.abs(q0.nx) > 0.97 ? 30 : 27), nC = h.hole[p].length, dt = 3 * spc + cwU * sc * (1 + 0.25 * (nC - 1)) / 2 + pz(12);
               const q = Rc.at(Rc.bottom + Rc.len * f - dt), qO = Rc.at(Rc.bottom + Rc.len * f + dt);
               ang = Math.atan2(q.ny, q.nx); x = q.x * 100; y = q.y / TH * 100; qS = q;
               if (h.bets[p]) { const Rb = stad(px(16) + pz(54) + pz(22) + Math.abs(q0.nx) * px(24)); let qb = Rb.at(Rb.bottom + Rb.len * f);
@@ -16444,9 +16453,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const sname = !h ? '' : s.var === 'draw' ? (h.phase === 'draw' ? 'Tauschen' : h.street === 0 ? 'Vor dem Tausch' : 'Nach dem Tausch') : s.var === 'stud' ? ['3rd Street', '4th Street', '5th Street', '6th Street', '7th Street'][h.street] : ['Preflop', 'Flop', 'Turn', 'River'][h.street];
         let center, status = '';
         if (s.phase === 'over' && !sumWait(s)) {
-          const o = s.over, back = {}; o.pots.forEach(r => { if (r.ret) back[r.ws[0]] = (back[r.ws[0]] || 0) + r.amt; }); const rows = s.order.filter(p => h.seat.indexOf(p) >= 0).map(p => ({ p: p, win: !!o.win[p], cells: [esc(pname(p)), (h.folded[p] || !o.show) && !(p === me && h.hole[p] && h.hole[p].length) ? '–' : mini(h.hole[p].map(c => '<span class="tc">' + card(c, X) + '</span>')), h.folded[p] ? '<i>Fold</i>' : o.names[p] || '', o.win[p] ? (o.win[p] - (back[p] || 0) > 0 ? '<b>+' + (o.win[p] - (back[p] || 0)) + '</b>' + (Math.min(h.put[p] - (back[p] || 0), o.win[p] - (back[p] || 0)) > 0 ? ((x => '<span class="fine pkown" tabindex="0"> (<span class="s">' + x + '</span><span class="l">davon ' + x + ' selbst eingesetzt</span>)</span>')(Math.min(h.put[p] - (back[p] || 0), o.win[p] - (back[p] || 0)))) : '') : '') + (back[p] ? '<span class="fine"> ' + back[p] + ' zurück</span>' : '') : '', String(s.chips[p])] }));
+          const o = s.over, back = {}; o.pots.forEach(r => { if (r.ret) back[r.ws[0]] = (back[r.ws[0]] || 0) + r.amt; }); const rows = s.order.filter(p => h.seat.indexOf(p) >= 0).map(p => ({ p: p, win: !!o.win[p], cells: [esc(pname(p)), (h.folded[p] || !o.show) && !(p === me && h.hole[p] && h.hole[p].length) ? '–' : mini(h.hole[p].map(c => '<span class="tc">' + card(c, X) + '</span>')), h.folded[p] ? '<i>Fold</i>' : o.names[p] || '', o.win[p] ? (o.win[p] - (back[p] || 0) > 0 ? '<b>+' + (o.win[p] - (back[p] || 0)) + '</b>' + (Math.min(h.put[p] - (back[p] || 0), o.win[p] - (back[p] || 0)) > 0 ? ((x => '<span class="fine pkown" tabindex="0"> (<span class="s">' + x + '</span><span class="l">davon ' + x + ' selbst eingesetzt</span>)</span>')(Math.min(h.put[p] - (back[p] || 0), o.win[p] - (back[p] || 0)))) : '') : '') + (back[p] ? '<span class="fine"> ' + back[p] + ' zurück</span>' : '') : (h.put[p] - (back[p] || 0) > 0 ? '<b class="pkloss">−' + (h.put[p] - (back[p] || 0)) + '</b>' + (back[p] ? '<span class="fine"> ' + back[p] + ' zurück</span>' : '') : ''), String(s.chips[p])] }));
           const title = s.winner ? xWin(s, me) : o.pots.filter(r => !r.ret).map(r => r.ws.map(xNm).join(' und ') + (r.ws.length > 1 ? ' teilen ' : (r.ws.indexOf(me) >= 0 && r.ws.length === 1 ? ' gewinnst ' : ' gewinnt ')) + r.amt).join(' · ');
-          center = xSum(s, title, (h.board.length ? '<div class="pkboard">' + mini(h.board.map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</div>' : '') + xTable(['', 'Karten', 'Hand', 'Gewinn', 'Chips'], rows), 'Nächste Hand');
+          center = xSum(s, title, (h.board.length ? '<div class="pkboard">' + mini(h.board.map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</div>' : '') + xTable(['', 'Karten', 'Hand', 'Gewinn / Verlust', 'Chips'], rows), 'Nächste Hand');
         } else {
           const brd = h && h.board.length ? '<div class="pkbrdC' + (UI.pkZoom ? ' zoom' : '') + '" data-act="pkZoom">' + xSet(h.board, Math.round(cw * 2 * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100), c => card(c, X)) + '</div>' : '<div class="pkboard empty"></div>';
           center = tv ? tableHTML() + (onT ? '' : '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>') : '<div class="pkpot"><span class="pkchip"></span> Pot: <b>' + pot + '</b></div>' + brd + '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>';
@@ -17364,7 +17373,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else {
           // Wurf frisch? Dann wackeln die neu geworfenen Würfel (nicht gehaltene) kurz
           const rk = cur + ':' + s.round + ':' + c.n; if (UI.fwRK !== rk) { UI.fwRK = rk; UI.fwRT = Date.now(); }
-          const age = Date.now() - (UI.fwRT || 0), shk = i => c.n && age < 750 && !(c.k && c.k[i] && c.n > 1) ? 'rolled" style="animation-delay:-' + age + 'ms' : '';
+          const age = Date.now() - (UI.fwRT || 0), shk = i => c.n && age < 750 && !(c.k && c.k[i] && c.n > 1) ? (c.n % 2 ? 'rolled' : 'rolled2') + '" style="animation-delay:-' + age + 'ms' : '';   // abwechselnde Klasse: jeder Wurf startet das Wackeln neu
+          if (c.n && age < 750) { clearTimeout(UI.fwRTo); UI.fwRTo = setTimeout(() => requestRender(), 800 - age); }   // danach die Klasse wieder entfernen
           const die0 = die;
           const dice = !c.n ? [0, 1, 2, 3, 4].map(i => '<span class="fwd" data-id="fwd' + i + '">' + die0(0) + '</span>').join('') : c.d.map((v, i) => myTurn && c.n < 3 ? '<button class="fwd' + (keep[i] ? ' held' : '') + '" data-id="fwd' + i + '" data-act="xg" data-a="keep" data-i="' + i + '" aria-pressed="' + !!keep[i] + '" title="' + (keep[i] ? 'Würfel liegen lassen' : 'Würfel halten') + '">' + die0(v, shk(i)) + '</button>' : '<span class="fwd' + (c.k[i] ? ' held' : '') + '" data-id="fwd' + i + '">' + die0(v, shk(i)) + '</span>').join('');
           status = myTurn ? (c.n === 0 ? '<b>Du bist dran.</b> Würfle.' : c.n < 3 ? 'Tippe Würfel an, um sie zu halten, oder trage eine Zeile ein.' : '<b>Trage eine Zeile ein.</b>') : xNm(cur) + ' ist dran (Wurf ' + c.n + ' von 3) …';
