@@ -2132,9 +2132,10 @@ main.game > .banner + .banner + .banner{top:166px}
 .fwroll{display:flex;flex-direction:column;gap:8px;margin:auto 0}
 .fwroll{margin:0}.fwsp{flex:1 1 0;min-height:12px}.fwleft::after{content:'';flex:1.6 1 0}
 /* Poker: Kartenstapel links neben dem Pot, Dealer-Button vor den Karten, Pot etwas tiefer */
-.pkdeck{position:absolute;transform:translate(-50%,-50%);width:calc(var(--pkcw,40px)*.9);height:calc(var(--pkcw,40px)*.9*1.5625);z-index:1;pointer-events:none}
-.pkdeck>*{position:absolute;left:0;top:0;width:100%!important;height:100%!important;--cw:calc(var(--pkcw,40px)*.9)}
-.pkdeck>*:nth-child(2){left:-2px;top:-2px}.pkdeck>*:nth-child(3){left:-4px;top:-4px}
+.pkpotT .pkdeck{position:relative;display:inline-block;flex:0 0 auto;width:calc(var(--pkcw,40px)*.85);height:calc(var(--pkcw,40px)*.85*1.5625);transform:rotate(-24deg);margin:0 10px 0 4px;align-self:center;pointer-events:none}
+.pkpotT .pkdeck>*{position:absolute;left:0;top:0;width:100%!important;height:100%!important;--cw:calc(var(--pkcw,40px)*.85)}
+.pkpotT .pkdeck>*:nth-child(2){left:-2px;top:-2px}.pkpotT .pkdeck>*:nth-child(3){left:-4px;top:-4px}
+.gm-poker.pktv .pkpotT{align-items:center!important}
 .pkspot .pkbtn{z-index:5}
 .gm-poker.pktv .pkpotT{margin-top:14px}
 .mebar .pkhbtn{padding:2px 8px;min-height:0;font-size:.8rem;margin:0 6px}
@@ -2156,7 +2157,7 @@ main.game > .banner + .banner + .banner{top:166px}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'b60f5a4b';
+var APP_V = '2c5ba746';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6325,7 +6326,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     // Am Rand: neben dem eigenen Spielerfenster (bzw. der Kartenhand, falls sie breiter ist) statt ganz am Bildschirmrand
     if (e) {
-      e.style.left = ''; e.style.right = ''; if (pos !== 'c') { e.style.width = ''; e.style.maxHeight = ''; e.style.overflowY = ''; e.classList.remove('emoscroll'); }
+      e.style.left = ''; e.style.right = ''; e.style.width = ''; e.style.height = ''; e.style.maxHeight = ''; e.style.overflowY = ''; e.classList.remove('emoscroll');   // Reste einer früheren Lage (anderes Spiel, Rand) immer entfernen
       // Fenster am Rand: eigene Leiste (und Ansage-Leiste) schmaler machen, damit das Fenster daneben Platz hat
       { const want = pos !== 'c' && r && b.classList.contains('open'), z = typeof appZ === 'function' ? appZ() : 1;
         if (want) { const need = (UI.emoSideW || 280) + 14 + 10, free = Math.max(window.innerWidth - r.right, r.left);
@@ -16407,7 +16408,6 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const PKB = onT ? bcwU / cwU : PKB0, bhh = cwU * 0.78125 * PKB;
           const BCY = onT ? Math.max(topY + bhh, Math.min(0.41 * TH, (topY + botY) / 2 - px(44) / 2)) : 0.41 * TH;
           let bets = '';
-          const dkx0 = 0.5 - px(78), dky0 = BCY + bhh + px(22);
           const spots = ring.map((p, i) => {
             if (!h || !h.hole[p]) return '';
             let qS = null, ang = (90 + 360 * (mineIn ? i : i + 0.5) / P) * Math.PI / 180, nar = typeof LW() === 'number' && (LW() / (typeof appZ === 'function' ? appZ() : 1)) < 700, x = 50 + (nar ? 32 : 41) * Math.cos(ang), y = 50 + (nar ? 36 : 33) * Math.sin(ang);
@@ -16428,13 +16428,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             const open = h.shown[p] || (s.over && s.over.show && !h.folded[p]);
             // Karten zeigen zum jeweiligen Spieler, 75 % überlappend; beim Austeilen gleiten sie aus seiner Richtung herein
             // Austeilen: auf dem Tisch fliegen die Karten vom Kartenstapel (links neben dem Pot) nacheinander zu jedem Spieler
-            const dkx = 0.5 - px(78), dky = BCY + bhh + px(22), stg = i * 110, el = now - U.pkT - stg;
+            const dkx = 0.5 - px(62), dky = BCY + bhh + px(46), stg = i * 110, el = now - U.pkT - stg;
             const rot = (ang * 180 / Math.PI - 90).toFixed(1), ddx = (qS && onT && TWp ? (dkx - qS.x) * TW : Math.cos(ang) * 70).toFixed(0), ddy = (qS && onT && TWp ? (dky - qS.y) * TW : Math.sin(ang) * 70).toFixed(0), dl = el < 700 ? (el < 0 ? '' : '-') + Math.abs(el) + 'ms' : null;
             const cs = h.hole[p].map((c, k) => '<span class="tc" data-tk="pc:' + p + ':' + k + '">' + (open || h.up[p][k] || (p === me && faceT) ? card(c, X) : back(X)) + '</span>').join('');
             return '<div class="pkspot' + (p === me ? ' me' + (ownBig ? ' big' : '') : '') + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="' + (qS ? pcs(qS) : 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%') + (p === me ? ';--mes:' + MES.toFixed(3) : '') + ';--ix:' + (-Math.cos(ang)).toFixed(3) + ';--iy:' + (-Math.sin(ang)).toFixed(3) + '"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + (onT ? '' : chipStack(h.bets[p] || 0)) + (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + '</div>';
           }).join('');
           const slots = Array.from({ length: s.var === 'holdem' || s.var === 'omaha' ? 5 : Math.min(1, h ? h.board.length : 0) }, (_, k) => h && h.board[k] ? '<span class="tc" data-tk="bd:' + k + '">' + card(h.board[k], X) + '</span>' : '<span class="tc slot"></span>').join('');
-          return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkb:' + PKB.toFixed(3) + ';--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT' + (UI.pkZoom && h && h.board.length ? ' zoom' : '') + '"' + (h && h.board.length ? ' data-act="pkZoom" title="Antippen: Tischkarten groß/klein"' : '') + '>' + slots + '</div><div class="pkpotT">' + chipStack(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0, true) + '<span>Pot ' + (h ? potSum(s) : 0) + '</span></div>' + (h && onT ? '<div class="pkdeck" style="left:' + Math.round(dkx0 * TW) + 'px;top:' + Math.round(dky0 * TW) + 'px">' + back(X) + back(X) + back(X) + '</div>' : '') + stacks + spots + bets + seatsOnTable() + '</div>';
+          return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkb:' + PKB.toFixed(3) + ';--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT' + (UI.pkZoom && h && h.board.length ? ' zoom' : '') + '"' + (h && h.board.length ? ' data-act="pkZoom" title="Antippen: Tischkarten groß/klein"' : '') + '>' + slots + '</div><div class="pkpotT">' + (h && onT ? '<span class="pkdeck">' + back(X) + back(X) + back(X) + '</span>' : '') + '<span>Pot ' + (h ? potSum(s) : 0) + '</span>' + chipStack(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0, true) + '</div>' + stacks + spots + bets + seatsOnTable() + '</div>';
         };
         const pot = h ? potSum(s) : 0;
         const sname = !h ? '' : s.var === 'draw' ? (h.phase === 'draw' ? 'Tauschen' : h.street === 0 ? 'Vor dem Tausch' : 'Nach dem Tausch') : s.var === 'stud' ? ['3rd Street', '4th Street', '5th Street', '6th Street', '7th Street'][h.street] : ['Preflop', 'Flop', 'Turn', 'River'][h.street];
