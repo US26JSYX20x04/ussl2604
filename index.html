@@ -2157,7 +2157,7 @@ main.game > .banner + .banner + .banner{top:166px}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '2c5ba746';
+var APP_V = '8d2bf1e9';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6344,11 +6344,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else e.style.bottom = Math.round(window.innerHeight - top + 8) + 'px';
         emoHeadFit(e);   // gar kein Platz daneben: über dem eigenen Fenster am Rand
         // Nach oben nur bis zum nächsten Spielerfenster bzw. zur oberen Leiste; reicht die Höhe nicht, wird im Fenster gescrollt
+        // Poker-Tisch: das Fenster bis an den Bildschirmrand verbreitern (statt hoch und schmal) und nicht über Tisch und Plätze
+        const ptab = document.querySelector('main.game.gm-poker .pktable');
+        if (ptab && ww) { const er0 = e.getBoundingClientRect(), wide = pos === 'r' ? window.innerWidth - er0.left - 8 : er0.right - 8; if (wide > er0.width + 20) { e.style.width = Math.floor(wide) + 'px'; if (pos === 'l') e.style.left = '8px'; e.style.height = 'auto'; } }
         { const er = e.getBoundingClientRect(); let lim = 0; const tb = document.querySelector('main.game .topbar'); if (tb) lim = tb.getBoundingClientRect().bottom + 6;
-          document.querySelectorAll('main.game .seats > .seat').forEach(se => { const q = se.getBoundingClientRect(); if (q.width && q.right > er.left && q.left < er.right && q.bottom <= er.bottom) lim = Math.max(lim, q.bottom + 8); });
+          if (ptab) { const q = ptab.getBoundingClientRect(); if (q.right > er.left && q.left < er.right && q.bottom <= er.bottom) lim = Math.max(lim, q.bottom + 8); }
+          document.querySelectorAll('main.game .seats > .seat, main.game .pktable .seat').forEach(se => { const q = se.getBoundingClientRect(); if (q.width && q.right > er.left && q.left < er.right && q.bottom <= er.bottom) lim = Math.max(lim, q.bottom + 8); });
           const maxH = Math.max(140, Math.floor(er.bottom - lim)); if (er.height > maxH) {
             // Kein Platz neben dem eigenen Fenster und zu wenig Höhe am Rand: für diese Fenstergröße lieber mittig über dem eigenen Fenster
-            if (!ww && !UI.emoCrampTry) { UI.emoCramp = window.innerWidth + 'x' + window.innerHeight; UI.emoCrampTry = true; UI.emoPK = null; try { emoPlace(); } finally { UI.emoCrampTry = false; } return; }
+            if (!ww && !ptab && !UI.emoCrampTry) { UI.emoCramp = window.innerWidth + 'x' + window.innerHeight; UI.emoCrampTry = true; UI.emoPK = null; try { emoPlace(); } finally { UI.emoCrampTry = false; } return; }
             e.style.maxHeight = maxH + 'px'; e.style.height = maxH + 'px'; e.classList.add('emoscroll'); } }
       }
     }
