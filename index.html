@@ -2212,6 +2212,14 @@ main.game .summary .pksumc.big{cursor:zoom-out}
 .pkpotT .pkpl{font-weight:600;opacity:.9}
 /* Endansicht: oben am Tisch beginnen statt mittig (sonst rutscht sie unter die Kopfleiste) */
 .gm-poker.pktv section.center > .pktable ~ .summary{top:6px!important;transform:translateX(-50%)!important;max-height:calc(100% - 12px)!important}
+/* Nachrichtenfenster am Rand (PC): nach Entwicklermodus-Vorgabe kompakter – 352 px breit, Reiter flach, Knöpfe oben klein */
+@media (pointer:fine){
+#emobar.open.emoL .emos,#emobar.open.emoR .emos{width:352px;box-sizing:border-box}
+#emobar.emoL .emos .emotabs,#emobar.emoR .emos .emotabs{height:44px;align-items:center}
+#emobar.emoL .emos .emotabs button,#emobar.emoR .emos .emotabs button{min-width:60px;height:34px;padding:0 6px}
+#emobar.emoL .emos .emohbtn,#emobar.emoR .emos .emohbtn{height:34px;align-items:center}
+#emobar.emoL .emos .emohbtn button,#emobar.emoR .emos .emohbtn button{width:42px;height:18px;padding:0;font-size:.64rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
