@@ -1331,7 +1331,7 @@ body.compact main.game.gm-stapel .seats .seat > .st > .minis, body.compact main.
 /* Schocken */
 .sdie{display:inline-grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:56px;height:56px;padding:8px;box-sizing:border-box;border-radius:12px;background:#f6f2e8;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.35);vertical-align:middle;color:#333;font-weight:700;place-items:center}
 .sdie i{width:78%;height:78%;border-radius:50%;background:#1f1f26;display:block}
-.sdie[data-v="1"] i{background:#c8302a}
+/* Würfel: die Eins hat schwarze Augen wie die anderen */
 .sdie.hid{display:inline-flex;align-items:center;justify-content:center;background:#5b5470;color:#ddd;font-size:1.1em}
 .sdie.sm{width:20px;height:20px;padding:3px;border-radius:5px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 .sdie.sm.hid{font-size:.7em}
@@ -2155,6 +2155,43 @@ main.game > .banner + .banner + .banner{top:166px}
 .fwsheet .fwopt{height:1.75em;line-height:1;padding:0 6px;box-sizing:border-box;vertical-align:middle;margin:0}
 main.game.gm-poker .mebar .pkhand{display:inline-flex;align-items:center;gap:10px}
 main.game.gm-poker .mebar .pkhand .pkhbtn{pointer-events:auto;margin:0!important;font-weight:600}
+/* Poker: Auswertung einer Hand liegt über dem Tisch, ohne die Mitte zu verändern */
+.gm-poker.pktv section.center{position:relative}
+.gm-poker.pktv section.center > .pktable ~ .summary{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;margin:0;max-width:min(96%,900px);max-height:96%;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.asbox{display:flex;align-items:center;justify-content:center;width:100%}
+.seat .ss,.mebar .ss{font-variant-numeric:tabular-nums}
+/* Poker-Auswertung: breit genug ohne Schieber, Karten größer, per Antippen noch größer */
+.gm-poker .summary{max-width:min(98vw,1100px)!important;width:max-content}
+.gm-poker .summary .tablewrap,.gm-poker .summary .tblwrap,.gm-poker .summary .twrap{overflow:visible!important}
+.gm-poker .summary table{width:auto}
+.gm-poker .summary .pksumc{display:inline-block;cursor:zoom-in}
+.gm-poker .summary .pksumc .pkmini .tc,.gm-poker .summary .pksumc .pkmini .tc .card{--cw:46px;width:46px}
+.gm-poker .summary .pksumc .pkmini .tc .card{height:72px}
+@media (pointer:coarse){.gm-poker .summary .pksumc .pkmini .tc,.gm-poker .summary .pksumc .pkmini .tc .card{--cw:58px;width:58px}.gm-poker .summary .pksumc .pkmini .tc .card{height:91px}.gm-poker .summary{font-size:1.05rem}}
+main.game .summary .pksumc.big .pkmini .tc,main.game .summary .pksumc.big .pkmini .tc .card{--cw:96px!important;width:96px!important}
+main.game .summary .pksumc.big .pkmini .tc .card{height:150px!important}
+main.game .summary .pksumc.big{cursor:zoom-out}
+.gm-poker .pkpotT .pknum{font-weight:800;font-size:1.15em}
+.pkeq{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:rgba(95,211,141,.18);color:#8fe3ae;font-weight:700;font-size:.85em;font-variant-numeric:tabular-nums}
+/* breites Fenster am Rand (Poker): Kopf in einer Reihe, Sprüche-Liste scrollt statt zu überlappen */
+#emobar .emos.emowide .emohead{flex-wrap:nowrap!important}
+#emobar .emos.emowide .emohead > .emotabs,#emobar .emos.emowide .emohead > .emohbtn{flex:0 1 auto!important}
+#emobar .emos.emowide .emohead button{flex:0 0 auto!important;min-width:36px!important}
+#emobar .emos .emolist.qms{overflow-y:auto!important;grid-auto-rows:max-content;align-content:start}
+#emobar .emos .emolist.qms > *{flex-shrink:0;min-height:max-content}
+/* Entwicklermodus-Leiste */
+#devbar{position:fixed;left:6px;right:6px;bottom:6px;z-index:100000;background:rgba(20,18,30,.94);color:#f3ead2;border:1px solid #ffcf4a;border-radius:10px;padding:6px 8px;font:13px/1.3 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.6);max-height:40vh;overflow:auto;touch-action:auto}
+#devbar.devtop{bottom:auto;top:6px}
+#devbar .devinfo{margin-bottom:5px}
+#devbar code{color:#ffcf4a;font-size:11px;word-break:break-all}
+#devbar .devinfo span{opacity:.85}
+#devbar .devbtns{display:flex;flex-wrap:wrap;gap:4px}
+#devbar button{font:inherit;padding:5px 8px;border-radius:7px;border:1px solid #6b6385;background:#2e2940;color:inherit;cursor:pointer}
+#devbar button.on{background:#ffcf4a;color:#222;border-color:#ffcf4a}
+#devbar{padding-left:26px}
+#devbar .devgrip{position:absolute;left:4px;top:4px;bottom:4px;width:18px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;font-size:18px;opacity:.8;border-radius:5px;background:rgba(255,255,255,.06)}
+#devbar.devfree{right:auto;max-width:min(560px,calc(100vw - 12px))}
+#devbar.devmini{right:auto;display:flex;gap:4px;align-items:center}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2172,7 +2209,7 @@ main.game.gm-poker .mebar .pkhand .pkhbtn{pointer-events:auto;margin:0!important
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'b2aa000d';
+var APP_V = '9586a77a';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -4879,7 +4916,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (msg.t === 'reset') { seen = new Set(); pv.clear(); }
         else if (msg.t === 'd') { if (typeof msg.p === 'string' && msg.p.indexOf('games/') === 0 && typeof hooks.onActT === 'function') hooks.onActT(2); if (seen) seen.add(msg.p); pv.delete(msg.p); if (typeof msg.v === 'number') cver.set(msg.p, msg.v); mem.put(msg.p, msg.d); }
         else if (msg.t === 'x') {
-          
+          if (typeof msg.p === 'string' && msg.p.indexOf('games/') === 0 && typeof hooks.onActT === 'function') hooks.onActT(2);   // erste Spieländerung nach dem eigenen Zug
           if (cver.get(msg.p) !== msg.b || !Array.isArray(msg.o)) { cver.delete(msg.p); pv.delete(msg.p); sendTo(c, { t: 'need', p: msg.p }); return; }
           // Liegt eine vorläufige Anzeige eines eigenen Zugs über dem Dokument, gilt die Änderung für den bestätigten Stand darunter
           const hadPv = pv.has(msg.p), nd = JSON.parse(JSON.stringify((hadPv ? pv.get(msg.p) : mem.get(msg.p)) || {})); pv.delete(msg.p);
@@ -5097,7 +5134,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   'use strict';
   // Fenstergröße fürs Layout: beim Pinch-Zoom (iPad) liefert innerWidth/innerHeight nur den sichtbaren Ausschnitt – dann die Größe vor dem Zoom behalten
   const LVP = { w: 0, h: 0 };
-  function lvpUpd() { const vv = window.visualViewport; if (vv && vv.scale > 1.01 && LVP.w) return; LVP.w = window.innerWidth; LVP.h = window.innerHeight; }
+  function lvpUpd() { const vv = window.visualViewport; if (vv && vv.scale > 1.01 && LVP.w) return;
+    // Touch (iPad): Größe der Layout-Ansicht – ändert sich beim Pinch-Zoom nicht (innerWidth liefert dort schon beim ersten Zoom-Bild den Ausschnitt)
+    const de = document.documentElement, tch = LVP.t !== undefined ? LVP.t : (LVP.t = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches));
+    if (tch && de && de.clientWidth > 0 && de.clientHeight > 0) { LVP.w = de.clientWidth; LVP.h = de.clientHeight; return; }
+    LVP.w = window.innerWidth; LVP.h = window.innerHeight; }
   function LW() { lvpUpd(); return LVP.w; }
   function LH() { lvpUpd(); return LVP.h; }
   const E = window.StichEngine, K = window.StapelEngine, MG = window.MoreGames, UN = MG.Mm, PT = MG.P10, HX = MG.Hx, N = window.WizNet, clone = N.clone;
@@ -6245,7 +6286,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     ['gg', '👏', 'Gut gespielt', ['Gut gespielt!', 'Respekt, sauber gemacht!', 'Das war stark.', 'Chapeau!', 'Hut ab, das saß.', 'Wie aus dem Lehrbuch.', 'Okay, das war richtig gut.', 'Meisterhaft!', 'Da kann man nur applaudieren.', 'Starker Zug!', '„Beeindruckend. Höchst beeindruckend.“', '„Legen – warte, gleich kommt’s – där!“', '„Du bist ein Zauberer, Harry!“', '„Meiner Erfahrung nach gibt es so etwas wie Glück nicht.“', '„Gut gemacht, junger Padawan.“', '„Achievement unlocked!“', '„Gut gespielt du hast. Stolz ich bin.“', '„Stark mit den Karten dieser ist.“', '„Ein Meister geworden du bist.“', '„You’re goddamn right.“', '„Yeah, Science!“', '„Zehn Punkte für Gryffindor!“', '„The Force is strong with this one.“', '„Ausgezeichnet …“', '„Woohoo!“', '„Übung macht den Meister.“', '„Ohne Fleiß kein Preis.“', 'Hut ab!', 'Respekt, das sitzt.', '„Es ist noch kein Meister vom Himmel gefallen.“']],
     ['luck', '🍀', 'Glück gehabt', ['Glück gehabt!', 'Da war aber viel Glück dabei …', 'Das nennt man wohl Anfängerglück.', 'Schwein gehabt!', 'Mehr Glück als Verstand!', 'Na, da hat jemand ein Hufeisen in der Tasche.', '„Da haben wir aber Glück gehabt wass“', '„Das Leben ist wie eine Schachtel Pralinen. Man weiß nie, was man kriegt.“', '„Glück das war.“', '„Mit dir das Glück ist.“', '„Wubba lubba dub dub!“', '„Glück ist, was passiert, wenn Vorbereitung auf Gelegenheit trifft.“', '„Glück im Spiel, Pech in der Liebe.“', 'Glück muss man haben.', 'Glückspilz!', '„Glück und Glas, wie leicht bricht das.“']],
     ['mean', '😈', 'Gemein!', ['Das war gemein!', 'Wie kannst du nur?!', 'Das merk ich mir …', 'Rache ist süß – warte nur ab.', 'Das gibt Ärger!', 'Und ich dachte, wir sind Freunde.', 'Das war ein Foul!', '„Wie du mir, so ich dir.“', '„Des einen Freud, des anderen Leid.“', 'Das war hinterhältig.', '„Undank ist der Welten Lohn.“', '„Rache ist süß.“', '„Emotional Damage!“']],
-    ['evil', '😠', 'Böse Sprüche', ['„Auch ein blindes Huhn findet mal ein Korn.“', 'Ich spiel nicht gegen dich, ich spiel mit dir.', 'Mach dir nichts draus, du bist trotzdem nett.', 'Hast du die Regeln eigentlich gelesen?', 'Mutig, so zu spielen. Falsch, aber mutig.', 'Das war ja fast schon ein guter Zug.', 'Soll ich dir die Karten erklären?', 'Schön, dass du auch mitspielst.', 'Verlieren will auch gelernt sein.', 'Du hast Talent – nur nicht für dieses Spiel.', 'Nimm’s sportlich. Ich tu’s auch.', 'Ich würde ja Mitleid haben, aber nein.', '„Chleudert den Purchen zu Poden!“', '„Er hat Jehova gesagt!“', 'Das Glück ist mit den Dummen – äh, Tüchtigen.', 'Purer Zufall, gib es zu.', 'Autsch. Unnötig!', '„Du kommst hier nicht vorbei!“', '„Es heißt Leviooosa, nicht Leviosaaa!“', '„Es ist nicht sehr effektiv …“', '„Finish him!“', '„Flieht, ihr Narren!“', 'Frechheit!', '„Game Over“', '„Gehen Sie nicht über Los, ziehen Sie nicht 4000 Mark ein.“', '„Ich bin unvermeidlich.“', '„Thank you Mario! But our princess is in another castle!“', '„Ihr kommt hier nicht rein!“', '„You shall not pass!“', '„Die spinnen, die Römer!“', '„Verlieren du wirst. Gesehen ich es habe.“', '„Glück das war. Können nicht.“', '„Die Regeln du gelesen hast?“', '„Schwach die Macht in dir ist.“', '„Zur dunklen Seite deine Karten gehören.“', '„Ein Padawan du bist.“', '„Viel zu lernen du noch hast.“', '„Das ist der Grund, warum du versagst.“', '„Wenn so mächtig ihr seid, warum dann schon gehen?“', '„Wenn 900 Jahre alt du wirst, so gut aussehen du nicht wirst.“', '„You can’t handle the truth!“', '„Stay out of my territory.“', '„Better call Saul!“', '„You clearly don’t know who you’re talking to.“', '„Ist Mayonnaise ein Instrument?“', '„Nein, hier ist Patrick!“', '„Du bist so blöd wie ein Seestern.“', '„Das ist kein Burger, das ist eine Beleidigung.“', '„Imagination! 🌈“', '„It’s over, Anakin! I have the high ground!“', '„Even the smallest person can change the course of the future.“', '„Fünfzig Punkte Abzug für Gryffindor!“', '„Expelliarmus!“', '„I find your lack of faith disturbing.“', '„These aren’t the droids you’re looking for.“', '„Dumm wie ein Ork.“', '„Friss meine Shorts!“', '„Lass die Pfoten von meinen Karten.“', '„Your opinion means very little to me.“', '„Es ist nur ein Kratzer!“', '„Ich furze in Eure Richtung!“', '„Ihr seid ohne Zweifel der schlechteste Pirat, von dem ich je gehört habe.“', '„Zwei Dinge sind unendlich: das Universum und die menschliche Dummheit.“', '„Wahnsinn ist, immer wieder das Gleiche zu tun und andere Ergebnisse zu erwarten.“', '„Wer nicht kämpft, hat schon verloren.“', '„Wenn du nichts zu sagen hast, sag nichts.“', '„Es ist besser, den Mund zu halten und für dumm gehalten zu werden, als ihn zu öffnen und alle Zweifel zu beseitigen.“', '„Wer anderen eine Grube gräbt, fällt selbst hinein.“', '„Hochmut kommt vor dem Fall.“', '„Wer nicht hören will, muss fühlen.“', '„Dummheit und Stolz wachsen auf einem Holz.“', '„Wer zuletzt lacht, lacht am besten.“', '„Wer im Glashaus sitzt, sollte nicht mit Steinen werfen.“', '„Viele Köche verderben den Brei.“', '„Wer andern eine Bratwurst brät, hat ein Bratwurstbratgerät.“', '„Hunde, die bellen, beißen nicht.“', '„Lügen haben kurze Beine.“', '„Der Klügere gibt nach … aber nicht heute.“', '„Skill Issue.“', '„Wer hat gefragt?“', '„Never gonna give you up!“', '„GP2 engine! GP2!“', '„No, Michael, no! That was so not right!“']],
+    ['evil', '😠', 'Böse Sprüche', ['„Auch ein blindes Huhn findet mal ein Korn.“', 'Ich spiel nicht gegen dich, ich spiel mit dir.', 'Mach dir nichts draus, du bist trotzdem nett.', 'Hast du die Regeln eigentlich gelesen?', 'Mutig, so zu spielen. Falsch, aber mutig.', 'Das war ja fast schon ein guter Zug.', 'Soll ich dir die Karten erklären?', 'Schön, dass du auch mitspielst.', 'Verlieren will auch gelernt sein.', 'Du hast Talent – nur nicht für dieses Spiel.', 'Nimm’s sportlich. Ich tu’s auch.', 'Ich würde ja Mitleid haben, aber nein.', '„Chleudert den Purchen zu Poden!“', '„Er hat Jehova gesagt!“', 'Das Glück ist mit den Dummen – äh, Tüchtigen.', 'Purer Zufall, gib es zu.', 'Autsch. Unnötig!', '„Du kommst hier nicht vorbei!“', '„Es heißt Leviooosa, nicht Leviosaaa!“', '„Es ist nicht sehr effektiv …“', '„Finish him!“', '„Flieht, ihr Narren!“', 'Frechheit!', '„Game Over“', '„Gehen Sie nicht über Los, ziehen Sie nicht 4000 Mark ein.“', '„Ich bin unvermeidlich.“', '„Thank you Mario! But our princess is in another castle!“', '„Ihr kommt hier nicht rein!“', '„You shall not pass!“', '„Die spinnen, die Römer!“', '„Verlieren du wirst. Gesehen ich es habe.“', '„Glück das war. Können nicht.“', '„Die Regeln du gelesen hast?“', '„Schwach die Macht in dir ist.“', '„Zur dunklen Seite deine Karten gehören.“', '„Ein Padawan du bist.“', '„Viel zu lernen du noch hast.“', '„Das ist der Grund, warum du versagst.“', '„Wenn so mächtig ihr seid, warum dann schon gehen?“', '„Wenn 900 Jahre alt du wirst, so gut aussehen du nicht wirst.“', '„You can’t handle the truth!“', '„Stay out of my territory.“', '„Better call Saul!“', '„You clearly don’t know who you’re talking to.“', '„Ist Mayonnaise ein Instrument?“', '„Du bist so blöd wie ein Seestern.“', '„Das ist kein Burger, das ist eine Beleidigung.“', '„Imagination! 🌈“', '„It’s over, Anakin! I have the high ground!“', '„Even the smallest person can change the course of the future.“', '„Fünfzig Punkte Abzug für Gryffindor!“', '„Expelliarmus!“', '„I find your lack of faith disturbing.“', '„These aren’t the droids you’re looking for.“', '„Dumm wie ein Ork.“', '„Friss meine Shorts!“', '„Lass die Pfoten von meinen Karten.“', '„Your opinion means very little to me.“', '„Es ist nur ein Kratzer!“', '„Ich furze in Eure Richtung!“', '„Ihr seid ohne Zweifel der schlechteste Pirat, von dem ich je gehört habe.“', '„Zwei Dinge sind unendlich: das Universum und die menschliche Dummheit.“', '„Wahnsinn ist, immer wieder das Gleiche zu tun und andere Ergebnisse zu erwarten.“', '„Wer nicht kämpft, hat schon verloren.“', '„Wenn du nichts zu sagen hast, sag nichts.“', '„Es ist besser, den Mund zu halten und für dumm gehalten zu werden, als ihn zu öffnen und alle Zweifel zu beseitigen.“', '„Wer anderen eine Grube gräbt, fällt selbst hinein.“', '„Hochmut kommt vor dem Fall.“', '„Wer nicht hören will, muss fühlen.“', '„Dummheit und Stolz wachsen auf einem Holz.“', '„Wer zuletzt lacht, lacht am besten.“', '„Wer im Glashaus sitzt, sollte nicht mit Steinen werfen.“', '„Viele Köche verderben den Brei.“', '„Wer andern eine Bratwurst brät, hat ein Bratwurstbratgerät.“', '„Hunde, die bellen, beißen nicht.“', '„Lügen haben kurze Beine.“', '„Der Klügere gibt nach … aber nicht heute.“', '„Skill Issue.“', '„Wer hat gefragt?“', '„Never gonna give you up!“', '„GP2 engine! GP2!“', '„No, Michael, no! That was so not right!“']],
     ['wish', '🤞', 'Viel Glück', ['Viel Glück!', 'Auf eine gute Runde!', 'Möge das beste Blatt gewinnen.', 'Toi, toi, toi!', 'Hals- und Beinbruch!', 'Ich drück dir die Daumen – ein bisschen.', 'Auf geht’s!', 'Viel Spaß euch!', '„Möge die Macht mit dir sein.“', '„Möge das Glück stets mit euch sein!“', '„Top, die Wette gilt!“', '„Leeroy Jenkins!“', '„Let’s-a go!“', '„Winter is coming.“', '„Möge sein das Blatt mit dir.“', '„Do or do not. There is no try.“', '„Ich bin bereit!“', '„Wer wagt, gewinnt.“', '„Erfolg ist nicht endgültig, Misserfolg ist nicht fatal.“', '„Wer nicht wagt, der nicht gewinnt.“', '„Aller guten Dinge sind drei.“', '„Glück ist mit den Tüchtigen.“', '„Probieren geht über Studieren.“', '„It’s lights out and away we go!“']],
     ['hurry', '⏳', 'Mach hinne', ['Mach mal hinne!', 'Wir werden hier alt …', 'Schläfst du schon?', 'Heute noch?', 'Die Karten werden nicht besser vom Anschauen.', 'Tick, tack, tick, tack …', 'Ich hol mir schon mal einen Kaffee.', 'Kein Stress … aber schon ein bisschen.', 'Hallo? Jemand da?', '„Setz dich. Nimm dir ’n Keks, mach’s dir schön bequem. Du Arsch!“', '„Hallo, McFly? Jemand zu Hause?“', '„Rise and shine, Mister Freeman.“', '„Sind wir schon da?“', '„Die Zeit läuft!“', '„Wir haben nicht ewig Zeit, Frodo.“', '„Ewig warten ich nicht kann. 900 Jahre alt ich schon bin.“', '„Schneller spielen du musst.“', '„Eingeschlafen du bist? Hmm?“', '„Run, Forrest, run!“', '„Jesse, we need to cook.“', '„Come with me if you want to live.“', '„Zwei Stunden später …“', '„Ein paar Äonen später …“', '„Bei Merlins Bart, wird’s heute noch?“', '„Punch it, Chewie!“', '„Sind wir bald da?“', '„Niemand erwartet die Spanische Inquisition!“', '„Zeit ist Geld.“', '„Wer zu spät kommt, den bestraft das Leben.“', '„Carpe diem!“', '„Der frühe Vogel fängt den Wurm.“', '„Wer zuerst kommt, mahlt zuerst.“', '„Was du heute kannst besorgen, das verschiebe nicht auf morgen.“', '„Wer rastet, der rostet.“', 'Zack, zack!', '„Wir spielen hier ein Gesellschaftsspiel, kein Strategiespiel für die Ewigkeit.“', '„Ich habe extra für deinen Zug Urlaub eingereicht.“', '„Würfelst du noch oder studierst du die Wahrscheinlichkeitsrechnung?“', '„Wenn du noch länger nachdenkst, wird das Spiel als Antiquität wertvoll.“', '„Es ist ein Zug, keine Lebensentscheidung!“', '„Legst du die Karten noch oder brütest du sie aus?“', '„Du bist dran, bevor die nächste Eiszeit einbricht.“', '„Mach mal hinne, ich würde das Spiel gerne noch in diesem Jahrhundert beenden.“', '„Wir wollten heute spielen, nicht überwintern.“', '„Schläfst du schon oder zögerst du nur das Unvermeidliche hinaus?“', '„Karten auf den Tisch, sonst schimmeln sie!“', '„Nicht die Karten streicheln, einfach ablegen!“', '„Der Tisch fängt schon an zu weinen, so lange wie du überlegst.“', '„Beweg dich, sonst kickt dich der Inaktivitäts-Timer!“', '„Hast du Standbild oder suchst du noch die Tasten?“', '„Drück einfach irgendwelche Knöpfe und hoffe, es reicht!“', '„Schieb es ruhig wieder aufs Lag, wenn du gleich verlierst.“'], ['Heute noch, {n}?', '{n}, mach mal hinne!', 'Schläfst du schon, {n}?', 'Hallo {n}? Jemand zu Hause?', '{n}, wir werden hier alt …', 'Erde an {n}!', '{n}, die Karten werden nicht besser vom Anschauen.', 'Tick, tack, {n} …', '{n}, ich hol mir schon mal einen Kaffee.', 'Lass dir ruhig Zeit, {n} … aber nicht zu viel.']],
     ['wait', '🤔', 'Moment', ['Moment, ich überlege.', 'Gib mir eine Sekunde.', 'Gleich, gleich …', 'Schwierige Entscheidung!', 'Lass mich kurz rechnen.', 'Nicht drängeln, ich denke nach.', 'Hmm …', 'Das will gut überlegt sein.', '„Faszinierend.“', '„Ich hab einen Plan!“', '„1, 2 oder 3 – ob ihr wirklich richtig steht, seht ihr, wenn das Licht angeht!“', '„Nachdenken ich muss. Langee.“', '„Schwer zu sehen die Zukunft ist.“', '„Geduld du musst haben, mein junger Padawan.“', '„Schwer zu sehen. Immer in Bewegung die Zukunft ist.“', '„Analyse läuft …“', '„We’re done when I say we’re done.“', '„Help me, Obi-Wan Kenobi. You’re my only hope.“', '„All we have to decide is what to do with the time that is given to us.“', '„Mmm … Donuts.“', '„Ich bin dumm, aber nicht blöd.“', '„Ich denke, also bin ich.“', '„Sein oder Nichtsein, das ist hier die Frage.“', '„Phantasie ist wichtiger als Wissen.“', '„Alles ist relativ.“', '„Rom wurde auch nicht an einem Tag erbaut.“', '„Gut Ding will Weile haben.“', '„Eile mit Weile.“', '„In der Ruhe liegt die Kraft.“', '„Erst denken, dann lenken.“', '„Abwarten und Tee trinken.“', '„Kommt Zeit, kommt Rat.“', '„Ich denke, also bin ich … noch dran.“', '„We are checking.“', '„Plan B? Plan C?“']],
@@ -6341,7 +6382,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     // Am Rand: neben dem eigenen Spielerfenster (bzw. der Kartenhand, falls sie breiter ist) statt ganz am Bildschirmrand
     if (e) {
-      e.style.left = ''; e.style.right = ''; e.style.width = ''; e.style.height = ''; e.style.maxHeight = ''; e.style.overflowY = ''; e.classList.remove('emoscroll');   // Reste einer früheren Lage (anderes Spiel, Rand) immer entfernen
+      e.classList.remove('emowide'); e.style.left = ''; e.style.right = ''; e.style.width = ''; e.style.height = ''; e.style.maxHeight = ''; e.style.overflowY = ''; e.classList.remove('emoscroll');   // Reste einer früheren Lage (anderes Spiel, Rand) immer entfernen
       // Fenster am Rand: eigene Leiste (und Ansage-Leiste) schmaler machen, damit das Fenster daneben Platz hat
       { const want = pos !== 'c' && r && b.classList.contains('open'), z = typeof appZ === 'function' ? appZ() : 1;
         if (want) { const need = (UI.emoSideW || 280) + 14 + 10, free = Math.max(window.innerWidth - r.right, r.left);
@@ -6361,7 +6402,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         // Nach oben nur bis zum nächsten Spielerfenster bzw. zur oberen Leiste; reicht die Höhe nicht, wird im Fenster gescrollt
         // Poker-Tisch: das Fenster bis an den Bildschirmrand verbreitern (statt hoch und schmal) und nicht über Tisch und Plätze
         const ptab = document.querySelector('main.game.gm-poker .pktable');
-        if (ptab && ww) { const er0 = e.getBoundingClientRect(), wide = pos === 'r' ? window.innerWidth - er0.left - 8 : er0.right - 8; if (wide > er0.width + 20) { e.style.width = Math.floor(wide) + 'px'; if (pos === 'l') e.style.left = '8px'; e.style.height = 'auto'; } }
+        if (ptab && ww) { const er0 = e.getBoundingClientRect(), wide = pos === 'r' ? window.innerWidth - er0.left - 8 : er0.right - 8; if (wide > er0.width + 20) { e.style.width = Math.floor(wide) + 'px'; if (pos === 'l') e.style.left = '8px'; e.style.height = 'auto'; } e.classList.toggle('emowide', e.getBoundingClientRect().width >= 470); }
         { const er = e.getBoundingClientRect(); let lim = 0; const tb = document.querySelector('main.game .topbar'); if (tb) lim = tb.getBoundingClientRect().bottom + 6;
           if (ptab) { const q = ptab.getBoundingClientRect(); if (q.right > er.left && q.left < er.right && q.bottom <= er.bottom) lim = Math.max(lim, q.bottom + 8); }
           document.querySelectorAll('main.game .seats > .seat, main.game .pktable .seat').forEach(se => { const q = se.getBoundingClientRect(); if (q.width && q.right > er.left && q.left < er.right && q.bottom <= er.bottom) lim = Math.max(lim, q.bottom + 8); });
@@ -7059,7 +7100,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let acc = {};
     return (s.hist || []).map(r => { if (r.tot) return r; const t = {}; (s.order || []).forEach(p => { acc[p] = (acc[p] || 0) + (+(r.pts || {})[p] || 0); t[p] = acc[p]; }); return { n: r.n, tot: t }; });
   }
-  const CHART_X = { piraten: 1, tausch: 1, poker: 1 };
+  const CHART_X = { piraten: 1, tausch: 1, poker: 1, fuenf: 1 };
   // Punkte-Stände je gespielter Runde (gleiche Quellen wie der Punkteverlauf)
   function ptRowsNow() {
     const gk = (S.meta && S.meta.game) || 'stich';
@@ -7707,8 +7748,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!c) return null;
       const d = c.d, rd = c.rd;
       if (d.phase === 'pass') {
-        const who = d.order.find(p => isBot(p) && !d.passed(p));
-        return who ? { delay: 600, run: () => w(backend.update(c.path, { pass: { [who]: HX.botPass(rd.hands[who] || [], rd.passN, botLevel(who)) } })) } : null;
+        // alle Computer geben gleichzeitig weiter (nicht einer nach dem anderen)
+        const ws = d.order.filter(p => isBot(p) && !d.passed(p));
+        return ws.length ? { delay: 1000, run: () => { const o = {}; ws.forEach(who => { o[who] = HX.botPass(rd.hands[who] || [], rd.passN, botLevel(who)); }); w(backend.update(c.path, { pass: o })); } } : null;
       }
       if (d.phase === 'play' && isBot(d.turn)) {
         const lt = lingerTrick(c), p = d.turn;
@@ -7932,6 +7974,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (d.wait && d.phase === 'play') { const a = wizWaitBot(c); if (a) return a; }
     if (d.phase === 'trump' && isBot(d.dealer)) return { delay: 1000, run: () => w(backend.update(c.path, { pick: rd.blind ? SUITS[Math.floor(rnd() * 4)] : E.botPick(rd.hands[d.dealer] || []) })) };
     if (d.phase === 'bid') {
+      // gleichzeitige Ansage: alle einfachen Computer sagen zusammen nach einer Sekunde an
+      if (d.simultaneous) { const ws = d.order.filter(p => isBot(p) && !d.hasBid(p) && botLevel(p) < 3); if (ws.length > 1) return { delay: 1000, run: () => { const o = {}; ws.forEach(q => { o[q] = E.botBidL({ level: botLevel(q), rd, d, pid: q, open }, rnd); }); w(backend.update(c.path, { bids: o })); } }; }
       const who = d.simultaneous ? d.order.find(p => isBot(p) && !d.hasBid(p)) : (isBot(d.bidTurn) ? d.bidTurn : null);
       if (!who) return null;
       return { delay: d.simultaneous ? 500 : 900, run: () => { if (botLevel(who) >= 3) { wizBotAsync('bid', who, open); return; } w(backend.update(c.path, { bids: { [who]: E.botBidL({ level: botLevel(who), rd, d, pid: who, open }, rnd) } })); } };
@@ -7962,6 +8006,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   
   const A = {
+    devTog: () => devToggle(),
     create: () => createRoom(),
     rndName: () => { let r; do r = rndNameAv(); while (r.name === S.name); S.name = r.name; LS.set('wiz.name', r.name); if (avKind(S.av) !== 'img') { S.av = r.av; LS.set('wiz.av', r.av); } render(); },
     join: () => joinRoom(S.joinCode),
@@ -8166,7 +8211,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     p10Del(el) { if (!isHost()) return; const l = PT.cleanList(settings().p10List); if (l.length < 2) return; l.splice(+el.dataset.i, 1); w(backend.update(gamePath(), { settings: { p10List: l } })); },
     p10Add() { if (!isHost()) return; const sel = $('#p10-add'), l = PT.cleanList(settings().p10List); if (!sel || !PT.CAT[sel.value] || l.length >= 20) return; l.push(sel.value); w(backend.update(gamePath(), { settings: { p10List: l } })); },
     setv(el) { const k = el.dataset.k, v = el.dataset.v; if (isHost() && VAL_KEYS[k] && VAL_KEYS[k].indexOf(v) >= 0) { w(backend.update(gamePath(), { settings: { [k]: v } })); if (k === 'arRest' && v !== 'ask') { const xs = xState('arschloch'); if (xs && !xs.winner) xgWrite('arschloch', { $upd: { rest: v } }); toast(S.meta && S.meta.status === 'playing' ? 'Gilt ab der nächsten Runde.' : 'Gespeichert.'); } } },
-    pkZoom() { UI.pkZoom = !UI.pkZoom; render(); },   // Poker: Tischkarten per Antippen alle zusammen groß (für Touch, wo es kein Darüberfahren gibt)
+    pkZoom() { UI.pkZoom = !UI.pkZoom; render(); },
+    pkSumZoom() { UI.pkSumZ = !UI.pkSumZ; render(); },   // Poker-Auswertung: Spielerkarten per Antippen groß   // Poker: Tischkarten per Antippen alle zusammen groß (für Touch, wo es kein Darüberfahren gibt)
     xg(el) {
       const k = S.meta && S.meta.game, G = XG[k], s = G && xState(k);
       if (!s) return;
@@ -9977,7 +10023,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     deckSync();
     if (PFS) PFS.push(performance.now());   // Abgleichen fertig
     // Ausrichtung nur, wenn sich ein Bereich geändert hat oder die Fenstergröße/Zoom anders ist
-    const geoChg = UI.geoSig !== geo, needLay = UI.mDirty || geoChg || !root.querySelector('main.game'); UI.geoSig = geo;
+    const geoChg = UI.geoSig !== geo, needLay = UI.mDirty || geoChg || !root.querySelector('main.game'); UI.geoPrev = UI.geoSig; UI.geoSig = geo;
     pfU(-1);
     if (flipOk()) root.querySelectorAll('main.game [data-mk]').forEach(el => { const c = el.querySelector('.card'), was = faceWas[el.dataset.mk]; if (!c || was === undefined || was === c.classList.contains('back')) return; c.classList.remove('flipin'); void c.offsetWidth; c.classList.add('flipin'); setTimeout(() => c.classList.remove('flipin'), 600); });
     if (PFU) void document.body.offsetHeight;   // Messung: Neuberechnung der Seite nach dem Abgleich getrennt ausweisen (fiele sonst beim ersten Messen an)
@@ -9988,7 +10034,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     fitNames(root, !geoChg);
     pfU(1);
     // Neu ausrichten nur, wenn sich eine Größe, die Zahl der Fenster oder der gelegten Karten geändert hat – eine geänderte Zahl im Fenster reicht dafür nicht
-    let geoNeed = geoChg || !pre.size, why = geoChg ? 'Fenstergröße/Zoom' : !pre.size ? 'erstes Zeichnen' : '';
+    let geoNeed = geoChg || !pre.size, why = geoChg ? (UI.geoPrev && UI.geoPrev.split('|').slice(0, 2).join('|') === geo.split('|').slice(0, 2).join('|') ? 'Menü/Fenster auf oder zu' : 'Fenstergröße/Zoom') : !pre.size ? 'erstes Zeichnen' : '';
     // seatOnly: nur Spielerfenster haben sich in der Größe geändert und sind nicht größer als beim letzten Anordnen des Kartenkreises
     let seatOnly = false;
     { const now = root.querySelectorAll(RGN), nm = new Map(); now.forEach(el => nm.set(el, szOf(el))); if (!geoNeed) { if (now.length !== pre.size) { geoNeed = true; why = 'Zahl der Bereiche'; } else { let other = false, fitsOld = true; for (const el of now) { if (pre.get(el) === nm.get(el)) continue; if (!geoNeed) why = 'Größe: ' + rgnName(el) + ' ' + pre.get(el) + '→' + nm.get(el); geoNeed = true; if (el.matches('section.center')) { if (!(!el.querySelector('.summary') && (pre.get(el) || '').split('x')[0] === nm.get(el).split('x')[0])) other = true; } else if (!el.classList.contains('seat')) other = true; else { const o = (UI.pileSeatSz || {})[el.dataset.p || ''], n = nm.get(el).split('x'); if (!o || +n[0] > o[0] + 6 || +n[1] > o[1] + 6) fitsOld = false; } } seatOnly = geoNeed && !other && fitsOld; } } UI.rgnSz = nm; }
@@ -10481,8 +10527,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (host && backend && backend.perfStamp) backend.perfStamp(true);
       pfEv('n', APP_V); pfLag();
       clearTimeout(prSendT); prSendT = setTimeout(prLoop, 1500);
-    } else if (!u && PR) { prSend(); if (PR.host && backend && backend.perfStamp) backend.perfStamp(false); PR = null; clearTimeout(prSendT); }
+    } else if (!u && PR) { if (!PR.zero) PR.zero = Date.now(); if (Date.now() - PR.zero < 6000) return;   // nur kurz ohne Einstellung (Spielwechsel …): weiter messen
+      prSend(); if (PR.host && backend && backend.perfStamp) backend.perfStamp(false); PR = null; clearTimeout(prSendT); }
+    if (PR && u) PR.zero = 0;
+    // laufendes Spiel und Stärke der Computer mitschreiben (nur bei Änderung)
+    if (PR && PR.host && S.meta && S.meta.status === 'playing') { const pl = S.meta.players || {}, lv = { 1: 'leicht', 2: 'mittel', 3: 'stark' };
+      const bs = Object.keys(pl).filter(q => isBot(q)).map(q => pname(q) + ' ' + (lv[botLevel0(q)] || '?')), g = S.meta.game || '?', gn = XG[g] && XG[g].name ? rb(XG[g].name) : g;
+      const k = gn + (bs.length ? ' · Computer: ' + bs.join(', ') : ' · ohne Computer'); if (PR.gk !== k) { PR.gk = k; pfEv('k', k); } }
+    // Rolle hat sich geändert (z. B. Messung begann, bevor feststand, dass dieses Gerät die Spielleitung ist): mitziehen
+    if (PR && PR.host !== isHost()) { const host = isHost(); PR.host = host; if (host) { PR.off = 0; PR.offOk = true; PR.rttBest = 0; } if (backend && backend.perfStamp) backend.perfStamp(host); }
   }
+  setInterval(() => { try { prSync(); } catch (e) { } }, 5000);   // unabhängig vom Zeichnen
   function prLoop() { clearTimeout(prSendT); if (!PR) return; prSync(); if (!PR) return; prSend(); prSendT = setTimeout(prLoop, 10000); }
   // Gerätedaten nur einmal (je Sitzung), danach laufend Zähler und neue Ereignisse; dazu eine Uhrzeit-Abfrage (Hin und zurück)
   function prSend() {
@@ -10516,7 +10571,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const ro = d.roles && typeof d.roles === 'object' ? d.roles : {}; ['Spielleitung', 'Mitspieler', 'Zuschauer'].forEach(k => { if (ro[k]) o.roles[k] = 1; });
     delete o.net0; delete o.nb0; return o;
   }
-  const pfEvClean = l => (Array.isArray(l) ? l : []).slice(0, 5000).filter(e => Array.isArray(e) && typeof e[0] === 'number' && /^[znesblhvyg]$/.test(e[1])).map(e => [pfNum(e[0], 4e12), e[1], typeof e[2] === 'number' ? e[2] : e[2] == null ? null : String(e[2]).slice(0, e[1] === 'g' ? 200 : 40), typeof e[3] === 'number' ? e[3] : e[3] == null ? null : String(e[3]).slice(0, e[1] === 'g' ? 40 : 24)]);
+  const pfEvClean = l => (Array.isArray(l) ? l : []).slice(0, 5000).filter(e => Array.isArray(e) && typeof e[0] === 'number' && /^[znesblhvygk]$/.test(e[1])).map(e => [pfNum(e[0], 4e12), e[1], typeof e[2] === 'number' ? e[2] : e[2] == null ? null : String(e[2]).slice(0, e[1] === 'g' || e[1] === 'k' ? 200 : 40), typeof e[3] === 'number' ? e[3] : e[3] == null ? null : String(e[3]).slice(0, e[1] === 'g' ? 40 : 24)]);
   // Bericht aller Geräte: im Arbeitsspeicher, gesichert in IndexedDB in Stücken – gespeichert wird nur, was neu ist
   // (ein ganzer Abend auf einmal gespeichert würde das Gerät jedes Mal spürbar anhalten: gemessen 50–160 ms bei 20 000–60 000 Einträgen)
   const PCH = 2000;   // Einträge je Stück
@@ -10715,6 +10770,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (o[2] === 'b') { if (inBg[o[1]]) return; inBg[o[1]] = 1; } else if (o[2] === 'v' || o[2] === 'n') inBg[o[1]] = 0;   // doppeltes „in den Hintergrund“ ohne Rückkehr dazwischen weglassen
       let ex = typeof o[3] === 'number' ? ' ' + pfMs(o[3]) : '';
       if (o[2] === 'n' && typeof o[3] === 'string' && o[3]) { ex = ' · Version ' + o[3] + (lastV[o[1]] && lastV[o[1]] !== o[3] ? ' (neue Version, vorher ' + lastV[o[1]] + ')' : ''); lastV[o[1]] = o[3]; }
+      if (o[2] === 'k') { L.push([o[0], hh(o[0]) + '  ' + o[1] + ': Spiel ' + o[3]]); return; }
       if (o[2] === 'g') { L.push([o[0], hh(o[0]) + '  ' + o[1] + ': ausgerichtet' + (o[4] ? ' (' + o[4] + ')' : '') + ': ' + o[3]]); return; }
       L.push([o[0], hh(o[0]) + '  ' + o[1] + ': ' + OT[o[2]] + ex]);
     });
@@ -10722,7 +10778,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return (max ? L.slice(-max) : L).map(x => x[1]);
   }
   // ganzer Bericht aller Geräte als Text, mit vollständiger Zeitachse
-  function prText() { const r = prReport(); if (!r) return ''; const tl = prTimeline(0); return '# Leistungsbericht aller Geräte\n\n' + r.map(x => '# Gerät: ' + x.name + '\n\n' + pfTxt(x.groups)).join('\n\n') + (tl.length ? '\n\n# Zeitachse (Uhrzeit der Spielleitung, ' + tl.length + ' Einträge)\n' + tl.join('\n') : '') + '\n\n# Momentaufnahme der Lage (dieses Gerät, beim Erstellen des Berichts)\n' + geoSnapTxt(); }
+  function prText() { const r = prReport(); if (!r) return ''; const tl = prTimeline(0); return '# Leistungsbericht aller Geräte\n\n' + (r.some(x => / \(Spielleitung/.test(x.name)) ? '' : '**Hinweis: Daten der Spielleitung fehlen.** ' + (isHost() ? 'Dieses Gerät ist zwar Spielleitung, hat aber keine eigene Messung gespeichert.' : 'Den Bericht am besten auf dem Gerät der Spielleitung erstellen.') + '\n\n') + r.map(x => '# Gerät: ' + x.name + '\n\n' + pfTxt(x.groups)).join('\n\n') + (tl.length ? '\n\n# Zeitachse (Uhrzeit der Spielleitung, ' + tl.length + ' Einträge)\n' + tl.join('\n') : '') + '\n\n# Momentaufnahme der Lage (dieses Gerät, beim Erstellen des Berichts)\n' + geoSnapTxt(); }
   const pfTxt = gs => gs.map(g => '## ' + g[0] + '\n' + g[1].map(x => x[0] + ': ' + x[1]).join('\n')).join('\n\n');
   const pfTab = gs => gs.map(g => '<h4 class="msub">' + esc(g[0]) + '</h4><table class="errtab">' + g[1].map(r => '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(String(r[1])) + '</td></tr>').join('') + '</table>').join('');
   function perfHTML() {
@@ -10875,7 +10931,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const dOpts = '<option value="default">Standard</option>' + S.designs.map(d => '<option value="' + esc(d.id) + '"' + (m.designId === d.id ? ' selected' : '') + '>' + esc(normDesign(d.data).name) + '</option>').join('');
     const game = GAMES[st.game] ? st.game : 'stich', sb = game !== 'stich', GI = GAMES[game], P2 = Math.max(2, ps.length), sbStock = sbStockFor(P2, st);
     const hdis = host ? '' : ' disabled';
-    const sample = XG[game] ? XG[game].sample.map(id => XG[game].card(id, X)).join('') + backHTML(X, game) : game === 'stapel' ? [2, 6, 11, 0].map(v => sbCardHTML(v, X)).join('') + sbBackHTML(X)
+    const sample = XG[game] ? ((sm => sm + (sm.indexOf('sdie') >= 0 ? XG[game].card('0', X) : backHTML(X, game)))(XG[game].sample.map(id => XG[game].card(id, X)).join(''))) : /* Würfelspiele: als Rückseite der „?“-Würfel */ game === 'stapel' ? [2, 6, 11, 0].map(v => sbCardHTML(v, X)).join('') + sbBackHTML(X)
       : game === 'mau' ? ['a7', 'bS', 'cD', 'W', 'F'].map(c => mauCardHTML(c, X)).join('')
       : game === 'phasen' ? ['a3', 'b9', 'd12', 'W', 'S'].map(c => p10CardHTML(c, X)).join('')
       : game === 'hexstich' ? ['a9', 'a11', 'd13', 'c11', 'Z1'].map(c => witCardHTML(c, X)).join('')
@@ -10922,7 +10978,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const hd = host ? '' : ' disabled';
     return '<main class="lobby">' + banner() +
       '<header class="lobhead"><div class="codebox"><span class="eyebrow">Raumcode</span><span class="code">' + esc(S.code) + '</span><span class="fine codever">Version ' + esc(APP_V) + '</span></div>' +
-      '<div class="headbtns">' + (host ? '<button class="btn primary" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten</button>' : '') + '<button class="btn" data-act="copy">' + (S.mode === 'peer' && /^https?:/.test(location.protocol) ? 'Einladungslink kopieren' : 'Code kopieren') + '</button>' + (S.mode === 'peer' ? '<button class="btn ghost" data-act="modal" data-m="diag" title="Verbindung testen und Protokoll">📶 Verbindung</button>' : '') + (host ? '<button class="btn ghost" data-act="modal" data-m="testmode" title="Spiele automatisch durchspielen lassen">🧪 Testmodus</button>' : '') + '<button class="btn ghost" data-act="modal" data-m="menu">☰ Menü</button></div></header>' +
+      '<div class="headbtns">' + (host ? '<button class="btn primary" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten</button>' : '') + '<button class="btn" data-act="copy">' + (S.mode === 'peer' && /^https?:/.test(location.protocol) ? 'Einladungslink kopieren' : 'Code kopieren') + '</button>' + (S.mode === 'peer' ? '<button class="btn ghost" data-act="modal" data-m="diag" title="Verbindung testen und Protokoll">📶 Verbindung</button>' : '') + '<button class="btn ghost" data-act="modal" data-m="menu">☰ Menü</button></div></header>' +
       '<div class="lobgrid"><section class="panel">' + (host ? stepper('Plätze am Tisch', 'seats', cap, 1, 2, 18) + stepper('Namen höchstens', 'nameMax', nameMax() + ' Zeichen', 1, 4, 16) : '') +
       (host ? '<button class="btn small addbot" data-act="addBot"' + (ps.length >= cap ? ' disabled' : '') + '>Computergegner hinzufügen</button><button class="btn small addbot" data-act="addLocal"' + (ps.length >= cap ? ' disabled' : '') +  ' title="Spielt an diesem Gerät mit – das Gerät wird vor jedem Zug weitergegeben">Mitspieler an diesem Gerät</button>' + toggle('Bots mit Charakter', st.botCharOff ? 'Aus: Alle Computergegner spielen genau auf ihrer Stufe.' : 'Der erste Computergegner spielt immer am stärksten; die anderen bekommen zufällig eine Eigenschaft' + (charGame() ? ' (mutig, vorsichtig …)' : '') + ' und greifen ab und zu daneben.', 'botCharOff', !st.botCharOff) : '') +
       (host ? '<div class="tlrow">' + toggle('Zugzeit begrenzen', st.tlOn ? 'Wer länger als ' + tlSec() + ' Sekunden braucht, bekommt einen Computerzug. Alle sehen die Restzeit.' : 'Aus: Jeder hat so viel Zeit, wie er braucht.', 'tlOn', !!st.tlOn) + (st.tlOn ? stepper('Zeit je Zug', 'tlSec', tlSec() + ' s', 15, 15, 300) : '') + '</div>' : st.tlOn ? '<p class="fine">Zugzeit: ' + tlSec() + ' Sekunden, danach spielt der Computer den Zug.</p>' : '') +
@@ -12226,7 +12282,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     const ce = ce00;
     if (!ce) return;
-    const ct = ct00, cl = sw + 20, sum = ce.querySelector('.summary');
+    const ct = ct00, cl = sw + 20, sum = ce.querySelector(':scope > .pktable') ? null : ce.querySelector('.summary');   // Poker-Tisch: Auswertung liegt als Überlagerung darüber, nichts verschieben
     const pad = (l, r, tp, bt) => { const st = ce.style; if (st.paddingLeft !== l) st.paddingLeft = l; if (st.paddingRight !== r) st.paddingRight = r; if (st.paddingTop !== tp) st.paddingTop = tp; if (st.paddingBottom !== bt) st.paddingBottom = bt; };
     let need = 0;
     // Nur Plätze, die wirklich über dem Inhalt der Mitte liegen (Spalte so breit wie Stapel/Stich), nicht die seitlichen
@@ -12279,8 +12335,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const rzRun = () => { layoutRound(); layoutPile(); layoutRound(); pinCenter(); fitNames(document); alignTags(document); };
   window.addEventListener('resize', () => {
     const vv = window.visualViewport; if (vv && vv.scale > 1.01) return;
-    clearTimeout(UI.rzT); clearTimeout(UI.rzT2);
-    UI.rzT = setTimeout(() => { const k = LW() + 'x' + LH() + ':' + (typeof appZ === 'function' ? appZ() : 1); if (k === UI.rzK) return; UI.rzK = k; requestRender(); requestAnimationFrame(rzRun); UI.rzT2 = setTimeout(rzRun, 350); }, 150);
+    clearTimeout(UI.rszT); clearTimeout(UI.rzT2);
+    UI.rszT = setTimeout(() => { const k = LW() + 'x' + LH() + ':' + (typeof appZ === 'function' ? appZ() : 1); if (k === UI.rzK) return; UI.rzK = k; requestRender(); requestAnimationFrame(rzRun); UI.rzT2 = setTimeout(rzRun, 350); }, 150);
   });
   
   function specSort(k, cards) {
@@ -12851,7 +12907,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     u += '<button class="btn" data-act="hardReload">🔄 Seite neu laden (neueste Version holen)</button>';
     if (S.mode === 'peer') u += '<button class="btn" data-act="modal" data-m="diag">📶 Verbindung testen und Protokoll</button>';
     u += '<button class="btn" data-act="modal" data-m="fehler">🩺 Fehleranalyse (Infos für Fehlermeldungen)</button>';
-    u += '<button class="btn" data-act="modal" data-m="perf">📈 Leistung messen' + (perfUntil() ? ': läuft (Bericht ansehen)' : ' (für einen Abend)') + '</button>';
+    // selten gebraucht: eingeklappt unter „Weitere Einstellungen“
+    u += '<details class="mhid"' + (perfUntil() || DEV.on ? ' open' : '') + '><summary class="fine">Weitere Einstellungen</summary>' + '<button class="btn" data-act="devTog">🛠 Entwicklermodus: ' + (DEV.on ? 'an (ausschalten)' : 'aus (Oberfläche verschieben und anpassen)') + '</button>' + '<button class="btn" data-act="modal" data-m="perf">📈 Leistung messen' + (perfUntil() ? ': läuft (Bericht ansehen)' : ' (für einen Abend)') + '</button>' + (S.code && isHost() && S.meta && S.meta.status !== 'playing' ? '<button class="btn" data-act="modal" data-m="testmode">🧪 Testmodus (Spiele automatisch durchspielen)</button>' : '') + '</details>';
     if (!isApp()) u += '<button class="btn" data-act="modal" data-m="install">📲 Zum Home-Bildschirm hinzufügen</button>';
     u += '<p class="fine">Version dieser Seite: <b>' + esc(APP_V) + '</b> – auf allen Geräten muss dieselbe stehen.</p>';
     h += sec('Bedienung <small>nur auf diesem Gerät</small>', subClean(u));
@@ -13234,6 +13291,178 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const xWin = (s, me) => s.winner === me ? 'Du gewinnst' : esc(pname(s.winner)) + ' gewinnt';
 
   
+  // ---- Entwicklermodus: Teile der Oberfläche antippen, verschieben, vergrößern, Breite/Höhe/Schrift ändern, ausblenden ----
+  // Gespeichert pro Gerätetyp (Touch / Maus) in diesem Browser; „Exportieren“ erzeugt einen Text zum Weitergeben.
+  const DEV_K = 'wiz.dev', DEV_ON = 'wiz.devOn';
+  const DEV = { on: LS.get(DEV_ON) === '1', edit: true, lines: LS.get('wiz.devLines') !== '0', mini: false, hov: null, sel: null, el: null, top: false, drag: null, raf: 0, clr: 0, d: null };
+  const devLoad = () => { if (DEV.d) return DEV.d; try { DEV.d = JSON.parse(LS.get(DEV_K) || '{}') || {}; } catch (e) { DEV.d = {}; } if (!DEV.d.t) DEV.d.t = {}; if (!DEV.d.m) DEV.d.m = {}; return DEV.d; };
+  const devSave = () => LS.set(DEV_K, JSON.stringify(devLoad()));
+  const devCls = () => (LVP.t !== undefined ? LVP.t : (LW(), LVP.t)) ? 't' : 'm';
+  const devSet = () => devLoad()[devCls()];
+  const devGame = () => S.meta && S.meta.status === 'playing' && S.meta.game ? S.meta.game : S.meta ? 'warteraum' : 'start';
+  // wechselnde Zustands-Klassen gehören nicht in den Namen eines Teils
+  const DEV_DYN = /^(turn|on|held|rolled2?|sel|pv|flash|active|hot|pulse|shake|wob|glow|open|big|dz|lit|new|fresh|tapped|dev-sel|dev-hov|mpend)$/;
+  function devPart(el) {
+    let p = el.tagName.toLowerCase();
+    [...el.classList].filter(c => !DEV_DYN.test(c)).forEach(c => { p += '.' + CSS.escape(c); });
+    const di = el.getAttribute('data-id'); if (di && di.length < 14) p += '[data-id="' + di.replace(/"/g, '') + '"]';
+    const da = el.getAttribute('data-act'); if (da) p += '[data-act="' + da.replace(/"/g, '') + '"]';
+    return p;
+  }
+  function devSelOf(el) {
+    const parts = []; let e = el;
+    while (e && e.nodeType === 1 && parts.length < 4 && e !== document.body && !/^(main|html)$/i.test(e.tagName)) { parts.unshift(devPart(e)); if (e.getAttribute('data-id')) break; e = e.parentElement; }
+    if (e && /^main$/i.test(e.tagName)) parts.unshift(devPart(e));
+    return 'html[data-dg="' + devGame() + '"] ' + parts.join(' ');
+  }
+  const devNum = (v, d) => typeof v === 'number' && isFinite(v) ? v : d;
+  function devCSS() {
+    const set = devSet(); let css = '';
+    Object.keys(set).forEach(sel => { const o = set[sel] || {}; const r = [];
+      if (o.x || o.y) r.push('translate:' + devNum(o.x, 0) + 'px ' + devNum(o.y, 0) + 'px !important');
+      if (o.s && o.s !== 1) r.push('scale:' + o.s + ' !important');
+      if (o.w) r.push('width:' + o.w + 'px !important', 'max-width:none !important');
+      if (o.h) r.push('height:' + o.h + 'px !important', 'max-height:none !important');
+      if (o.f) r.push('font-size:' + o.f + 'px !important');
+      if (o.hide) r.push(DEV.on ? 'opacity:.18 !important' : 'display:none !important');
+      if (r.length) css += sel + '{' + r.join(';') + '}\n'; });
+    // Umrisse aller Teile (dünn) – der Teil unter der Maus etwas kräftiger, der gewählte gestrichelt gelb
+    if (DEV.on && DEV.lines) css += 'html[data-dg] body *:not(#devbar):not(#devbar *){outline:1px solid rgba(90,200,255,.32) !important;outline-offset:-1px}\nhtml[data-dg] body .dev-hov:not(#devbar *){outline:1.5px solid rgba(90,200,255,.95) !important;background-color:rgba(90,200,255,.08)}\n';
+    if (DEV.on && DEV.sel) css += 'html[data-dg] body ' + DEV.sel.replace(/^html\[data-dg="[^"]*"\] /, '') + '{outline:2px dashed #ffcf4a !important;outline-offset:2px}\n';
+    if (DEV.on && DEV.edit) css += 'html[data-dg] body *:not(#devbar):not(#devbar *){cursor:crosshair !important;touch-action:none !important}\n';
+    let st = document.getElementById('devcss'); if (!st) { st = document.createElement('style'); st.id = 'devcss'; document.head.appendChild(st); }
+    if (st.textContent !== css) st.textContent = css;
+  }
+  function devMark() { const g = devGame(); if (document.documentElement.dataset.dg !== g) document.documentElement.dataset.dg = g; }
+  setInterval(() => { try { devMark(); if (DEV.on) devBar(); } catch (e) { } }, 700);
+  function devCur() { const set = devSet(); return DEV.sel ? (set[DEV.sel] = set[DEV.sel] || {}) : null; }
+  function devStamp(o) { const el = DEV.sel && document.querySelector(DEV.sel); o.vw = LW(); o.vh = LH(); if (el) { const r = el.getBoundingClientRect(); o.r = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; } o.t = Date.now(); }
+  function devChange(fn) { const o = devCur(); if (!o) { toast('Erst einen Teil antippen.'); return; } fn(o); devStamp(o); devClean(); devSave(); devCSS(); devBar(true); }
+  function devClean() { const set = devSet(); Object.keys(set).forEach(k => { const o = set[k]; if (k !== DEV.sel && o && !o.x && !o.y && (!o.s || o.s === 1) && !o.w && !o.h && !o.f && !o.hide) delete set[k]; }); }
+  const devMeasure = () => { const el = DEV.sel && document.querySelector(DEV.sel); return el ? el.getBoundingClientRect() : null; };
+  const DEV_ACTS = {
+    up: () => { const el = DEV.el && DEV.el.isConnected ? DEV.el : DEV.sel && document.querySelector(DEV.sel); const p = el && el.parentElement; if (!p || p === document.body || /^html$/i.test(p.tagName)) return; DEV.el = p; DEV.sel = devSelOf(p); devCSS(); devBar(true); },
+    sm: () => devChange(o => { o.s = Math.max(0.2, Math.round(((o.s || 1) - 0.05) * 100) / 100); }),
+    sp: () => devChange(o => { o.s = Math.min(4, Math.round(((o.s || 1) + 0.05) * 100) / 100); }),
+    wm: () => devChange(o => { const r = devMeasure(); o.w = Math.max(10, Math.round((o.w || (r ? r.width / (o.s || 1) : 100)) - 10)); }),
+    wp: () => devChange(o => { const r = devMeasure(); o.w = Math.round((o.w || (r ? r.width / (o.s || 1) : 100)) + 10); }),
+    hm: () => devChange(o => { const r = devMeasure(); o.h = Math.max(10, Math.round((o.h || (r ? r.height / (o.s || 1) : 100)) - 10)); }),
+    hp: () => devChange(o => { const r = devMeasure(); o.h = Math.round((o.h || (r ? r.height / (o.s || 1) : 100)) + 10); }),
+    fm: () => devChange(o => { const el = document.querySelector(DEV.sel); o.f = Math.max(6, (o.f || (el ? parseFloat(getComputedStyle(el).fontSize) : 16)) - 1); }),
+    fp: () => devChange(o => { const el = document.querySelector(DEV.sel); o.f = (o.f || (el ? parseFloat(getComputedStyle(el).fontSize) : 16)) + 1; }),
+    hide: () => devChange(o => { o.hide = !o.hide; }),
+    reset: () => { if (!DEV.sel) return; delete devSet()[DEV.sel]; devSave(); devCSS(); devBar(true); },
+    resetAll: () => { if (Date.now() - DEV.clr > 3000) { DEV.clr = Date.now(); toast('Nochmal tippen: alle Änderungen auf diesem Gerätetyp löschen.'); return; } DEV.clr = 0; devLoad()[devCls()] = {}; DEV.sel = null; devSave(); devCSS(); devBar(true); toast('Alle Änderungen gelöscht.'); },
+    edit: () => { DEV.edit = !DEV.edit; devCSS(); devBar(true); },
+    lines: () => { DEV.lines = !DEV.lines; LS.set('wiz.devLines', DEV.lines ? '1' : '0'); devCSS(); devBar(true); },
+    mini: () => { DEV.mini = !DEV.mini; devBar(true); },
+    exp: () => devExport(),
+    off: () => devToggle(false)
+  };
+  function devBar(force) {
+    let b = document.getElementById('devbar');
+    if (!DEV.on) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.id = 'devbar'; document.body.appendChild(b); force = true;
+      b.addEventListener('click', ev => { const t = ev.target.closest('[data-dv]'); if (!t) return; ev.preventDefault(); ev.stopPropagation(); DEV_ACTS[t.dataset.dv] && DEV_ACTS[t.dataset.dv](); }); }
+    b.classList.toggle('devmini', DEV.mini);
+    devBarPos(b);
+    const rr = DEV.sel && devMeasure(), sz = rr ? ' · ' + Math.round(rr.width) + ' × ' + Math.round(rr.height) + ' px bei ' + Math.round(rr.left) + ', ' + Math.round(rr.top) : '';
+    const o = DEV.sel ? devSet()[DEV.sel] || {} : null, n = DEV.sel ? document.querySelectorAll(DEV.sel).length : 0;
+    const info = DEV.sel ? '<code>' + esc(DEV.sel.replace(/^html\[data-dg="[^"]*"\] /, '')) + '</code> <span>' + n + '×' + (o.x || o.y ? ' · ↔ ' + (o.x || 0) + ' ↕ ' + (o.y || 0) : '') + (o.s && o.s !== 1 ? ' · Größe ' + Math.round(o.s * 100) + ' %' : '') + (o.w ? ' · B ' + o.w : '') + (o.h ? ' · H ' + o.h : '') + (o.f ? ' · Schrift ' + o.f : '') + (o.hide ? ' · ausgeblendet' : '') + sz + '</span>'
+      : '<span>' + (DEV.edit ? 'Einen Teil antippen, dann ziehen oder unten ändern.' : 'Spielen – Bearbeiten ist aus.') + '</span>';
+    const cnt = Object.keys(devSet()).length;
+    if (DEV.mini) { const hm = '<span class="devgrip" title="Leiste verschieben">⠿</span><button data-dv="mini">🛠 aufklappen</button><button data-dv="edit" class="' + (DEV.edit ? 'on' : '') + '">' + (DEV.edit ? '✋' : '▶') + '</button>'; if (force || b.dataset.h !== hm) { b.dataset.h = hm; b.innerHTML = hm; } return; }
+    const h = '<span class="devgrip" title="Leiste verschieben">⠿</span><div class="devinfo"><b>🛠 Entwicklermodus</b> · ' + (devCls() === 't' ? 'Touch' : 'Maus') + ' · ' + esc(devGame()) + ' · ' + cnt + ' geändert<br>' + info + '</div><div class="devbtns">' +
+      '<button data-dv="edit" class="' + (DEV.edit ? 'on' : '') + '">' + (DEV.edit ? '✋ Bearbeiten' : '▶ Spielen') + '</button>' +
+      (DEV.sel ? '<button data-dv="up" title="umgebenden Teil wählen">⬆ größerer Teil</button><button data-dv="sm">Größe −</button><button data-dv="sp">Größe +</button><button data-dv="wm">Breite −</button><button data-dv="wp">Breite +</button><button data-dv="hm">Höhe −</button><button data-dv="hp">Höhe +</button><button data-dv="fm">Schrift −</button><button data-dv="fp">Schrift +</button><button data-dv="hide">' + (o.hide ? '👁 einblenden' : '🚫 ausblenden') + '</button><button data-dv="reset">↺ Teil zurück</button>' : '') +
+      '<button data-dv="lines" class="' + (DEV.lines ? 'on' : '') + '">▢ Umrisse</button><button data-dv="exp">📋 Exportieren</button><button data-dv="resetAll">🗑 Alle zurück</button><button data-dv="mini">▁ klein</button><button data-dv="off">✕ Aus</button></div>';
+    if (force || b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
+  }
+  // Die Leiste selbst ist frei verschiebbar (am Griff ⠿) und wird nie mitbearbeitet
+  function devBarPos(b) { let p = null; try { p = JSON.parse(LS.get('wiz.devBar') || 'null'); } catch (e) { }
+    if (!p) { b.style.left = ''; b.style.top = ''; b.style.bottom = ''; b.classList.remove('devfree'); return; }
+    b.classList.add('devfree'); const w = b.offsetWidth || 300, h = b.offsetHeight || 60;
+    b.style.left = Math.max(0, Math.min(window.innerWidth - w, p.x)) + 'px'; b.style.top = Math.max(0, Math.min(window.innerHeight - h, p.y)) + 'px'; b.style.bottom = 'auto'; }
+  let devBD = null;
+  window.addEventListener('pointerdown', ev => { const g = ev.target.closest && ev.target.closest('#devbar .devgrip'); if (!g) return; ev.preventDefault(); ev.stopPropagation(); const b = document.getElementById('devbar'), r = b.getBoundingClientRect(); devBD = { dx: ev.clientX - r.left, dy: ev.clientY - r.top }; }, { capture: true, passive: false });
+  window.addEventListener('pointermove', ev => { if (!devBD) return; ev.preventDefault(); ev.stopPropagation(); LS.set('wiz.devBar', JSON.stringify({ x: Math.round(ev.clientX - devBD.dx), y: Math.round(ev.clientY - devBD.dy) })); devBarPos(document.getElementById('devbar')); }, { capture: true, passive: false });
+  window.addEventListener('pointerup', () => { devBD = null; }, true);
+  // Maus: Teil unter dem Zeiger hervorheben
+  window.addEventListener('pointermove', ev => { if (!DEV.on || !DEV.edit || DEV.drag || devBD || ev.pointerType === 'touch') return; const t = ev.target && ev.target.nodeType === 1 && !devSkip(ev.target) ? ev.target : null; if (t === DEV.hov) return; if (DEV.hov) DEV.hov.classList.remove('dev-hov'); DEV.hov = t; if (t && t !== document.body && !/^html$/i.test(t.tagName)) t.classList.add('dev-hov'); }, true);
+  function devToggle(v) {
+    DEV.on = v === undefined ? !DEV.on : !!v; LS.set(DEV_ON, DEV.on ? '1' : '0');
+    if (!DEV.on) { DEV.sel = null; DEV.el = null; DEV.drag = null; if (DEV.hov) DEV.hov.classList.remove('dev-hov'); DEV.hov = null; }
+    devMark(); devCSS(); devBar(true);
+    toast(DEV.on ? 'Entwicklermodus an: Teil antippen, ziehen oder mit den Knöpfen ändern.' : 'Entwicklermodus aus – deine Änderungen bleiben sichtbar.');
+    if (DEV.on && S.modal) { S.modal = null; requestRender(); }
+  }
+  const devSkip = t => !t || !t.closest || !!t.closest('#devbar');
+  function devDown(ev) {
+    if (!DEV.on || !DEV.edit || devSkip(ev.target)) return;
+    ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+    let el = ev.target; if (el.nodeType !== 1) el = el.parentElement; if (!el || el === document.body || /^html$/i.test(el.tagName)) return;
+    // den schon gewählten Teil (oder etwas darin) antippen: dieser bleibt gewählt, damit er sich ziehen lässt
+    const cur = DEV.sel && el.closest && [...document.querySelectorAll(DEV.sel)].find(x => x.contains(el));
+    if (DEV.hov) { DEV.hov.classList.remove('dev-hov'); DEV.hov = null; }
+    if (cur) el = cur; else { DEV.el = el; DEV.sel = devSelOf(el); }
+    const o = devSet()[DEV.sel] || {};
+    DEV.drag = { x0: ev.clientX, y0: ev.clientY, ox: o.x || 0, oy: o.y || 0, moved: false };
+    devCSS(); devBar(true);
+  }
+  function devMove(ev) {
+    if (!DEV.on || !DEV.drag) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const d = DEV.drag, dx = ev.clientX - d.x0, dy = ev.clientY - d.y0;
+    if (!d.moved && Math.hypot(dx, dy) < 6) return;
+    d.moved = true;
+    const set = devSet(), o = set[DEV.sel] = set[DEV.sel] || {};
+    o.x = Math.round(d.ox + dx); o.y = Math.round(d.oy + dy);
+    if (!DEV.raf) DEV.raf = requestAnimationFrame(() => { DEV.raf = 0; devCSS(); devBar(); });
+  }
+  function devUp(ev) {
+    if (!DEV.on || !DEV.drag) return;
+    ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+    const d = DEV.drag; DEV.drag = null;
+    if (d.moved) { devStamp(devSet()[DEV.sel]); devSave(); devBar(true); }
+  }
+  const devBlock = ev => { if (DEV.on && DEV.edit && !devSkip(ev.target)) { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); } };
+  window.addEventListener('pointerdown', devDown, { capture: true, passive: false });
+  window.addEventListener('pointermove', devMove, { capture: true, passive: false });
+  window.addEventListener('pointerup', devUp, { capture: true, passive: false });
+  window.addEventListener('pointercancel', () => { DEV.drag = null; }, true);
+  ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'dblclick', 'contextmenu'].forEach(t => window.addEventListener(t, devBlock, { capture: true, passive: false }));
+  window.addEventListener('keydown', ev => {
+    if (!DEV.on || !DEV.sel || !/^Arrow/.test(ev.key) || (ev.target && /^(input|textarea)$/i.test(ev.target.tagName))) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const st = ev.shiftKey ? 10 : 1;
+    devChange(o => { if (ev.key === 'ArrowLeft') o.x = (o.x || 0) - st; if (ev.key === 'ArrowRight') o.x = (o.x || 0) + st; if (ev.key === 'ArrowUp') o.y = (o.y || 0) - st; if (ev.key === 'ArrowDown') o.y = (o.y || 0) + st; });
+  }, true);
+  function devExport() {
+    const d = devLoad(), L = ['# Entwicklermodus – Änderungen', '', 'Version: ' + APP_V + ' · erstellt: ' + new Date().toLocaleString('de-DE') + ' · dieses Gerät: ' + (devCls() === 't' ? 'Touch' : 'Maus') + ', Fenster ' + LW() + ' × ' + LH() + ', Pixeldichte ' + (window.devicePixelRatio || 1), ''];
+    let any = false;
+    ['t', 'm'].forEach(c => {
+      const set = d[c] || {}, ks = Object.keys(set); if (!ks.length) return; any = true;
+      L.push('## ' + (c === 't' ? 'Touch-Geräte (iPad, Handy)' : 'Maus-Geräte (PC)'), '');
+      const byG = {}; ks.forEach(k => { const g = (k.match(/^html\[data-dg="([^"]*)"\]/) || [])[1] || '?'; (byG[g] = byG[g] || []).push(k); });
+      Object.keys(byG).forEach(g => {
+        L.push('### Ansicht: ' + g);
+        byG[g].forEach(k => { const o = set[k], ch = [];
+          if (o.x || o.y) ch.push('verschoben ' + (o.x || 0) + ' / ' + (o.y || 0) + ' px');
+          if (o.s && o.s !== 1) ch.push('Größe ' + Math.round(o.s * 100) + ' %');
+          if (o.w) ch.push('Breite ' + o.w + ' px'); if (o.h) ch.push('Höhe ' + o.h + ' px'); if (o.f) ch.push('Schrift ' + o.f + ' px'); if (o.hide) ch.push('ausgeblendet');
+          L.push('- `' + k.replace(/^html\[data-dg="[^"]*"\] /, '') + '`: ' + (ch.join(', ') || 'keine') + (o.vw ? ' (Fenster ' + o.vw + ' × ' + o.vh + (o.r ? ', Teil danach bei ' + o.r.join(', ') : '') + ')' : ''));
+        });
+        L.push('');
+      });
+    });
+    if (!any) { toast('Noch keine Änderungen gespeichert.'); return; }
+    L.push('## Rohdaten', '```json', JSON.stringify(d), '```');
+    const txt = L.join('\n');
+    try { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => { }); } catch (e) { }
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/markdown' })); a.download = 'Entwicklermodus_' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.md'; (document.getElementById('devbar') || document.body).appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); } catch (e) { }
+    toast('Export kopiert und als Datei gespeichert – einfach an Claude schicken.');
+  }
+  setTimeout(() => { try { devMark(); devCSS(); devBar(true); } catch (e) { } }, 0);
   (function () {
     const K = 'brief';
     const NAMES = { '1': 'Wächterin', '2': 'Priester', '3': 'Baron', '4': 'Zofe', '5': 'Prinz', '6': 'König', '7': 'Gräfin', '8': 'Prinzessin', '9': 'Bischof', '7w': 'Königswitwe', '6m': 'Marschall', '5g': 'Graf', '4s': 'Schmeichler', '3b': 'Baroness', '2k': 'Kardinal', '0n': 'Hofnarr', '0a': 'Assassine', b0: 'Spionin', b6: 'Kanzler', b7: 'König', b8: 'Gräfin', b9: 'Prinzessin' };
@@ -14262,7 +14491,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           else if (outT) status = 'Du musst drücken: Die markierten (höchsten) Karten gehen gleich an ' + esc(pname(s.order[outT.from])) + '. Warte auf ' + wait.join(' und ') + ' …';
           else status = wait.length ? 'Warte auf ' + wait.join(' und ') + ' …' : 'Es wird gedrückt …';
         } else {
-          center = s.table ? xSet(s.table.cards, Math.round(cw * .8), c => card(c, X)) : '';   // nur die Karten – Hinweise stehen in der Statuszeile und im Verlauf
+          center = '<div class="asbox" style="min-height:' + Math.round(cw * .8 * 1.5625 + 10) + 'px">' + (s.table ? xSet(s.table.cards, Math.round(cw * .8), c => card(c, X)) : '') + '</div>';   // Platz für den Stapel immer freihalten: die Mitte springt nicht, wenn die erste Karte kommt oder der Stapel abgeräumt wird   // nur die Karten – Hinweise stehen in der Statuszeile und im Verlauf
           status = myTurn ? '<b>Du bist am Zug.</b> ' + (s.table ? (canPlayP(s, me) ? 'Lege ' + s.table.n + (s.table.n === 1 ? ' Karte' : ' Karten') + ' mit ' + (s.revo ? 'niedrigerem' : 'höherem') + ' Wert oder passe.' : 'Du kannst nicht höher legen – du wirst in wenigen Sekunden automatisch übersprungen.') : 'Spiele eine Karte oder mehrere mit demselben Wert.') : xNm(cur) + ' ist am Zug …';
         }
         let mine;
@@ -16003,6 +16232,19 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       else { const all = hole.concat(board); if (all.length < 5) return { v: evPart(all), cards: all }; combos(all, 5, x => { const e = ev5(x); if (e > b) { b = e; bc = x; } }); }
       return { v: b, cards: bc };
     }
+    // Gewinnchance (Hold'em/Omaha): fehlende Tischkarten und unbekannte Handkarten zufällig ergänzen, oft wiederholen
+    function equity(h, om, known, N) {
+      const pl = h.seat.filter(p => !h.folded[p]), used = new Set(h.board), hn = om ? 4 : 2; Object.keys(known).forEach(p => known[p].forEach(c => used.add(c)));
+      const rest = ALL.filter(c => !used.has(c)), w = {}; pl.forEach(p => { w[p] = 0; }); if (pl.length < 2) { pl.forEach(p => { w[p] = 1; }); return w; }
+      for (let it = 0; it < N; it++) {
+        const d = rest.slice(); let n = 0; const take = () => { const j = n + Math.floor(Math.random() * (d.length - n)); const t = d[j]; d[j] = d[n]; d[n] = t; return d[n++]; };
+        const bd = h.board.slice(); while (bd.length < 5) bd.push(take());
+        let mx = -1, ws = [];
+        pl.forEach(p => { const hc = known[p] || Array.from({ length: hn }, take), v = best(hc, bd, om).v; if (v > mx) { mx = v; ws = [p]; } else if (v === mx) ws.push(p); });
+        ws.forEach(p => { w[p] += 1 / ws.length; });
+      }
+      pl.forEach(p => { w[p] /= N; }); return w;
+    }
     function evPart(cs) { // weniger als 5 Karten (frühe Straßen): nur Paare/Drillinge/Vierlinge
       const r = cs.map(rk).sort((a, b) => b - a), cnt = {}; r.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
       const grp = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a), m = cnt[grp[0]] || 0;
@@ -16320,16 +16562,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       name: 'Poker', text: "Für 2 bis 8: Texas Hold'em, Omaha, Five Card Draw oder Seven Card Stud – No-Limit, Pot-Limit oder Limit, als Turnier bis einer alle Chips hat.", min: 2, max: 8, rec: '3 bis 8', pre: 'pk',
       cols: [['Kreuz', '#22202e', '♣'], ['Pik', '#22202e', '♠'], ['Herz', '#c8402f', '♥'], ['Karo', '#d9682b', '♦']],
       cards: ALL, sample: ['a14', 'b13', 'c12', 'd11', 'a10'], colOf: colOf, label: (id, D) => ((D && D.games && D.games[K] && D.games[K].cols[colOf(id)] || {}).name || '') + ' ' + RS[rk(id)], card: card,
-      def: { pkVar: 'holdem', pkStruct: 'nl', pkChips: 1000, pkLvl: 10, pkFelt: true }, nums: ['pkChips', 'pkLvl'], togs: ['pkFelt'], vals: { pkVar: Object.keys(VARS), pkStruct: Object.keys(STRUCT) },
+      def: { pkVar: 'holdem', pkStruct: 'nl', pkChips: 1000, pkLvl: 10, pkFelt: true, pkOdds: false }, nums: ['pkChips', 'pkLvl'], togs: ['pkFelt', 'pkOdds'], vals: { pkVar: Object.keys(VARS), pkStruct: Object.keys(STRUCT) },
       delay: s => s.phase === 'over' ? 0 : 1000,
       lobby: (st, h) => '<h3>Variante</h3>' + h.choice('pkVar', st.pkVar || 'holdem', [['holdem', "Texas Hold'em", '2 eigene Karten, 5 in der Mitte'], ['omaha', 'Omaha', '4 eigene Karten, genau 2 davon + 3 aus der Mitte'], ['draw', 'Five Card Draw', '5 eigene Karten, einmal tauschen'], ['stud', 'Seven Card Stud', '7 eigene Karten, 4 davon offen; bis 7 Personen']]) +
         '<h3>Einsätze</h3>' + h.choice('pkStruct', st.pkStruct || 'nl', [['nl', 'No-Limit', 'Erhöhen bis All-in'], ['pl', 'Pot-Limit', 'Erhöhen höchstens um den Pot'], ['fl', 'Limit', 'Feste Stufen, höchstens 4 Einsätze je Runde']]) +
         '<h3>Turnier</h3>' + h.stepper('Startchips', 'pkChips', Math.max(200, Math.min(10000, st.pkChips || 1000)), 100, 200, 10000) + h.stepper('Blinds steigen alle … Hände', 'pkLvl', Math.max(3, Math.min(40, st.pkLvl || 10)), 1, 3, 40) +
         '<p class="fine">Start mit Blinds 10/20, danach ungefähr ×1,5 je Stufe. Wer keine Chips mehr hat, ist raus; wer am Ende alle hat, gewinnt.</p>' +
-        '<h3>Tisch</h3>' + h.toggle('Pokertisch', 'Grüner Filz mit Holzrand in der Tischmitte.', 'pkFelt', st.pkFelt !== false),
+        '<h3>Tisch</h3>' + h.toggle('Pokertisch', 'Grüner Filz mit Holzrand in der Tischmitte.', 'pkFelt', st.pkFelt !== false) + h.toggle('Übungsmodus', 'Jeder sieht seine Gewinnchance – berechnet nur mit den Karten, die er selbst kennt.', 'pkOdds', st.pkOdds === true),
       create(seats, st) {
         st = st || {};
-        const s = { order: seats.slice(), var: VARS[st.pkVar] ? st.pkVar : 'holdem', struct: STRUCT[st.pkStruct] ? st.pkStruct : 'nl', chips: {}, outAt: {}, lvlN: Math.max(3, Math.min(40, +st.pkLvl || 10)), felt: st.pkFelt !== false, winner: null, log: [], seq: 0, round: 0, scores: {} };
+        const s = { order: seats.slice(), var: VARS[st.pkVar] ? st.pkVar : 'holdem', struct: STRUCT[st.pkStruct] ? st.pkStruct : 'nl', chips: {}, outAt: {}, lvlN: Math.max(3, Math.min(40, +st.pkLvl || 10)), felt: st.pkFelt !== false, odds: st.pkOdds === true, winner: null, log: [], seq: 0, round: 0, scores: {} };
         if (s.var === 'stud' && seats.length > 7) s.var = 'holdem';
         const c0 = Math.max(200, Math.min(10000, +st.pkChips || 1000)); seats.forEach(p => { s.chips[p] = c0; });
         s.hist = [{ n: 'Start', tot: Object.assign({}, s.chips) }];
@@ -16353,18 +16595,28 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       html(X, s, me) {
         const h = s.h, seated = s.order.indexOf(me) >= 0, myTurn = seated && s.phase === 'play' && h.turn === me, cw = cardW(), U = UI.x;
         const lv = lvlOf(s), cwS = Math.max(26, Math.round(cw * 0.55));
+        // Zuschauer (wenn die Spielleitung Karten zeigt) und Ausgeschiedene sehen alle Karten und die Gewinnchance jeder Hand; im Übungsmodus sieht jeder seine eigene Chance
+        const hasB = !!(h && (s.var === 'holdem' || s.var === 'omaha') && s.phase === 'play' && !s.over && !s.winner), busted = seated && !!h && h.seat.indexOf(me) < 0;
+        const specSee = !!(h && settings().spec === true && (!seated || busted));
+        let eqAll = null, eqMe = null;
+        if (hasB && (specSee || (s.odds && seated && h.seat.indexOf(me) >= 0 && !h.folded[me]))) {
+          const k = (specSee ? 'A' : 'M') + s.round + ':' + h.board.join(',') + ':' + h.seat.filter(p => h.folded[p]).join(',');
+          if (UI.pkEqK !== k) { const kn = {}; if (specSee) h.seat.forEach(p => { if (!h.folded[p] && h.hole[p]) kn[p] = h.hole[p]; }); else kn[me] = h.hole[me]; try { UI.pkEqV = equity(h, isOm(s), kn, specSee ? 500 : 400); } catch (e) { UI.pkEqV = null; } UI.pkEqK = k; }
+          if (specSee) eqAll = UI.pkEqV; else eqMe = UI.pkEqV && UI.pkEqV[me];
+        }
+        const pct = v => Math.round(v * 100) + ' %';
         const mini = cs => '<div class="pkmini" style="--cw:' + cwS + 'px">' + cs.join('') + '</div>';
         const tag = p => (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + (h && p === h.sbP ? '<span class="pktg">SB</span>' : '') + (h && p === h.bbP ? '<span class="pktg">BB</span>' : '');
-        const cardsOf = p => { if (!h || !h.hole[p]) return ''; const open = h.shown[p] || (s.over && s.over.show && !h.folded[p]); return mini(h.hole[p].map((c, i) => open || h.up[p][i] ? '<span class="tc' + (h.folded[p] ? ' dim' : '') + '">' + card(c, X) + '</span>' : '<span class="tc' + (h.folded[p] ? ' dim' : '') + '">' + back(X) + '</span>')); };
+        const cardsOf = p => { if (!h || !h.hole[p]) return ''; const open = specSee || h.shown[p] || (s.over && s.over.show && !h.folded[p]); return mini(h.hole[p].map((c, i) => open || h.up[p][i] ? '<span class="tc' + (h.folded[p] ? ' dim' : '') + '">' + card(c, X) + '</span>' : '<span class="tc' + (h.folded[p] ? ' dim' : '') + '">' + back(X) + '</span>')); };
         // genau eine Zeile unter „Chips“ (gleich hohe Fenster); eigener Einsatz direkt neben den Chips
-        const info = p => '<span class="pts">Chips: <b>' + s.chips[p] + '</b>' + (p === me && h && h.bets[p] ? ' <span class="pkbet">Einsatz ' + h.bets[p] + '</span>' : '') + '</span>' +
+        const info = p => '<span class="pts">Chips: <b>' + s.chips[p] + '</b>' + (eqAll && eqAll[p] !== undefined ? ' <span class="pkeq" title="Gewinnchance">' + pct(eqAll[p]) + '</span>' : '') + '</span>' +
           '<span class="pkrow">' + (h && h.put[p] ? '<span class="pkput">im Pot: <b>' + h.put[p] + '</b></span>' : '') + (h && h.folded[p] ? '<span class="pklast">Fold</span>' : '') +
-          (p !== me && !tv && h && h.bets[p] ? '<span class="pkbet">Einsatz ' + h.bets[p] + '</span>' : '') + (!s.chips[p] && !(h && h.put[p] && !h.folded[p]) ? '<span class="fine">raus</span>' : '') + (tv && p !== me ? '' : tag(p)) + '&#8203;</span>';
+          '' + (!s.chips[p] && !(h && h.put[p] && !h.folded[p]) ? '<span class="fine">raus</span>' : '') + (tv && p !== me ? '' : tag(p)) + '&#8203;</span>';
         // Tischansicht (pro Gerät umschaltbar): Karten und Chips liegen auf dem Tisch vor jedem Platz
         const tv = LS.get('wiz.pkView') !== 'classic', pkU = LS.get('wiz.pkUnder'), under = tv && (pkU === '1' || pkU === '2'), faceT = !under || pkU === '2', onT = tv && typeof LW() === 'number' && (LW() / (typeof appZ === 'function' ? appZ() : 1)) >= 700;
         const seatList = aroundMe(s.order).map(p => xSeat(p, h && h.turn === p && s.phase === 'play', info(p), tv ? '' : cardsOf(p)));
         const seats = onT ? '' : seatList.join('');
-        const chipStack = (amt, big) => { if (!amt) return ''; const D = [[1000, 'pkc-y'], [500, 'pkc-k'], [100, 'pkc-g'], [25, 'pkc-r'], [5, 'pkc-b'], [1, 'pkc-w']]; let r = amt, st = ''; D.forEach(([v, c]) => { let n = Math.floor(r / v); r -= n * v; n = Math.min(n, big ? 8 : 5); if (n) { let col = ''; for (let k = 0; k < n; k++) col += '<i class="' + c + '" style="bottom:' + (k * 3) + 'px"></i>'; st += '<span class="pkcol">' + col + '</span>'; } }); return '<span class="pkchips' + (big ? ' big' : '') + '">' + st + '<b>' + amt + '</b></span>'; };
+        const chipStack = (amt, big, noNum) => { if (!amt) return ''; const D = [[1000, 'pkc-y'], [500, 'pkc-k'], [100, 'pkc-g'], [25, 'pkc-r'], [5, 'pkc-b'], [1, 'pkc-w']]; let r = amt, st = ''; D.forEach(([v, c]) => { let n = Math.floor(r / v); r -= n * v; n = Math.min(n, big ? 8 : 5); if (n) { let col = ''; for (let k = 0; k < n; k++) col += '<i class="' + c + '" style="bottom:' + (k * 3) + 'px"></i>'; st = '<span class="pkcol">' + col + '</span>' + st; } }); return '<span class="pkchips' + (big ? ' big' : '') + '">' + st + (noNum ? '' : '<b>' + amt + '</b>') + '</span>'; };   // kleine Werte links, größere kommen rechts dazu
         const now = Date.now(); if (U.pkR !== s.round + ':' + (s.g || 0)) { U.pkR = s.round + ':' + (s.g || 0); U.pkT = now; }
         if (tv && now - U.pkT < 700) setTimeout(requestRender, 720 - (now - U.pkT));
         // Großer Bildschirm: Tisch als Stadion (Breite 1, Höhe 1/2,1). Alles liegt auf nach innen versetzten Randlinien,
@@ -16445,24 +16697,25 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
                 const pb = (UI.pkBt = UI.pkBt && Object.keys(UI.pkBt).length < 300 ? UI.pkBt : {}), bk = p + ':' + (s.round || 0) + ':' + h.street; if (!pb[bk] || pb[bk].v !== h.bets[p]) pb[bk] = { v: h.bets[p], t: now }; const ba = now - pb[bk].t;
                 bets += '<div class="pkbetT' + (ba < 400 ? ' nw" data-tk="bt:' + p + '" style="--bd:-' + ba + 'ms;' : '" data-tk="bt:' + p + '" style="') + pcs(qb) + '">' + chipStack(h.bets[p]) + '</div>'; }
             }
-            const open = h.shown[p] || (s.over && s.over.show && !h.folded[p]);
+            const open = specSee || h.shown[p] || (s.over && s.over.show && !h.folded[p]);
             // Karten zeigen zum jeweiligen Spieler, 75 % überlappend; beim Austeilen gleiten sie aus seiner Richtung herein
             // Austeilen: auf dem Tisch fliegen die Karten vom Kartenstapel (links neben dem Pot) nacheinander zu jedem Spieler
-            const dkx = 0.5 - px(62), dky = BCY + bhh + px(46), stg = i * 110, el = now - U.pkT - stg;
+            const dkx = 0.5, dky = BCY, stg = i * 110, el = now - U.pkT - stg;
             const rot = (ang * 180 / Math.PI - 90).toFixed(1), ddx = (qS && onT && TWp ? (dkx - qS.x) * TW : Math.cos(ang) * 70).toFixed(0), ddy = (qS && onT && TWp ? (dky - qS.y) * TW : Math.sin(ang) * 70).toFixed(0), dl = el < 700 ? (el < 0 ? '' : '-') + Math.abs(el) + 'ms' : null;
-            const cs = h.hole[p].map((c, k) => '<span class="tc" data-tk="pc:' + p + ':' + k + '">' + (open || h.up[p][k] || (p === me && faceT) ? card(c, X) : back(X)) + '</span>').join('');
+            const cs = h.hole[p].map((c, k) => '<span class="tc" data-tk="pc:' + p + ':' + k + '" data-mk="pkc:' + s.round + ':' + p + ':' + k + '">' + (open || h.up[p][k] || (p === me && faceT) ? card(c, X) : back(X)) + '</span>').join('');
             return '<div class="pkspot' + (p === me ? ' me' + (ownBig ? ' big' : '') : '') + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="' + (qS ? pcs(qS) : 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%') + (p === me ? ';--mes:' + MES.toFixed(3) : '') + ';--ix:' + (-Math.cos(ang)).toFixed(3) + ';--iy:' + (-Math.sin(ang)).toFixed(3) + '"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + (onT ? '' : chipStack(h.bets[p] || 0)) + (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + '</div>';
           }).join('');
-          const slots = Array.from({ length: s.var === 'holdem' || s.var === 'omaha' ? 5 : Math.min(1, h ? h.board.length : 0) }, (_, k) => h && h.board[k] ? '<span class="tc" data-tk="bd:' + k + '">' + card(h.board[k], X) + '</span>' : '<span class="tc slot"></span>').join('');
-          return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkb:' + PKB.toFixed(3) + ';--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT' + (UI.pkZoom && h && h.board.length ? ' zoom' : '') + '"' + (h && h.board.length ? ' data-act="pkZoom" title="Antippen: Tischkarten groß/klein"' : '') + '>' + slots + '</div><div class="pkpotT">' + (h && onT ? '<span class="pkdeck">' + back(X) + back(X) + back(X) + '</span>' : '') + '<span>Pot ' + (h ? potSum(s) : 0) + '</span>' + chipStack(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0, true) + '</div>' + stacks + spots + bets + seatsOnTable() + '</div>';
+          const slots = Array.from({ length: s.var === 'holdem' || s.var === 'omaha' ? 5 : Math.min(1, h ? h.board.length : 0) }, (_, k) => h && h.board[k] ? '<span class="tc" data-tk="bd:' + k + '" data-mk="pkb:' + s.round + ':' + k + '">' + card(h.board[k], X) + '</span>' : h && s.phase === 'play' && (s.var === 'holdem' || s.var === 'omaha') ? '<span class="tc" data-tk="bd:' + k + '" data-mk="pkb:' + s.round + ':' + k + '">' + back(X) + '</span>' : '<span class="tc slot"></span>').join('');   // Tischkarten liegen verdeckt bereit und werden umgedreht
+          return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkb:' + PKB.toFixed(3) + ';--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT' + (UI.pkZoom && h && h.board.length ? ' zoom' : '') + '"' + (h && h.board.length ? ' data-act="pkZoom" title="Antippen: Tischkarten groß/klein"' : '') + '>' + slots + '</div><div class="pkpotT">' + ((m0 => '<span class="pknum">' + m0 + '</span>' + chipStack(m0, true, true))(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0)) + '</div>' + stacks + spots + bets + seatsOnTable() + '</div>';
         };
         const pot = h ? potSum(s) : 0;
         const sname = !h ? '' : s.var === 'draw' ? (h.phase === 'draw' ? 'Tauschen' : h.street === 0 ? 'Vor dem Tausch' : 'Nach dem Tausch') : s.var === 'stud' ? ['3rd Street', '4th Street', '5th Street', '6th Street', '7th Street'][h.street] : ['Preflop', 'Flop', 'Turn', 'River'][h.street];
         let center, status = '';
         if (s.phase === 'over' && !sumWait(s)) {
-          const o = s.over, back = {}; o.pots.forEach(r => { if (r.ret) back[r.ws[0]] = (back[r.ws[0]] || 0) + r.amt; }); const rows = s.order.filter(p => h.seat.indexOf(p) >= 0).map(p => ({ p: p, win: !!o.win[p], cells: [esc(pname(p)), (h.folded[p] || !o.show) && !(p === me && h.hole[p] && h.hole[p].length) ? '–' : mini(h.hole[p].map(c => '<span class="tc">' + card(c, X) + '</span>')), h.folded[p] ? '<i>Fold</i>' : o.names[p] || '', o.win[p] ? (o.win[p] - (back[p] || 0) > 0 ? '<b>+' + (o.win[p] - (back[p] || 0)) + '</b>' + (Math.min(h.put[p] - (back[p] || 0), o.win[p] - (back[p] || 0)) > 0 ? ((x => '<span class="fine pkown" tabindex="0"> (<span class="s">' + x + '</span><span class="l">davon ' + x + ' selbst eingesetzt</span>)</span>')(Math.min(h.put[p] - (back[p] || 0), o.win[p] - (back[p] || 0)))) : '') : '') + (back[p] ? '<span class="fine"> ' + back[p] + ' zurück</span>' : '') : (h.put[p] - (back[p] || 0) > 0 ? '<b class="pkloss">−' + (h.put[p] - (back[p] || 0)) + '</b>' + (back[p] ? '<span class="fine"> ' + back[p] + ' zurück</span>' : '') : ''), String(s.chips[p])] }));
-          const title = s.winner ? xWin(s, me) : o.pots.filter(r => !r.ret).map(r => r.ws.map(xNm).join(' und ') + (r.ws.length > 1 ? ' teilen ' : (r.ws.indexOf(me) >= 0 && r.ws.length === 1 ? ' gewinnst ' : ' gewinnt ')) + r.amt).join(' · ');
-          center = xSum(s, title, (h.board.length ? '<div class="pkboard">' + mini(h.board.map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</div>' : '') + xTable(['', 'Karten', 'Hand', 'Gewinn / Verlust', 'Chips'], rows), 'Nächste Hand');
+          const o = s.over, back = {}; o.pots.forEach(r => { if (r.ret) back[r.ws[0]] = (back[r.ws[0]] || 0) + r.amt; }); const rows = s.order.filter(p => h.seat.indexOf(p) >= 0).map(p => ({ p: p, win: !!o.win[p], cells: [esc(pname(p)), (h.folded[p] || !o.show) && !(p === me && h.hole[p] && h.hole[p].length) ? '–' : '<span class="pksumc' + (UI.pkSumZ ? ' big' : '') + '" data-act="pkSumZoom">' + mini(h.hole[p].map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</span>', h.folded[p] ? '<i>Fold</i>' : o.names[p] || '', (x => x > 0 ? '<b>+' + x + '</b>' : x < 0 ? '<b class="pkloss">−' + (-x) + '</b>' : (h.folded[p] && !h.put[p] ? '' : '±0'))((o.win[p] || 0) - (h.put[p] || 0)), String(s.chips[p])] }));
+          const net = p => (o.win[p] || 0) - (h.put[p] || 0), wl = s.order.filter(p => o.win[p] && net(p) > 0);
+          const title = s.winner ? xWin(s, me) : wl.length ? wl.map(p => xNm(p) + (p === me ? ' gewinnst +' : ' gewinnt +') + net(p)).join(' · ') : 'Niemand gewinnt etwas dazu';
+          center = (tv && !s.winner ? tableHTML() : '') + xSum(s, title, (h.board.length && !(tv && !s.winner) ? '<div class="pkboard">' + mini(h.board.map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</div>' : '') + xTable(['', 'Karten', 'Hand', 'Gewinn', 'Chips'], rows), 'Nächste Hand');
         } else {
           const brd = h && h.board.length ? '<div class="pkbrdC' + (UI.pkZoom ? ' zoom' : '') + '" data-act="pkZoom">' + xSet(h.board, Math.round(cw * 2 * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100), c => card(c, X)) + '</div>' : '<div class="pkboard empty"></div>';
           center = tv ? tableHTML() + (onT ? '' : '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>') : '<div class="pkpot"><span class="pkchip"></span> Pot: <b>' + pot + '</b></div>' + brd + '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>';
@@ -16485,7 +16738,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             }
           }
           if (drawMode) { const n = Object.keys(U.pkSel || {}).filter(i => U.pkSel[i]).length; btns += xBtn('draw', n ? n + (n === 1 ? ' Karte tauschen' : ' Karten tauschen') : 'Keine tauschen', '', 'primary'); status = 'Tippe die Karten an, die du tauschen willst.'; }
-          mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + '<span class="pkhand"><button class="btn small ghost pkhbtn" data-act="modal" data-m="pkhands" title="Welche Blätter es gibt und was höher ist">🏆 Blätter</button>' + (myBest && !h.folded[me] ? '<span>' + myBest + '</span>' : '') + '</span>') +
+          mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + '<span class="pkhand"><button class="btn small ghost pkhbtn" data-act="modal" data-m="pkhands" title="Welche Blätter es gibt und was höher ist">🏆 Blätter</button>' + (myBest && !h.folded[me] ? '<span>' + myBest + '</span>' : '') + (eqMe !== null && eqMe !== undefined ? '<span class="pkeq" title="Gewinnchance (nur mit deinen Karten berechnet)">' + pct(eqMe) + '</span>' : '') + '</span>') +
             (tv && !drawMode && !under ? '' : xFan(hand.length, cw, k => ({ c: (h.folded[me] ? 'no' : '') + (drawMode && U.pkSel && U.pkSel[k] ? ' sel' : '') + (h.up[me][k] ? ' pkup' : ''), a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) })));
           if (tv && !under) mine += (onT ? '' : '<div class="scbtns spacer"></div>') + ''; // gleicher Platz wie für die Handkarten unten
         } else mine = seated ? xMe(me, false, info(me)) : specBar(s.order);
@@ -17304,7 +17557,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       s.cur = fresh();
       let t = s.turn;
       t = (t + 1) % s.order.length;
-      if (t === (s.start || 0)) s.round++;
+      if (t === (s.start || 0)) { s.round++; const tt = {}; s.order.forEach(q => { tt[q] = total(s.sheet[q]); }); s.hist = (s.hist || [{ n: 0, tot: s.order.reduce((a, q) => { a[q] = 0; return a; }, {}) }]).concat([{ n: s.round - 1, tot: tt }]); }   // Punkteverlauf je Runde
       s.turn = t;
       if (s.order.every(q => CATS.every(x => s.sheet[q][x[0]] != null))) {
         const tot = {}; s.order.forEach(q => { tot[q] = total(s.sheet[q]); });
@@ -17331,9 +17584,23 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (c[bv] >= 3 && c.indexOf(2) > 0 && open('fh')) return d.map(() => true);
       return d.map(v => v === bv);
     }
+    // Stärker: alle 32 Halte-Möglichkeiten durchspielen (zufällige Würfe), die mit dem besten erwarteten Ergebnis nehmen; „alles halten“ heißt eintragen
+    function catSc(sh, d, k, nOpen) { const v = val(k, d); let sc = v - exp[k]; if (UP.indexOf(k) >= 0 && v >= 3 * +k) sc += 6; if (k === 'ch' && nOpen > 3) sc -= 6; if (k === 'f5' && !v) sc -= 4; return sc; }
+    function bestSc(sh, d, open) { let b = -1e9; for (const k of open) { const v = catSc(sh, d, k, open.length); if (v > b) b = v; } return b; }
+    function mcHold(sh, d, left) {
+      const open = CATS.map(x => x[0]).filter(k => sh[k] == null), N = 36;
+      let bk = d.map(() => true), bv = bestSc(sh, d, open);
+      for (let m = 0; m < 31; m++) {
+        const keep = d.map((_, i) => !!((m >> i) & 1)); let sum = 0;
+        for (let it = 0; it < N; it++) { let dd = d.map((x, i) => keep[i] ? x : roll1()); if (left > 1) { const k2 = holdFor(sh, dd, 2); dd = dd.map((x, i) => k2[i] ? x : roll1()); } sum += bestSc(sh, dd, open); }
+        const v = sum / N; if (v > bv + 0.3) { bv = v; bk = keep; }
+      }
+      return bk;
+    }
     function botMove(s, p, L) {
       const c = s.cur, sh = s.sheet[p];
       if (c.n === 0) return doRoll(s, p, null);
+      if (c.n < 3 && L >= 2) { const keep = mcHold(sh, c.d, 3 - c.n); if (!keep.every(x => x)) return doRoll(s, p, keep); return score(s, p, bestCat(sh, c.d, L)); }
       if (c.n < 3) {
         const keep = holdFor(sh, c.d, L), done = keep.every(x => x) || (L > 1 && CATS.some(k => sh[k[0]] == null && ['gs', 'f5', 'fh'].indexOf(k[0]) >= 0 && val(k[0], c.d) > 0));
         if (!done) return doRoll(s, p, keep);
@@ -17347,7 +17614,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       def: {}, nums: [], togs: [],
       delay: () => 900,
       lobby: () => '<p class="fine">13 Runden. In jeder Runde bis zu drei Würfe, danach muss eine freie Zeile ausgefüllt werden (notfalls mit 0).</p>',
-      create(seats) { const st0 = Math.floor(rnd() * seats.length), s = { order: seats.slice(), turn: st0, start: st0, round: 1, sheet: {}, cur: fresh(), scores: {}, winner: null, log: [], seq: 0 }; seats.forEach(p => { s.sheet[p] = {}; s.scores[p] = 0; }); return s; },
+      create(seats) { const st0 = Math.floor(rnd() * seats.length), s = { order: seats.slice(), turn: st0, start: st0, round: 1, sheet: {}, cur: fresh(), scores: {}, winner: null, log: [], seq: 0, hist: [{ n: 0, tot: seats.reduce((a, q) => { a[q] = 0; return a; }, {}) }] }; seats.forEach(p => { s.sheet[p] = {}; s.scores[p] = 0; }); return s; },
       act(a, d, s, me) {
         const U = UI.x;
         if (a === 'keep') { if (s.winner || s.order[s.turn] !== me || s.cur.n < 1 || s.cur.n >= 3) return null; const n = xClone(s), i = +d.i; if (!(i >= 0 && i < 5)) return null; n.cur.k = n.cur.k.slice(); n.cur.k[i] = !n.cur.k[i]; n.seq = (n.seq || 0) + 1; return n; }   // Halten ist für alle sichtbar
@@ -17363,7 +17630,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const k = holdFor(sh, c.d, 2), keepV = c.d.filter((v, i) => k[i]);
         return { cards: [], txt: (k.every(x => x) ? 'Behalten und ' + nmC + ' eintragen (' + val(cat, c.d) + ').' : keepV.length ? 'Halte ' + keepV.join(', ') + ' und würfle nochmal.' : 'Alles nochmal würfeln.') };
       },
-      score: s => xTable(['Platz', 'Punkte'], s.order.slice().sort((a, b) => total(s.sheet[b]) - total(s.sheet[a])).map((p, i) => ({ p: p, win: (s.winners || []).indexOf(p) >= 0, cells: [(i + 1) + '. ' + xNm(p), String(total(s.sheet[p]))] }))),
+      score: s => (s.hist && s.hist.length > 1 && typeof ptChart === 'function' ? ptChart(s.order, s.hist.map((r, i) => ({ tot: r.tot, n: i ? r.n : 'Start' })), 'Punkteverlauf', true) : '') + xTable(['Platz', 'Punkte'], s.order.slice().sort((a, b) => total(s.sheet[b]) - total(s.sheet[a])).map((p, i) => ({ p: p, win: (s.winners || []).indexOf(p) >= 0, cells: [(i + 1) + '. ' + xNm(p), String(total(s.sheet[p]))] }))),
       html(X, s, me) {
         const U = UI.x, seated = s.order.indexOf(me) >= 0, cur = s.order[s.turn], myTurn = seated && !s.winner && cur === me, c = s.cur;
         const keep = c.k;
@@ -17391,7 +17658,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           status = '';
         }
         const mine = seated ? (s.winner && !sumWait(s) ? xMe(me, myTurn, '<span class="pts">Punkte: <b>' + total(s.sheet[me]) + '</b></span>') : '') : specBar(s.order);
-        return xMain(K, { chips: '<span class="chip">Runde ' + Math.min(13, s.round) + '/13</span>', seats: seats, center: center, status: status, mine: mine });
+        return xMain(K, { chips: '<span class="chip">Runde ' + Math.min(13, s.round) + '/13</span>' + (s.hist && s.hist.length > 1 ? '<button class="btn small ghost" data-act="modal" data-m="chart">📈 Punkteverlauf</button>' : ''), seats: seats, center: center, status: status, mine: mine });
       },
       rules: '<h3>Ziel</h3><p>Nach 13 Runden die meisten Punkte haben.</p><h3>Dein Zug</h3><p>Du würfelst mit fünf Würfeln bis zu dreimal. Vor dem zweiten und dritten Wurf tippst du die Würfel an, die liegen bleiben sollen. Danach trägst du das Ergebnis in eine freie Zeile ein – passt keine, trägst du in einer Zeile 0 ein.</p><h3>Zeilen</h3><p><b>Einser bis Sechser:</b> Summe der passenden Würfel. Ab 63 Punkten oben gibt es 35 Bonuspunkte.<br><b>Dreierpasch / Viererpasch:</b> mindestens drei bzw. vier Gleiche – Summe aller Würfel.<br><b>Full House:</b> drei Gleiche und zwei Gleiche – 25.<br><b>Kleine Straße:</b> vier in Folge – 30. <b>Große Straße:</b> fünf in Folge – 40.<br><b>Fünf Gleiche:</b> 50; jedes weitere Mal 50 Extrapunkte, wenn die Zeile schon mit 50 gefüllt ist.<br><b>Chance:</b> Summe aller Würfel.</p>'
     });
@@ -17425,7 +17692,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     function roll(s0, p) {
       if (s0.winner || s0.phase !== 'roll' || curP(s0) !== p) return null;
-      const s = xClone(s0); s.cup = { d: [1 + Math.floor(rnd() * 6), 1 + Math.floor(rnd() * 6)], by: p }; s.phase = 'announce'; s.rev = null; s.blindP = null; s.seq++;
+      const s = xClone(s0); s.cup = { d: [1 + Math.floor(rnd() * 6), 1 + Math.floor(rnd() * 6)], by: p, t: (s.seq || 0) + 1 }; s.phase = 'announce'; s.rev = null; s.blindP = null; s.seq++;
       return s;
     }
     // Option: nach dem Glauben den Becher ungesehen weitergeben – dann muss man trotzdem höher ansagen
@@ -17514,8 +17781,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (s.winner && !sumWait(s)) center = xSum(s, xWin(s, me), xTable(['', 'Leben'], s.order.map(p => ({ p: p, win: s.winner === p, cells: [xNm(p), '❤️'.repeat(s.lives[p]) || 'raus'] }))));
         else {
           const cupMine = s.cup && s.cup.by === me && s.phase === 'announce';
-          const cup = s.rev && s.phase === 'roll' && !s.cup ? '<div class="mxcup open">' + s.rev.d.map(v => die(v)).join('') + '</div><p class="xlog">Angesagt war <b>' + nm(s.rev.ann) + '</b>, unter dem Becher: <b>' + nm(valOf(s.rev.d)) + '</b> – ' + xNm(s.rev.loser) + (s.rev.n > 1 ? ' verliert 2 Leben.' : ' verliert ein Leben.') + '</p>'
-            : s.cup ? '<div class="mxcup' + (cupMine ? ' open' : '') + '">' + (cupMine ? s.cup.d.map(v => die(v)).join('') : MX_CUP) + '</div>' : '<div class="mxcup">' + MX_CUP + '</div>';
+          // Würfeln und Aufdecken: Würfel wackeln kurz (für alle); verdeckt liegen „?“-Würfel statt des Bechers
+          const wk = s.rev && s.phase === 'roll' && !s.cup ? 'r' + s.seq : s.cup ? 'c' + (s.cup.t || '') + ':' + s.cup.by : '';
+          if (wk && UI.mxWK !== wk) { UI.mxWK = wk; UI.mxWT = Date.now(); }
+          const wa = Date.now() - (UI.mxWT || 0), wob = wk && wa < 750 ? 'rolled" style="animation-delay:-' + wa + 'ms' : '';
+          if (wob) { clearTimeout(UI.mxWTo); UI.mxWTo = setTimeout(() => requestRender(), 800 - wa); }
+          const qd = die(0, wob) + die(0, wob);
+          const cup = s.rev && s.phase === 'roll' && !s.cup ? '<div class="mxcup open">' + s.rev.d.map(v => die(v, wob)).join('') + '</div><p class="xlog">Angesagt war <b>' + nm(s.rev.ann) + '</b>, unter dem Becher: <b>' + nm(valOf(s.rev.d)) + '</b> – ' + xNm(s.rev.loser) + (s.rev.n > 1 ? ' verliert 2 Leben.' : ' verliert ein Leben.') + '</p>'
+            : s.cup ? '<div class="mxcup mxq' + (cupMine ? ' open' : '') + '">' + (cupMine ? s.cup.d.map(v => die(v, wob)).join('') : qd) + '</div>' : '<div class="mxcup mxq">' + die(0) + die(0) + '</div>';
           center = cup + (s.ann != null ? '<p class="mxann">Ansage: <b>' + nm(s.ann) + '</b>' + (s.annBy ? ' <small>von ' + xNm(s.annBy) + '</small>' : '') + '</p>' : '');
           if (my && s.phase === 'roll') center += '<div class="fwbtns">' + xBtn('roll', 'Würfeln', '', 'primary') + (s.cup && s.ann != null ? xBtn('pass', 'Ungesehen weitergeben', '', '') : '') + '</div>';
           if (my && s.phase === 'announce' && s.cup.by !== me) { const lo = s.ann == null ? -1 : rk(s.ann); center += xPick('Du hast nicht unter den Becher geschaut. Was sagst du an? <small>(höher als ' + nm(s.ann) + ')</small>', RANK.filter(v => rk(v) > lo).map(v => xBtn('ann', nm(v), ' data-v="' + v + '"', '')).join('')); }
