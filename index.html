@@ -1439,7 +1439,7 @@ main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
 .pkspot .pkmini.pkin{animation:pkin .65s ease-out both}
 @keyframes pkin{from{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}to{transform:rotate(var(--rot));opacity:1}}
 .pkspot.fold{opacity:.35}
-.pkspot.turn .pkmini{filter:drop-shadow(0 0 6px rgba(255,215,120,.95))}
+/* Karten der Person am Zug leuchten nicht (wer dran ist, zeigt der Rahmen am Spielerfenster) */
 .pkspot .pkbtn{position:absolute;right:-22px;top:4px}
 .pkchips{display:inline-flex;align-items:flex-end;gap:3px;min-height:20px}
 .pkchips b{font-size:.75rem;margin-left:4px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
@@ -2225,6 +2225,9 @@ main.game .summary .pksumc.big{cursor:zoom-out}
 .gm-hexstich .seats > .seat.minss{width:208px!important;max-width:208px!important;min-width:0!important;flex:none!important;box-sizing:border-box}
 .gm-hexstich .seat.minss .ss.hasmin .ssin,.gm-hexstich .seat.minss .ss.hasmin .ssin .pts,.gm-hexstich .seat.minss .ss.hasmin .ssin .pst{width:91px!important;max-width:91px!important;min-width:0!important;box-sizing:border-box}
 }
+/* Poker: Austeilstapel wieder in der Pot-Zeile, links neben „Pot:“ */
+.pkpotT .pkdeck{position:relative;display:inline-block;flex:0 0 auto;width:var(--dkw);height:calc(var(--dkw)*1.5625);transform:rotate(-24deg);margin:0 12px 0 4px;align-self:center;pointer-events:none}
+.pkpotT .pkdeck>*{position:absolute;left:0;top:0;width:100%!important;height:100%!important;--cw:var(--dkw)}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2242,7 +2245,7 @@ main.game .summary .pksumc.big{cursor:zoom-out}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '3cd8b957';
+var APP_V = '544dba63';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -16856,7 +16859,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const BCY = onT ? Math.max(topY + bhh, Math.min(0.41 * TH, (topY + botY) / 2 - px(44) / 2)) : 0.41 * TH;
           let bets = '';
           // Austeilstapel: schräg links neben den Tischkarten; von dort fliegen alle Karten heraus
-          const bcw = cwU * PKB, bgap = px(30) / 4, DKW = cwU * 0.95, DKX = Math.max(DKW, 0.5 - (5 * bcw + 4 * bgap) / 2 - px(14) - DKW * 0.9), DKY = BCY;
+          const bcw = cwU * PKB, bgap = px(30) / 4, DKW = cwU * 0.7, DKX = 0.5 - px(70), DKY = BCY + bhh + px(8) + DKW * 0.78;
           const spots = ring.map((p, i) => {
             if (!h || !h.hole[p]) return '';
             let qS = null, ang = (90 + 360 * (mineIn ? i : i + 0.5) / P) * Math.PI / 180, nar = typeof LW() === 'number' && (LW() / (typeof appZ === 'function' ? appZ() : 1)) < 700, x = 50 + (nar ? 32 : 41) * Math.cos(ang), y = 50 + (nar ? 36 : 33) * Math.sin(ang);
@@ -16877,7 +16880,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             const open = specSee || h.shown[p] || (s.over && s.over.show && !h.folded[p]);
             // Karten zeigen zum jeweiligen Spieler, 75 % überlappend; beim Austeilen gleiten sie aus seiner Richtung herein
             // Austeilen: auf dem Tisch fliegen die Karten vom Kartenstapel (links neben dem Pot) nacheinander zu jedem Spieler
-            const dkx = onT ? DKX : 0.5, dky = BCY, stg = i * 110, el = now - U.pkT - stg;
+            const dkx = onT ? DKX : 0.5, dky = onT ? DKY : BCY, stg = i * 110, el = now - U.pkT - stg;
             const rot = (ang * 180 / Math.PI - 90).toFixed(1), ddx = (qS && onT && TWp ? (dkx - qS.x) * TW : Math.cos(ang) * 70).toFixed(0), ddy = (qS && onT && TWp ? (dky - qS.y) * TW : Math.sin(ang) * 70).toFixed(0), dl = el < 700 ? (el < 0 ? '' : '-') + Math.abs(el) + 'ms' : null;
             const cs = h.hole[p].map((c, k) => '<span class="tc" data-tk="pc:' + p + ':' + k + '" data-mk="pkc:' + s.round + ':' + p + ':' + k + '">' + (open || h.up[p][k] || (p === me && faceT) ? card(c, X) : back(X)) + '</span>').join('');
             return '<div class="pkspot' + (p === me ? ' me' + (ownBig ? ' big' : '') : '') + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="' + (qS ? pcs(qS) : 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%') + (p === me ? ';--mes:' + MES.toFixed(3) : '') + ';--ix:' + (-Math.cos(ang)).toFixed(3) + ';--iy:' + (-Math.sin(ang)).toFixed(3) + '"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + (onT ? '' : chipStack(h.bets[p] || 0)) + (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + '</div>';
@@ -16888,13 +16891,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             if (!(h && h.board[k])) return '<span class="tc slot"></span>';
             const bk = s.round + ':' + (s.g || 0) + ':' + k; if (!bd[bk]) { const nw = h.board.filter((c, j) => j < k && !bd[s.round + ':' + (s.g || 0) + ':' + j]).length; bd[bk] = { t: now + nw * 160, fresh: !s.over }; }
             const a = now - bd[bk].t, fly = onT && TWp && bd[bk].fresh && a < 520;
-            if (fly) { bdMax = Math.max(bdMax, 540 - a); const ddx = ((DKX - (0.5 + (k - 2) * (bcw + bgap))) * TW).toFixed(0), ddy = 0;
+            if (fly) { bdMax = Math.max(bdMax, 540 - a); const ddx = ((DKX - (0.5 + (k - 2) * (bcw + bgap))) * TW).toFixed(0), ddy = ((DKY - BCY) * TW).toFixed(0);
               return '<span class="tc pkdin" data-tk="bd:' + k + '" data-mk="pkb:' + s.round + ':' + k + '" style="--dx:' + ddx + 'px;--dy:' + ddy + 'px;animation-delay:' + (a < 0 ? -a : -a) + 'ms">' + back(X) + '</span>'; }
             return '<span class="tc" data-tk="bd:' + k + '" data-mk="pkb:' + s.round + ':' + k + '">' + card(h.board[k], X) + '</span>';
           }).join('');
           if (bdMax > 0) { clearTimeout(U.pkBdT); U.pkBdT = setTimeout(requestRender, bdMax + 10); }
-          const deck = h && onT && TWp && !s.over ? '<span class="pkdeckT" style="left:' + (DKX * 100).toFixed(2) + '%;top:' + (DKY / TH * 100).toFixed(2) + '%;--dkw:' + (DKW * TW).toFixed(1) + 'px">' + back(X) + back(X) + back(X) + '</span>' : '';
-          return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkb:' + PKB.toFixed(3) + ';--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT' + (UI.pkZoom && h && h.board.length ? ' zoom' : '') + '"' + (h && h.board.length ? ' data-act="pkZoom" title="Antippen: Tischkarten groß/klein"' : '') + '>' + slots + '</div>' + deck + '<div class="pkpotT">' + ((m0 => '<span class="pkpl">Pot:</span> <span class="pknum">' + m0 + '</span>' + chipStack(m0, true, true))(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0)) + '</div>' + stacks + spots + bets + seatsOnTable() + '</div>';
+          const deck = h && onT && TWp && !s.over ? '<span class="pkdeck" style="--dkw:' + (DKW * TW).toFixed(1) + 'px">' + back(X) + back(X) + back(X) + '</span>' : '';   // Austeilstapel links neben „Pot:“
+          return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkb:' + PKB.toFixed(3) + ';--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT' + (UI.pkZoom && h && h.board.length ? ' zoom' : '') + '"' + (h && h.board.length ? ' data-act="pkZoom" title="Antippen: Tischkarten groß/klein"' : '') + '>' + slots + '</div><div class="pkpotT">' + deck + ((m0 => '<span class="pkpl">Pot:</span> <span class="pknum">' + m0 + '</span>' + chipStack(m0, true, true))(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0)) + '</div>' + stacks + spots + bets + seatsOnTable() + '</div>';
         };
         const pot = h ? potSum(s) : 0;
         const sname = !h ? '' : s.var === 'draw' ? (h.phase === 'draw' ? 'Tauschen' : h.street === 0 ? 'Vor dem Tausch' : 'Nach dem Tausch') : s.var === 'stud' ? ['3rd Street', '4th Street', '5th Street', '6th Street', '7th Street'][h.street] : ['Preflop', 'Flop', 'Turn', 'River'][h.street];
