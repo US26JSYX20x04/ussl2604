@@ -2220,6 +2220,11 @@ main.game .summary .pksumc.big{cursor:zoom-out}
 #emobar.emoL .emos .emohbtn,#emobar.emoR .emos .emohbtn{height:34px;align-items:center}
 #emobar.emoL .emos .emohbtn button,#emobar.emoR .emos .emohbtn button{width:42px;height:18px;padding:0;font-size:.64rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 }
+/* Hexenstich am PC: Spielerplätze schmaler (Vorgabe aus dem Entwicklermodus) */
+@media (pointer:fine){
+.gm-hexstich .seats > .seat.minss{width:208px!important;max-width:208px!important;min-width:0!important;flex:none!important;box-sizing:border-box}
+.gm-hexstich .seat.minss .ss.hasmin .ssin,.gm-hexstich .seat.minss .ss.hasmin .ssin .pts,.gm-hexstich .seat.minss .ss.hasmin .ssin .pst{width:91px!important;max-width:91px!important;min-width:0!important;box-sizing:border-box}
+}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2237,7 +2242,7 @@ main.game .summary .pksumc.big{cursor:zoom-out}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '2bf1dc11';
+var APP_V = '3cd8b957';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -11172,7 +11177,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (showTrick && !(d.phase === 'done' && !lt)) {
       const tw = Math.min(cardW(), Math.floor((Math.min((LW() / (typeof appZ === 'function' ? appZ() : 1)) - 24, 760) - (P - 1) * 8) / P));
       center = '<div class="trick tap" data-act="lastTrick" title="Antippen: letzten Stich ansehen" style="--cw:' + tw + 'px">' + showTrick.cards.map((pl, i) => '<div class="tc' + (showTrick.winner === pl.p ? ' win' : '') + (isNewPlay(c, showTrick, i) ? ' new' : '') + '" data-p="' + esc(pl.p) + '">' + (pl.r === 'XA' ? cardHTML('XA', X, { lbl: 'als ' + cardName(pl.c, X.D) }) : cardHTML(pl.c, X)) + '<span class="who">' + nm(pl.p) + '</span></div>').join('') + (showTrick.cards.length ? '' : '<div class="tc ph"><span class="card slot"></span><span class="who">&nbsp;</span></div>') + '</div>';
-      if (lt) status = lt.bomb ? '<b>Bombe:</b> Diesen Stich bekommt niemand. ' + nm(lt.winner) + ' ' + (lt.winner === me ? 'spielst' : 'spielt') + ' an.' : '<b>' + nm(lt.winner) + '</b> ' + (lt.winner === me ? 'bekommst' : 'bekommt') + ' den Stich.';
+      if (lt) status = '';   // kein Hinweis „… bekommt den Stich“ in der Mitte (wer ihn bekommt, zeigt der Flug zum Spieler)
       const ch = !lt && d.phase === 'play' && d.turn === me && S.sel && (d.left[me] || []).indexOf(S.sel) >= 0 ? wizChoice(d, S.sel) : null;
       if (ch === 'm') center += '<div class="pickbox"><p>' + esc(cardName(S.sel, X.D)) + (S.sel === 'XA' ? ' (wie der Gestaltenwandler)' : '') + ': Wie spielst du ihn?</p><div class="picks"><button class="btn primary" data-act="cardAs" data-c="' + S.sel + '" data-m="Z">Als ' + esc(X.D.wiz.name) + '</button><button class="btn" data-act="cardAs" data-c="' + S.sel + '" data-m="N">Als ' + esc(X.D.jes.name) + '</button></div></div>';
       if (ch === 's') center += '<div class="pickbox"><p>' + esc(cardName(S.sel, X.D)) + ': In welcher Farbe zählt die Karte?</p><div class="picks">' + SUITS.map((s, i) => '<button class="pick s-' + s + '" data-act="cardAs" data-c="' + S.sel + '" data-s="' + s + '">' + sym(X.D.suits[i].sym) + ' ' + esc(X.D.suits[i].name) + '</button>').join('') + '</div></div>';
@@ -12130,7 +12135,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const tb = (main.querySelector('.topbar') || main).getBoundingClientRect().zz.bottom, cxm = mr.left + mr.width / 2;
       const seatsR = Array.from(main.querySelectorAll('.seats > .seat')).map(e => e.getBoundingClientRect().zz);
       // Feste Reserve für eine Hinweiszeile („… bekommt den Stich“) – so ändert sich die Kartengröße nicht, wenn der Text kommt und geht
-      const other = 24;
+      const other = 0;   // keine Hinweiszeile mehr unter dem Stich
       const clash = (x0, y0, x1, y1) => y0 < tb + 4 || y1 > meTop - 4 || x0 < mr.left + 4 || x1 > mr.right - 4 || seatsR.some(b => b.right > x0 - 12 && b.left < x1 + 12 && b.bottom > y0 - 12 && b.top < y1 + 12);   // 12 px Abstand: die Lage bleibt danach fest, Fenster dürfen noch etwas wachsen
       // Touch (iPad): obere Karten dürfen enger zusammenrücken (SX) und die unteren weiter nach unten (SY) – so nutzt der Kreis den Platz über dem eigenen Fenster. Am PC bleibt alles wie bisher.
       let SX = 1, SY = 1;
@@ -12175,7 +12180,19 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       else UI.pileFit = { k: fk, v: [0, 1, 2].find(v => pileGeo(P, v) === bG) || 0, f: best, cy: bcy, sx: UI.pileSX, sy: UI.pileSY };
       G = bG;
       const auto = Math.round(best * 100), eff = Math.min(auto, midRule(auto));
-      cw = Math.max(34, Math.floor(cwb * Math.max(eff / 100, 0.3)));
+      cw = Math.max(34, Math.floor(cwb * Math.max(eff / 100, 0.3) * (!coarse && S.meta && S.meta.game === 'hexstich' ? 1.05 : 1)));   // Hexenstich am PC: Stich 5 % größer (Vorgabe aus dem Entwicklermodus)
+      // PC: Karten senkrecht so legen, dass oben (zum Spielerfenster darüber) und unten (zum eigenen Fenster) gleich viel Platz bleibt
+      if (best > 0) {   // auch auf dem iPad (dort mit den Verschiebungen SX/SY)
+        SX = UI.pileSX || 1; SY = UI.pileSY || 1;
+        const fF = cw / cwb, c = cw, h = c * 1.5625; let r0 = 1e9, r1 = -1e9, x0 = 1e9, x1 = -1e9;
+        for (const sl of G.slots.slice(0, P)) { const dy = pileDy(sl, UI.pileSY || 1) * h, dx = pileDx(sl, UI.pileSX || 1) * c; r0 = Math.min(r0, dy - h / 2); r1 = Math.max(r1, dy + h / 2); x0 = Math.min(x0, cxm + dx - c / 2); x1 = Math.max(x1, cxm + dx + c / 2); }
+        const above = seatsR.filter(b => b.bottom < bcy && b.top < bcy + r0).map(b => b.bottom);   // obere Reihe der Spielerfenster (auch seitlich versetzt)
+        // Bezug oben: Unterkante der oberen Spielerfenster; passen die Karten dort nicht darunter (z. B. iPad: Stich reicht zwischen die oberen Fenster), dann die Kopfleiste
+        const cyOf = t => (t + meTop) / 2 - (r0 + r1) / 2, refs = (above.length ? [Math.max(tb, Math.max(...above))] : []).concat([tb]);
+        const okC = refs.map(cyOf).find(y => fits(fF, y));
+        if (okC != null) bcy = okC;
+        else { const cyE = cyOf(refs[refs.length - 1]); let lo = 0, hi = 1; for (let n = 0; n < 10; n++) { const m = (lo + hi) / 2; if (fits(fF, bcy + (cyE - bcy) * m)) lo = m; else hi = m; } bcy += (cyE - bcy) * lo; }
+      }
       UI.pileCy = bcy; UI.pileAuto = auto; UI.pileEff = Math.round(cw / cwb * 100);
     }
     sSet(tr, '--cw', cw + 'px'); if (tr.dataset.cwa !== String(cw)) tr.dataset.cwa = String(cw);
@@ -12229,8 +12246,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (tb) { const h = tb.offsetHeight; if (h > UI.fixTb) { UI.fixTb = h; tb.style.minHeight = h + 'px'; } else if (UI.fixTb && tb.style.minHeight !== UI.fixTb + 'px') tb.style.minHeight = UI.fixTb + 'px'; }
     if (!on) return;
     // alle Spielerfenster gleich groß: so groß wie das größte bisher – wächst eins, wachsen alle mit (seltener Neuverteilung, ruhigeres Bild)
-    const m = UI.fixSeat.all || (UI.fixSeat.all = [0, 0]); seats.forEach(el => { const w = el.offsetWidth, h = el.offsetHeight; if (w > m[0]) m[0] = w; if (h > m[1]) m[1] = h; });
-    seats.forEach(el => { if (el.style.minWidth !== m[0] + 'px') el.style.minWidth = m[0] + 'px'; if (el.style.minHeight !== m[1] + 'px') el.style.minHeight = m[1] + 'px'; });
+    // Höhe getrennt danach, ob gerade eine Karte in einem Spielerfenster liegt: mit Karte höher, danach wieder so klein wie vorher (Breite bleibt die größte)
+    const ck = seats.some(el => el.querySelector('.card')) ? 'c' : 'n';
+    if (UI.fixSeat.ck !== ck) { UI.fixSeat.ck = ck; seats.forEach(el => { if (el.style.minHeight) el.style.minHeight = ''; }); }
+    const m = UI.fixSeat.all || (UI.fixSeat.all = [0, 0]), mh = UI.fixSeat['h' + ck] || 0; let hh = mh;
+    seats.forEach(el => { const w = el.offsetWidth, h = el.offsetHeight; if (w > m[0]) m[0] = w; if (h > hh) hh = h; }); UI.fixSeat['h' + ck] = hh;
+    seats.forEach(el => { if (el.style.minWidth !== m[0] + 'px') el.style.minWidth = m[0] + 'px'; if (el.style.minHeight !== hh + 'px') el.style.minHeight = hh + 'px'; });
   }
   function layoutRound() {
     const main = $('main.game');
@@ -12694,7 +12715,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const showTrick = lt || d.cur;
       const tw = Math.min(cardW(), Math.floor((Math.min((LW() / (typeof appZ === 'function' ? appZ() : 1)) - 24, 760) - (P - 1) * 8) / P));
       center = '<div class="trick tap" data-act="lastTrick" title="Antippen: letzten Stich ansehen" style="--cw:' + tw + 'px">' + showTrick.cards.map((pl, i) => '<div class="tc' + (showTrick.winner === pl.p ? ' win' : '') + (isNewPlay(c, showTrick, i) ? ' new' : '') + '" data-p="' + esc(pl.p) + '">' + witCardHTML(pl.c, X) + '<span class="who">' + nm(pl.p) + '</span></div>').join('') + (showTrick.cards.length ? '' : '<div class="tc ph"><span class="card slot"></span><span class="who">&nbsp;</span></div>') + '</div>';
-      if (lt) status = '<b>' + nm(lt.winner) + '</b> ' + (lt.winner === me ? 'bekommst' : 'bekommt') + ' den Stich.';
+      if (lt) status = '';   // kein Hinweis „… bekommt den Stich“ in der Mitte (wer ihn bekommt, zeigt der Flug zum Spieler)
       else if (d.turn === me) status = '';  // wer dran ist, zeigt der orange Rahmen – der Text kostete Platz in der Tischmitte
       else status = '';  // wer dran ist, zeigt der orange Rahmen – der Text kostete Platz in der Tischmitte
     }
@@ -15533,7 +15554,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           status = mineOpen ? '<b>Sag deine Stiche an.</b>' : '';
         } else {
           center = xTrick(s, (c, e) => card(c, X, null, e), P) + (myTurn && U.tig ? xPick('Als was spielst du die Tigress?', xBtn('tig', 'Als Piratin', ' data-v="P"', 'primary') + xBtn('tig', 'Als Flucht', ' data-v="F"')) : '');
-          status = (!s.trick.length && s.last ? (s.last.note ? esc(s.last.note) + ' ' : '') + (s.last.win ? '<b>' + xNm(s.last.win) + '</b> ' + (s.last.win === me ? 'bekommst' : 'bekommt') + ' den Stich. ' : '') : '');  // wer dran ist, zeigt der Rahmen
+          status = '';  // kein Hinweis zum letzten Stich in der Mitte; wer dran ist, zeigt der Rahmen
         }
         let mine;
         if (seated) {
