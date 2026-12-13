@@ -2180,7 +2180,7 @@ main.game .summary .pksumc.big{cursor:zoom-out}
 #emobar .emos .emolist.qms{overflow-y:auto!important;grid-auto-rows:max-content;align-content:start}
 #emobar .emos .emolist.qms > *{flex-shrink:0;min-height:max-content}
 /* Entwicklermodus-Leiste */
-#devbar{position:fixed;left:6px;right:6px;bottom:6px;z-index:100000;background:rgba(20,18,30,.94);color:#f3ead2;border:1px solid #ffcf4a;border-radius:10px;padding:6px 8px;font:13px/1.3 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.6);max-height:40vh;overflow:auto;touch-action:auto}
+#devbar{position:fixed;left:6px;right:6px;bottom:6px;z-index:100000;background:rgba(20,18,30,.94);color:#f3ead2;border:1px solid #ffcf4a;border-radius:10px;padding:6px 8px;font:13px/1.3 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.6);max-height:55vh;overflow:auto;touch-action:auto}
 #devbar.devtop{bottom:auto;top:6px}
 #devbar .devinfo{margin-bottom:5px}
 #devbar code{color:#ffcf4a;font-size:11px;word-break:break-all}
@@ -2192,6 +2192,26 @@ main.game .summary .pksumc.big{cursor:zoom-out}
 #devbar .devgrip{position:absolute;left:4px;top:4px;bottom:4px;width:18px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;font-size:18px;opacity:.8;border-radius:5px;background:rgba(255,255,255,.06)}
 #devbar.devfree{right:auto;max-width:min(560px,calc(100vw - 12px))}
 #devbar.devmini{right:auto;display:flex;gap:4px;align-items:center}
+#devbar .devrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
+#devbar .devrow > i{font-style:normal;opacity:.7;margin:0 2px 0 6px;font-size:12px}
+#devbar .devrow.devtop{border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:5px}
+#devbar input[type=color]{width:34px;height:26px;padding:0;border:1px solid #6b6385;border-radius:6px;background:none}
+#devbar select,#devbar input[type=number]{font:inherit;background:#2e2940;color:inherit;border:1px solid #6b6385;border-radius:6px;padding:3px 5px}
+#devh{position:fixed;left:0;top:0;width:0;height:0;z-index:99999}
+#devh i{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#ffcf4a;border:2px solid #222;box-shadow:0 0 0 2px rgba(255,207,74,.35);touch-action:none}
+#devh i[data-c=nw],#devh i[data-c=se]{cursor:nwse-resize}
+#devh i[data-c=ne],#devh i[data-c=sw]{cursor:nesw-resize}
+@media (pointer:coarse){#devh i{width:24px;height:24px;margin:-12px 0 0 -12px}}
+#devgrid{position:fixed;inset:0;z-index:99990;pointer-events:none;background-image:linear-gradient(rgba(90,200,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(90,200,255,.22) 1px,transparent 1px),linear-gradient(rgba(90,200,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(90,200,255,.08) 1px,transparent 1px);background-size:40px 40px,40px 40px,8px 8px,8px 8px}
+/* Poker: Austeilstapel links neben den Tischkarten, neue Tischkarten fliegen von dort herein */
+.pkdeckT{position:absolute;width:var(--dkw);height:calc(var(--dkw)*1.5625);transform:translate(-50%,-50%) rotate(-18deg);z-index:1;pointer-events:none}
+.pkdeckT>*{position:absolute;left:0;top:0;width:100%!important;height:100%!important;--cw:var(--dkw)}
+.pkdeckT>*:nth-child(2){left:-2px;top:-2px}.pkdeckT>*:nth-child(3){left:-4px;top:-4px}
+.pkboardT .tc.pkdin{animation:pkdin .5s ease-out both;z-index:3}
+@keyframes pkdin{from{transform:translate(var(--dx),var(--dy)) rotate(-18deg) scale(.6)}to{transform:none}}
+.pkpotT .pkpl{font-weight:600;opacity:.9}
+/* Endansicht: oben am Tisch beginnen statt mittig (sonst rutscht sie unter die Kopfleiste) */
+.gm-poker.pktv section.center > .pktable ~ .summary{top:6px!important;transform:translateX(-50%)!important;max-height:calc(100% - 12px)!important}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2209,7 +2229,7 @@ main.game .summary .pksumc.big{cursor:zoom-out}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '9586a77a';
+var APP_V = '2bf1dc11';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -13291,15 +13311,22 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const xWin = (s, me) => s.winner === me ? 'Du gewinnst' : esc(pname(s.winner)) + ' gewinnt';
 
   
-  // ---- Entwicklermodus: Teile der Oberfläche antippen, verschieben, vergrößern, Breite/Höhe/Schrift ändern, ausblenden ----
+  // ---- Entwicklermodus: Teile der Oberfläche antippen, verschieben, an den Ecken größer ziehen, Abstände/Aussehen ändern, ausblenden ----
   // Gespeichert pro Gerätetyp (Touch / Maus) in diesem Browser; „Exportieren“ erzeugt einen Text zum Weitergeben.
   const DEV_K = 'wiz.dev', DEV_ON = 'wiz.devOn';
-  const DEV = { on: LS.get(DEV_ON) === '1', edit: true, lines: LS.get('wiz.devLines') !== '0', mini: false, hov: null, sel: null, el: null, top: false, drag: null, raf: 0, clr: 0, d: null };
-  const devLoad = () => { if (DEV.d) return DEV.d; try { DEV.d = JSON.parse(LS.get(DEV_K) || '{}') || {}; } catch (e) { DEV.d = {}; } if (!DEV.d.t) DEV.d.t = {}; if (!DEV.d.m) DEV.d.m = {}; return DEV.d; };
+  const DEV = { on: LS.get(DEV_ON) === '1', edit: true, lines: LS.get('wiz.devLines') !== '0', grid: LS.get('wiz.devGrid') === '1', multi: false, mini: false,
+    sels: [], els: {}, hov: null, drag: null, rs: null, raf: 0, clr: 0, d: null, tt: null, tab: 'teil' };
+  const DEV_G = 8;   // Rasterweite in px
+  const devLoad = () => { if (DEV.d) return DEV.d; try { DEV.d = JSON.parse(LS.get(DEV_K) || '{}') || {}; } catch (e) { DEV.d = {}; } if (!DEV.d.t) DEV.d.t = {}; if (!DEV.d.m) DEV.d.m = {};
+    ['t', 'm'].forEach(c => Object.values(DEV.d[c]).forEach(o => { if (o && Array.isArray(o.r)) { o.rc = o.r; delete o.r; } }));   // ältere Speicherung: r war die Lage
+    return DEV.d; };
   const devSave = () => LS.set(DEV_K, JSON.stringify(devLoad()));
   const devCls = () => (LVP.t !== undefined ? LVP.t : (LW(), LVP.t)) ? 't' : 'm';
   const devSet = () => devLoad()[devCls()];
   const devGame = () => S.meta && S.meta.status === 'playing' && S.meta.game ? S.meta.game : S.meta ? 'warteraum' : 'start';
+  const devPrim = () => DEV.sels[DEV.sels.length - 1] || null;
+  const devShort = k => k.replace(/^html\[data-dg="[^"]*"\] /, '');
+  const devSnap = v => DEV.grid ? Math.round(v / DEV_G) * DEV_G : Math.round(v);
   // wechselnde Zustands-Klassen gehören nicht in den Namen eines Teils
   const DEV_DYN = /^(turn|on|held|rolled2?|sel|pv|flash|active|hot|pulse|shake|wob|glow|open|big|dz|lit|new|fresh|tapped|dev-sel|dev-hov|mpend)$/;
   function devPart(el) {
@@ -13315,133 +13342,249 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (e && /^main$/i.test(e.tagName)) parts.unshift(devPart(e));
     return 'html[data-dg="' + devGame() + '"] ' + parts.join(' ');
   }
+  const devEl = k => { const e = DEV.els[k]; return e && e.isConnected ? e : document.querySelector(k); };
   const devNum = (v, d) => typeof v === 'number' && isFinite(v) ? v : d;
   function devCSS() {
     const set = devSet(); let css = '';
     Object.keys(set).forEach(sel => { const o = set[sel] || {}; const r = [];
       if (o.x || o.y) r.push('translate:' + devNum(o.x, 0) + 'px ' + devNum(o.y, 0) + 'px !important');
       if (o.s && o.s !== 1) r.push('scale:' + o.s + ' !important');
-      if (o.w) r.push('width:' + o.w + 'px !important', 'max-width:none !important');
-      if (o.h) r.push('height:' + o.h + 'px !important', 'max-height:none !important');
+      if ((o.w || o.h) && o.ib) r.push('display:inline-block !important');
+      if (o.w || o.h) r.push('box-sizing:border-box !important');
+      if (o.w) r.push('width:' + o.w + 'px !important', 'max-width:none !important', 'min-width:0 !important', 'flex:none !important');
+      if (o.h) r.push('height:' + o.h + 'px !important', 'max-height:none !important', 'min-height:0 !important');
       if (o.f) r.push('font-size:' + o.f + 'px !important');
+      if (o.p != null) r.push('padding:' + o.p + 'px !important');
+      if (o.m != null) r.push('margin:' + o.m + 'px !important');
+      if (o.op != null) r.push('opacity:' + o.op + ' !important');
+      if (o.r != null) r.push('border-radius:' + o.r + 'px !important');
+      if (o.bg) r.push('background:' + o.bg + ' !important');
+      if (o.c) r.push('color:' + o.c + ' !important');
       if (o.hide) r.push(DEV.on ? 'opacity:.18 !important' : 'display:none !important');
       if (r.length) css += sel + '{' + r.join(';') + '}\n'; });
-    // Umrisse aller Teile (dünn) – der Teil unter der Maus etwas kräftiger, der gewählte gestrichelt gelb
-    if (DEV.on && DEV.lines) css += 'html[data-dg] body *:not(#devbar):not(#devbar *){outline:1px solid rgba(90,200,255,.32) !important;outline-offset:-1px}\nhtml[data-dg] body .dev-hov:not(#devbar *){outline:1.5px solid rgba(90,200,255,.95) !important;background-color:rgba(90,200,255,.08)}\n';
-    if (DEV.on && DEV.sel) css += 'html[data-dg] body ' + DEV.sel.replace(/^html\[data-dg="[^"]*"\] /, '') + '{outline:2px dashed #ffcf4a !important;outline-offset:2px}\n';
-    if (DEV.on && DEV.edit) css += 'html[data-dg] body *:not(#devbar):not(#devbar *){cursor:crosshair !important;touch-action:none !important}\n';
+    // Umrisse aller Teile (dünn) – der Teil unter der Maus etwas kräftiger, die gewählten gestrichelt gelb
+    if (DEV.on && DEV.lines) css += 'html[data-dg] body *:not(#devbar):not(#devbar *):not(#devh):not(#devh *){outline:1px solid rgba(90,200,255,.32) !important;outline-offset:-1px}\nhtml[data-dg] body .dev-hov{outline:1.5px solid rgba(90,200,255,.95) !important;background-color:rgba(90,200,255,.08)}\n';
+    if (DEV.on && DEV.sels.length) css += DEV.sels.map(k => 'html[data-dg] body ' + devShort(k)).join(',') + '{outline:2px solid #ff3030 !important;outline-offset:2px;box-shadow:0 0 0 4px rgba(255,48,48,.25) !important}\n';
+    if (DEV.on && DEV.edit) css += 'html[data-dg] body *:not(#devbar):not(#devbar *){cursor:crosshair !important;touch-action:none !important}\nhtml.devpe body *:not(#devbar):not(#devbar *):not(#devh):not(#devh *){pointer-events:auto !important}\n';
     let st = document.getElementById('devcss'); if (!st) { st = document.createElement('style'); st.id = 'devcss'; document.head.appendChild(st); }
     if (st.textContent !== css) st.textContent = css;
+    let g = document.getElementById('devgrid');
+    if (DEV.on && DEV.grid) { if (!g) { g = document.createElement('div'); g.id = 'devgrid'; document.body.appendChild(g); } } else if (g) g.remove();
   }
   function devMark() { const g = devGame(); if (document.documentElement.dataset.dg !== g) document.documentElement.dataset.dg = g; }
-  setInterval(() => { try { devMark(); if (DEV.on) devBar(); } catch (e) { } }, 700);
-  function devCur() { const set = devSet(); return DEV.sel ? (set[DEV.sel] = set[DEV.sel] || {}) : null; }
-  function devStamp(o) { const el = DEV.sel && document.querySelector(DEV.sel); o.vw = LW(); o.vh = LH(); if (el) { const r = el.getBoundingClientRect(); o.r = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; } o.t = Date.now(); }
-  function devChange(fn) { const o = devCur(); if (!o) { toast('Erst einen Teil antippen.'); return; } fn(o); devStamp(o); devClean(); devSave(); devCSS(); devBar(true); }
-  function devClean() { const set = devSet(); Object.keys(set).forEach(k => { const o = set[k]; if (k !== DEV.sel && o && !o.x && !o.y && (!o.s || o.s === 1) && !o.w && !o.h && !o.f && !o.hide) delete set[k]; }); }
-  const devMeasure = () => { const el = DEV.sel && document.querySelector(DEV.sel); return el ? el.getBoundingClientRect() : null; };
+  setInterval(() => { try { devMark(); if (DEV.on) devBar(); devTT(); } catch (e) { } }, 700);
+  // ---- Ecken-Griffe zum Größerziehen (am zuletzt gewählten Teil) ----
+  function devHandles() {
+    let h = document.getElementById('devh');
+    const k = DEV.on && DEV.edit ? devPrim() : null, el = k && devEl(k);
+    if (!el) { if (h) h.remove(); return; }
+    if (!h) { h = document.createElement('div'); h.id = 'devh'; h.innerHTML = ['nw', 'ne', 'sw', 'se'].map(c => '<i data-c="' + c + '"></i>').join(''); document.body.appendChild(h); }
+    const r = el.getBoundingClientRect(), pos = { nw: [r.left, r.top], ne: [r.right, r.top], sw: [r.left, r.bottom], se: [r.right, r.bottom] };
+    [...h.children].forEach(i => { const p = pos[i.dataset.c]; i.style.left = p[0] + 'px'; i.style.top = p[1] + 'px'; });
+  }
+  (function devLoop() { try { if (DEV.on) devHandles(); else { const h = document.getElementById('devh'); if (h) h.remove(); } } catch (e) { } setTimeout(() => requestAnimationFrame(devLoop), DEV.on ? 30 : 500); })();
+  function devStamp(k) { const o = devSet()[k]; if (!o) return; const el = devEl(k); o.vw = LW(); o.vh = LH(); if (el) { const r = el.getBoundingClientRect(); o.rc = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; } o.t = Date.now(); }
+  // Änderung an allen gewählten Teilen
+  function devChange(fn) {
+    if (!DEV.sels.length) { toast('Erst einen Teil antippen.'); return; }
+    const set = devSet();
+    DEV.sels.forEach(k => { const o = set[k] = set[k] || {}, el = devEl(k); fn(o, el, el ? getComputedStyle(el) : null); devStamp(k); });
+    devClean(); devSave(); devCSS(); devBar(true);
+  }
+  const DEV_PROPS = ['x', 'y', 's', 'w', 'h', 'f', 'p', 'm', 'op', 'r', 'bg', 'c', 'hide'];
+  const devEmpty = o => !o || DEV_PROPS.every(p => p === 's' ? !o.s || o.s === 1 : p === 'p' || p === 'm' || p === 'op' || p === 'r' ? o[p] == null : !o[p]);
+  function devClean() { const set = devSet(); Object.keys(set).forEach(k => { if (DEV.sels.indexOf(k) < 0 && devEmpty(set[k])) delete set[k]; }); }
+  const cs1 = (c, p) => c ? parseFloat(c[p]) || 0 : 0;
+  const devBase = (o, el, prop) => { const r = el ? el.getBoundingClientRect() : null; return o[prop] || (r ? (prop === 'w' ? r.width : r.height) / (o.s || 1) : 100); };
+  const devIB = (o, c) => { if (c && c.display === 'inline') o.ib = 1; };
   const DEV_ACTS = {
-    up: () => { const el = DEV.el && DEV.el.isConnected ? DEV.el : DEV.sel && document.querySelector(DEV.sel); const p = el && el.parentElement; if (!p || p === document.body || /^html$/i.test(p.tagName)) return; DEV.el = p; DEV.sel = devSelOf(p); devCSS(); devBar(true); },
+    up: () => { const k = devPrim(), el = k && devEl(k), p = el && el.parentElement; if (!p || p === document.body || /^html$/i.test(p.tagName)) return; const nk = devSelOf(p); DEV.sels[DEV.sels.length - 1] = nk; DEV.sels = DEV.sels.filter((x, i, a) => a.indexOf(x) === i); DEV.els[nk] = p; devCSS(); devBar(true); },
+    down: () => { const k = devPrim(), el = k && devEl(k), c = el && [...el.children].find(x => x.getBoundingClientRect().width > 0); if (!c) { toast('Kein innerer Teil.'); return; } const nk = devSelOf(c); DEV.sels[DEV.sels.length - 1] = nk; DEV.els[nk] = c; devCSS(); devBar(true); },
+    none: () => { DEV.sels = []; devCSS(); devBar(true); },
+    multi: () => { DEV.multi = !DEV.multi; devBar(true); },
     sm: () => devChange(o => { o.s = Math.max(0.2, Math.round(((o.s || 1) - 0.05) * 100) / 100); }),
     sp: () => devChange(o => { o.s = Math.min(4, Math.round(((o.s || 1) + 0.05) * 100) / 100); }),
-    wm: () => devChange(o => { const r = devMeasure(); o.w = Math.max(10, Math.round((o.w || (r ? r.width / (o.s || 1) : 100)) - 10)); }),
-    wp: () => devChange(o => { const r = devMeasure(); o.w = Math.round((o.w || (r ? r.width / (o.s || 1) : 100)) + 10); }),
-    hm: () => devChange(o => { const r = devMeasure(); o.h = Math.max(10, Math.round((o.h || (r ? r.height / (o.s || 1) : 100)) - 10)); }),
-    hp: () => devChange(o => { const r = devMeasure(); o.h = Math.round((o.h || (r ? r.height / (o.s || 1) : 100)) + 10); }),
-    fm: () => devChange(o => { const el = document.querySelector(DEV.sel); o.f = Math.max(6, (o.f || (el ? parseFloat(getComputedStyle(el).fontSize) : 16)) - 1); }),
-    fp: () => devChange(o => { const el = document.querySelector(DEV.sel); o.f = (o.f || (el ? parseFloat(getComputedStyle(el).fontSize) : 16)) + 1; }),
-    hide: () => devChange(o => { o.hide = !o.hide; }),
-    reset: () => { if (!DEV.sel) return; delete devSet()[DEV.sel]; devSave(); devCSS(); devBar(true); },
-    resetAll: () => { if (Date.now() - DEV.clr > 3000) { DEV.clr = Date.now(); toast('Nochmal tippen: alle Änderungen auf diesem Gerätetyp löschen.'); return; } DEV.clr = 0; devLoad()[devCls()] = {}; DEV.sel = null; devSave(); devCSS(); devBar(true); toast('Alle Änderungen gelöscht.'); },
+    wm: () => devChange((o, el, c) => { devIB(o, c); o.w = Math.max(10, devSnap(devBase(o, el, 'w') - (DEV.grid ? DEV_G : 10))); }),
+    wp: () => devChange((o, el, c) => { devIB(o, c); o.w = devSnap(devBase(o, el, 'w') + (DEV.grid ? DEV_G : 10)); }),
+    hm: () => devChange((o, el, c) => { devIB(o, c); o.h = Math.max(10, devSnap(devBase(o, el, 'h') - (DEV.grid ? DEV_G : 10))); }),
+    hp: () => devChange((o, el, c) => { devIB(o, c); o.h = devSnap(devBase(o, el, 'h') + (DEV.grid ? DEV_G : 10)); }),
+    fm: () => devChange((o, el, c) => { o.f = Math.max(6, (o.f || cs1(c, 'fontSize') || 16) - 1); }),
+    fp: () => devChange((o, el, c) => { o.f = (o.f || cs1(c, 'fontSize') || 16) + 1; }),
+    pm: () => devChange((o, el, c) => { o.p = Math.max(0, (o.p != null ? o.p : cs1(c, 'paddingTop')) - 2); }),
+    pp: () => devChange((o, el, c) => { o.p = (o.p != null ? o.p : cs1(c, 'paddingTop')) + 2; }),
+    mm: () => devChange((o, el, c) => { o.m = (o.m != null ? o.m : cs1(c, 'marginTop')) - 2; }),
+    mp: () => devChange((o, el, c) => { o.m = (o.m != null ? o.m : cs1(c, 'marginTop')) + 2; }),
+    om: () => devChange((o, el, c) => { o.op = Math.max(0, Math.round(((o.op != null ? o.op : c ? +c.opacity : 1) - 0.1) * 10) / 10); }),
+    opp: () => devChange((o, el, c) => { o.op = Math.min(1, Math.round(((o.op != null ? o.op : c ? +c.opacity : 1) + 0.1) * 10) / 10); }),
+    rm: () => devChange((o, el, c) => { o.r = Math.max(0, (o.r != null ? o.r : cs1(c, 'borderTopLeftRadius')) - 2); }),
+    rp: () => devChange((o, el, c) => { o.r = (o.r != null ? o.r : cs1(c, 'borderTopLeftRadius')) + 2; }),
+    colx: () => devChange(o => { delete o.bg; delete o.c; }),
+    hide: () => { const any = DEV.sels.some(k => !(devSet()[k] || {}).hide); devChange(o => { o.hide = any; }); },
+    reset: () => { DEV.sels.forEach(k => { delete devSet()[k]; }); devSave(); devCSS(); devBar(true); },
+    resetAll: () => { if (Date.now() - DEV.clr > 3000) { DEV.clr = Date.now(); toast('Nochmal tippen: alle Änderungen auf diesem Gerätetyp löschen.'); return; } DEV.clr = 0; devLoad()[devCls()] = {}; DEV.sels = []; devSave(); devCSS(); devBar(true); toast('Alle Änderungen gelöscht.'); },
     edit: () => { DEV.edit = !DEV.edit; devCSS(); devBar(true); },
     lines: () => { DEV.lines = !DEV.lines; LS.set('wiz.devLines', DEV.lines ? '1' : '0'); devCSS(); devBar(true); },
+    grid: () => { DEV.grid = !DEV.grid; LS.set('wiz.devGrid', DEV.grid ? '1' : '0'); devCSS(); devBar(true); },
     mini: () => { DEV.mini = !DEV.mini; devBar(true); },
+    tab: t => { DEV.tab = t.dataset.v; devBar(true); },
+    ttGo: () => devTTStart(),
+    sim: () => { if (!S.meta || S.meta.status !== 'playing' || !isHost()) { toast('Geht nur als Spielleitung während eines Spiels.'); return; } if (simOn()) simStop(false); else simStart(); setTimeout(() => devBar(true), 400); },
+    toLobby: () => { if (S.meta && S.meta.status === 'playing' && isHost()) { if (simOn()) simStop(false); w(backend.update(gamePath(), lobbyPatch())); } },
     exp: () => devExport(),
     off: () => devToggle(false)
   };
+  const B = (v, t, on, ti) => '<button data-dv="' + v + '"' + (on ? ' class="on"' : '') + (ti ? ' title="' + ti + '"' : '') + '>' + t + '</button>';
   function devBar(force) {
     let b = document.getElementById('devbar');
     if (!DEV.on) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('div'); b.id = 'devbar'; document.body.appendChild(b); force = true;
-      b.addEventListener('click', ev => { const t = ev.target.closest('[data-dv]'); if (!t) return; ev.preventDefault(); ev.stopPropagation(); DEV_ACTS[t.dataset.dv] && DEV_ACTS[t.dataset.dv](); }); }
+      b.addEventListener('click', ev => { const t = ev.target.closest('[data-dv]'); if (!t) return; ev.preventDefault(); ev.stopPropagation(); DEV_ACTS[t.dataset.dv] && DEV_ACTS[t.dataset.dv](t); });
+      b.addEventListener('input', ev => { const t = ev.target; if (!t.dataset.col) return; const set = devSet(); DEV.sels.forEach(k => { (set[k] = set[k] || {})[t.dataset.col] = t.value; devStamp(k); }); devSave(); devCSS(); });   // Farbwähler: Leiste nicht neu zeichnen, sonst schließt er sich
+      b.addEventListener('keydown', ev => ev.stopPropagation(), true); }
+    // während Eingaben (Farbe, Spielerzahl) nicht neu zeichnen
+    if (!force && b.contains(document.activeElement) && /^(input|select)$/i.test(document.activeElement.tagName)) return;
     b.classList.toggle('devmini', DEV.mini);
     devBarPos(b);
-    const rr = DEV.sel && devMeasure(), sz = rr ? ' · ' + Math.round(rr.width) + ' × ' + Math.round(rr.height) + ' px bei ' + Math.round(rr.left) + ', ' + Math.round(rr.top) : '';
-    const o = DEV.sel ? devSet()[DEV.sel] || {} : null, n = DEV.sel ? document.querySelectorAll(DEV.sel).length : 0;
-    const info = DEV.sel ? '<code>' + esc(DEV.sel.replace(/^html\[data-dg="[^"]*"\] /, '')) + '</code> <span>' + n + '×' + (o.x || o.y ? ' · ↔ ' + (o.x || 0) + ' ↕ ' + (o.y || 0) : '') + (o.s && o.s !== 1 ? ' · Größe ' + Math.round(o.s * 100) + ' %' : '') + (o.w ? ' · B ' + o.w : '') + (o.h ? ' · H ' + o.h : '') + (o.f ? ' · Schrift ' + o.f : '') + (o.hide ? ' · ausgeblendet' : '') + sz + '</span>'
-      : '<span>' + (DEV.edit ? 'Einen Teil antippen, dann ziehen oder unten ändern.' : 'Spielen – Bearbeiten ist aus.') + '</span>';
-    const cnt = Object.keys(devSet()).length;
-    if (DEV.mini) { const hm = '<span class="devgrip" title="Leiste verschieben">⠿</span><button data-dv="mini">🛠 aufklappen</button><button data-dv="edit" class="' + (DEV.edit ? 'on' : '') + '">' + (DEV.edit ? '✋' : '▶') + '</button>'; if (force || b.dataset.h !== hm) { b.dataset.h = hm; b.innerHTML = hm; } return; }
-    const h = '<span class="devgrip" title="Leiste verschieben">⠿</span><div class="devinfo"><b>🛠 Entwicklermodus</b> · ' + (devCls() === 't' ? 'Touch' : 'Maus') + ' · ' + esc(devGame()) + ' · ' + cnt + ' geändert<br>' + info + '</div><div class="devbtns">' +
-      '<button data-dv="edit" class="' + (DEV.edit ? 'on' : '') + '">' + (DEV.edit ? '✋ Bearbeiten' : '▶ Spielen') + '</button>' +
-      (DEV.sel ? '<button data-dv="up" title="umgebenden Teil wählen">⬆ größerer Teil</button><button data-dv="sm">Größe −</button><button data-dv="sp">Größe +</button><button data-dv="wm">Breite −</button><button data-dv="wp">Breite +</button><button data-dv="hm">Höhe −</button><button data-dv="hp">Höhe +</button><button data-dv="fm">Schrift −</button><button data-dv="fp">Schrift +</button><button data-dv="hide">' + (o.hide ? '👁 einblenden' : '🚫 ausblenden') + '</button><button data-dv="reset">↺ Teil zurück</button>' : '') +
-      '<button data-dv="lines" class="' + (DEV.lines ? 'on' : '') + '">▢ Umrisse</button><button data-dv="exp">📋 Exportieren</button><button data-dv="resetAll">🗑 Alle zurück</button><button data-dv="mini">▁ klein</button><button data-dv="off">✕ Aus</button></div>';
+    const grip = '<span class="devgrip" title="Leiste verschieben">⠿</span>';
+    if (DEV.mini) { const hm = grip + B('mini', '🛠 aufklappen') + B('edit', DEV.edit ? '✋' : '▶', DEV.edit); if (force || b.dataset.h !== hm) { b.dataset.h = hm; b.innerHTML = hm; } return; }
+    const set = devSet(), k = devPrim(), o = k ? set[k] || {} : {}, n = k ? document.querySelectorAll(k).length : 0, rr = k && devEl(k) ? devEl(k).getBoundingClientRect() : null;
+    const det = o2 => [(o2.x || o2.y) && '↔ ' + (o2.x || 0) + ' ↕ ' + (o2.y || 0), o2.s && o2.s !== 1 && 'Größe ' + Math.round(o2.s * 100) + ' %', o2.w && 'B ' + o2.w, o2.h && 'H ' + o2.h, o2.f && 'Schrift ' + o2.f, o2.p != null && 'Innen ' + o2.p, o2.m != null && 'Außen ' + o2.m, o2.op != null && 'Deckkraft ' + Math.round(o2.op * 100) + ' %', o2.r != null && 'Ecken ' + o2.r, o2.bg && 'Hintergrund ' + o2.bg, o2.c && 'Text ' + o2.c, o2.hide && 'ausgeblendet'].filter(Boolean).join(' · ');
+    const info = k ? (DEV.sels.length > 1 ? '<b>' + DEV.sels.length + ' Teile gewählt</b> – zuletzt: ' : '') + '<code>' + esc(devShort(k)) + '</code> <span>' + n + '×' + (det(o) ? ' · ' + det(o) : '') + (rr ? ' · ' + Math.round(rr.width) + ' × ' + Math.round(rr.height) + ' px bei ' + Math.round(rr.left) + ', ' + Math.round(rr.top) : '') + '</span>'
+      : '<span>' + (DEV.edit ? 'Teil antippen (Mehrauswahl: ➕ einschalten), ziehen, an den gelben Ecken größer ziehen. Erneut auf einen Unterteil tippen wählt diesen.' : 'Spielen – Bearbeiten ist aus.') + '</span>';
+    const tabs = [['teil', 'Teil'], ['look', 'Aussehen'], ['test', 'Testtisch']].map(t => '<button data-dv="tab" data-v="' + t[0] + '"' + (DEV.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>').join('');
+    let body = '';
+    if (DEV.tab === 'teil') body = (k ? '<div class="devrow"><i>Auswahl</i>' + B('up', '⬆ äußerer Teil') + B('down', '⬇ innerer Teil') + B('none', 'Auswahl leeren') + '</div>' +
+      '<div class="devrow"><i>Größe</i>' + B('sm', '−') + B('sp', '+') + '<i>Breite</i>' + B('wm', '−') + B('wp', '+') + '<i>Höhe</i>' + B('hm', '−') + B('hp', '+') + '</div>' +
+      '<div class="devrow"><i>Schrift</i>' + B('fm', '−') + B('fp', '+') + '<i>Innenabstand</i>' + B('pm', '−') + B('pp', '+') + '<i>Außenabstand</i>' + B('mm', '−') + B('mp', '+') + '</div>' +
+      '<div class="devrow">' + B('hide', o.hide ? '👁 einblenden' : '🚫 ausblenden') + B('reset', '↺ gewählte zurück') + '</div>' : '');
+    else if (DEV.tab === 'look') body = k ? '<div class="devrow"><i>Deckkraft</i>' + B('om', '−') + B('opp', '+') + '<i>Ecken rund</i>' + B('rm', '−') + B('rp', '+') + '</div>' +
+      '<div class="devrow"><i>Hintergrund</i><input type="color" data-col="bg" value="' + esc(/^#[0-9a-f]{6}$/i.test(o.bg || '') ? o.bg : '#3a3450') + '"><i>Text</i><input type="color" data-col="c" value="' + esc(/^#[0-9a-f]{6}$/i.test(o.c || '') ? o.c : '#f3ead2') + '">' + B('colx', 'Farben weg') + '</div>' : '<div class="devrow"><span>Erst einen Teil antippen.</span></div>';
+    else body = '<div class="devrow"><i>Spiel</i><select id="devttg">' + gameList().map(g => '<option value="' + esc(g) + '"' + ((DEV.ttG || (S.meta && S.meta.settings && S.meta.settings.game)) === g ? ' selected' : '') + '>' + esc(rb(GAMES[g].name)) + '</option>').join('') + '</select><i>Spieler</i><input id="devttn" type="number" min="1" max="12" value="' + (DEV.ttN || 6) + '" style="width:4em">' + B('ttGo', '🧪 Testtisch starten') + '</div>' +
+      '<div class="devrow">' + B('sim', simOn() ? '⏸ Computer spielt (stoppen)' : '⏩ Computer spielt für alle', simOn()) + B('toLobby', '↩ zurück in den Warteraum') + '</div><div class="devrow"><span>' + (DEV.tt ? 'Testtisch wird aufgebaut …' : 'Füllt den Raum mit Computern auf die gewünschte Spielerzahl auf und startet das Spiel. Mit „Computer spielt“ läuft es von selbst weiter – z. B. bis kurz vor Spielende, dann stoppen.') + '</span></div>';
+    const cnt = Object.keys(set).length;
+    const h = grip + '<div class="devinfo"><b>🛠 Entwicklermodus</b> · ' + (devCls() === 't' ? 'Touch' : 'Maus') + ' · ' + esc(devGame()) + ' · ' + cnt + ' geändert<br>' + info + '</div>' +
+      '<div class="devrow devtop">' + B('edit', DEV.edit ? '✋ Bearbeiten' : '▶ Spielen', DEV.edit) + B('multi', '➕ Mehrauswahl', DEV.multi) + B('lines', '▢ Umrisse', DEV.lines) + B('grid', '▦ Raster', DEV.grid, 'Raster ' + DEV_G + ' px, Einrasten beim Ziehen') + tabs + '</div>' + body +
+      '<div class="devrow">' + B('exp', '📋 Exportieren') + B('resetAll', '🗑 Alle zurück') + B('mini', '▁ klein') + B('off', '✕ Aus') + '</div>';
     if (force || b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
   }
   // Die Leiste selbst ist frei verschiebbar (am Griff ⠿) und wird nie mitbearbeitet
   function devBarPos(b) { let p = null; try { p = JSON.parse(LS.get('wiz.devBar') || 'null'); } catch (e) { }
     if (!p) { b.style.left = ''; b.style.top = ''; b.style.bottom = ''; b.classList.remove('devfree'); return; }
     b.classList.add('devfree'); const w = b.offsetWidth || 300, h = b.offsetHeight || 60;
-    b.style.left = Math.max(0, Math.min(window.innerWidth - w, p.x)) + 'px'; b.style.top = Math.max(0, Math.min(window.innerHeight - h, p.y)) + 'px'; b.style.bottom = 'auto'; }
-  let devBD = null;
-  window.addEventListener('pointerdown', ev => { const g = ev.target.closest && ev.target.closest('#devbar .devgrip'); if (!g) return; ev.preventDefault(); ev.stopPropagation(); const b = document.getElementById('devbar'), r = b.getBoundingClientRect(); devBD = { dx: ev.clientX - r.left, dy: ev.clientY - r.top }; }, { capture: true, passive: false });
-  window.addEventListener('pointermove', ev => { if (!devBD) return; ev.preventDefault(); ev.stopPropagation(); LS.set('wiz.devBar', JSON.stringify({ x: Math.round(ev.clientX - devBD.dx), y: Math.round(ev.clientY - devBD.dy) })); devBarPos(document.getElementById('devbar')); }, { capture: true, passive: false });
-  window.addEventListener('pointerup', () => { devBD = null; }, true);
-  // Maus: Teil unter dem Zeiger hervorheben
-  window.addEventListener('pointermove', ev => { if (!DEV.on || !DEV.edit || DEV.drag || devBD || ev.pointerType === 'touch') return; const t = ev.target && ev.target.nodeType === 1 && !devSkip(ev.target) ? ev.target : null; if (t === DEV.hov) return; if (DEV.hov) DEV.hov.classList.remove('dev-hov'); DEV.hov = t; if (t && t !== document.body && !/^html$/i.test(t.tagName)) t.classList.add('dev-hov'); }, true);
+    b.style.left = Math.max(0, Math.min(window.innerWidth - w, p.x)) + 'px'; b.style.top = Math.max(0, Math.min(window.innerHeight - Math.min(h, 60), p.y)) + 'px'; b.style.bottom = 'auto'; }
   function devToggle(v) {
     DEV.on = v === undefined ? !DEV.on : !!v; LS.set(DEV_ON, DEV.on ? '1' : '0');
-    if (!DEV.on) { DEV.sel = null; DEV.el = null; DEV.drag = null; if (DEV.hov) DEV.hov.classList.remove('dev-hov'); DEV.hov = null; }
+    if (!DEV.on) { DEV.sels = []; DEV.drag = null; DEV.rs = null; if (DEV.hov) DEV.hov.classList.remove('dev-hov'); DEV.hov = null; }
     devMark(); devCSS(); devBar(true);
     toast(DEV.on ? 'Entwicklermodus an: Teil antippen, ziehen oder mit den Knöpfen ändern.' : 'Entwicklermodus aus – deine Änderungen bleiben sichtbar.');
     if (DEV.on && S.modal) { S.modal = null; requestRender(); }
   }
-  const devSkip = t => !t || !t.closest || !!t.closest('#devbar');
-  function devDown(ev) {
-    if (!DEV.on || !DEV.edit || devSkip(ev.target)) return;
+  const devSkip = t => !t || !t.closest || !!t.closest('#devbar') || !!t.closest('#devh');
+  // Treffer: auch Teile, die sonst nicht antippbar sind (pointer-events: none); große durchsichtige Ebenen überspringen
+  function devHit(x, y) {
+    const de = document.documentElement; de.classList.add('devpe');
+    let l = []; try { l = document.elementsFromPoint(x, y); } finally { de.classList.remove('devpe'); }
+    const vw = window.innerWidth, vh = window.innerHeight;
+    return l.find(e => e.nodeType === 1 && e !== document.body && e !== de && !devSkip(e) && e.id !== 'devgrid' && (/^main$/i.test(e.tagName) || (() => { const r = e.getBoundingClientRect(); return !(r.width >= vw * 0.95 && r.height >= vh * 0.95); })())) || null;
+  }
+  // ---- Zeiger: Griffe der Leiste, Ecken-Griffe, Auswählen und Ziehen ----
+  let devBD = null;
+  window.addEventListener('pointerdown', ev => {
+    if (!DEV.on) return;
+    const g = ev.target.closest && ev.target.closest('#devbar .devgrip');
+    if (g) { ev.preventDefault(); ev.stopPropagation(); const r = document.getElementById('devbar').getBoundingClientRect(); devBD = { dx: ev.clientX - r.left, dy: ev.clientY - r.top }; return; }
+    const hc = ev.target.closest && ev.target.closest('#devh i');
+    if (hc) { ev.preventDefault(); ev.stopPropagation(); const k = devPrim(), el = devEl(k); if (!el) return; const o = devSet()[k] = devSet()[k] || {}, c = getComputedStyle(el), r = el.getBoundingClientRect(); devIB(o, c);
+      DEV.rs = { c: hc.dataset.c, k, x0: ev.clientX, y0: ev.clientY, w0: o.w || r.width / (o.s || 1), h0: o.h || r.height / (o.s || 1), ox: o.x || 0, oy: o.y || 0, s: o.s || 1 }; return; }
+    if (!DEV.edit || devSkip(ev.target)) return;
     ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
-    let el = ev.target; if (el.nodeType !== 1) el = el.parentElement; if (!el || el === document.body || /^html$/i.test(el.tagName)) return;
-    // den schon gewählten Teil (oder etwas darin) antippen: dieser bleibt gewählt, damit er sich ziehen lässt
-    const cur = DEV.sel && el.closest && [...document.querySelectorAll(DEV.sel)].find(x => x.contains(el));
     if (DEV.hov) { DEV.hov.classList.remove('dev-hov'); DEV.hov = null; }
-    if (cur) el = cur; else { DEV.el = el; DEV.sel = devSelOf(el); }
-    const o = devSet()[DEV.sel] || {};
-    DEV.drag = { x0: ev.clientX, y0: ev.clientY, ox: o.x || 0, oy: o.y || 0, moved: false };
+    const el = devHit(ev.clientX, ev.clientY) || ev.target; if (!el || el.nodeType !== 1) return;
+    const k0 = devSelOf(el);
+    // liegt der Treffer in einem schon gewählten Teil? → diesen (bzw. alle gewählten) ziehen; ohne Bewegung wird der Unterteil gewählt
+    const owner = DEV.sels.find(k => { const e = devEl(k); return e && e.contains(el); }) || DEV.sels.find(k => [...document.querySelectorAll(k)].some(e => e.contains(el)));
+    let tap = null;
+    if (owner) tap = { k: k0, el, owner };
+    else { if (!DEV.multi) DEV.sels = []; DEV.sels.push(k0); DEV.els[k0] = el; }
+    const set = devSet();
+    DEV.drag = { x0: ev.clientX, y0: ev.clientY, st: DEV.sels.map(k => { const o = set[k] || {}; return [k, o.x || 0, o.y || 0]; }), moved: false, tap };
     devCSS(); devBar(true);
-  }
-  function devMove(ev) {
-    if (!DEV.on || !DEV.drag) return;
-    ev.preventDefault(); ev.stopPropagation();
-    const d = DEV.drag, dx = ev.clientX - d.x0, dy = ev.clientY - d.y0;
-    if (!d.moved && Math.hypot(dx, dy) < 6) return;
-    d.moved = true;
-    const set = devSet(), o = set[DEV.sel] = set[DEV.sel] || {};
-    o.x = Math.round(d.ox + dx); o.y = Math.round(d.oy + dy);
-    if (!DEV.raf) DEV.raf = requestAnimationFrame(() => { DEV.raf = 0; devCSS(); devBar(); });
-  }
-  function devUp(ev) {
+  }, { capture: true, passive: false });
+  window.addEventListener('pointermove', ev => {
+    if (!DEV.on) return;
+    if (devBD) { ev.preventDefault(); ev.stopPropagation(); LS.set('wiz.devBar', JSON.stringify({ x: Math.round(ev.clientX - devBD.dx), y: Math.round(ev.clientY - devBD.dy) })); devBarPos(document.getElementById('devbar')); return; }
+    if (DEV.rs) { ev.preventDefault(); ev.stopPropagation(); const z = DEV.rs, dx = (ev.clientX - z.x0) / z.s, dy = (ev.clientY - z.y0) / z.s, o = devSet()[z.k] = devSet()[z.k] || {};
+      const W = z.c[1] === 'e' ? z.w0 + dx : z.w0 - dx, H = z.c[0] === 's' ? z.h0 + dy : z.h0 - dy;
+      o.w = Math.max(10, devSnap(W)); o.h = Math.max(10, devSnap(H));
+      // die gegenüberliegende Ecke bleibt ungefähr stehen
+      o.x = Math.round(z.ox + (o.w - z.w0) * z.s / 2 * (z.c[1] === 'e' ? 1 : -1)); o.y = Math.round(z.oy + (o.h - z.h0) * z.s / 2 * (z.c[0] === 's' ? 1 : -1));
+      if (!DEV.raf) DEV.raf = requestAnimationFrame(() => { DEV.raf = 0; devCSS(); devBar(); }); return; }
+    if (DEV.drag) {
+      ev.preventDefault(); ev.stopPropagation();
+      const d = DEV.drag, dx = ev.clientX - d.x0, dy = ev.clientY - d.y0;
+      if (!d.moved && Math.hypot(dx, dy) < 6) return;
+      d.moved = true;
+      const set = devSet(); d.st.forEach(([k, ox, oy]) => { const o = set[k] = set[k] || {}; o.x = devSnap(ox + dx); o.y = devSnap(oy + dy); });
+      if (!DEV.raf) DEV.raf = requestAnimationFrame(() => { DEV.raf = 0; devCSS(); devBar(); });
+      return;
+    }
+    // Maus: Teil unter dem Zeiger hervorheben
+    if (!DEV.edit || ev.pointerType === 'touch') return;
+    const t = ev.target && ev.target.nodeType === 1 && !devSkip(ev.target) && ev.target !== document.body && !/^html$/i.test(ev.target.tagName) ? ev.target : null;
+    if (t === DEV.hov) return; if (DEV.hov) DEV.hov.classList.remove('dev-hov'); DEV.hov = t; if (t) t.classList.add('dev-hov');
+  }, { capture: true, passive: false });
+  window.addEventListener('pointerup', ev => {
+    if (devBD) { devBD = null; return; }
+    if (DEV.rs) { const k = DEV.rs.k; DEV.rs = null; devStamp(k); devSave(); devBar(true); return; }
     if (!DEV.on || !DEV.drag) return;
     ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
     const d = DEV.drag; DEV.drag = null;
-    if (d.moved) { devStamp(devSet()[DEV.sel]); devSave(); devBar(true); }
-  }
+    if (d.moved) { d.st.forEach(([k]) => devStamp(k)); devClean(); devSave(); devBar(true); return; }
+    // nur angetippt
+    if (d.tap) {
+      const t = d.tap;
+      if (t.k === t.owner) { if (DEV.multi && DEV.sels.length > 1) DEV.sels = DEV.sels.filter(k => k !== t.k); }   // Mehrauswahl: nochmal tippen nimmt ihn raus
+      else { if (!DEV.multi) DEV.sels = []; DEV.sels = DEV.sels.filter(k => k !== t.k); DEV.sels.push(t.k); DEV.els[t.k] = t.el; }   // Unterteil wählen
+      devClean(); devCSS(); devBar(true);
+    }
+  }, { capture: true, passive: false });
+  window.addEventListener('pointercancel', () => { DEV.drag = null; DEV.rs = null; devBD = null; }, true);
   const devBlock = ev => { if (DEV.on && DEV.edit && !devSkip(ev.target)) { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); } };
-  window.addEventListener('pointerdown', devDown, { capture: true, passive: false });
-  window.addEventListener('pointermove', devMove, { capture: true, passive: false });
-  window.addEventListener('pointerup', devUp, { capture: true, passive: false });
-  window.addEventListener('pointercancel', () => { DEV.drag = null; }, true);
   ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'dblclick', 'contextmenu'].forEach(t => window.addEventListener(t, devBlock, { capture: true, passive: false }));
   window.addEventListener('keydown', ev => {
-    if (!DEV.on || !DEV.sel || !/^Arrow/.test(ev.key) || (ev.target && /^(input|textarea)$/i.test(ev.target.tagName))) return;
+    if (!DEV.on || !DEV.sels.length || !/^Arrow/.test(ev.key) || (ev.target && /^(input|textarea|select)$/i.test(ev.target.tagName))) return;
     ev.preventDefault(); ev.stopPropagation();
-    const st = ev.shiftKey ? 10 : 1;
+    const st = ev.shiftKey ? 10 : DEV.grid ? DEV_G : 1;
     devChange(o => { if (ev.key === 'ArrowLeft') o.x = (o.x || 0) - st; if (ev.key === 'ArrowRight') o.x = (o.x || 0) + st; if (ev.key === 'ArrowUp') o.y = (o.y || 0) - st; if (ev.key === 'ArrowDown') o.y = (o.y || 0) + st; });
   }, true);
+  // ---- Testtisch: Raum mit Computern auf n Spieler auffüllen und das gewählte Spiel starten ----
+  function devTTStart() {
+    const g = (document.getElementById('devttg') || {}).value, n = Math.max(1, Math.min(12, parseInt((document.getElementById('devttn') || {}).value, 10) || 6));
+    if (!g || !GAMES[g]) return;
+    DEV.ttG = g; DEV.ttN = n; DEV.tt = { g, n, at: Date.now(), st: 0, cr: 0 };
+    toast('Testtisch: ' + rb(GAMES[g].name) + ' mit ' + Math.max(GAMES[g].min, Math.min(GAMES[g].max, n)) + ' Spielern …'); devBar(true);
+  }
+  function devTT() {
+    const t = DEV.tt; if (!t) return;
+    const now = Date.now(); if (now - t.at > 60000) { DEV.tt = null; toast('Testtisch ließ sich nicht aufbauen.'); return; }
+    if (S.busy) return;
+    if (!S.code) { if (!t.cr) { t.cr = now; A.create(); } return; }
+    const m = S.meta; if (!m) return;
+    if (!isHost()) { DEV.tt = null; toast('Den Testtisch kann nur die Spielleitung aufbauen.'); return; }
+    const G = GAMES[t.g];
+    if (m.status === 'playing') { if (m.game === t.g && t.st) { DEV.tt = null; devBar(true); return; } w(backend.update(gamePath(), lobbyPatch())); return; }
+    if (m.status !== 'lobby') return;
+    if ((m.settings || {}).game !== t.g) { w(backend.update(gamePath(), { settings: { game: t.g, sim: false } })); return; }
+    const ps = players(), bots = ps.filter(p => p.bot), want = Math.max(G.min, Math.min(G.max, t.n));
+    if (ps.length < want) { A.addBot(); return; }
+    if (ps.length > want && bots.length) { A.kick({ dataset: { id: bots[bots.length - 1].id } }); return; }
+    if (!t.st || now - t.st > 5000) { t.st = now; startGame(); }
+  }
   function devExport() {
     const d = devLoad(), L = ['# Entwicklermodus – Änderungen', '', 'Version: ' + APP_V + ' · erstellt: ' + new Date().toLocaleString('de-DE') + ' · dieses Gerät: ' + (devCls() === 't' ? 'Touch' : 'Maus') + ', Fenster ' + LW() + ' × ' + LH() + ', Pixeldichte ' + (window.devicePixelRatio || 1), ''];
     let any = false;
     ['t', 'm'].forEach(c => {
-      const set = d[c] || {}, ks = Object.keys(set); if (!ks.length) return; any = true;
+      const set = d[c] || {}, ks = Object.keys(set).filter(k => !devEmpty(set[k])); if (!ks.length) return; any = true;
       L.push('## ' + (c === 't' ? 'Touch-Geräte (iPad, Handy)' : 'Maus-Geräte (PC)'), '');
       const byG = {}; ks.forEach(k => { const g = (k.match(/^html\[data-dg="([^"]*)"\]/) || [])[1] || '?'; (byG[g] = byG[g] || []).push(k); });
       Object.keys(byG).forEach(g => {
@@ -13449,8 +13592,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         byG[g].forEach(k => { const o = set[k], ch = [];
           if (o.x || o.y) ch.push('verschoben ' + (o.x || 0) + ' / ' + (o.y || 0) + ' px');
           if (o.s && o.s !== 1) ch.push('Größe ' + Math.round(o.s * 100) + ' %');
-          if (o.w) ch.push('Breite ' + o.w + ' px'); if (o.h) ch.push('Höhe ' + o.h + ' px'); if (o.f) ch.push('Schrift ' + o.f + ' px'); if (o.hide) ch.push('ausgeblendet');
-          L.push('- `' + k.replace(/^html\[data-dg="[^"]*"\] /, '') + '`: ' + (ch.join(', ') || 'keine') + (o.vw ? ' (Fenster ' + o.vw + ' × ' + o.vh + (o.r ? ', Teil danach bei ' + o.r.join(', ') : '') + ')' : ''));
+          if (o.w) ch.push('Breite ' + o.w + ' px'); if (o.h) ch.push('Höhe ' + o.h + ' px'); if (o.f) ch.push('Schrift ' + o.f + ' px');
+          if (o.p != null) ch.push('Innenabstand ' + o.p + ' px'); if (o.m != null) ch.push('Außenabstand ' + o.m + ' px');
+          if (o.op != null) ch.push('Deckkraft ' + Math.round(o.op * 100) + ' %'); if (o.r != null) ch.push('Ecken ' + o.r + ' px');
+          if (o.bg) ch.push('Hintergrund ' + o.bg); if (o.c) ch.push('Textfarbe ' + o.c); if (o.hide) ch.push('ausgeblendet');
+          L.push('- `' + devShort(k) + '`: ' + (ch.join(', ') || 'keine') + (o.vw ? ' (Fenster ' + o.vw + ' × ' + o.vh + (o.rc ? ', Teil danach bei ' + o.rc.join(', ') : '') + ')' : ''));
         });
         L.push('');
       });
@@ -16680,6 +16826,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const PKB = onT ? bcwU / cwU : PKB0, bhh = cwU * 0.78125 * PKB;
           const BCY = onT ? Math.max(topY + bhh, Math.min(0.41 * TH, (topY + botY) / 2 - px(44) / 2)) : 0.41 * TH;
           let bets = '';
+          // Austeilstapel: schräg links neben den Tischkarten; von dort fliegen alle Karten heraus
+          const bcw = cwU * PKB, bgap = px(30) / 4, DKW = cwU * 0.95, DKX = Math.max(DKW, 0.5 - (5 * bcw + 4 * bgap) / 2 - px(14) - DKW * 0.9), DKY = BCY;
           const spots = ring.map((p, i) => {
             if (!h || !h.hole[p]) return '';
             let qS = null, ang = (90 + 360 * (mineIn ? i : i + 0.5) / P) * Math.PI / 180, nar = typeof LW() === 'number' && (LW() / (typeof appZ === 'function' ? appZ() : 1)) < 700, x = 50 + (nar ? 32 : 41) * Math.cos(ang), y = 50 + (nar ? 36 : 33) * Math.sin(ang);
@@ -16700,13 +16848,24 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             const open = specSee || h.shown[p] || (s.over && s.over.show && !h.folded[p]);
             // Karten zeigen zum jeweiligen Spieler, 75 % überlappend; beim Austeilen gleiten sie aus seiner Richtung herein
             // Austeilen: auf dem Tisch fliegen die Karten vom Kartenstapel (links neben dem Pot) nacheinander zu jedem Spieler
-            const dkx = 0.5, dky = BCY, stg = i * 110, el = now - U.pkT - stg;
+            const dkx = onT ? DKX : 0.5, dky = BCY, stg = i * 110, el = now - U.pkT - stg;
             const rot = (ang * 180 / Math.PI - 90).toFixed(1), ddx = (qS && onT && TWp ? (dkx - qS.x) * TW : Math.cos(ang) * 70).toFixed(0), ddy = (qS && onT && TWp ? (dky - qS.y) * TW : Math.sin(ang) * 70).toFixed(0), dl = el < 700 ? (el < 0 ? '' : '-') + Math.abs(el) + 'ms' : null;
             const cs = h.hole[p].map((c, k) => '<span class="tc" data-tk="pc:' + p + ':' + k + '" data-mk="pkc:' + s.round + ':' + p + ':' + k + '">' + (open || h.up[p][k] || (p === me && faceT) ? card(c, X) : back(X)) + '</span>').join('');
             return '<div class="pkspot' + (p === me ? ' me' + (ownBig ? ' big' : '') : '') + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="' + (qS ? pcs(qS) : 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%') + (p === me ? ';--mes:' + MES.toFixed(3) : '') + ';--ix:' + (-Math.cos(ang)).toFixed(3) + ';--iy:' + (-Math.sin(ang)).toFixed(3) + '"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + (onT ? '' : chipStack(h.bets[p] || 0)) + (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + '</div>';
           }).join('');
-          const slots = Array.from({ length: s.var === 'holdem' || s.var === 'omaha' ? 5 : Math.min(1, h ? h.board.length : 0) }, (_, k) => h && h.board[k] ? '<span class="tc" data-tk="bd:' + k + '" data-mk="pkb:' + s.round + ':' + k + '">' + card(h.board[k], X) + '</span>' : h && s.phase === 'play' && (s.var === 'holdem' || s.var === 'omaha') ? '<span class="tc" data-tk="bd:' + k + '" data-mk="pkb:' + s.round + ':' + k + '">' + back(X) + '</span>' : '<span class="tc slot"></span>').join('');   // Tischkarten liegen verdeckt bereit und werden umgedreht
-          return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkb:' + PKB.toFixed(3) + ';--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT' + (UI.pkZoom && h && h.board.length ? ' zoom' : '') + '"' + (h && h.board.length ? ' data-act="pkZoom" title="Antippen: Tischkarten groß/klein"' : '') + '>' + slots + '</div><div class="pkpotT">' + ((m0 => '<span class="pknum">' + m0 + '</span>' + chipStack(m0, true, true))(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0)) + '</div>' + stacks + spots + bets + seatsOnTable() + '</div>';
+          // neue Tischkarte: fliegt verdeckt vom Stapel auf ihren Platz und wird dort umgedreht
+          const bd = (U.pkBd = U.pkBd && Object.keys(U.pkBd).length < 60 ? U.pkBd : {}); let bdMax = 0;
+          const slots = Array.from({ length: s.var === 'holdem' || s.var === 'omaha' ? 5 : Math.min(1, h ? h.board.length : 0) }, (_, k) => {
+            if (!(h && h.board[k])) return '<span class="tc slot"></span>';
+            const bk = s.round + ':' + (s.g || 0) + ':' + k; if (!bd[bk]) { const nw = h.board.filter((c, j) => j < k && !bd[s.round + ':' + (s.g || 0) + ':' + j]).length; bd[bk] = { t: now + nw * 160, fresh: !s.over }; }
+            const a = now - bd[bk].t, fly = onT && TWp && bd[bk].fresh && a < 520;
+            if (fly) { bdMax = Math.max(bdMax, 540 - a); const ddx = ((DKX - (0.5 + (k - 2) * (bcw + bgap))) * TW).toFixed(0), ddy = 0;
+              return '<span class="tc pkdin" data-tk="bd:' + k + '" data-mk="pkb:' + s.round + ':' + k + '" style="--dx:' + ddx + 'px;--dy:' + ddy + 'px;animation-delay:' + (a < 0 ? -a : -a) + 'ms">' + back(X) + '</span>'; }
+            return '<span class="tc" data-tk="bd:' + k + '" data-mk="pkb:' + s.round + ':' + k + '">' + card(h.board[k], X) + '</span>';
+          }).join('');
+          if (bdMax > 0) { clearTimeout(U.pkBdT); U.pkBdT = setTimeout(requestRender, bdMax + 10); }
+          const deck = h && onT && TWp && !s.over ? '<span class="pkdeckT" style="left:' + (DKX * 100).toFixed(2) + '%;top:' + (DKY / TH * 100).toFixed(2) + '%;--dkw:' + (DKW * TW).toFixed(1) + 'px">' + back(X) + back(X) + back(X) + '</span>' : '';
+          return '<div class="pinme pktable" style="--sf:' + SF.toFixed(2) + (onT && TWp ? ';width:' + TWp + 'px;max-width:none;margin-top:' + MT + 'px;margin-bottom:' + MB + 'px;aspect-ratio:' + TA.toFixed(3) + ';--pkcw:' + CWP + 'px;--pkb:' + PKB.toFixed(3) + ';--pkbt:' + (BCY / TH * 100).toFixed(2) + '%' : '') + '"><div class="pkfelt"></div><div class="pkboardT' + (UI.pkZoom && h && h.board.length ? ' zoom' : '') + '"' + (h && h.board.length ? ' data-act="pkZoom" title="Antippen: Tischkarten groß/klein"' : '') + '>' + slots + '</div>' + deck + '<div class="pkpotT">' + ((m0 => '<span class="pkpl">Pot:</span> <span class="pknum">' + m0 + '</span>' + chipStack(m0, true, true))(h ? potSum(s) - s.h.seat.reduce((t, q) => t + (h.bets[q] || 0), 0) : 0)) + '</div>' + stacks + spots + bets + seatsOnTable() + '</div>';
         };
         const pot = h ? potSum(s) : 0;
         const sname = !h ? '' : s.var === 'draw' ? (h.phase === 'draw' ? 'Tauschen' : h.street === 0 ? 'Vor dem Tausch' : 'Nach dem Tausch') : s.var === 'stud' ? ['3rd Street', '4th Street', '5th Street', '6th Street', '7th Street'][h.street] : ['Preflop', 'Flop', 'Turn', 'River'][h.street];
