@@ -2276,6 +2276,13 @@ main.game.stichtisch.round .seats .seat > .ss.hasmin > .minis{position:absolute!
 .summary .sumfoot{flex-wrap:nowrap}
 .summary .sumfoot .btn{white-space:nowrap}
 }
+@media (pointer:fine){
+/* ab Runde 2: alle drei Angaben in einer Reihe unten im Spielerfenster */
+main.game.stichtisch.round .seats .seat > .ss.hasmin > .ssin{display:grid!important;grid-template-columns:max-content max-content max-content!important;column-gap:8px!important;width:auto!important;translate:3px 26px!important}
+main.game.stichtisch.round .seats .seat > .ss.hasmin > .ssin > .pts{grid-column:auto!important}
+main.game.stichtisch.round .seats .seat > .ss.hasmin > .ssin{column-gap:6px!important;font-size:.8rem!important}
+main.game.stichtisch.round .seats .seat > .ss.hasmin > .ssin b{font-size:.92rem!important}
+}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
