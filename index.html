@@ -2282,6 +2282,12 @@ main.game.stichtisch.round .seats .seat > .ss.hasmin > .ssin{display:grid!import
 main.game.stichtisch.round .seats .seat > .ss.hasmin > .ssin > .pts{grid-column:auto!important}
 main.game.stichtisch.round .seats .seat > .ss.hasmin > .ssin{column-gap:6px!important;font-size:.8rem!important}
 main.game.stichtisch.round .seats .seat > .ss.hasmin > .ssin b{font-size:.92rem!important}
+/* ab Runde 2: Startspieler/Geber-Schild mittig oben und vor dem Kartenstapel */
+main.game.stichtisch.round .seats > .seat.minss > .st{position:relative;z-index:3}
+main.game.stichtisch.round .seats > .seat.minss .gebs{left:50%!important;right:auto!important;top:-4px!important;transform:translate(-50%,-55%)!important}
+main.game.stichtisch.round .seats > .seat.minss > .st .gebs .tag.geb{translate:0 0}
+/* Kartenanzahl links neben dem Stapel */
+main.game.stichtisch.round .seats > .seat.minss .minis > small{order:-1;margin:0 6px 0 0!important}
 }
 </style>
 <style id="dynT"></style>
