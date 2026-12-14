@@ -2254,6 +2254,20 @@ main.game .summary .pksumc.big{cursor:zoom-out}
 #devbar .devw{color:#ff6b6b}
 #devbar .devsmall{font-size:11px;opacity:.7}
 #devbar input[type=text],#devbar input[type=range]{font:inherit;background:#2e2940;color:inherit;border:1px solid #6b6385;border-radius:6px;padding:3px 5px}
+/* Warteraum: Kartenvorschau doppelt so groß (Vorgabe aus dem Entwicklermodus) */
+.designrow .sample { --cw: 92px; }
+/* Stichraten am PC: Spielerfenster kompakt nach Entwicklermodus-Vorgabe (210 × 104) */
+@media (pointer:fine){
+main.game.stichtisch.round section.seats > .seat{width:210px!important;height:104px!important;min-width:0!important;max-width:none!important;min-height:0!important;max-height:none!important;flex:none!important;box-sizing:border-box!important;translate:0 6px}
+main.game.stichtisch.round .seats .seat > .st{height:33px!important;max-height:none!important;min-height:0!important;box-sizing:border-box;translate:0 -19px}
+main.game.stichtisch.round .seats .seat > .ss{width:124px!important;height:23px!important;max-width:none!important;min-width:0!important;flex:none!important;box-sizing:border-box;translate:-3px -14px}
+main.game.stichtisch.round .seats .seat > .ss > span{translate:3px -2px}
+main.game.stichtisch.round .seats .seat > .st .seatcard{translate:-6px 31px;scale:1.3}
+main.game.stichtisch.round .seats .seat > .st .gebs .tag.geb{translate:6px -2px}
+/* Rundenübersicht: Abbrechen-Knöpfe in derselben Zeile wie die übrigen Knöpfe */
+.summary .sumfoot{flex-wrap:nowrap}
+.summary .sumfoot .btn{white-space:nowrap}
+}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2271,7 +2285,7 @@ main.game .summary .pksumc.big{cursor:zoom-out}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '8f8399a0';
+var APP_V = 'e8742722';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -11260,7 +11274,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       mine = '<div class="mebar spec"><span>Du schaust zu.</span>' + '<span class="takes fine">Gerät gewechselt? Die Spielleitung kann dich deinem Platz zuordnen.</span>' + '</div>' + specHands();
     }
 
-    return '<main class="game">' + banner() +
+    return '<main class="game stichtisch">' + banner() +
       '<header class="topbar' + tbCls() + '"><div class="tb1">' + tbTog() + '<span class="rnd">Runde <b>' + c.rd.n + '</b>/' + c.total + '</span><span class="chip">' + VARIANTS[c.variant].name + '</span>' + (d.mono ? '<span class="chip">Einfarbig</span>' : '') + (d.blind ? '<span class="chip">Blind</span>' : '') + bidSumChip(c) + (d.n !== c.rd.n ? '<span class="chip">' + d.n + ' Karten</span>' : '') + '</div>' + trumpChip(c, X) +
       '<div class="tb3">' + wChip() + '<button class="btn small" data-act="modal" data-m="score">Punkte</button>' + (S.joined ? '<button class="btn small emotb" data-act="emoToggle" aria-label="Emoji senden">😊</button>' : '') + '<button class="btn small" data-act="modal" data-m="menu" aria-label="Menü">Menü</button></div></header>' +
       '<section class="seats">' + seats + '</section>' +
