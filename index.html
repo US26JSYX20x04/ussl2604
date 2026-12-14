@@ -2228,6 +2228,32 @@ main.game .summary .pksumc.big{cursor:zoom-out}
 /* Poker: Austeilstapel wieder in der Pot-Zeile, links neben „Pot:“ */
 .pkpotT .pkdeck{position:relative;display:inline-block;flex:0 0 auto;width:var(--dkw);height:calc(var(--dkw)*1.5625);transform:rotate(-24deg);margin:0 12px 0 4px;align-self:center;pointer-events:none}
 .pkpotT .pkdeck>*{position:absolute;left:0;top:0;width:100%!important;height:100%!important;--cw:var(--dkw)}
+/* Poker: Blattnamen bei Platzmangel nach dem Komma umbrechen */
+.pkhn{display:inline-block;line-height:1.15;vertical-align:middle}
+.pkhn>span{display:inline-block;white-space:nowrap}
+/* Entwicklermodus – Ausbau */
+#devov{position:fixed;left:0;top:0;z-index:99995;pointer-events:none}
+#devdraw{position:fixed;left:0;top:0;z-index:99996;pointer-events:none}
+#devdraw.devdrawing{pointer-events:auto;cursor:crosshair;touch-action:none}
+#devh i[data-c=n],#devh i[data-c=s],#devh i[data-c=e],#devh i[data-c=w]{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:3px}
+#devh i{background:#2ecc40!important;box-shadow:0 0 0 2px rgba(46,204,64,.35)!important}
+#devh i[data-c=n],#devh i[data-c=s]{cursor:ns-resize}#devh i[data-c=e],#devh i[data-c=w]{cursor:ew-resize}
+#devbar{max-width:min(640px,calc(100vw - 12px))}
+#devbar.devpop{position:static;max-width:none;max-height:none;border-radius:0;border:0;box-shadow:none;padding:8px 10px}
+#devbar .devtabs button{padding:4px 7px}
+#devbar .devlay{max-height:34vh;overflow:auto;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:3px;margin-top:4px}
+#devbar.devpop .devlay{max-height:55vh}
+#devbar .devli{display:flex;align-items:center;gap:2px}
+#devbar .devli button{padding:1px 5px;border-radius:4px;font-size:12px;text-align:left}
+#devbar .devli .devln{flex:1;background:transparent;border-color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#devbar .devli .devln.on{border-color:#2ecc40;background:rgba(46,204,64,.15)}
+#devbar .devli small{opacity:.6;margin-left:6px}
+#devbar .devtw{width:20px;display:inline-block;text-align:center;flex:none}
+#devbar .devlist{display:flex;flex-direction:column;gap:2px;max-height:30vh;overflow:auto;margin-top:4px}
+#devbar .devlist button{text-align:left;font-size:12px;padding:3px 6px}
+#devbar .devw{color:#ff6b6b}
+#devbar .devsmall{font-size:11px;opacity:.7}
+#devbar input[type=text],#devbar input[type=range]{font:inherit;background:#2e2940;color:inherit;border:1px solid #6b6385;border-radius:6px;padding:3px 5px}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2245,7 +2271,7 @@ main.game .summary .pksumc.big{cursor:zoom-out}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '544dba63';
+var APP_V = '52d474cb';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5090,6 +5116,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       },
       enter(roomCode, pid) { myPid = pid; if (role === 'host') pushPresence(); else if (conn) sayHello(conn); },
       setPid(pid) { this.enter(code, pid); },
+      // Entwicklermodus: Spielstand eines Raums sichern und wiederherstellen (nur Spielleitung)
+      devDump: pre => { const o = {}; mem.docs.forEach((v, k) => { if (k === pre || k.indexOf(pre + '/') === 0) o[k] = clone(v); }); return o; },
+      devLoad: (pre, o) => { const ks = []; mem.docs.forEach((v, k) => { if ((k === pre || k.indexOf(pre + '/') === 0) && !(k in o)) ks.push(k); }); ks.forEach(k => write({ k: 'del', p: k })); Object.keys(o).forEach(k => write({ k: 'set', p: k, d: clone(o[k]) })); },
       isHost: () => role === 'host',
       isOffline: () => offMode && role === 'host',
       retryOnline() { tryOnline(); },
@@ -5170,7 +5199,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   'use strict';
   // Fenstergröße fürs Layout: beim Pinch-Zoom (iPad) liefert innerWidth/innerHeight nur den sichtbaren Ausschnitt – dann die Größe vor dem Zoom behalten
   const LVP = { w: 0, h: 0 };
-  function lvpUpd() { const vv = window.visualViewport; if (vv && vv.scale > 1.01 && LVP.w) return;
+  function lvpUpd() { const ds = window.__devSim; if (ds) { LVP.w = ds.w; LVP.h = ds.h; LVP.t = !!ds.t; return; }   // Entwicklermodus: Bildschirmgröße simulieren
+    const vv = window.visualViewport; if (vv && vv.scale > 1.01 && LVP.w) return;
     // Touch (iPad): Größe der Layout-Ansicht – ändert sich beim Pinch-Zoom nicht (innerWidth liefert dort schon beim ersten Zoom-Bild den Ausschnitt)
     const de = document.documentElement, tch = LVP.t !== undefined ? LVP.t : (LVP.t = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches));
     if (tch && de && de.clientWidth > 0 && de.clientHeight > 0) { LVP.w = de.clientWidth; LVP.h = de.clientHeight; return; }
@@ -5653,7 +5683,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const isHost = () => !!S.meta && S.meta.host === S.pid;
   const gamePath = () => 'games/' + S.code;
   const players = () => Object.entries((S.meta && S.meta.players) || {}).filter(e => e[1]).map(e => Object.assign({ id: e[0] }, e[1], e[1].name ? { name: String(e[1].name).slice(0, nameMax()) } : {})).sort((a, b) => (a.at || 0) - (b.at || 0));
-  const pname = id => { const p = (S.meta && S.meta.players && S.meta.players[id]) || (S.meta && S.meta.watchers && S.meta.watchers[id]); return p && p.name ? String(p.name).slice(0, nameMax()) : 'Jemand'; };
+  const pname = id => { const p = (S.meta && S.meta.players && S.meta.players[id]) || (S.meta && S.meta.watchers && S.meta.watchers[id]); const n0 = p && p.name ? String(p.name).slice(0, nameMax()) : 'Jemand'; return globalThis.__devLong ? (n0 + 'ßmaximilianwww').slice(0, nameMax()) : n0; };   // Entwicklermodus: alle Namen auf volle Länge
   // Höchstlänge der Namen: legt die Spielleitung in der Lobby fest (4–16, Standard 8); längere Namen werden in der Anzeige gekürzt
   const nameMax = () => { const v = +((S.meta && S.meta.settings) || {}).nameMax; return v >= 4 && v <= 16 ? Math.round(v) : 14; };
   const isBot = id => { if (UI.probe) return id === UI.probe; const p = S.meta && S.meta.players && S.meta.players[id]; return !!(p && (p.bot || p.auto)); };
@@ -8031,13 +8061,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     UI.botT = setTimeout(() => {
       UI.botT = null;
       if (UI.botBusy) return;
+      // Entwicklermodus: eingefroren oder Schritt-für-Schritt → warten
+      if (globalThis.__devFreeze || (globalThis.__devStep && !(globalThis.__devStepN > 0))) { setTimeout(botTick, 300); return; }
+      if (globalThis.__devStep) globalThis.__devStepN--;
       
       const wait = Math.max(UI.dealUntil || 0, UI.trickHold || 0) - Date.now();
       if (wait > 0) { setTimeout(botTick, wait + 300); return; }
       
       globalThis.__mcEnd = Date.now() + botBudget();
       const b = nextBotAction(); if (b) b.run(); setTimeout(botTick, 60);
-    }, FAST ? Math.min(a.delay, LINGER + 60) / 2 : Math.max(a.delay, minD));
+    }, (FAST ? Math.min(a.delay, LINGER + 60) / 2 : Math.max(a.delay, minD)) * (globalThis.__devBotF || 1));
   }
 
   
@@ -13343,41 +13376,57 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const xWin = (s, me) => s.winner === me ? 'Du gewinnst' : esc(pname(s.winner)) + ' gewinnt';
 
   
-  // ---- Entwicklermodus: Teile der Oberfläche antippen, verschieben, an den Ecken größer ziehen, Abstände/Aussehen ändern, ausblenden ----
+  // ==== Entwicklermodus ====
+  // Teile antippen, verschieben, an Ecken/Kanten größer ziehen, Werte eintippen, Abstände/Aussehen ändern, ausblenden,
+  // prüfen (Engstellen, Lesbarkeit), Testtisch, Spielstände, Zeitlupe/Zeitraffer, Malen, Fotos, Aufnahme.
   // Gespeichert pro Gerätetyp (Touch / Maus) in diesem Browser; „Exportieren“ erzeugt einen Text zum Weitergeben.
-  const DEV_K = 'wiz.dev', DEV_ON = 'wiz.devOn';
-  const DEV = { on: LS.get(DEV_ON) === '1', edit: true, lines: LS.get('wiz.devLines') !== '0', grid: LS.get('wiz.devGrid') === '1', multi: false, mini: false,
-    sels: [], els: {}, hov: null, drag: null, rs: null, raf: 0, clr: 0, d: null, tt: null, tab: 'teil' };
-  const DEV_G = 8;   // Rasterweite in px
-  const devLoad = () => { if (DEV.d) return DEV.d; try { DEV.d = JSON.parse(LS.get(DEV_K) || '{}') || {}; } catch (e) { DEV.d = {}; } if (!DEV.d.t) DEV.d.t = {}; if (!DEV.d.m) DEV.d.m = {};
+  const DEV_K = 'wiz.dev', DEV_ON = 'wiz.devOn', DEV_G = 8;
+  const DEV = { on: LS.get(DEV_ON) === '1', edit: true, lines: LS.get('wiz.devLines') !== '0', grid: LS.get('wiz.devGrid') === '1', guides: LS.get('wiz.devGuides') !== '0', multi: false, mini: false,
+    sels: [], els: {}, hov: null, drag: null, rs: null, raf: 0, clr: 0, d: null, tt: null, tab: 'teil', bar: null, pop: null,
+    sc: { one: false, game: true, or: false }, cmp: false, hist: [], fut: [], warn: {}, chk: { tight: false, read: false }, chkRes: [], cand: null, candT: 0,
+    rate: 1, freeze: false, step: false, extreme: false, long: false, rew: [], rewI: -1, rewT: 0, perf: false, fps: 0, live: false, liveIn: true, liveT: 0, liveSeen: 0,
+    draw: false, strokes: [], rec: null, lay: { open: {} }, layEls: [] };
+  const devQ = s => document.querySelector(s), devQA = s => document.querySelectorAll(s);
+  const devLoad = () => { if (DEV.d) return DEV.d; try { DEV.d = JSON.parse(LS.get(DEV_K) || '{}') || {}; } catch (e) { DEV.d = {}; } if (!DEV.d.t) DEV.d.t = {}; if (!DEV.d.m) DEV.d.m = {}; if (!DEV.d.g) DEV.d.g = { t: [], m: [] };
     ['t', 'm'].forEach(c => Object.values(DEV.d[c]).forEach(o => { if (o && Array.isArray(o.r)) { o.rc = o.r; delete o.r; } }));   // ältere Speicherung: r war die Lage
     return DEV.d; };
-  const devSave = () => LS.set(DEV_K, JSON.stringify(devLoad()));
+  const devSave = () => { LS.set(DEV_K, JSON.stringify(devLoad())); devLiveSend(); };
   const devCls = () => (LVP.t !== undefined ? LVP.t : (LW(), LVP.t)) ? 't' : 'm';
   const devSet = () => devLoad()[devCls()];
+  const devGroups = () => devLoad().g[devCls()] = devLoad().g[devCls()] || [];
   const devGame = () => S.meta && S.meta.status === 'playing' && S.meta.game ? S.meta.game : S.meta ? 'warteraum' : 'start';
+  const devOr = () => LW() >= LH() ? 'quer' : 'hoch';
   const devPrim = () => DEV.sels[DEV.sels.length - 1] || null;
-  const devShort = k => k.replace(/^html\[data-dg="[^"]*"\] /, '');
+  const devShort = k => k.replace(/^html(\[[^\]]*\])* /, '');
+  const devScopeTxt = k => { const g = (k.match(/data-dg="([^"]*)"/) || [])[1], o = (k.match(/data-or="([^"]*)"/) || [])[1]; return (g ? g : 'alle Spiele') + (o ? ' · ' + o : '') + (/:nth-child/.test(k) ? ' · nur dieser' : ''); };
   const devSnap = v => DEV.grid ? Math.round(v / DEV_G) * DEV_G : Math.round(v);
-  // wechselnde Zustands-Klassen gehören nicht in den Namen eines Teils
+  const devNum = (v, d) => typeof v === 'number' && isFinite(v) ? v : d;
+  const devRect = e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+  const devOwn = e => !e || !e.closest || !!e.closest('#devbar,#devh,#devov,#devdraw,#devgrid');
+  // ---- Namen der Teile (Selektoren) ----
   const DEV_DYN = /^(turn|on|held|rolled2?|sel|pv|flash|active|hot|pulse|shake|wob|glow|open|big|dz|lit|new|fresh|tapped|dev-sel|dev-hov|mpend)$/;
-  function devPart(el) {
+  function devPart(el, nth) {
     let p = el.tagName.toLowerCase();
     [...el.classList].filter(c => !DEV_DYN.test(c)).forEach(c => { p += '.' + CSS.escape(c); });
     const di = el.getAttribute('data-id'); if (di && di.length < 14) p += '[data-id="' + di.replace(/"/g, '') + '"]';
     const da = el.getAttribute('data-act'); if (da) p += '[data-act="' + da.replace(/"/g, '') + '"]';
+    if (nth && el.parentElement) p += ':nth-child(' + ([...el.parentElement.children].indexOf(el) + 1) + ')';
     return p;
   }
-  function devSelOf(el) {
-    const parts = []; let e = el;
-    while (e && e.nodeType === 1 && parts.length < 4 && e !== document.body && !/^(main|html)$/i.test(e.tagName)) { parts.unshift(devPart(e)); if (e.getAttribute('data-id')) break; e = e.parentElement; }
-    if (e && /^main$/i.test(e.tagName)) parts.unshift(devPart(e));
-    return 'html[data-dg="' + devGame() + '"] ' + parts.join(' ');
+  function devSelOf(el, sc) {
+    sc = sc || DEV.sc; const parts = []; let e = el;
+    while (e && e.nodeType === 1 && parts.length < 4 && e !== document.body && !/^(main|html)$/i.test(e.tagName)) { parts.unshift(devPart(e, sc.one)); if (e.getAttribute('data-id') && !sc.one) break; e = e.parentElement; }
+    if (e && /^main$/i.test(e.tagName)) parts.unshift(devPart(e, false));
+    return 'html' + (sc.game ? '[data-dg="' + devGame() + '"]' : '[data-dg]') + (sc.or ? '[data-or="' + devOr() + '"]' : '') + ' ' + parts.join(' ');
   }
-  const devEl = k => { const e = DEV.els[k]; return e && e.isConnected ? e : document.querySelector(k); };
-  const devNum = (v, d) => typeof v === 'number' && isFinite(v) ? v : d;
-  function devCSS() {
-    const set = devSet(); let css = '';
+  const devEl = k => { const e = DEV.els[k]; return e && e.isConnected ? e : devQ(k); };
+  // ---- Rückgängig / Wiederholen ----
+  function devPush() { DEV.hist.push(JSON.stringify(devSet())); if (DEV.hist.length > 80) DEV.hist.shift(); DEV.fut = []; }
+  function devUndo(redo) { const from = redo ? DEV.fut : DEV.hist, to = redo ? DEV.hist : DEV.fut; if (!from.length) { toast(redo ? 'Nichts zum Wiederholen.' : 'Nichts zum Zurücknehmen.'); return; } to.push(JSON.stringify(devSet())); devLoad()[devCls()] = JSON.parse(from.pop()); devSave(); devCSS(); devBar(true); }
+  // ---- CSS aus den Änderungen ----
+  const devEscC = t => String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\A ');
+  function devRules(set, live) {
+    let css = '';
     Object.keys(set).forEach(sel => { const o = set[sel] || {}; const r = [];
       if (o.x || o.y) r.push('translate:' + devNum(o.x, 0) + 'px ' + devNum(o.y, 0) + 'px !important');
       if (o.s && o.s !== 1) r.push('scale:' + o.s + ' !important');
@@ -13385,61 +13434,104 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (o.w || o.h) r.push('box-sizing:border-box !important');
       if (o.w) r.push('width:' + o.w + 'px !important', 'max-width:none !important', 'min-width:0 !important', 'flex:none !important');
       if (o.h) r.push('height:' + o.h + 'px !important', 'max-height:none !important', 'min-height:0 !important');
-      if (o.f) r.push('font-size:' + o.f + 'px !important');
+      if (o.f && !o.txt) r.push('font-size:' + o.f + 'px !important');
       if (o.p != null) r.push('padding:' + o.p + 'px !important');
       if (o.m != null) r.push('margin:' + o.m + 'px !important');
       if (o.op != null) r.push('opacity:' + o.op + ' !important');
       if (o.r != null) r.push('border-radius:' + o.r + 'px !important');
       if (o.bg) r.push('background:' + o.bg + ' !important');
       if (o.c) r.push('color:' + o.c + ' !important');
-      if (o.hide) r.push(DEV.on ? 'opacity:.18 !important' : 'display:none !important');
-      if (r.length) css += sel + '{' + r.join(';') + '}\n'; });
-    // Umrisse aller Teile (dünn) – der Teil unter der Maus etwas kräftiger, die gewählten gestrichelt gelb
-    if (DEV.on && DEV.lines) css += 'html[data-dg] body *:not(#devbar):not(#devbar *):not(#devh):not(#devh *){outline:1px solid rgba(90,200,255,.32) !important;outline-offset:-1px}\nhtml[data-dg] body .dev-hov{outline:1.5px solid rgba(90,200,255,.95) !important;background-color:rgba(90,200,255,.08)}\n';
-    if (DEV.on && DEV.sels.length) css += DEV.sels.map(k => 'html[data-dg] body ' + devShort(k)).join(',') + '{outline:2px solid #ff3030 !important;outline-offset:2px;box-shadow:0 0 0 4px rgba(255,48,48,.25) !important}\n';
-    if (DEV.on && DEV.edit) css += 'html[data-dg] body *:not(#devbar):not(#devbar *){cursor:crosshair !important;touch-action:none !important}\nhtml.devpe body *:not(#devbar):not(#devbar *):not(#devh):not(#devh *){pointer-events:auto !important}\n';
+      if (o.bw != null) r.push('border:' + o.bw + 'px solid ' + (o.bc || '#ffffff') + ' !important');
+      if (o.sh) r.push('box-shadow:0 6px 18px rgba(0,0,0,.55) !important');
+      if (o.b === 1) r.push('font-weight:700 !important'); if (o.b === 0) r.push('font-weight:400 !important');
+      if (o.z != null) r.push('z-index:' + o.z + ' !important', 'position:relative');
+      if (o.txt) r.push('font-size:0 !important');
+      if (o.hide) r.push(DEV.on && !live ? 'opacity:.18 !important' : 'display:none !important');
+      if (r.length) css += sel + '{' + r.join(';') + '}\n';
+      if (o.txt) css += sel + '::after{content:"' + devEscC(o.txt) + '";font-size:' + (o.f || o.ft || 16) + 'px}\n';
+    });
+    return css;
+  }
+  function devCSS() {
+    let css = DEV.cmp ? '' : devRules(devSet());
+    if (DEV.liveIn && DEV.liveD) css += devRules(DEV.liveD, true);
+    if (DEV.on && DEV.lines) css += 'html[data-dg] body *:not(#devbar):not(#devbar *){outline:1px solid rgba(90,200,255,.32) !important;outline-offset:-1px}\nhtml[data-dg] body .dev-hov{outline:1.5px solid rgba(90,200,255,.95) !important;background-color:rgba(90,200,255,.08)}\n';
+    if (DEV.on && DEV.sels.length) css += DEV.sels.map(k => 'html[data-dg] body ' + devShort(k)).join(',') + '{outline:2px solid #2ecc40 !important;outline-offset:2px;box-shadow:0 0 0 4px rgba(46,204,64,.25) !important}\n';
+    if (DEV.on && DEV.edit && !DEV.draw) css += 'html[data-dg] body *{cursor:crosshair !important;touch-action:none !important}\nhtml.devpe body *{pointer-events:auto !important}\n';
+    if (DEV.freeze) css += 'html[data-dg] body *{animation-play-state:paused !important}\n';
+    if (window.__devSim) css += 'html.devsim{background:#0b0a10 !important;overflow:auto !important}\nhtml.devsim body{width:' + window.__devSim.w + 'px !important;height:' + window.__devSim.h + 'px !important;min-height:0 !important;overflow:hidden !important;transform:translateZ(0);outline:2px solid #ffcf4a;position:relative;margin:0 !important}\n';
     let st = document.getElementById('devcss'); if (!st) { st = document.createElement('style'); st.id = 'devcss'; document.head.appendChild(st); }
     if (st.textContent !== css) st.textContent = css;
     let g = document.getElementById('devgrid');
-    if (DEV.on && DEV.grid) { if (!g) { g = document.createElement('div'); g.id = 'devgrid'; document.body.appendChild(g); } } else if (g) g.remove();
+    if (DEV.on && DEV.grid) { if (!g) { g = document.createElement('div'); g.id = 'devgrid'; document.documentElement.appendChild(g); } } else if (g) g.remove();
   }
-  function devMark() { const g = devGame(); if (document.documentElement.dataset.dg !== g) document.documentElement.dataset.dg = g; }
-  setInterval(() => { try { devMark(); if (DEV.on) devBar(); devTT(); } catch (e) { } }, 700);
-  // ---- Ecken-Griffe zum Größerziehen (am zuletzt gewählten Teil) ----
-  function devHandles() {
-    let h = document.getElementById('devh');
-    const k = DEV.on && DEV.edit ? devPrim() : null, el = k && devEl(k);
-    if (!el) { if (h) h.remove(); return; }
-    if (!h) { h = document.createElement('div'); h.id = 'devh'; h.innerHTML = ['nw', 'ne', 'sw', 'se'].map(c => '<i data-c="' + c + '"></i>').join(''); document.body.appendChild(h); }
-    const r = el.getBoundingClientRect(), pos = { nw: [r.left, r.top], ne: [r.right, r.top], sw: [r.left, r.bottom], se: [r.right, r.bottom] };
-    [...h.children].forEach(i => { const p = pos[i.dataset.c]; i.style.left = p[0] + 'px'; i.style.top = p[1] + 'px'; });
-  }
-  (function devLoop() { try { if (DEV.on) devHandles(); else { const h = document.getElementById('devh'); if (h) h.remove(); } } catch (e) { } setTimeout(() => requestAnimationFrame(devLoop), DEV.on ? 30 : 500); })();
+  function devMark() { const de = document.documentElement, g = devGame(), o = devOr(); if (de.dataset.dg !== g) de.dataset.dg = g; if (de.dataset.or !== o) de.dataset.or = o; }
+  // ---- Änderungen ----
   function devStamp(k) { const o = devSet()[k]; if (!o) return; const el = devEl(k); o.vw = LW(); o.vh = LH(); if (el) { const r = el.getBoundingClientRect(); o.rc = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; } o.t = Date.now(); }
-  // Änderung an allen gewählten Teilen
-  function devChange(fn) {
+  // prüft kurz danach, ob die Änderung sichtbar wurde (manche Teile setzt das Spiel selbst wieder an ihren Platz)
+  function devCheck(k, before, exp) {
+    setTimeout(() => { const el = devEl(k); if (!el || !before) return; const a = devRect(el), mx = (a.l + a.r - before.l - before.r) / 2, my = (a.t + a.b - before.t - before.b) / 2;
+      let bad = false; if (exp.dx != null && Math.abs(exp.dx) >= 4 && Math.abs(mx - exp.dx) > Math.max(4, Math.abs(exp.dx) / 2)) bad = true; if (exp.dy != null && Math.abs(exp.dy) >= 4 && Math.abs(my - exp.dy) > Math.max(4, Math.abs(exp.dy) / 2)) bad = true;
+      if (exp.dw != null && Math.abs(exp.dw) >= 4 && Math.abs(a.w - before.w - exp.dw) > Math.max(4, Math.abs(exp.dw) / 2)) bad = true; if (exp.dh != null && Math.abs(exp.dh) >= 4 && Math.abs(a.h - before.h - exp.dh) > Math.max(4, Math.abs(exp.dh) / 2)) bad = true;
+      const o = devSet()[k]; if (!o) return;
+      if (bad) { o.warn = 1; DEV.warn[k] = 1; toast('⚠ Die Änderung wirkt nicht richtig – das Spiel setzt diesen Teil selbst. Im Export vermerkt.'); } else if (o.warn) { delete o.warn; delete DEV.warn[k]; }
+      devSave(); devBar(true); }, 450);
+  }
+  function devChange(fn, exp) {
     if (!DEV.sels.length) { toast('Erst einen Teil antippen.'); return; }
-    const set = devSet();
-    DEV.sels.forEach(k => { const o = set[k] = set[k] || {}, el = devEl(k); fn(o, el, el ? getComputedStyle(el) : null); devStamp(k); });
+    devPush(); const set = devSet();
+    DEV.sels.forEach(k => { const o = set[k] = set[k] || {}, el = devEl(k), bf = el ? devRect(el) : null; fn(o, el, el ? getComputedStyle(el) : null, k); devStamp(k); if (exp) devCheck(k, bf, exp(o)); });
     devClean(); devSave(); devCSS(); devBar(true);
   }
-  const DEV_PROPS = ['x', 'y', 's', 'w', 'h', 'f', 'p', 'm', 'op', 'r', 'bg', 'c', 'hide'];
-  const devEmpty = o => !o || DEV_PROPS.every(p => p === 's' ? !o.s || o.s === 1 : p === 'p' || p === 'm' || p === 'op' || p === 'r' ? o[p] == null : !o[p]);
+  const DEV_PROPS = ['x', 'y', 's', 'w', 'h', 'f', 'p', 'm', 'op', 'r', 'bg', 'c', 'hide', 'bw', 'sh', 'b', 'z', 'txt', 'note'];
+  const devEmpty = o => !o || DEV_PROPS.every(p => p === 's' ? !o.s || o.s === 1 : ['p', 'm', 'op', 'r', 'bw', 'z', 'b'].indexOf(p) >= 0 ? o[p] == null : !o[p]);
   function devClean() { const set = devSet(); Object.keys(set).forEach(k => { if (DEV.sels.indexOf(k) < 0 && devEmpty(set[k])) delete set[k]; }); }
   const cs1 = (c, p) => c ? parseFloat(c[p]) || 0 : 0;
   const devBase = (o, el, prop) => { const r = el ? el.getBoundingClientRect() : null; return o[prop] || (r ? (prop === 'w' ? r.width : r.height) / (o.s || 1) : 100); };
   const devIB = (o, c) => { if (c && c.display === 'inline') o.ib = 1; };
+  const stepWH = () => DEV.grid ? DEV_G : 10;
+  // Bereich (1): Auswahl mit neuem Bereich neu benennen und Werte mitnehmen
+  function devRescope() {
+    const set = devSet(); devPush();
+    DEV.sels = DEV.sels.map(k => { const el = devEl(k); if (!el) return k; const nk = devSelOf(el); if (nk !== k) { if (set[k]) { set[nk] = Object.assign({}, set[k], set[nk] || {}); delete set[k]; } DEV.els[nk] = el; } return nk; });
+    devSave(); devCSS(); devBar(true);
+  }
+  // Gruppen (19)
+  function devWithGroups(ks) { const gs = devGroups(), out = ks.slice(); gs.forEach(g => { if (g.some(k => out.indexOf(k) >= 0)) g.forEach(k => { if (out.indexOf(k) < 0) out.push(k); }); }); return out; }
+  // Ausrichten / Verteilen (20)
+  function devAlign(m) {
+    const items = DEV.sels.map(k => ({ k, e: devEl(k) })).filter(x => x.e).map(x => Object.assign(x, { r: devRect(x.e) }));
+    if (items.length < 2) { toast('Mindestens zwei Teile wählen (➕ Mehrauswahl).'); return; }
+    const L = Math.min(...items.map(i => i.r.l)), R = Math.max(...items.map(i => i.r.r)), T = Math.min(...items.map(i => i.r.t)), Bt = Math.max(...items.map(i => i.r.b));
+    const mv = {};
+    if (m === 'l') items.forEach(i => { mv[i.k] = [L - i.r.l, 0]; });
+    if (m === 'r') items.forEach(i => { mv[i.k] = [R - i.r.r, 0]; });
+    if (m === 'cx') items.forEach(i => { mv[i.k] = [(L + R) / 2 - (i.r.l + i.r.r) / 2, 0]; });
+    if (m === 't') items.forEach(i => { mv[i.k] = [0, T - i.r.t]; });
+    if (m === 'b') items.forEach(i => { mv[i.k] = [0, Bt - i.r.b]; });
+    if (m === 'cy') items.forEach(i => { mv[i.k] = [0, (T + Bt) / 2 - (i.r.t + i.r.b) / 2]; });
+    if (m === 'dh' || m === 'dv') { const H = m === 'dh', s = items.slice().sort((a, b) => H ? a.r.l - b.r.l : a.r.t - b.r.t), tot = s.reduce((a, i) => a + (H ? i.r.w : i.r.h), 0), gap = ((H ? R - L : Bt - T) - tot) / (s.length - 1); let pos = H ? L : T;
+      s.forEach(i => { mv[i.k] = H ? [pos - i.r.l, 0] : [0, pos - i.r.t]; pos += (H ? i.r.w : i.r.h) + gap; }); }
+    if (m === 'same') { const p = items[items.length - 1], ow = devSet()[p.k] || {}; const W = Math.round(p.r.w / (ow.s || 1)), Hh = Math.round(p.r.h / (ow.s || 1)); devChange((o, el, c) => { devIB(o, c); o.w = W; o.h = Hh; }); return; }
+    devChange((o, el, c, k) => { const d = mv[k]; if (!d) return; o.x = Math.round((o.x || 0) + d[0]); o.y = Math.round((o.y || 0) + d[1]); });
+  }
+  // ---- Knöpfe ----
   const DEV_ACTS = {
     up: () => { const k = devPrim(), el = k && devEl(k), p = el && el.parentElement; if (!p || p === document.body || /^html$/i.test(p.tagName)) return; const nk = devSelOf(p); DEV.sels[DEV.sels.length - 1] = nk; DEV.sels = DEV.sels.filter((x, i, a) => a.indexOf(x) === i); DEV.els[nk] = p; devCSS(); devBar(true); },
     down: () => { const k = devPrim(), el = k && devEl(k), c = el && [...el.children].find(x => x.getBoundingClientRect().width > 0); if (!c) { toast('Kein innerer Teil.'); return; } const nk = devSelOf(c); DEV.sels[DEV.sels.length - 1] = nk; DEV.els[nk] = c; devCSS(); devBar(true); },
     none: () => { DEV.sels = []; devCSS(); devBar(true); },
     multi: () => { DEV.multi = !DEV.multi; devBar(true); },
+    scOne: () => { DEV.sc.one = !DEV.sc.one; devRescope(); },
+    scGame: () => { DEV.sc.game = !DEV.sc.game; devRescope(); },
+    scOr: () => { DEV.sc.or = !DEV.sc.or; devRescope(); },
+    undo: () => devUndo(false), redo: () => devUndo(true),
+    cmp: () => { DEV.cmp = !DEV.cmp; devCSS(); devBar(true); },
     sm: () => devChange(o => { o.s = Math.max(0.2, Math.round(((o.s || 1) - 0.05) * 100) / 100); }),
     sp: () => devChange(o => { o.s = Math.min(4, Math.round(((o.s || 1) + 0.05) * 100) / 100); }),
-    wm: () => devChange((o, el, c) => { devIB(o, c); o.w = Math.max(10, devSnap(devBase(o, el, 'w') - (DEV.grid ? DEV_G : 10))); }),
-    wp: () => devChange((o, el, c) => { devIB(o, c); o.w = devSnap(devBase(o, el, 'w') + (DEV.grid ? DEV_G : 10)); }),
-    hm: () => devChange((o, el, c) => { devIB(o, c); o.h = Math.max(10, devSnap(devBase(o, el, 'h') - (DEV.grid ? DEV_G : 10))); }),
-    hp: () => devChange((o, el, c) => { devIB(o, c); o.h = devSnap(devBase(o, el, 'h') + (DEV.grid ? DEV_G : 10)); }),
+    wm: () => devChange((o, el, c) => { devIB(o, c); o.w = Math.max(10, devSnap(devBase(o, el, 'w') - stepWH())); }, () => ({ dw: -stepWH() })),
+    wp: () => devChange((o, el, c) => { devIB(o, c); o.w = devSnap(devBase(o, el, 'w') + stepWH()); }, () => ({ dw: stepWH() })),
+    hm: () => devChange((o, el, c) => { devIB(o, c); o.h = Math.max(10, devSnap(devBase(o, el, 'h') - stepWH())); }, () => ({ dh: -stepWH() })),
+    hp: () => devChange((o, el, c) => { devIB(o, c); o.h = devSnap(devBase(o, el, 'h') + stepWH()); }, () => ({ dh: stepWH() })),
     fm: () => devChange((o, el, c) => { o.f = Math.max(6, (o.f || cs1(c, 'fontSize') || 16) - 1); }),
     fp: () => devChange((o, el, c) => { o.f = (o.f || cs1(c, 'fontSize') || 16) + 1; }),
     pm: () => devChange((o, el, c) => { o.p = Math.max(0, (o.p != null ? o.p : cs1(c, 'paddingTop')) - 2); }),
@@ -13450,128 +13542,312 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     opp: () => devChange((o, el, c) => { o.op = Math.min(1, Math.round(((o.op != null ? o.op : c ? +c.opacity : 1) + 0.1) * 10) / 10); }),
     rm: () => devChange((o, el, c) => { o.r = Math.max(0, (o.r != null ? o.r : cs1(c, 'borderTopLeftRadius')) - 2); }),
     rp: () => devChange((o, el, c) => { o.r = (o.r != null ? o.r : cs1(c, 'borderTopLeftRadius')) + 2; }),
-    colx: () => devChange(o => { delete o.bg; delete o.c; }),
+    bwm: () => devChange(o => { o.bw = Math.max(0, (o.bw || 0) - 1); if (!o.bw) delete o.bw; }),
+    bwp: () => devChange(o => { o.bw = (o.bw || 0) + 1; }),
+    sh: () => { const any = DEV.sels.some(k => !(devSet()[k] || {}).sh); devChange(o => { if (any) o.sh = 1; else delete o.sh; }); },
+    bold: () => devChange((o, el, c) => { const cur = o.b != null ? o.b : (c && +c.fontWeight >= 600 ? 1 : 0); o.b = cur ? 0 : 1; }),
+    zf: () => devChange((o, el, c) => { o.z = (o.z != null ? o.z : (parseInt(c && c.zIndex, 10) || 0)) + 1; }),
+    zb: () => devChange((o, el, c) => { o.z = (o.z != null ? o.z : (parseInt(c && c.zIndex, 10) || 0)) - 1; }),
+    colx: () => devChange(o => { delete o.bg; delete o.c; delete o.bc; }),
     hide: () => { const any = DEV.sels.some(k => !(devSet()[k] || {}).hide); devChange(o => { o.hide = any; }); },
-    reset: () => { DEV.sels.forEach(k => { delete devSet()[k]; }); devSave(); devCSS(); devBar(true); },
-    resetAll: () => { if (Date.now() - DEV.clr > 3000) { DEV.clr = Date.now(); toast('Nochmal tippen: alle Änderungen auf diesem Gerätetyp löschen.'); return; } DEV.clr = 0; devLoad()[devCls()] = {}; DEV.sels = []; devSave(); devCSS(); devBar(true); toast('Alle Änderungen gelöscht.'); },
-    edit: () => { DEV.edit = !DEV.edit; devCSS(); devBar(true); },
+    reset: () => { devPush(); DEV.sels.forEach(k => { delete devSet()[k]; }); devSave(); devCSS(); devBar(true); },
+    resetAll: () => { if (Date.now() - DEV.clr > 3000) { DEV.clr = Date.now(); toast('Nochmal tippen: alle Änderungen auf diesem Gerätetyp löschen.'); return; } DEV.clr = 0; devPush(); devLoad()[devCls()] = {}; devLoad().g[devCls()] = []; DEV.sels = []; devSave(); devCSS(); devBar(true); toast('Alle Änderungen gelöscht.'); },
+    grp: () => { if (DEV.sels.length < 2) { toast('Erst mehrere Teile wählen (➕ Mehrauswahl).'); return; } const gs = devGroups().filter(g => !g.some(k => DEV.sels.indexOf(k) >= 0)); gs.push(DEV.sels.slice()); devLoad().g[devCls()] = gs; devSave(); devBar(true); toast('Gruppe gebildet: diese Teile werden jetzt immer zusammen gewählt.'); },
+    ungrp: () => { const n0 = devGroups().length; devLoad().g[devCls()] = devGroups().filter(g => !g.some(k => DEV.sels.indexOf(k) >= 0)); devSave(); devBar(true); toast(n0 > devGroups().length ? 'Gruppe aufgelöst.' : 'Keine Gruppe gewählt.'); },
+    al: t => devAlign(t.dataset.v),
+    edit: () => { DEV.edit = !DEV.edit; if (DEV.edit) DEV.draw = false; devCSS(); devBar(true); },
     lines: () => { DEV.lines = !DEV.lines; LS.set('wiz.devLines', DEV.lines ? '1' : '0'); devCSS(); devBar(true); },
     grid: () => { DEV.grid = !DEV.grid; LS.set('wiz.devGrid', DEV.grid ? '1' : '0'); devCSS(); devBar(true); },
+    guides: () => { DEV.guides = !DEV.guides; LS.set('wiz.devGuides', DEV.guides ? '1' : '0'); devBar(true); },
     mini: () => { DEV.mini = !DEV.mini; devBar(true); },
-    tab: t => { DEV.tab = t.dataset.v; devBar(true); },
+    tab: t => { DEV.tab = t.dataset.v; if (DEV.tab === 'eben') devLayers(); devBar(true); },
     ttGo: () => devTTStart(),
     sim: () => { if (!S.meta || S.meta.status !== 'playing' || !isHost()) { toast('Geht nur als Spielleitung während eines Spiels.'); return; } if (simOn()) simStop(false); else simStart(); setTimeout(() => devBar(true), 400); },
     toLobby: () => { if (S.meta && S.meta.status === 'playing' && isHost()) { if (simOn()) simStop(false); w(backend.update(gamePath(), lobbyPatch())); } },
     exp: () => devExport(),
-    off: () => devToggle(false)
+    pop: () => devPopToggle(),
+    off: () => devToggle(false),
+    // Ebenen (9)
+    lay: t => { const e = DEV.layEls[+t.dataset.i]; if (!e || !e.isConnected) { devLayers(); devBar(true); return; } const k = devSelOf(e); if (!DEV.multi) DEV.sels = []; if (DEV.sels.indexOf(k) < 0) DEV.sels.push(k); DEV.els[k] = e; devCSS(); devBar(true); },
+    layT: t => { const i = +t.dataset.i; DEV.lay.open[i] = !DEV.lay.open[i]; devLayers(true); devBar(true); },
+    layR: () => { DEV.lay.open = {}; devLayers(); devBar(true); },
+    // Prüfen (24/25)
+    chkT: () => { DEV.chk.tight = !DEV.chk.tight; devRunChecks(); devBar(true); },
+    chkR: () => { DEV.chk.read = !DEV.chk.read; devRunChecks(); devBar(true); },
+    chkSel: t => { const x = DEV.chkRes[+t.dataset.i]; if (!x || !x.e || !x.e.isConnected) return; const k = devSelOf(x.e); DEV.sels = [k]; DEV.els[k] = x.e; DEV.tab = 'teil'; devCSS(); devBar(true); },
+    // Ablauf (11/13/30/32)
+    frz: () => { DEV.freeze = !DEV.freeze; if (!DEV.freeze && DEV.rewI >= 0) { DEV.rew.length = DEV.rewI + 1; DEV.rewI = -1; }   // ab hier neu weiterspielen
+      globalThis.__devFreeze = DEV.freeze; devAnimRate(); devCSS(); devBar(true); },
+    rate: t => { DEV.rate = +t.dataset.v; globalThis.__devBotF = 1 / DEV.rate; devAnimRate(); devBar(true); },
+    step: () => { DEV.step = !DEV.step; globalThis.__devStep = DEV.step; globalThis.__devStepN = 0; devBar(true); },
+    stepGo: () => { if (!DEV.step) { DEV.step = true; globalThis.__devStep = true; } globalThis.__devStepN = (globalThis.__devStepN || 0) + 1; devBar(true); },
+    // Spielstände (12/31)
+    snapSave: () => devSnapSave(), snapLoad: t => devSnapLoad(+t.dataset.i), snapDel: t => devSnapDel(+t.dataset.i),
+    rewind: () => devRewind(1), rewFwd: () => devRewind(-1),
+    // Tests (26/27/28/29)
+    long: () => { DEV.long = !DEV.long; globalThis.__devLong = DEV.long; requestRender(); devBar(true); },
+    extreme: () => { DEV.extreme = !DEV.extreme; if (!DEV.extreme) requestRender(); devBar(true); },
+    pkSet: () => devPkSet(), pkClr: () => { globalThis.__devPk = null; devBar(true); toast('Festgelegte Karten gelöscht.'); },
+    // Simulator (23)
+    simSz: t => devSimSet(t.dataset.v),
+    // Live (15)
+    live: () => { DEV.live = !DEV.live; if (DEV.live) devLiveSend(true); else if (S.code && S.meta) w(backend.update(gamePath(), { devl: { by: S.pid, t: Date.now(), d: null } })); devBar(true); },
+    liveIn: () => { DEV.liveIn = !DEV.liveIn; devCSS(); devBar(true); },
+    // Leistung (16)
+    perf: () => { DEV.perf = !DEV.perf; if (DEV.perf) devFpsLoop(); devBar(true); },
+    // Malen / Foto / Aufnahme (34/35)
+    draw: () => { DEV.draw = !DEV.draw; if (DEV.draw) DEV.edit = false; devDrawEl(); devCSS(); devBar(true); },
+    drawClr: () => { DEV.strokes = []; devDrawPaint(); },
+    drawTxt: () => { const v = ((DEV.bar && DEV.bar.querySelector('#devdtxt')) || {}).value || ''; if (!v.trim()) { toast('Erst den Text ins Feld schreiben.'); return; } DEV.drawTxtNext = v.trim(); if (!DEV.draw) { DEV.draw = true; DEV.edit = false; devDrawEl(); devCSS(); devBar(true); } toast('Jetzt an die Stelle tippen, wo der Text hin soll.'); },
+    photo: () => devPhoto(),
+    rec: () => devRecToggle(), recSave: () => devRecSave()
   };
-  const B = (v, t, on, ti) => '<button data-dv="' + v + '"' + (on ? ' class="on"' : '') + (ti ? ' title="' + ti + '"' : '') + '>' + t + '</button>';
+  const devB = (v, t, on, ti, extra) => '<button data-dv="' + v + '"' + (on ? ' class="on"' : '') + (ti ? ' title="' + ti + '"' : '') + (extra || '') + '>' + t + '</button>';
+  const devRow = (lab, inner) => '<div class="devrow">' + (lab ? '<i>' + lab + '</i>' : '') + inner + '</div>';
+  // ---- Leiste ----
+  function devBarEl() {
+    if (DEV.bar) return DEV.bar;
+    const b = DEV.bar = document.createElement('div'); b.id = 'devbar';
+    b.addEventListener('click', ev => { const t = ev.target.closest('[data-dv]'); if (!t) return; ev.preventDefault(); ev.stopPropagation(); DEV_ACTS[t.dataset.dv] && DEV_ACTS[t.dataset.dv](t); });
+    b.addEventListener('focusin', ev => { if (ev.target.dataset && ev.target.dataset.col) DEV.colPushed = false; });
+    b.addEventListener('input', ev => { const t = ev.target; if (!t.dataset.col) return; if (!DEV.colPushed) { devPush(); DEV.colPushed = true; } const set = devSet(); DEV.sels.forEach(k => { (set[k] = set[k] || {})[t.dataset.col] = t.value; if (t.dataset.col === 'bc' && set[k].bw == null) set[k].bw = 2; devStamp(k); }); devSave(); devCSS(); });   // Farbwähler: Leiste nicht neu zeichnen, sonst schließt er sich
+    b.addEventListener('change', ev => { const t = ev.target;
+      if (t.dataset.val) { const v = t.value.trim(), p = t.dataset.val; devChange((o, el, c) => { if (v === '') { delete o[p]; return; }
+        if (p === 'txt' || p === 'note') { o[p] = v; if (p === 'txt' && !o.f) o.ft = cs1(c, 'fontSize') || 16; return; }
+        let n = parseFloat(v.replace(',', '.')); if (!isFinite(n)) return; if (p === 's' || p === 'op') n = n / 100; if (p === 'w' || p === 'h') devIB(o, c); o[p] = n; }); }
+      if (t.id === 'devttg') DEV.ttG = t.value; if (t.id === 'devttn') DEV.ttN = Math.max(1, Math.min(12, +t.value || 6));
+      if (t.id === 'devpkme' || t.id === 'devpkb' || t.id === 'devpko') { DEV.pkIn = DEV.pkIn || {}; DEV.pkIn[t.id] = t.value; }
+      if (t.id === 'devnrange') { DEV.ttN = +t.value; const g = S.meta && S.meta.status === 'playing' ? S.meta.game : (S.meta && S.meta.settings || {}).game; if (g) { DEV.ttG = g; devTTStart(g, +t.value); } }
+    });
+    b.addEventListener('keydown', ev => ev.stopPropagation(), true);
+    return b;
+  }
   function devBar(force) {
-    let b = document.getElementById('devbar');
-    if (!DEV.on) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement('div'); b.id = 'devbar'; document.body.appendChild(b); force = true;
-      b.addEventListener('click', ev => { const t = ev.target.closest('[data-dv]'); if (!t) return; ev.preventDefault(); ev.stopPropagation(); DEV_ACTS[t.dataset.dv] && DEV_ACTS[t.dataset.dv](t); });
-      b.addEventListener('input', ev => { const t = ev.target; if (!t.dataset.col) return; const set = devSet(); DEV.sels.forEach(k => { (set[k] = set[k] || {})[t.dataset.col] = t.value; devStamp(k); }); devSave(); devCSS(); });   // Farbwähler: Leiste nicht neu zeichnen, sonst schließt er sich
-      b.addEventListener('keydown', ev => ev.stopPropagation(), true); }
-    // während Eingaben (Farbe, Spielerzahl) nicht neu zeichnen
-    if (!force && b.contains(document.activeElement) && /^(input|select)$/i.test(document.activeElement.tagName)) return;
-    b.classList.toggle('devmini', DEV.mini);
-    devBarPos(b);
-    const grip = '<span class="devgrip" title="Leiste verschieben">⠿</span>';
-    if (DEV.mini) { const hm = grip + B('mini', '🛠 aufklappen') + B('edit', DEV.edit ? '✋' : '▶', DEV.edit); if (force || b.dataset.h !== hm) { b.dataset.h = hm; b.innerHTML = hm; } return; }
-    const set = devSet(), k = devPrim(), o = k ? set[k] || {} : {}, n = k ? document.querySelectorAll(k).length : 0, rr = k && devEl(k) ? devEl(k).getBoundingClientRect() : null;
-    const det = o2 => [(o2.x || o2.y) && '↔ ' + (o2.x || 0) + ' ↕ ' + (o2.y || 0), o2.s && o2.s !== 1 && 'Größe ' + Math.round(o2.s * 100) + ' %', o2.w && 'B ' + o2.w, o2.h && 'H ' + o2.h, o2.f && 'Schrift ' + o2.f, o2.p != null && 'Innen ' + o2.p, o2.m != null && 'Außen ' + o2.m, o2.op != null && 'Deckkraft ' + Math.round(o2.op * 100) + ' %', o2.r != null && 'Ecken ' + o2.r, o2.bg && 'Hintergrund ' + o2.bg, o2.c && 'Text ' + o2.c, o2.hide && 'ausgeblendet'].filter(Boolean).join(' · ');
-    const info = k ? (DEV.sels.length > 1 ? '<b>' + DEV.sels.length + ' Teile gewählt</b> – zuletzt: ' : '') + '<code>' + esc(devShort(k)) + '</code> <span>' + n + '×' + (det(o) ? ' · ' + det(o) : '') + (rr ? ' · ' + Math.round(rr.width) + ' × ' + Math.round(rr.height) + ' px bei ' + Math.round(rr.left) + ', ' + Math.round(rr.top) : '') + '</span>'
-      : '<span>' + (DEV.edit ? 'Teil antippen (Mehrauswahl: ➕ einschalten), ziehen, an den gelben Ecken größer ziehen. Erneut auf einen Unterteil tippen wählt diesen.' : 'Spielen – Bearbeiten ist aus.') + '</span>';
-    const tabs = [['teil', 'Teil'], ['look', 'Aussehen'], ['test', 'Testtisch']].map(t => '<button data-dv="tab" data-v="' + t[0] + '"' + (DEV.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>').join('');
+    let b = DEV.bar;
+    if (!DEV.on) { if (b && b.isConnected) b.remove(); if (DEV.pop && !DEV.pop.closed) DEV.pop.close(); return; }
+    b = devBarEl();
+    if (!b.isConnected) { (DEV.pop && !DEV.pop.closed ? DEV.pop.document.body : document.documentElement).appendChild(b); force = true; }
+    const doc = b.ownerDocument, ae = doc.activeElement;
+    if (!force && b.contains(ae) && /^(input|select|textarea)$/i.test(ae.tagName)) return;   // während Eingaben nicht neu zeichnen
+    b.classList.toggle('devmini', DEV.mini && !DEV.pop); b.classList.toggle('devpop', !!(DEV.pop && !DEV.pop.closed));
+    if (!DEV.pop) devBarPos(b);
+    const grip = DEV.pop ? '' : '<span class="devgrip" title="Leiste verschieben">⠿</span>';
+    if (DEV.mini && !DEV.pop) { const hm = grip + devB('mini', '🛠 aufklappen') + devB('edit', DEV.edit ? '✋' : '▶', DEV.edit) + devB('undo', '↶'); if (force || b.dataset.h !== hm) { b.dataset.h = hm; b.innerHTML = hm; } return; }
+    const set = devSet(), k = devPrim(), o = k ? set[k] || {} : {}, n = k ? devQA(k).length : 0, el = k && devEl(k), rr = el ? el.getBoundingClientRect() : null;
+    const det = o2 => [(o2.x || o2.y) && '↔ ' + (o2.x || 0) + ' ↕ ' + (o2.y || 0), o2.s && o2.s !== 1 && 'Größe ' + Math.round(o2.s * 100) + ' %', o2.w && 'B ' + o2.w, o2.h && 'H ' + o2.h, o2.f && 'Schrift ' + o2.f, o2.p != null && 'Innen ' + o2.p, o2.m != null && 'Außen ' + o2.m, o2.op != null && 'Deckkraft ' + Math.round(o2.op * 100) + ' %', o2.r != null && 'Ecken ' + o2.r, o2.bg && 'Hintergrund ' + o2.bg, o2.c && 'Text ' + o2.c, o2.bw != null && 'Rahmen ' + o2.bw, o2.sh && 'Schatten', o2.b != null && (o2.b ? 'fett' : 'normal'), o2.z != null && 'Ebene ' + o2.z, o2.txt && 'Text „' + o2.txt + '“', o2.hide && 'ausgeblendet', o2.note && '📝'].filter(Boolean).join(' · ');
+    const grpd = k && devGroups().some(g => g.indexOf(k) >= 0);
+    const info = k ? (DEV.sels.length > 1 ? '<b>' + DEV.sels.length + ' Teile gewählt</b> – zuletzt: ' : '') + (grpd ? '🔗 ' : '') + (o.warn ? '<b class="devw">⚠ wirkt nicht</b> ' : '') + '<code>' + esc(devShort(k)) + '</code> <span>' + n + '× · ' + esc(devScopeTxt(k)) + (det(o) ? ' · ' + esc(det(o)) : '') + (rr ? ' · ' + Math.round(rr.width) + ' × ' + Math.round(rr.height) + ' px bei ' + Math.round(rr.left) + ', ' + Math.round(rr.top) : '') + '</span>'
+      : '<span>' + (DEV.draw ? 'Malen: mit Finger/Maus zeichnen.' : DEV.edit ? 'Teil antippen, ziehen, an den grünen Punkten größer ziehen. Nochmal auf einen Unterteil tippen wählt diesen.' : 'Spielen – Bearbeiten ist aus.') + '</span>';
+    const TABS = [['teil', 'Teil'], ['werte', 'Werte'], ['look', 'Aussehen'], ['eben', 'Ebenen'], ['pruef', 'Prüfen'], ['test', 'Testtisch'], ['ablauf', 'Ablauf'], ['werkz', 'Werkzeuge']];
+    const tabs = TABS.map(t => '<button data-dv="tab" data-v="' + t[0] + '"' + (DEV.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>').join('');
+    const nosel = devRow('', '<span>Erst einen Teil antippen.</span>');
     let body = '';
-    if (DEV.tab === 'teil') body = (k ? '<div class="devrow"><i>Auswahl</i>' + B('up', '⬆ äußerer Teil') + B('down', '⬇ innerer Teil') + B('none', 'Auswahl leeren') + '</div>' +
-      '<div class="devrow"><i>Größe</i>' + B('sm', '−') + B('sp', '+') + '<i>Breite</i>' + B('wm', '−') + B('wp', '+') + '<i>Höhe</i>' + B('hm', '−') + B('hp', '+') + '</div>' +
-      '<div class="devrow"><i>Schrift</i>' + B('fm', '−') + B('fp', '+') + '<i>Innenabstand</i>' + B('pm', '−') + B('pp', '+') + '<i>Außenabstand</i>' + B('mm', '−') + B('mp', '+') + '</div>' +
-      '<div class="devrow">' + B('hide', o.hide ? '👁 einblenden' : '🚫 ausblenden') + B('reset', '↺ gewählte zurück') + '</div>' : '');
-    else if (DEV.tab === 'look') body = k ? '<div class="devrow"><i>Deckkraft</i>' + B('om', '−') + B('opp', '+') + '<i>Ecken rund</i>' + B('rm', '−') + B('rp', '+') + '</div>' +
-      '<div class="devrow"><i>Hintergrund</i><input type="color" data-col="bg" value="' + esc(/^#[0-9a-f]{6}$/i.test(o.bg || '') ? o.bg : '#3a3450') + '"><i>Text</i><input type="color" data-col="c" value="' + esc(/^#[0-9a-f]{6}$/i.test(o.c || '') ? o.c : '#f3ead2') + '">' + B('colx', 'Farben weg') + '</div>' : '<div class="devrow"><span>Erst einen Teil antippen.</span></div>';
-    else body = '<div class="devrow"><i>Spiel</i><select id="devttg">' + gameList().map(g => '<option value="' + esc(g) + '"' + ((DEV.ttG || (S.meta && S.meta.settings && S.meta.settings.game)) === g ? ' selected' : '') + '>' + esc(rb(GAMES[g].name)) + '</option>').join('') + '</select><i>Spieler</i><input id="devttn" type="number" min="1" max="12" value="' + (DEV.ttN || 6) + '" style="width:4em">' + B('ttGo', '🧪 Testtisch starten') + '</div>' +
-      '<div class="devrow">' + B('sim', simOn() ? '⏸ Computer spielt (stoppen)' : '⏩ Computer spielt für alle', simOn()) + B('toLobby', '↩ zurück in den Warteraum') + '</div><div class="devrow"><span>' + (DEV.tt ? 'Testtisch wird aufgebaut …' : 'Füllt den Raum mit Computern auf die gewünschte Spielerzahl auf und startet das Spiel. Mit „Computer spielt“ läuft es von selbst weiter – z. B. bis kurz vor Spielende, dann stoppen.') + '</span></div>';
+    if (DEV.tab === 'teil') body = k ? devRow('Auswahl', devB('up', '⬆ äußerer') + devB('down', '⬇ innerer') + devB('none', 'leeren') + devB('grp', '🔗 Gruppe bilden') + devB('ungrp', 'Gruppe lösen')) +
+      devRow('Größe', devB('sm', '−') + devB('sp', '+') + '<i>Breite</i>' + devB('wm', '−') + devB('wp', '+') + '<i>Höhe</i>' + devB('hm', '−') + devB('hp', '+')) +
+      devRow('Schrift', devB('fm', '−') + devB('fp', '+') + '<i>Innenabstand</i>' + devB('pm', '−') + devB('pp', '+') + '<i>Außenabstand</i>' + devB('mm', '−') + devB('mp', '+')) +
+      (DEV.sels.length > 1 ? devRow('Ausrichten', devB('al', '⇤', 0, 'links', ' data-v="l"') + devB('al', '↔ Mitte', 0, 'waagrecht mittig', ' data-v="cx"') + devB('al', '⇥', 0, 'rechts', ' data-v="r"') + devB('al', '⤒', 0, 'oben', ' data-v="t"') + devB('al', '↕ Mitte', 0, 'senkrecht mittig', ' data-v="cy"') + devB('al', '⤓', 0, 'unten', ' data-v="b"') + devB('al', '⇹ verteilen', 0, 'gleiche Abstände waagrecht', ' data-v="dh"') + devB('al', '⇳ verteilen', 0, 'gleiche Abstände senkrecht', ' data-v="dv"') + devB('al', '▣ gleiche Größe', 0, 'wie der zuletzt gewählte', ' data-v="same"')) : '') +
+      devRow('', devB('hide', o.hide ? '👁 einblenden' : '🚫 ausblenden') + devB('reset', '↺ gewählte zurück')) +
+      devRow('Notiz', '<input type="text" data-val="note" placeholder="z. B. soll näher an die Karten" value="' + esc(o.note || '') + '" style="flex:1;min-width:12em">') : nosel;
+    else if (DEV.tab === 'werte') { const v = (p, f) => o[p] != null ? f ? f(o[p]) : o[p] : ''; const inp = (p, lab, f, ph) => '<i>' + lab + '</i><input type="text" inputmode="decimal" data-val="' + p + '" value="' + esc(String(v(p, f))) + '" placeholder="' + (ph || '–') + '" style="width:4.2em">';
+      body = k ? devRow('', inp('x', '↔') + inp('y', '↕') + inp('s', 'Größe %', x => Math.round(x * 100), '100')) + devRow('', inp('w', 'Breite', 0, rr ? Math.round(rr.width) : '') + inp('h', 'Höhe', 0, rr ? Math.round(rr.height) : '') + inp('f', 'Schrift')) +
+        devRow('', inp('p', 'Innen') + inp('m', 'Außen') + inp('r', 'Ecken') + inp('op', 'Deckkraft %', x => Math.round(x * 100), '100') + inp('z', 'Ebene')) + devRow('', '<span>Leer lassen = Ursprung. Eingabe mit Enter oder Antippen daneben.</span>') : nosel; }
+    else if (DEV.tab === 'look') body = k ? devRow('Deckkraft', devB('om', '−') + devB('opp', '+') + '<i>Ecken</i>' + devB('rm', '−') + devB('rp', '+') + '<i>Ebene</i>' + devB('zb', 'nach hinten') + devB('zf', 'nach vorne')) +
+      devRow('Hintergrund', '<input type="color" data-col="bg" value="' + esc(/^#[0-9a-f]{6}$/i.test(o.bg || '') ? o.bg : '#3a3450') + '"><i>Text</i><input type="color" data-col="c" value="' + esc(/^#[0-9a-f]{6}$/i.test(o.c || '') ? o.c : '#f3ead2') + '"><i>Rahmen</i>' + devB('bwm', '−') + devB('bwp', '+') + '<input type="color" data-col="bc" value="' + esc(/^#[0-9a-f]{6}$/i.test(o.bc || '') ? o.bc : '#ffffff') + '">' + devB('colx', 'Farben weg')) +
+      devRow('', devB('sh', '🌑 Schatten', !!o.sh) + devB('bold', '𝐁 fett/normal', o.b === 1)) +
+      devRow('Text', '<input type="text" data-val="txt" placeholder="eigene Beschriftung (leer = Original)" value="' + esc(o.txt || '') + '" style="flex:1;min-width:12em">') : nosel;
+    else if (DEV.tab === 'eben') body = devRow('', devB('layR', '↻ neu einlesen') + '<span>Antippen wählt den Teil, ▸ klappt auf.</span>') + '<div class="devlay">' + (DEV.layHTML || '') + '</div>';
+    else if (DEV.tab === 'pruef') { const nT = DEV.chkRes.filter(x => x.k !== 'read').length, nR = DEV.chkRes.filter(x => x.k === 'read').length;
+      body = devRow('', devB('chkT', '🟥 Engstellen' + (DEV.chk.tight ? ' (' + nT + ')' : ''), DEV.chk.tight, 'überlappend, abgeschnitten, außerhalb, Tippfläche unter 44 px') + devB('chkR', '🟨 Lesbarkeit' + (DEV.chk.read ? ' (' + nR + ')' : ''), DEV.chk.read, 'Schrift unter 11 px oder zu wenig Kontrast')) +
+        (DEV.chkRes.length ? '<div class="devlist">' + DEV.chkRes.slice(0, 40).map((x, i) => '<button data-dv="chkSel" data-i="' + i + '" class="dv' + x.k + '">' + esc(x.t) + '</button>').join('') + '</div>' : devRow('', '<span>' + (DEV.chk.tight || DEV.chk.read ? 'Nichts gefunden 👍' : 'Einschalten: Fundstellen werden rot/gelb markiert, Antippen wählt den Teil.') + '</span>')); }
+    else if (DEV.tab === 'test') { const gs = gameList(), cur = DEV.ttG || (S.meta && S.meta.settings && S.meta.settings.game);
+      body = devRow('Spiel', '<select id="devttg">' + gs.map(g => '<option value="' + esc(g) + '"' + (cur === g ? ' selected' : '') + '>' + esc(rb(GAMES[g].name)) + '</option>').join('') + '</select><i>Spieler</i><input id="devttn" type="number" min="1" max="12" value="' + (DEV.ttN || 6) + '" style="width:4em">' + devB('ttGo', '🧪 Testtisch starten')) +
+        devRow('Spielerzahl', '<input id="devnrange" type="range" min="2" max="12" value="' + (DEV.ttN || 6) + '" style="flex:1"><b>' + (DEV.ttN || 6) + '</b>') +
+        devRow('', devB('sim', simOn() ? '⏸ Computer spielt (stoppen)' : '⏩ Computer spielt für alle', simOn()) + devB('toLobby', '↩ zurück in den Warteraum')) +
+        devRow('Stresstest', devB('long', '📛 lange Namen', DEV.long) + devB('extreme', '🔢 Extremwerte', DEV.extreme, 'alle Zahlen sehr groß anzeigen (nur Anzeige)')) +
+        devRow('Poker-Karten', '<input id="devpkme" type="text" placeholder="meine: a14 b14" value="' + esc((DEV.pkIn || {}).devpkme != null ? DEV.pkIn.devpkme : ((globalThis.__devPk || {}).me || []).join(' ')) + '" style="width:8em"><input id="devpkb" type="text" placeholder="Tisch: c14 d14 a2" value="' + esc((DEV.pkIn || {}).devpkb != null ? DEV.pkIn.devpkb : ((globalThis.__devPk || {}).b || []).join(' ')) + '" style="width:9em"><input id="devpko" type="text" placeholder="andere: a13 a12" value="' + esc((DEV.pkIn || {}).devpko != null ? DEV.pkIn.devpko : ((globalThis.__devPk || {}).o || []).join(' ')) + '" style="width:8em">' + devB('pkSet', '✔ ab nächster Hand') + devB('pkClr', '✕')) +
+        devRow('', '<span>' + (DEV.tt ? 'Testtisch wird aufgebaut …' : 'Karten: Farbe a/b/c/d + Wert 2–14 (11 Bube … 14 Ass). Gilt auf dem Gerät der Spielleitung.') + '</span>'); }
+    else if (DEV.tab === 'ablauf') { const sn = devSnaps();
+      body = devRow('', devB('frz', DEV.freeze ? '▶ weiter' : '⏸ einfrieren', DEV.freeze, 'Animationen und Computer anhalten') + devB('step', '👣 Schritt für Schritt', DEV.step) + (DEV.step ? devB('stepGo', '➡ nächster Zug' + (globalThis.__devStepN > 0 ? ' (' + globalThis.__devStepN + ')' : '')) : '')) +
+        devRow('Tempo', [[0.25, '🐢 ¼'], [0.5, '½'], [1, '1×'], [2, '2×'], [4, '🐇 4×']].map(r => devB('rate', r[1], DEV.rate === r[0], '', ' data-v="' + r[0] + '"')).join('')) +
+        devRow('Zurückspulen', devB('rewind', '⏪ einen Schritt zurück') + devB('rewFwd', '⏩ vor') + '<span>' + DEV.rew.length + ' Stände gemerkt' + (DEV.rewI >= 0 ? ', zurück: ' + (DEV.rew.length - 1 - DEV.rewI) : '') + '</span>') +
+        devRow('Spielstände', devB('snapSave', '💾 jetzt speichern') + sn.map((x, i) => devB('snapLoad', '▶ ' + esc(x.n), 0, 'laden', ' data-i="' + i + '"') + devB('snapDel', '✕', 0, 'löschen', ' data-i="' + i + '"')).join('')) +
+        devRow('', '<span>Zurückspulen, Spielstände und „Schritt für Schritt“ gehen nur als Spielleitung.</span>'); }
+    else if (DEV.tab === 'werkz') body = devRow('Bildschirm', [['', 'aus'], ['1180x820t', 'iPad quer'], ['820x1180t', 'iPad hoch'], ['390x844t', 'Handy'], ['1280x720', 'Laptop']].map(z => devB('simSz', z[1], (window.__devSim ? window.__devSim.k : '') === z[0], '', ' data-v="' + z[0] + '"')).join('')) +
+      devRow('Live', devB('live', '📡 an alle im Raum senden', DEV.live) + devB('liveIn', '📥 von anderen anzeigen', DEV.liveIn) + (DEV.liveD ? '<span>empfangen von ' + esc(pname(DEV.liveBy)) + '</span>' : '')) +
+      devRow('Malen', devB('draw', '✏️ malen', DEV.draw) + '<input id="devdtxt" type="text" placeholder="Text" style="width:7em">' + devB('drawTxt', '🔤 setzen') + devB('drawClr', '🧽 löschen') + devB('photo', '📸 Foto mit Markierungen')) +
+      devRow('Aufnahme', devB('rec', DEV.rec ? '⏹ Aufnahme beenden' : '⏺ Aufnahme starten', !!DEV.rec, 'nimmt ständig die letzten 30 Sekunden auf (PC)') + (DEV.rec ? devB('recSave', '💾 letzte 30 s speichern') : '')) +
+      devRow('Leistung', devB('perf', '📈 Bildrate', DEV.perf) + (DEV.perf ? '<span>' + DEV.fps + ' Bilder/s</span>' : '') + '<span class="devsmall">' + esc((window.__errs || []).slice(-2).join(' | ') || 'keine Fehler') + '</span>');
     const cnt = Object.keys(set).length;
-    const h = grip + '<div class="devinfo"><b>🛠 Entwicklermodus</b> · ' + (devCls() === 't' ? 'Touch' : 'Maus') + ' · ' + esc(devGame()) + ' · ' + cnt + ' geändert<br>' + info + '</div>' +
-      '<div class="devrow devtop">' + B('edit', DEV.edit ? '✋ Bearbeiten' : '▶ Spielen', DEV.edit) + B('multi', '➕ Mehrauswahl', DEV.multi) + B('lines', '▢ Umrisse', DEV.lines) + B('grid', '▦ Raster', DEV.grid, 'Raster ' + DEV_G + ' px, Einrasten beim Ziehen') + tabs + '</div>' + body +
-      '<div class="devrow">' + B('exp', '📋 Exportieren') + B('resetAll', '🗑 Alle zurück') + B('mini', '▁ klein') + B('off', '✕ Aus') + '</div>';
-    if (force || b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
+    const h = grip + '<div class="devinfo"><b>🛠 Entwicklermodus</b> · ' + (devCls() === 't' ? 'Touch' : 'Maus') + ' · ' + esc(devGame()) + ' · ' + devOr() + ' · ' + cnt + ' geändert' + (DEV.cmp ? ' · <b class="devw">VORHER-Ansicht</b>' : '') + '<br>' + info + '</div>' +
+      '<div class="devrow devtop">' + devB('edit', DEV.edit ? '✋ Bearbeiten' : '▶ Spielen', DEV.edit) + devB('multi', '➕ Mehrfach', DEV.multi) + devB('undo', '↶', 0, 'rückgängig (Strg+Z)') + devB('redo', '↷', 0, 'wiederholen (Strg+Y)') + devB('cmp', DEV.cmp ? '👁 Nachher' : '👁 Vorher', DEV.cmp, 'eigene Änderungen kurz ausschalten') + devB('lines', '▢', DEV.lines, 'Umrisse') + devB('grid', '▦', DEV.grid, 'Raster ' + DEV_G + ' px') + devB('guides', '📏', DEV.guides, 'Hilfslinien und Abstände') + '</div>' +
+      devRow('Gilt für', devB('scOne', DEV.sc.one ? 'nur diesen Teil' : 'alle gleichen Teile', DEV.sc.one) + devB('scGame', DEV.sc.game ? 'nur dieses Spiel' : 'alle Spiele', !DEV.sc.game) + devB('scOr', DEV.sc.or ? 'nur ' + devOr() : 'hoch + quer', DEV.sc.or)) +
+      '<div class="devrow devtabs">' + tabs + '</div>' + body +
+      devRow('', devB('exp', '📋 Exportieren') + devB('resetAll', '🗑 Alle zurück') + devB('pop', DEV.pop ? '⤓ zurück ins Spiel' : '🗗 eigenes Fenster', 0, 'Leiste in ein eigenes Fenster holen (z. B. auf den 2. Bildschirm)') + (DEV.pop ? '' : devB('mini', '▁ klein')) + devB('off', '✕ Aus'));
+    if (force || b.dataset.h !== h) { const sc = b.querySelector('.devlay'), st = sc ? sc.scrollTop : 0; b.dataset.h = h; b.innerHTML = h; const sc2 = b.querySelector('.devlay'); if (sc2) sc2.scrollTop = st; }
   }
   // Die Leiste selbst ist frei verschiebbar (am Griff ⠿) und wird nie mitbearbeitet
   function devBarPos(b) { let p = null; try { p = JSON.parse(LS.get('wiz.devBar') || 'null'); } catch (e) { }
     if (!p) { b.style.left = ''; b.style.top = ''; b.style.bottom = ''; b.classList.remove('devfree'); return; }
     b.classList.add('devfree'); const w = b.offsetWidth || 300, h = b.offsetHeight || 60;
     b.style.left = Math.max(0, Math.min(window.innerWidth - w, p.x)) + 'px'; b.style.top = Math.max(0, Math.min(window.innerHeight - Math.min(h, 60), p.y)) + 'px'; b.style.bottom = 'auto'; }
+  // ---- eigenes Fenster (z. B. auf den zweiten Bildschirm ziehen) ----
+  function devPopToggle() {
+    const b = devBarEl();
+    if (DEV.pop && !DEV.pop.closed) { DEV.pop.close(); return; }
+    const pw = window.open('', 'devbar230', 'width=560,height=760');
+    if (!pw) { toast('Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben.'); return; }
+    DEV.pop = pw;
+    const css = [...document.styleSheets].map(s => { try { return [...s.cssRules].map(r => r.cssText).filter(t => /#devbar/.test(t)).join('\n'); } catch (e) { return ''; } }).join('\n');
+    pw.document.open(); pw.document.write('<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Entwicklermodus</title><style>body{margin:0;background:#14121e;color:#f3ead2;font:13px system-ui,sans-serif}' + css + '</style></head><body></body></html>'); pw.document.close();
+    pw.document.body.appendChild(pw.document.adoptNode(b));
+    pw.addEventListener('keydown', devKey, true);
+    pw.addEventListener('pagehide', () => { DEV.pop = null; setTimeout(() => { if (DEV.bar) { document.adoptNode(DEV.bar); DEV.bar.remove(); } devBar(true); }, 0); });
+    devBar(true);
+  }
   function devToggle(v) {
     DEV.on = v === undefined ? !DEV.on : !!v; LS.set(DEV_ON, DEV.on ? '1' : '0');
-    if (!DEV.on) { DEV.sels = []; DEV.drag = null; DEV.rs = null; if (DEV.hov) DEV.hov.classList.remove('dev-hov'); DEV.hov = null; }
+    if (!DEV.on) { DEV.sels = []; DEV.drag = null; DEV.rs = null; DEV.draw = false; if (DEV.hov) DEV.hov.classList.remove('dev-hov'); DEV.hov = null;
+      DEV.freeze = false; globalThis.__devFreeze = false; DEV.step = false; globalThis.__devStep = false; DEV.rate = 1; globalThis.__devBotF = 1; devAnimRate(); DEV.long = false; globalThis.__devLong = false; DEV.extreme = false; devSimSet(''); devDrawEl(); }
     devMark(); devCSS(); devBar(true);
     toast(DEV.on ? 'Entwicklermodus an: Teil antippen, ziehen oder mit den Knöpfen ändern.' : 'Entwicklermodus aus – deine Änderungen bleiben sichtbar.');
     if (DEV.on && S.modal) { S.modal = null; requestRender(); }
   }
-  const devSkip = t => !t || !t.closest || !!t.closest('#devbar') || !!t.closest('#devh');
+  const devSkip = t => !t || !t.closest || devOwn(t);
   // Treffer: auch Teile, die sonst nicht antippbar sind (pointer-events: none); große durchsichtige Ebenen überspringen
   function devHit(x, y) {
     const de = document.documentElement; de.classList.add('devpe');
     let l = []; try { l = document.elementsFromPoint(x, y); } finally { de.classList.remove('devpe'); }
     const vw = window.innerWidth, vh = window.innerHeight;
-    return l.find(e => e.nodeType === 1 && e !== document.body && e !== de && !devSkip(e) && e.id !== 'devgrid' && (/^main$/i.test(e.tagName) || (() => { const r = e.getBoundingClientRect(); return !(r.width >= vw * 0.95 && r.height >= vh * 0.95); })())) || null;
+    return l.find(e => e.nodeType === 1 && e !== document.body && e !== de && !devOwn(e) && (/^main$/i.test(e.tagName) || (() => { const r = e.getBoundingClientRect(); return !(r.width >= vw * 0.95 && r.height >= vh * 0.95); })())) || null;
   }
-  // ---- Zeiger: Griffe der Leiste, Ecken-Griffe, Auswählen und Ziehen ----
+  // ---- Ecken- und Kanten-Griffe (am zuletzt gewählten Teil) ----
+  const DEV_HC = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+  function devHandles() {
+    let h = document.getElementById('devh');
+    const k = DEV.on && DEV.edit && !DEV.draw ? devPrim() : null, el = k && devEl(k);
+    if (!el) { if (h) h.remove(); return; }
+    if (!h) { h = document.createElement('div'); h.id = 'devh'; h.innerHTML = DEV_HC.map(c => '<i data-c="' + c + '"></i>').join(''); document.documentElement.appendChild(h); }
+    const r = el.getBoundingClientRect(), mx = (r.left + r.right) / 2, my = (r.top + r.bottom) / 2;
+    const pos = { nw: [r.left, r.top], n: [mx, r.top], ne: [r.right, r.top], e: [r.right, my], se: [r.right, r.bottom], s: [mx, r.bottom], sw: [r.left, r.bottom], w: [r.left, my] };
+    [...h.children].forEach(i => { const p = pos[i.dataset.c]; i.style.left = p[0] + 'px'; i.style.top = p[1] + 'px'; });
+  }
+  // ---- Überlagerung: Hilfslinien, Abstände, Prüf-Markierungen ----
+  function devOv() {
+    let c = document.getElementById('devov');
+    const need = DEV.on && ((DEV.guides && (DEV.sels.length || DEV.drag)) || DEV.chkRes.length);
+    if (!need) { if (c) c.remove(); return null; }
+    if (!c) { c = document.createElement('canvas'); c.id = 'devov'; document.documentElement.appendChild(c); }
+    const dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+    if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px'; }
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); return g;
+  }
+  // Kandidaten für Hilfslinien/Abstände: sichtbare, größere Teile (alle 0,5 s neu)
+  function devCands() {
+    if (DEV.cand && Date.now() - DEV.candT < 500) return DEV.cand;
+    const out = [], root = devQ('main') || document.body, vw = window.innerWidth, vh = window.innerHeight;
+    root.querySelectorAll('*').forEach(e => { if (out.length > 350 || devOwn(e)) return; const r = e.getBoundingClientRect(); if (r.width < 18 || r.height < 14 || r.width > vw * 0.9 || r.right < 0 || r.bottom < 0 || r.left > vw || r.top > vh) return; out.push({ e, l: r.left, t: r.top, r: r.right, b: r.bottom }); });
+    DEV.cand = out; DEV.candT = Date.now(); return out;
+  }
+  function devDrawOv() {
+    const g = devOv(); if (!g) return;
+    const W = window.innerWidth, H = window.innerHeight;
+    // Prüf-Markierungen
+    DEV.chkRes.forEach(x => { if (!x.e || !x.e.isConnected) return; const r = x.e.getBoundingClientRect(); g.lineWidth = 2; g.strokeStyle = x.k === 'read' ? '#ffd23f' : x.k === 'small' ? '#ff9f1c' : '#ff3030'; g.setLineDash(x.k === 'read' ? [4, 3] : []); g.strokeRect(r.left + 1, r.top + 1, r.width - 2, r.height - 2); g.setLineDash([]); });
+    if (!DEV.guides) return;
+    const k = devPrim(), el = k && devEl(k); if (!el) return;
+    const r = el.getBoundingClientRect(), C = devCands().filter(c => c.e !== el && !el.contains(c.e) && !c.e.contains(el));
+    g.font = '11px system-ui,sans-serif'; g.lineWidth = 1;
+    // Hilfslinien (beim Ziehen eingerastet)
+    if (DEV.drag && DEV.drag.snapX != null) { g.strokeStyle = '#ff2fd6'; g.beginPath(); g.moveTo(DEV.drag.snapX + .5, 0); g.lineTo(DEV.drag.snapX + .5, H); g.stroke(); }
+    if (DEV.drag && DEV.drag.snapY != null) { g.strokeStyle = '#ff2fd6'; g.beginPath(); g.moveTo(0, DEV.drag.snapY + .5); g.lineTo(W, DEV.drag.snapY + .5); g.stroke(); }
+    // Abstände zu den nächsten Teilen in alle vier Richtungen
+    const ov = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0) > 0;
+    const near = { up: null, dn: null, lf: null, rt: null };
+    C.forEach(c => { if (ov(r.left, r.right, c.l, c.r)) { if (c.b <= r.top && (!near.up || c.b > near.up.b)) near.up = c; if (c.t >= r.bottom && (!near.dn || c.t < near.dn.t)) near.dn = c; }
+      if (ov(r.top, r.bottom, c.t, c.b)) { if (c.r <= r.left && (!near.lf || c.r > near.lf.r)) near.lf = c; if (c.l >= r.right && (!near.rt || c.l < near.rt.l)) near.rt = c; } });
+    const lab = (x, y, t) => { const w = g.measureText(t).width + 8; g.fillStyle = '#ff2fd6'; g.fillRect(x - w / 2, y - 8, w, 16); g.fillStyle = '#fff'; g.fillText(t, x - w / 2 + 4, y + 4); };
+    const line = (x0, y0, x1, y1) => { g.strokeStyle = '#ff2fd6'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]); };
+    const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+    const up = near.up ? near.up.b : 0, dn = near.dn ? near.dn.t : H, lf = near.lf ? near.lf.r : 0, rt = near.rt ? near.rt.l : W;
+    line(cx, up, cx, r.top); lab(cx, (up + r.top) / 2, Math.round(r.top - up) + (near.up ? '' : ' ⟂'));
+    line(cx, r.bottom, cx, dn); lab(cx, (dn + r.bottom) / 2, Math.round(dn - r.bottom) + (near.dn ? '' : ' ⟂'));
+    line(lf, cy, r.left, cy); lab((lf + r.left) / 2, cy, Math.round(r.left - lf) + (near.lf ? '' : ' ⟂'));
+    line(r.right, cy, rt, cy); lab((rt + r.right) / 2, cy, Math.round(rt - r.right) + (near.rt ? '' : ' ⟂'));
+  }
+  // Einrasten beim Ziehen: an Bildschirmmitte/-rand und an Kanten/Mitten anderer Teile (6 px)
+  function devSnapGuides(r, dx, dy) {
+    const d = DEV.drag; d.snapX = d.snapY = null; if (!DEV.guides || !r) return [dx, dy];
+    const W = window.innerWidth, H = window.innerHeight, el = devEl(devPrim());
+    const C = devCands().filter(c => !el || (c.e !== el && !el.contains(c.e) && !c.e.contains(el)));
+    const xs = [0, W / 2, W], ys = [0, H / 2, H]; C.forEach(c => { xs.push(c.l, c.r, (c.l + c.r) / 2); ys.push(c.t, c.b, (c.t + c.b) / 2); });
+    const mine = v => [v.l, (v.l + v.r) / 2, v.r], mineY = v => [v.t, (v.t + v.b) / 2, v.b];
+    const nr = { l: r.l + dx, r: r.r + dx, t: r.t + dy, b: r.b + dy };
+    let best = 7, bx = 0; mine(nr).forEach(a => xs.forEach(x => { const q = x - a; if (Math.abs(q) < best) { best = Math.abs(q); bx = q; d.snapX = x; } }));
+    let bestY = 7, by = 0; mineY(nr).forEach(a => ys.forEach(y => { const q = y - a; if (Math.abs(q) < bestY) { bestY = Math.abs(q); by = q; d.snapY = y; } }));
+    return [dx + bx, dy + by];
+  }
+  (function devLoop() { try { if (DEV.on) { devHandles(); devDrawOv(); } else { const h = document.getElementById('devh'); if (h) h.remove(); const c = document.getElementById('devov'); if (c) c.remove(); } } catch (e) { } setTimeout(() => requestAnimationFrame(devLoop), DEV.on ? 30 : 500); })();
+  // ---- Zeiger: Griffe der Leiste, Ecken/Kanten, Malen, Auswählen und Ziehen ----
   let devBD = null;
   window.addEventListener('pointerdown', ev => {
     if (!DEV.on) return;
     const g = ev.target.closest && ev.target.closest('#devbar .devgrip');
-    if (g) { ev.preventDefault(); ev.stopPropagation(); const r = document.getElementById('devbar').getBoundingClientRect(); devBD = { dx: ev.clientX - r.left, dy: ev.clientY - r.top }; return; }
+    if (g) { ev.preventDefault(); ev.stopPropagation(); const r = DEV.bar.getBoundingClientRect(); devBD = { dx: ev.clientX - r.left, dy: ev.clientY - r.top }; return; }
     const hc = ev.target.closest && ev.target.closest('#devh i');
-    if (hc) { ev.preventDefault(); ev.stopPropagation(); const k = devPrim(), el = devEl(k); if (!el) return; const o = devSet()[k] = devSet()[k] || {}, c = getComputedStyle(el), r = el.getBoundingClientRect(); devIB(o, c);
-      DEV.rs = { c: hc.dataset.c, k, x0: ev.clientX, y0: ev.clientY, w0: o.w || r.width / (o.s || 1), h0: o.h || r.height / (o.s || 1), ox: o.x || 0, oy: o.y || 0, s: o.s || 1 }; return; }
+    if (hc) { ev.preventDefault(); ev.stopPropagation(); const k = devPrim(), el = devEl(k); if (!el) return; devPush(); const o = devSet()[k] = devSet()[k] || {}, c = getComputedStyle(el), r = el.getBoundingClientRect(); devIB(o, c);
+      DEV.rs = { c: hc.dataset.c, k, x0: ev.clientX, y0: ev.clientY, w0: o.w || r.width / (o.s || 1), h0: o.h || r.height / (o.s || 1), ox: o.x || 0, oy: o.y || 0, s: o.s || 1, bf: devRect(el) }; return; }
+    if (DEV.draw && !devSkip(ev.target)) { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); devDrawDown(ev); return; }
     if (!DEV.edit || devSkip(ev.target)) return;
     ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
     if (DEV.hov) { DEV.hov.classList.remove('dev-hov'); DEV.hov = null; }
     const el = devHit(ev.clientX, ev.clientY) || ev.target; if (!el || el.nodeType !== 1) return;
     const k0 = devSelOf(el);
     // liegt der Treffer in einem schon gewählten Teil? → diesen (bzw. alle gewählten) ziehen; ohne Bewegung wird der Unterteil gewählt
-    const owner = DEV.sels.find(k => { const e = devEl(k); return e && e.contains(el); }) || DEV.sels.find(k => [...document.querySelectorAll(k)].some(e => e.contains(el)));
+    const owner = DEV.sels.find(k => { const e = devEl(k); return e && e.contains(el); }) || DEV.sels.find(k => [...devQA(k)].some(e => e.contains(el)));
     let tap = null;
     if (owner) tap = { k: k0, el, owner };
-    else { if (!DEV.multi) DEV.sels = []; DEV.sels.push(k0); DEV.els[k0] = el; }
-    const set = devSet();
-    DEV.drag = { x0: ev.clientX, y0: ev.clientY, st: DEV.sels.map(k => { const o = set[k] || {}; return [k, o.x || 0, o.y || 0]; }), moved: false, tap };
+    else { if (!DEV.multi) DEV.sels = []; DEV.sels.push(k0); DEV.els[k0] = el; DEV.sels = devWithGroups(DEV.sels); }
+    const set = devSet(), pe = devEl(devPrim());
+    DEV.drag = { x0: ev.clientX, y0: ev.clientY, st: DEV.sels.map(k => { const o = set[k] || {}; return [k, o.x || 0, o.y || 0]; }), moved: false, tap, r0: pe ? devRect(pe) : null, bf: DEV.sels.map(k => { const e = devEl(k); return e ? devRect(e) : null; }) };
     devCSS(); devBar(true);
   }, { capture: true, passive: false });
   window.addEventListener('pointermove', ev => {
     if (!DEV.on) return;
-    if (devBD) { ev.preventDefault(); ev.stopPropagation(); LS.set('wiz.devBar', JSON.stringify({ x: Math.round(ev.clientX - devBD.dx), y: Math.round(ev.clientY - devBD.dy) })); devBarPos(document.getElementById('devbar')); return; }
+    if (devBD) { ev.preventDefault(); ev.stopPropagation(); LS.set('wiz.devBar', JSON.stringify({ x: Math.round(ev.clientX - devBD.dx), y: Math.round(ev.clientY - devBD.dy) })); devBarPos(DEV.bar); return; }
     if (DEV.rs) { ev.preventDefault(); ev.stopPropagation(); const z = DEV.rs, dx = (ev.clientX - z.x0) / z.s, dy = (ev.clientY - z.y0) / z.s, o = devSet()[z.k] = devSet()[z.k] || {};
-      const W = z.c[1] === 'e' ? z.w0 + dx : z.w0 - dx, H = z.c[0] === 's' ? z.h0 + dy : z.h0 - dy;
-      o.w = Math.max(10, devSnap(W)); o.h = Math.max(10, devSnap(H));
-      // die gegenüberliegende Ecke bleibt ungefähr stehen
-      o.x = Math.round(z.ox + (o.w - z.w0) * z.s / 2 * (z.c[1] === 'e' ? 1 : -1)); o.y = Math.round(z.oy + (o.h - z.h0) * z.s / 2 * (z.c[0] === 's' ? 1 : -1));
+      const hasE = /e/.test(z.c), hasW = /w/.test(z.c), hasS = /s/.test(z.c), hasN = /^n/.test(z.c);
+      let W = hasE ? z.w0 + dx : hasW ? z.w0 - dx : z.w0, Hh = hasS ? z.h0 + dy : hasN ? z.h0 - dy : z.h0;
+      if (ev.shiftKey && (hasE || hasW) && (hasS || hasN)) { const f = Math.max(W / z.w0, Hh / z.h0); W = z.w0 * f; Hh = z.h0 * f; }   // Shift: Seitenverhältnis bleibt
+      if (hasE || hasW) o.w = Math.max(10, devSnap(W)); if (hasS || hasN) o.h = Math.max(10, devSnap(Hh));
+      // die gegenüberliegende Seite bleibt ungefähr stehen
+      o.x = Math.round(z.ox + ((o.w || z.w0) - z.w0) * z.s / 2 * (hasE ? 1 : hasW ? -1 : 0)); o.y = Math.round(z.oy + ((o.h || z.h0) - z.h0) * z.s / 2 * (hasS ? 1 : hasN ? -1 : 0));
       if (!DEV.raf) DEV.raf = requestAnimationFrame(() => { DEV.raf = 0; devCSS(); devBar(); }); return; }
+    if (DEV.draw && DEV.pen) { ev.preventDefault(); devDrawMove(ev); return; }
     if (DEV.drag) {
       ev.preventDefault(); ev.stopPropagation();
-      const d = DEV.drag, dx = ev.clientX - d.x0, dy = ev.clientY - d.y0;
+      const d = DEV.drag; let dx = ev.clientX - d.x0, dy = ev.clientY - d.y0;
       if (!d.moved && Math.hypot(dx, dy) < 6) return;
+      if (!d.moved) devPush();
       d.moved = true;
+      if (!DEV.grid) [dx, dy] = devSnapGuides(d.r0, dx, dy);
       const set = devSet(); d.st.forEach(([k, ox, oy]) => { const o = set[k] = set[k] || {}; o.x = devSnap(ox + dx); o.y = devSnap(oy + dy); });
+      d.ldx = dx; d.ldy = dy;
       if (!DEV.raf) DEV.raf = requestAnimationFrame(() => { DEV.raf = 0; devCSS(); devBar(); });
       return;
     }
     // Maus: Teil unter dem Zeiger hervorheben
-    if (!DEV.edit || ev.pointerType === 'touch') return;
+    if (!DEV.edit || DEV.draw || ev.pointerType === 'touch') return;
     const t = ev.target && ev.target.nodeType === 1 && !devSkip(ev.target) && ev.target !== document.body && !/^html$/i.test(ev.target.tagName) ? ev.target : null;
     if (t === DEV.hov) return; if (DEV.hov) DEV.hov.classList.remove('dev-hov'); DEV.hov = t; if (t) t.classList.add('dev-hov');
   }, { capture: true, passive: false });
   window.addEventListener('pointerup', ev => {
     if (devBD) { devBD = null; return; }
-    if (DEV.rs) { const k = DEV.rs.k; DEV.rs = null; devStamp(k); devSave(); devBar(true); return; }
+    if (DEV.rs) { const z = DEV.rs; DEV.rs = null; const o = devSet()[z.k] || {}; devStamp(z.k); devCheck(z.k, z.bf, { dw: o.w ? (o.w - z.w0) * z.s : null, dh: o.h ? (o.h - z.h0) * z.s : null }); devSave(); devBar(true); return; }
+    if (DEV.draw && DEV.pen) { DEV.pen = null; return; }
     if (!DEV.on || !DEV.drag) return;
     ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
     const d = DEV.drag; DEV.drag = null;
-    if (d.moved) { d.st.forEach(([k]) => devStamp(k)); devClean(); devSave(); devBar(true); return; }
+    if (d.moved) { d.st.forEach(([k], i) => { devStamp(k); devCheck(k, d.bf[i], { dx: d.ldx, dy: d.ldy }); }); devClean(); devSave(); devBar(true); return; }
     // nur angetippt
     if (d.tap) {
       const t = d.tap;
@@ -13580,18 +13856,85 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       devClean(); devCSS(); devBar(true);
     }
   }, { capture: true, passive: false });
-  window.addEventListener('pointercancel', () => { DEV.drag = null; DEV.rs = null; devBD = null; }, true);
-  const devBlock = ev => { if (DEV.on && DEV.edit && !devSkip(ev.target)) { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); } };
+  window.addEventListener('pointercancel', () => { DEV.drag = null; DEV.rs = null; devBD = null; DEV.pen = null; }, true);
+  const devBlock = ev => { if (DEV.on && (DEV.edit || DEV.draw) && !devSkip(ev.target)) { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); } };
   ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'dblclick', 'contextmenu'].forEach(t => window.addEventListener(t, devBlock, { capture: true, passive: false }));
-  window.addEventListener('keydown', ev => {
-    if (!DEV.on || !DEV.sels.length || !/^Arrow/.test(ev.key) || (ev.target && /^(input|textarea|select)$/i.test(ev.target.tagName))) return;
+  function devKey(ev) {
+    if (!DEV.on) return;
+    const tg = ev.target && /^(input|textarea|select)$/i.test(ev.target.tagName);
+    if ((ev.ctrlKey || ev.metaKey) && !tg && /^[zy]$/i.test(ev.key)) { ev.preventDefault(); ev.stopPropagation(); devUndo(ev.key.toLowerCase() === 'y' || ev.shiftKey); return; }
+    if (!DEV.sels.length || !/^Arrow/.test(ev.key) || tg) return;
     ev.preventDefault(); ev.stopPropagation();
     const st = ev.shiftKey ? 10 : DEV.grid ? DEV_G : 1;
     devChange(o => { if (ev.key === 'ArrowLeft') o.x = (o.x || 0) - st; if (ev.key === 'ArrowRight') o.x = (o.x || 0) + st; if (ev.key === 'ArrowUp') o.y = (o.y || 0) - st; if (ev.key === 'ArrowDown') o.y = (o.y || 0) + st; });
-  }, true);
-  // ---- Testtisch: Raum mit Computern auf n Spieler auffüllen und das gewählte Spiel starten ----
-  function devTTStart() {
-    const g = (document.getElementById('devttg') || {}).value, n = Math.max(1, Math.min(12, parseInt((document.getElementById('devttn') || {}).value, 10) || 6));
+  }
+  window.addEventListener('keydown', devKey, true);
+  // ---- Ebenen-Liste (9) ----
+  function devLayers(keep) {
+    const els = DEV.layEls = [], root = devQ('main'); if (!root) { DEV.layHTML = '<span>Keine Ansicht.</span>'; return; }
+    let n = 0;
+    const walk = (e, d) => { if (n > 600 || devOwn(e)) return ''; const r = e.getBoundingClientRect(); if (r.width < 1 && r.height < 1) return '';
+      const i = els.push(e) - 1; n++;
+      const kids = [...e.children].filter(c => !devOwn(c)), op = !!DEV.lay.open[i] || d < 1;
+      const nm = devPart(e, false).replace(/\\/g, ''), txt = (e.childNodes.length === 1 && e.firstChild.nodeType === 3 ? ' „' + e.textContent.trim().slice(0, 20) + '“' : '');
+      return '<div class="devli" style="padding-left:' + (d * 12) + 'px">' + (kids.length ? '<button data-dv="layT" data-i="' + i + '" class="devtw">' + (op ? '▾' : '▸') + '</button>' : '<span class="devtw"></span>') + '<button data-dv="lay" data-i="' + i + '" class="devln' + (DEV.sels.some(k => devEl(k) === e) ? ' on' : '') + '">' + esc(nm.slice(0, 70)) + '<small>' + esc(txt) + ' ' + Math.round(r.width) + '×' + Math.round(r.height) + '</small></button></div>' + (op ? kids.map(c => walk(c, d + 1)).join('') : ''); };
+    DEV.layHTML = walk(root, 0);
+  }
+  // ---- Prüfen (24/25) ----
+  const devRGB = s => { const m = String(s || '').match(/rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[, /]+([\d.]+))?/); return m ? [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]] : null; };
+  const devLum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  function devBgOf(e) { let x = e; while (x && x.nodeType === 1) { const c = devRGB(getComputedStyle(x).backgroundColor); if (c && c[3] > 0.5) return c; x = x.parentElement; } return [20, 18, 30, 1]; }
+  function devRunChecks() {
+    const out = []; DEV.chkRes = out; if (!DEV.on) return;
+    const root = devQ('main') || document.body, vw = window.innerWidth, vh = window.innerHeight, nm = e => devPart(e, false).replace(/\\/g, '').slice(0, 50);
+    const vis = e => { const r = e.getBoundingClientRect(); if (r.width < 3 || r.height < 3) return null; const c = getComputedStyle(e); if (c.visibility === 'hidden' || +c.opacity === 0) return null; return r; };
+    if (DEV.chk.tight) {
+      root.querySelectorAll('button,[data-act],a,input,select').forEach(e => { if (out.length > 200 || devOwn(e)) return; const r = vis(e); if (!r) return; if (r.width < 44 && r.height < 44 || Math.min(r.width, r.height) < 28) out.push({ e, k: 'small', t: '🟧 kleine Tippfläche ' + Math.round(r.width) + '×' + Math.round(r.height) + ': ' + nm(e) }); });
+      root.querySelectorAll('*').forEach(e => { if (out.length > 200 || devOwn(e)) return; const r = vis(e); if (!r) return; const c = getComputedStyle(e);
+        if (c.position !== 'fixed' && (r.right > vw + 2 || r.left < -2) && r.width < vw) out.push({ e, k: 'out', t: '🟥 ragt aus dem Bild: ' + nm(e) });
+        if ((c.overflowX !== 'visible' || c.textOverflow === 'ellipsis') && e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 0 && !/auto|scroll/.test(c.overflowX)) out.push({ e, k: 'clip', t: '🟥 abgeschnitten: ' + nm(e) }); });
+      const keys = [...root.querySelectorAll('.seat, section.mine, .trick.pile, .pkspot, .pkpotT, .pkboardT, .summary, .scbtns, .mebar, .fwgrid > *, #emobar .emos, .pile, .scorebox')].filter(e => !devOwn(e) && vis(e));
+      for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) { const a = keys[i], b = keys[j]; if (a.contains(b) || b.contains(a)) continue; const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); const ox = Math.min(p.right, q.right) - Math.max(p.left, q.left), oy = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top); if (ox > 3 && oy > 3) out.push({ e: a, k: 'ovl', t: '🟥 überlappt: ' + nm(a) + ' ↔ ' + nm(b) }); }
+    }
+    if (DEV.chk.read) {
+      root.querySelectorAll('*').forEach(e => { if (out.length > 300 || devOwn(e)) return; if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return; const r = vis(e); if (!r) return; const c = getComputedStyle(e), fs = parseFloat(c.fontSize) || 16;
+        if (fs < 11) { out.push({ e, k: 'read', t: '🟨 Schrift ' + fs.toFixed(1) + ' px: ' + nm(e) }); return; }
+        const fg = devRGB(c.color), bg = devBgOf(e); if (fg && bg) { const L1 = devLum(fg), L2 = devLum(bg), cr = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05); if (cr < 3) out.push({ e, k: 'read', t: '🟨 Kontrast ' + cr.toFixed(1) + ':1: ' + nm(e) }); } });
+    }
+  }
+  // ---- Ablauf: Tempo / Einfrieren (11/13/32) ----
+  function devAnimRate() { try { document.getAnimations().forEach(a => { if (a.effect && a.effect.target && devOwn(a.effect.target)) return; a.playbackRate = DEV.rate; if (DEV.freeze) a.pause(); else if (a.playState === 'paused') a.play(); }); } catch (e) { } }
+  // ---- Spielstände und Zurückspulen (12/31) ----
+  const devPre = () => gamePath();
+  const devSnaps = () => { try { return JSON.parse(LS.get('wiz.devSnaps') || '[]') || []; } catch (e) { return []; } };
+  function devCanState() { if (!S.code || !isHost() || !backend.devDump) { toast('Geht nur als Spielleitung in einem Raum.'); return false; } return true; }
+  function devSnapSave() {
+    if (!devCanState()) return; const d = backend.devDump(devPre()), sn = devSnaps();
+    sn.unshift({ n: (S.meta && S.meta.game ? rb((GAMES[S.meta.game] || {}).name || S.meta.game) : 'Warteraum') + ' ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), pre: devPre(), d });
+    try { LS.set('wiz.devSnaps', JSON.stringify(sn.slice(0, 6))); toast('Spielstand gespeichert.'); } catch (e) { toast('Zu groß zum Speichern.'); }
+    devBar(true);
+  }
+  // gespeicherten Stand auf den aktuellen Raumcode umschreiben
+  function devReCode(d, from, to) { const o = {}; Object.keys(d).forEach(k => { o[to + k.slice(from.length)] = d[k]; }); return o; }
+  function devSnapLoad(i) { const x = devSnaps()[i]; if (!x || !devCanState()) return; if (simOn()) simStop(false); backend.devLoad(devPre(), devReCode(x.d, x.pre, devPre())); toast('Spielstand geladen: ' + x.n); }
+  function devSnapDel(i) { const sn = devSnaps(); sn.splice(i, 1); LS.set('wiz.devSnaps', JSON.stringify(sn)); devBar(true); }
+  function devRewTick() {
+    if (!DEV.on || !S.code || !backend.devDump || !isHost() || !S.meta || S.meta.status !== 'playing' || DEV.rewI >= 0) return;
+    const d = backend.devDump(devPre()), j = JSON.stringify(d); if (j.length > 400000) return;
+    if (DEV.rew.length && DEV.rew[DEV.rew.length - 1].j === j) return;
+    DEV.rew.push({ j, d }); if (DEV.rew.length > 60) DEV.rew.shift();
+  }
+  function devRewind(n) {
+    if (!devCanState()) return; if (!DEV.rew.length) { toast('Noch nichts gemerkt.'); return; }
+    if (DEV.rewI < 0) { devRewTick(); DEV.rewI = DEV.rew.length - 1; }
+    const ni = Math.max(0, Math.min(DEV.rew.length - 1, DEV.rewI - n)); if (ni === DEV.rewI && n > 0) { toast('Weiter zurück geht nicht.'); return; }
+    DEV.rewI = ni; DEV.freeze = true; globalThis.__devFreeze = true; if (simOn()) simStop(false);
+    backend.devLoad(devPre(), DEV.rew[ni].d);
+    toast('Zurückgespult – Computer sind eingefroren („▶ weiter“ zum Fortsetzen).'); devCSS(); devBar(true);
+  }
+  // ---- Testtisch (5/26) ----
+  function devTTStart(g0, n0) {
+    const g = g0 || (DEV.bar && DEV.bar.querySelector('#devttg') || {}).value, n = Math.max(1, Math.min(12, n0 || parseInt((DEV.bar && DEV.bar.querySelector('#devttn') || {}).value, 10) || 6));
     if (!g || !GAMES[g]) return;
     DEV.ttG = g; DEV.ttN = n; DEV.tt = { g, n, at: Date.now(), st: 0, cr: 0 };
     toast('Testtisch: ' + rb(GAMES[g].name) + ' mit ' + Math.max(GAMES[g].min, Math.min(GAMES[g].max, n)) + ' Spielern …'); devBar(true);
@@ -13612,34 +13955,141 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (ps.length > want && bots.length) { A.kick({ dataset: { id: bots[bots.length - 1].id } }); return; }
     if (!t.st || now - t.st > 5000) { t.st = now; startGame(); }
   }
+  // ---- Poker: Karten festlegen (29) ----
+  function devPkSet() {
+    const rd = id => ((DEV.bar && DEV.bar.querySelector('#' + id) || {}).value || '').toLowerCase().split(/[\s,;]+/).filter(x => /^[abcd]([2-9]|1[0-4])$/.test(x));
+    globalThis.__devPk = { who: S.pid, me: rd('devpkme'), b: rd('devpkb'), o: rd('devpko') };
+    toast('Festgelegt – gilt ab der nächsten Hand (auf dem Gerät der Spielleitung).'); devBar(true);
+  }
+  // ---- Extremwerte (28): alle Zahlen in der Ansicht sehr groß anzeigen (nur Anzeige) ----
+  function devExtreme() {
+    if (!DEV.extreme) return; const root = devQ('main'); if (!root) return;
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+    while ((n = tw.nextNode())) { if (devOwn(n.parentElement)) continue; const t = n.nodeValue; if (/\d/.test(t) && !/9{5}/.test(t)) n.nodeValue = t.replace(/\d+/g, m => m.length > 4 ? m : '9' + '9'.repeat(Math.min(6, m.length + 4))); }
+  }
+  // ---- Bildschirm-Simulator (23) ----
+  function devSimSet(v) {
+    const m = String(v || '').match(/^(\d+)x(\d+)(t?)$/), de = document.documentElement;
+    if (!m) { if (!window.__devSim) return; window.__devSim = null; de.classList.remove('devsim'); LVP.t = undefined; LVP.w = 0; }
+    else { window.__devSim = { k: v, w: +m[1], h: +m[2], t: !!m[3] }; de.classList.add('devsim'); }
+    devCSS(); window.dispatchEvent(new Event('resize')); requestRender(); devBar(true);
+  }
+  // Touch-Abfragen im Code folgen dem Simulator (CSS-Media-Queries nicht)
+  try { const mm0 = window.matchMedia.bind(window); window.matchMedia = q => { const ds = window.__devSim; if (ds && /pointer\s*:\s*(coarse|fine)|hover\s*:\s*(none|hover)/.test(q)) { const wantT = /coarse|none/.test(q); return { matches: ds.t === wantT, media: q, addEventListener() { }, removeEventListener() { }, addListener() { }, removeListener() { } }; } return mm0(q); }; } catch (e) { }
+  // ---- Live an alle im Raum (15) ----
+  function devLiveSend(now) {
+    if (!DEV.live || !S.code || !S.meta) return;
+    clearTimeout(DEV.liveT); DEV.liveT = setTimeout(() => { w(backend.update(gamePath(), { devl: { by: S.pid, t: Date.now(), d: JSON.stringify(devSet()) } })); }, now ? 0 : 500);
+  }
+  function devLiveRecv() {
+    const L = S.meta && S.meta.devl; if (!L || L.t === DEV.liveSeen) return; DEV.liveSeen = L.t;
+    if (L.by === S.pid) return;
+    let d = null; try { d = L.d ? JSON.parse(L.d) : null; } catch (e) { }
+    DEV.liveD = d; DEV.liveBy = L.by; devCSS();
+    if (d && !DEV.liveToast) { DEV.liveToast = 1; toast('Live-Änderungen von ' + pname(L.by) + ' werden angezeigt.'); }
+  }
+  // ---- Bildrate (16) ----
+  function devFpsLoop() { let n = 0, t0 = performance.now(); const f = t => { if (!DEV.perf || !DEV.on) return; n++; if (t - t0 >= 1000) { DEV.fps = Math.round(n * 1000 / (t - t0)); n = 0; t0 = t; } requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  // ---- Malen + Foto (34) ----
+  function devDrawEl() {
+    let c = document.getElementById('devdraw');
+    if (!(DEV.on && (DEV.draw || DEV.strokes.length))) { if (c) c.remove(); return null; }
+    if (!c) { c = document.createElement('canvas'); c.id = 'devdraw'; document.documentElement.appendChild(c); }
+    c.classList.toggle('devdrawing', DEV.draw);
+    devDrawPaint(); return c;
+  }
+  function devDrawPaint() {
+    const c = document.getElementById('devdraw'); if (!c) return; const dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+    if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px'; }
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); devPaintStrokes(g, W, H, 1);
+  }
+  function devPaintStrokes(g, W, H, f) {
+    g.clearRect(0, 0, W * f, H * f); g.lineCap = 'round'; g.lineJoin = 'round';
+    DEV.strokes.forEach(s => { if (s.txt) { g.font = 'bold ' + 18 * f + 'px system-ui,sans-serif'; const w = g.measureText(s.txt).width; g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(s.x * f - 4 * f, s.y * f - 18 * f, w + 8 * f, 24 * f); g.fillStyle = '#ff3b3b'; g.fillText(s.txt, s.x * f, s.y * f); return; }
+      g.strokeStyle = '#ff3b3b'; g.lineWidth = 4 * f; g.beginPath(); s.p.forEach((p, i) => i ? g.lineTo(p[0] * f, p[1] * f) : g.moveTo(p[0] * f, p[1] * f)); g.stroke(); });
+  }
+  function devDrawDown(ev) {
+    if (DEV.drawTxtNext) { DEV.strokes.push({ txt: DEV.drawTxtNext, x: ev.clientX, y: ev.clientY }); DEV.drawTxtNext = null; devDrawPaint(); return; }
+    DEV.pen = { p: [[ev.clientX, ev.clientY]] }; DEV.strokes.push(DEV.pen); devDrawPaint();
+  }
+  function devDrawMove(ev) { DEV.pen.p.push([ev.clientX, ev.clientY]); devDrawPaint(); }
+  async function devGrab() {
+    if (DEV.rec && DEV.rec.stream) return DEV.rec.stream;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) throw new Error('nogdm');
+    return navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser' }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' });
+  }
+  async function devPhoto() {
+    let st; try { st = await devGrab(); } catch (e) { toast(e && e.message === 'nogdm' ? 'Fotos gehen auf diesem Gerät nicht – bitte selbst ein Bildschirmfoto machen (die Markierungen bleiben sichtbar).' : 'Foto abgebrochen.'); return; }
+    const own = !(DEV.rec && DEV.rec.stream === st);
+    const b = DEV.bar, bv = b && b.style.visibility; if (b && !DEV.pop) b.style.visibility = 'hidden';
+    try {
+      const v = document.createElement('video'); v.srcObject = st; v.muted = true; await v.play(); await new Promise(r => setTimeout(r, 350));
+      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; const g = c.getContext('2d'); g.drawImage(v, 0, 0);
+      const f = v.videoWidth / window.innerWidth, ov = document.createElement('canvas'); ov.width = c.width; ov.height = c.height; devPaintStrokes(ov.getContext('2d'), window.innerWidth, window.innerHeight, f); g.drawImage(ov, 0, 0);
+      v.srcObject = null;
+      c.toBlob(bl => devShareFile(bl, 'Bildschirmfoto_' + devStampName() + '.png', 'image/png'), 'image/png');
+    } finally { if (b) b.style.visibility = bv || ''; if (own) st.getTracks().forEach(t => t.stop()); }
+  }
+  // ---- Aufnahme der letzten 30 Sekunden (35) ----
+  async function devRecToggle() {
+    if (DEV.rec) { try { DEV.rec.mr.stop(); } catch (e) { } DEV.rec.stream.getTracks().forEach(t => t.stop()); DEV.rec = null; devBar(true); return; }
+    if (typeof MediaRecorder === 'undefined') { toast('Aufnahme geht auf diesem Gerät nicht.'); return; }
+    let st; try { st = await devGrab(); } catch (e) { toast(e && e.message === 'nogdm' ? 'Aufnahme geht auf diesem Gerät nicht.' : 'Aufnahme abgebrochen.'); return; }
+    const mt = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+    const R = DEV.rec = { stream: st, mt, ch: [] };
+    // alle 30 s neu anfangen; die vorige Runde bleibt als Puffer, so sind immer mindestens die letzten 30 s da
+    const start = () => { if (DEV.rec !== R) return; const mr = R.mr = new MediaRecorder(st, mt ? { mimeType: mt } : undefined), cur = []; R.cur = cur;
+      mr.ondataavailable = e => { if (e.data && e.data.size) cur.push(e.data); };
+      mr.onstop = () => { if (cur.length) R.prev = cur; if (DEV.rec === R && R.restart) { R.restart = false; start(); } };
+      mr.start(1000); R.t0 = Date.now(); clearTimeout(R.tm); R.tm = setTimeout(() => { if (DEV.rec === R && mr.state === 'recording') { R.restart = true; mr.stop(); } }, 30000); };
+    st.getVideoTracks()[0].addEventListener('ended', () => { if (DEV.rec === R) { DEV.rec = null; devBar(true); } });
+    start(); toast('Aufnahme läuft – „💾 letzte 30 s speichern“, wenn etwas passiert ist.'); devBar(true);
+  }
+  function devRecSave() {
+    const R = DEV.rec; if (!R) return;
+    const take = (list, tag) => { if (list && list.length) devShareFile(new Blob(list, { type: R.mt || 'video/webm' }), 'Aufnahme_' + devStampName() + tag + ((R.mt || '').indexOf('mp4') >= 0 ? '.mp4' : '.webm'), R.mt || 'video/webm'); };
+    R.restart = true; try { R.mr.requestData(); R.mr.stop(); } catch (e) { }
+    setTimeout(() => { const age = (Date.now() - R.t0) / 1000; if (age < 15 && R.prev) take(R.prev, '_davor'); take(R.cur, ''); }, 300);
+  }
+  // ---- Weitergeben: auf dem iPad über „Teilen“, sonst als Datei (7) ----
+  const devStampName = () => new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+  async function devShareFile(blob, name, type) {
+    try { const f = new File([blob], name, { type }); if (navigator.canShare && navigator.canShare({ files: [f] }) && devCls() === 't') { await navigator.share({ files: [f], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; (DEV.bar || document.body).appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); } catch (e) { }
+  }
   function devExport() {
-    const d = devLoad(), L = ['# Entwicklermodus – Änderungen', '', 'Version: ' + APP_V + ' · erstellt: ' + new Date().toLocaleString('de-DE') + ' · dieses Gerät: ' + (devCls() === 't' ? 'Touch' : 'Maus') + ', Fenster ' + LW() + ' × ' + LH() + ', Pixeldichte ' + (window.devicePixelRatio || 1), ''];
+    const d = devLoad(), L = ['# Entwicklermodus – Änderungen', '', 'Version: ' + APP_V + ' · erstellt: ' + new Date().toLocaleString('de-DE') + ' · dieses Gerät: ' + (devCls() === 't' ? 'Touch' : 'Maus') + ', Fenster ' + LW() + ' × ' + LH() + ' (' + devOr() + '), Pixeldichte ' + (window.devicePixelRatio || 1), ''];
     let any = false;
     ['t', 'm'].forEach(c => {
       const set = d[c] || {}, ks = Object.keys(set).filter(k => !devEmpty(set[k])); if (!ks.length) return; any = true;
       L.push('## ' + (c === 't' ? 'Touch-Geräte (iPad, Handy)' : 'Maus-Geräte (PC)'), '');
-      const byG = {}; ks.forEach(k => { const g = (k.match(/^html\[data-dg="([^"]*)"\]/) || [])[1] || '?'; (byG[g] = byG[g] || []).push(k); });
+      const byG = {}; ks.forEach(k => { const g = devScopeTxt(k); (byG[g] = byG[g] || []).push(k); });
       Object.keys(byG).forEach(g => {
-        L.push('### Ansicht: ' + g);
+        L.push('### Gilt für: ' + g);
         byG[g].forEach(k => { const o = set[k], ch = [];
           if (o.x || o.y) ch.push('verschoben ' + (o.x || 0) + ' / ' + (o.y || 0) + ' px');
           if (o.s && o.s !== 1) ch.push('Größe ' + Math.round(o.s * 100) + ' %');
           if (o.w) ch.push('Breite ' + o.w + ' px'); if (o.h) ch.push('Höhe ' + o.h + ' px'); if (o.f) ch.push('Schrift ' + o.f + ' px');
           if (o.p != null) ch.push('Innenabstand ' + o.p + ' px'); if (o.m != null) ch.push('Außenabstand ' + o.m + ' px');
           if (o.op != null) ch.push('Deckkraft ' + Math.round(o.op * 100) + ' %'); if (o.r != null) ch.push('Ecken ' + o.r + ' px');
-          if (o.bg) ch.push('Hintergrund ' + o.bg); if (o.c) ch.push('Textfarbe ' + o.c); if (o.hide) ch.push('ausgeblendet');
-          L.push('- `' + devShort(k) + '`: ' + (ch.join(', ') || 'keine') + (o.vw ? ' (Fenster ' + o.vw + ' × ' + o.vh + (o.rc ? ', Teil danach bei ' + o.rc.join(', ') : '') + ')' : ''));
+          if (o.bg) ch.push('Hintergrund ' + o.bg); if (o.c) ch.push('Textfarbe ' + o.c); if (o.bw != null) ch.push('Rahmen ' + o.bw + ' px ' + (o.bc || '#ffffff'));
+          if (o.sh) ch.push('Schatten'); if (o.b != null) ch.push(o.b ? 'fett' : 'nicht fett'); if (o.z != null) ch.push('Ebene ' + o.z); if (o.txt) ch.push('Text „' + o.txt + '“'); if (o.hide) ch.push('ausgeblendet');
+          L.push('- `' + devShort(k) + '`: ' + (ch.join(', ') || 'keine') + (o.warn ? ' ⚠ wirkte nicht (Spiel setzt den Teil selbst)' : '') + (o.vw ? ' (Fenster ' + o.vw + ' × ' + o.vh + (o.rc ? ', Teil danach bei ' + o.rc.join(', ') : '') + ')' : ''));
+          if (o.note) L.push('  - 📝 Notiz: ' + o.note);
         });
         L.push('');
       });
+      const gs = (d.g || {})[c] || []; if (gs.length) { L.push('### Gruppen'); gs.forEach((g, i) => L.push('- Gruppe ' + (i + 1) + ': ' + g.map(k => '`' + devShort(k) + '`').join(', '))); L.push(''); }
     });
     if (!any) { toast('Noch keine Änderungen gespeichert.'); return; }
     L.push('## Rohdaten', '```json', JSON.stringify(d), '```');
     const txt = L.join('\n');
     try { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => { }); } catch (e) { }
-    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/markdown' })); a.download = 'Entwicklermodus_' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.md'; (document.getElementById('devbar') || document.body).appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); } catch (e) { }
-    toast('Export kopiert und als Datei gespeichert – einfach an Claude schicken.');
+    devShareFile(new Blob([txt], { type: 'text/markdown' }), 'Entwicklermodus_' + devStampName() + '.md', 'text/markdown');
+    toast('Export kopiert und gespeichert – einfach an Claude schicken.');
   }
+  // ---- Takt ----
+  setInterval(() => { try { devMark(); devLiveRecv(); if (DEV.on) { devBar(); devRewTick(); if (DEV.chk.tight || DEV.chk.read) devRunChecks(); else if (DEV.chkRes.length) DEV.chkRes = []; } devTT(); devExtreme(); if (DEV.rate !== 1 || DEV.freeze) devAnimRate(); if (DEV.strokes.length) devDrawPaint(); } catch (e) { } }, 700);
   setTimeout(() => { try { devMark(); devCSS(); devBar(true); } catch (e) { } }, 0);
   (function () {
     const K = 'brief';
@@ -16429,6 +16879,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const cat = m === 4 ? 7 : m === 3 ? 3 : m === 2 && cnt[grp[1]] === 2 ? 2 : m === 2 ? 1 : 0;
       return grp.concat([0, 0, 0, 0, 0]).slice(0, 5).reduce((a, k) => a * 16 + k, cat);
     }
+    // Blattname zweizeilig umbrechbar: „Zwei Paare,“ / „Damen und Neunen“ – nur wenn der Platz nicht reicht
+    const pkHN = t => { t = String(t || ''); const i = t.indexOf(', '); return i < 0 ? esc(t) : '<span class="pkhn"><span>' + esc(t.slice(0, i + 1)) + '</span> <span>' + esc(t.slice(i + 2)) + '</span></span>'; };
     function hName(v) {
       const cat = Math.floor(v / Math.pow(16, 5)), k1 = Math.floor(v / Math.pow(16, 4)) % 16, k2 = Math.floor(v / Math.pow(16, 3)) % 16;
       return cat === 8 ? (k1 === 14 ? 'Royal Flush' : 'Straight Flush bis ' + RS[k1]) : cat === 7 ? 'Vierling ' + RN[k1] : cat === 6 ? 'Full House, ' + RN[k1] + ' und ' + RN[k2] : cat === 5 ? 'Flush, ' + RS[k1] + ' hoch' : cat === 4 ? 'Straße bis ' + RS[k1] : cat === 3 ? 'Drilling ' + RN[k1] : cat === 2 ? 'Zwei Paare, ' + RN[k1] + ' und ' + RN[k2] : cat === 1 ? 'Paar ' + RN[k1] : RS[k1] + ' hoch';
@@ -16443,7 +16895,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const potSum = s => s.h.seat.reduce((a, p) => a + (s.h.put[p] || 0), 0);
     const nextOf = (s, p, list) => { const O = s.h.seat; for (let i = 1; i <= O.length; i++) { const q = O[(O.indexOf(p) + i) % O.length]; if (list.indexOf(q) >= 0) return q; } return null; };
     const lvlOf = s => BLINDS[Math.min(BLINDS.length - 1, Math.floor((s.round - 1) / Math.max(1, s.lvlN)))];
-    function deal1(s) { return s.deck.pop(); }
+    // Entwicklermodus: festgelegte Karten (eingestellt auf dem Gerät der Spielleitung) – t = Spieler-ID oder 'b' für den Tisch
+    function deal1(s, t) {
+      const D = s.dpk, L = D && (t === 'b' ? D.b : t && t === D.who ? D.me : t ? D.o : null);   // Plan liegt im Spielstand, damit Wiederholungen gleich ausfallen
+      if (L) while (L.length) { const c = L.shift(), i = s.deck.indexOf(c); if (i >= 0) { s.deck.splice(i, 1); return c; } }
+      return s.deck.pop();
+    }
     function startHand(s, R) {
       s.round = (s.round || 0) + 1;
       const seat = s.order.filter(p => s.chips[p] > 0);
@@ -16454,7 +16911,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       s.btn = seat[Math.max(0, bi)];
       const [sb, bb] = lvlOf(s);
       const deck = ALL.slice(); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-      s.deck = deck;
+      s.deck = deck; const DP = globalThis.__devPk; if (DP && ((DP.me || []).length || (DP.b || []).length || (DP.o || []).length)) s.dpk = { who: DP.who || S.pid, me: (DP.me || []).slice(), b: (DP.b || []).slice(), o: (DP.o || []).slice() }; else delete s.dpk;
       const h = s.h = { seat: seat, hole: {}, up: {}, board: [], put: {}, bets: {}, folded: {}, allin: {}, acted: {}, street: 0, cur: 0, minR: bb, raises: 0, sb: sb, bb: bb, turn: null, phase: 'bet', drawn: {}, shown: {}, last: {} };
       seat.forEach(p => { h.hole[p] = []; h.up[p] = []; h.put[p] = 0; h.bets[p] = 0; });
       const post = (p, a) => { a = Math.min(a, s.chips[p]); s.chips[p] -= a; h.put[p] += a; h.bets[p] += a; if (!s.chips[p]) h.allin[p] = true; return a; };
@@ -16462,7 +16919,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (s.var === 'stud') {
         const ante = Math.max(1, Math.round(bb / 5));
         seat.forEach(p => post(p, ante)); seat.forEach(p => { h.bets[p] = 0; });
-        bOrd.forEach(p => { h.hole[p].push(deal1(s), deal1(s), deal1(s)); h.up[p].push(false, false, true); });
+        bOrd.forEach(p => { h.hole[p].push(deal1(s, p), deal1(s, p), deal1(s, p)); h.up[p].push(false, false, true); });
         // Bring-in: niedrigste offene Karte (bei Gleichstand nach Farbe)
         const bi2 = seat.slice().sort((a, b) => rk(h.hole[a][2]) - rk(h.hole[b][2]) || SU.indexOf(su(h.hole[a][2])) - SU.indexOf(su(h.hole[b][2])))[0];
         post(bi2, sb); h.cur = h.bets[bi2]; h.minR = bb; h.bring = bi2;
@@ -16470,7 +16927,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       } else {
         const hu = seat.length === 2, sbP = hu ? s.btn : bOrd[0], bbP = hu ? bOrd[0] : bOrd[1];
         post(sbP, sb); post(bbP, bb); h.cur = bb; h.sbP = sbP; h.bbP = bbP;
-        for (let k = 0; k < holeN(s); k++) bOrd.forEach(p => { h.hole[p].push(deal1(s)); h.up[p].push(false); });
+        for (let k = 0; k < holeN(s); k++) bOrd.forEach(p => { h.hole[p].push(deal1(s, p)); h.up[p].push(false); });
         h.turn = nextOf(s, bbP, canAct(s));
       }
       s.phase = 'play'; s.over = null; s.seq = (s.seq || 0) + 1;
@@ -16491,11 +16948,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const h = s.h; h.street++; h.seat.forEach(p => { h.bets[p] = 0; }); h.acted = {}; h.cur = 0; h.raises = 0;
       h.minR = s.struct === 'fl' && bigStreet(s) ? h.bb * 2 : h.bb;
       const v = s.var;
-      if (v === 'holdem' || v === 'omaha') { if (h.street === 1) h.board.push(deal1(s), deal1(s), deal1(s)); else h.board.push(deal1(s)); }
+      if (v === 'holdem' || v === 'omaha') { if (h.street === 1) h.board.push(deal1(s, 'b'), deal1(s, 'b'), deal1(s, 'b')); else h.board.push(deal1(s, 'b')); }
       else if (v === 'stud') {
         const ord = h.seat.filter(p => !h.folded[p]);
-        if (h.street <= 3) ord.forEach(p => { h.hole[p].push(deal1(s)); h.up[p].push(true); });
-        else { if (s.deck.length >= ord.length) ord.forEach(p => { h.hole[p].push(deal1(s)); h.up[p].push(false); }); else h.board.push(deal1(s)); } // zu wenig Karten: Gemeinschaftskarte
+        if (h.street <= 3) ord.forEach(p => { h.hole[p].push(deal1(s, p)); h.up[p].push(true); });
+        else { if (s.deck.length >= ord.length) ord.forEach(p => { h.hole[p].push(deal1(s, p)); h.up[p].push(false); }); else h.board.push(deal1(s, 'b')); } // zu wenig Karten: Gemeinschaftskarte
       }
       h.turn = firstToAct(s);
     }
@@ -16903,7 +17360,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const sname = !h ? '' : s.var === 'draw' ? (h.phase === 'draw' ? 'Tauschen' : h.street === 0 ? 'Vor dem Tausch' : 'Nach dem Tausch') : s.var === 'stud' ? ['3rd Street', '4th Street', '5th Street', '6th Street', '7th Street'][h.street] : ['Preflop', 'Flop', 'Turn', 'River'][h.street];
         let center, status = '';
         if (s.phase === 'over' && !sumWait(s)) {
-          const o = s.over, back = {}; o.pots.forEach(r => { if (r.ret) back[r.ws[0]] = (back[r.ws[0]] || 0) + r.amt; }); const rows = s.order.filter(p => h.seat.indexOf(p) >= 0).map(p => ({ p: p, win: !!o.win[p], cells: [esc(pname(p)), (h.folded[p] || !o.show) && !(p === me && h.hole[p] && h.hole[p].length) ? '–' : '<span class="pksumc' + (UI.pkSumZ ? ' big' : '') + '" data-act="pkSumZoom">' + mini(h.hole[p].map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</span>', h.folded[p] ? '<i>Fold</i>' : o.names[p] || '', (x => x > 0 ? '<b>+' + x + '</b>' : x < 0 ? '<b class="pkloss">−' + (-x) + '</b>' : (h.folded[p] && !h.put[p] ? '' : '±0'))((o.win[p] || 0) - (h.put[p] || 0)), String(s.chips[p])] }));
+          const o = s.over, back = {}; o.pots.forEach(r => { if (r.ret) back[r.ws[0]] = (back[r.ws[0]] || 0) + r.amt; }); const rows = s.order.filter(p => h.seat.indexOf(p) >= 0).map(p => ({ p: p, win: !!o.win[p], cells: [esc(pname(p)), (h.folded[p] || !o.show) && !(p === me && h.hole[p] && h.hole[p].length) ? '–' : '<span class="pksumc' + (UI.pkSumZ ? ' big' : '') + '" data-act="pkSumZoom">' + mini(h.hole[p].map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</span>', h.folded[p] ? '<i>Fold</i>' : pkHN(o.names[p]), (x => x > 0 ? '<b>+' + x + '</b>' : x < 0 ? '<b class="pkloss">−' + (-x) + '</b>' : (h.folded[p] && !h.put[p] ? '' : '±0'))((o.win[p] || 0) - (h.put[p] || 0)), String(s.chips[p])] }));
           const net = p => (o.win[p] || 0) - (h.put[p] || 0), wl = s.order.filter(p => o.win[p] && net(p) > 0);
           const title = s.winner ? xWin(s, me) : wl.length ? wl.map(p => xNm(p) + (p === me ? ' gewinnst +' : ' gewinnt +') + net(p)).join(' · ') : 'Niemand gewinnt etwas dazu';
           center = (tv && !s.winner ? tableHTML() : '') + xSum(s, title, (h.board.length && !(tv && !s.winner) ? '<div class="pkboard">' + mini(h.board.map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</div>' : '') + xTable(['', 'Karten', 'Hand', 'Gewinn', 'Chips'], rows), 'Nächste Hand');
@@ -16929,7 +17386,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             }
           }
           if (drawMode) { const n = Object.keys(U.pkSel || {}).filter(i => U.pkSel[i]).length; btns += xBtn('draw', n ? n + (n === 1 ? ' Karte tauschen' : ' Karten tauschen') : 'Keine tauschen', '', 'primary'); status = 'Tippe die Karten an, die du tauschen willst.'; }
-          mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + '<span class="pkhand"><button class="btn small ghost pkhbtn" data-act="modal" data-m="pkhands" title="Welche Blätter es gibt und was höher ist">🏆 Blätter</button>' + (myBest && !h.folded[me] ? '<span>' + myBest + '</span>' : '') + (eqMe !== null && eqMe !== undefined ? '<span class="pkeq" title="Gewinnchance (nur mit deinen Karten berechnet)">' + pct(eqMe) + '</span>' : '') + '</span>') +
+          mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + '<span class="pkhand"><button class="btn small ghost pkhbtn" data-act="modal" data-m="pkhands" title="Welche Blätter es gibt und was höher ist">🏆 Blätter</button>' + (myBest && !h.folded[me] ? '<span>' + pkHN(myBest) + '</span>' : '') + (eqMe !== null && eqMe !== undefined ? '<span class="pkeq" title="Gewinnchance (nur mit deinen Karten berechnet)">' + pct(eqMe) + '</span>' : '') + '</span>') +
             (tv && !drawMode && !under ? '' : xFan(hand.length, cw, k => ({ c: (h.folded[me] ? 'no' : '') + (drawMode && U.pkSel && U.pkSel[k] ? ' sel' : '') + (h.up[me][k] ? ' pkup' : ''), a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) })));
           if (tv && !under) mine += (onT ? '' : '<div class="scbtns spacer"></div>') + ''; // gleicher Platz wie für die Handkarten unten
         } else mine = seated ? xMe(me, false, info(me)) : specBar(s.order);
