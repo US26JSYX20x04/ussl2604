@@ -2262,6 +2262,9 @@ main.game.stichtisch.round section.seats > .seat{width:210px!important;height:10
 main.game.stichtisch.round .seats .seat > .st{height:33px!important;max-height:none!important;min-height:0!important;box-sizing:border-box;translate:0 -19px}
 main.game.stichtisch.round .seats .seat > .ss{width:124px!important;height:23px!important;max-width:none!important;min-width:0!important;flex:none!important;box-sizing:border-box;translate:-3px -14px}
 main.game.stichtisch.round .seats .seat > .ss > span{translate:3px -2px}
+/* Zahlen immer in zwei Zeilen: „Stiche | Angesagt“ nebeneinander, darunter „Gesamt“ – auch wenn die Zahlen breiter werden */
+main.game.stichtisch.round .seats .seat > .ss:not(.hasmin),main.game.stichtisch.round .seats .seat > .ss.hasmin > .ssin{display:grid!important;grid-template-columns:max-content max-content!important;column-gap:10px!important;row-gap:0!important}
+main.game.stichtisch.round .seats .seat > .ss:not(.hasmin) > .pts,main.game.stichtisch.round .seats .seat > .ss.hasmin > .ssin > .pts{grid-column:1 / -1}
 main.game.stichtisch.round .seats .seat > .st .seatcard{translate:-6px 31px;scale:1.3}
 main.game.stichtisch.round .seats .seat > .st .gebs .tag.geb{translate:6px -2px}
 /* ab Runde 2 (Kartenstapel statt verdeckter Karte): Zahlen genauso wie in Runde 1, Stapel rechts an der Stelle der Karte */
