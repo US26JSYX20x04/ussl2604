@@ -2271,7 +2271,7 @@ main.game .summary .pksumc.big{cursor:zoom-out}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '52d474cb';
+var APP_V = '8f8399a0';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -13383,7 +13383,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const DEV_K = 'wiz.dev', DEV_ON = 'wiz.devOn', DEV_G = 8;
   const DEV = { on: LS.get(DEV_ON) === '1', edit: true, lines: LS.get('wiz.devLines') !== '0', grid: LS.get('wiz.devGrid') === '1', guides: LS.get('wiz.devGuides') !== '0', multi: false, mini: false,
     sels: [], els: {}, hov: null, drag: null, rs: null, raf: 0, clr: 0, d: null, tt: null, tab: 'teil', bar: null, pop: null,
-    sc: { one: false, game: true, or: false }, cmp: false, hist: [], fut: [], warn: {}, chk: { tight: false, read: false }, chkRes: [], cand: null, candT: 0,
+    sc: { one: false, game: true, or: false, st: false }, cmp: false, hist: [], fut: [], warn: {}, chk: { tight: false, read: false }, chkRes: [], cand: null, candT: 0,
     rate: 1, freeze: false, step: false, extreme: false, long: false, rew: [], rewI: -1, rewT: 0, perf: false, fps: 0, live: false, liveIn: true, liveT: 0, liveSeen: 0,
     draw: false, strokes: [], rec: null, lay: { open: {} }, layEls: [] };
   const devQ = s => document.querySelector(s), devQA = s => document.querySelectorAll(s);
@@ -13396,9 +13396,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const devGroups = () => devLoad().g[devCls()] = devLoad().g[devCls()] || [];
   const devGame = () => S.meta && S.meta.status === 'playing' && S.meta.game ? S.meta.game : S.meta ? 'warteraum' : 'start';
   const devOr = () => LW() >= LH() ? 'quer' : 'hoch';
+  // Ansicht innerhalb eines Spiels (für „nur diese Ansicht“): Stichraten/Hexenstich Runde 1 mit verdeckter Karte vs. ab Runde 2
+  const devSt = () => { const g = devGame(); if (g === 'stich' || g === 'hexstich') return devQ('main .seat .seatcard') ? 'runde1' : 'normal'; return 'alle'; };
+  const DEV_STN = { runde1: 'Runde 1 (verdeckte Karte)', normal: 'ab Runde 2', alle: 'alle Ansichten' };
   const devPrim = () => DEV.sels[DEV.sels.length - 1] || null;
   const devShort = k => k.replace(/^html(\[[^\]]*\])* /, '');
-  const devScopeTxt = k => { const g = (k.match(/data-dg="([^"]*)"/) || [])[1], o = (k.match(/data-or="([^"]*)"/) || [])[1]; return (g ? g : 'alle Spiele') + (o ? ' · ' + o : '') + (/:nth-child/.test(k) ? ' · nur dieser' : ''); };
+  const devScopeTxt = k => { const g = (k.match(/data-dg="([^"]*)"/) || [])[1], o = (k.match(/data-or="([^"]*)"/) || [])[1], st = (k.match(/data-st="([^"]*)"/) || [])[1]; return (g ? g : 'alle Spiele') + (o ? ' · ' + o : '') + (st ? ' · ' + (DEV_STN[st] || st) : '') + (/:nth-child/.test(k) ? ' · nur dieser' : ''); };
   const devSnap = v => DEV.grid ? Math.round(v / DEV_G) * DEV_G : Math.round(v);
   const devNum = (v, d) => typeof v === 'number' && isFinite(v) ? v : d;
   const devRect = e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
@@ -13417,7 +13420,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     sc = sc || DEV.sc; const parts = []; let e = el;
     while (e && e.nodeType === 1 && parts.length < 4 && e !== document.body && !/^(main|html)$/i.test(e.tagName)) { parts.unshift(devPart(e, sc.one)); if (e.getAttribute('data-id') && !sc.one) break; e = e.parentElement; }
     if (e && /^main$/i.test(e.tagName)) parts.unshift(devPart(e, false));
-    return 'html' + (sc.game ? '[data-dg="' + devGame() + '"]' : '[data-dg]') + (sc.or ? '[data-or="' + devOr() + '"]' : '') + ' ' + parts.join(' ');
+    return 'html' + (sc.game ? '[data-dg="' + devGame() + '"]' : '[data-dg]') + (sc.or ? '[data-or="' + devOr() + '"]' : '') + (sc.st ? '[data-st="' + devSt() + '"]' : '') + ' ' + parts.join(' ');
   }
   const devEl = k => { const e = DEV.els[k]; return e && e.isConnected ? e : devQ(k); };
   // ---- Rückgängig / Wiederholen ----
@@ -13445,6 +13448,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (o.sh) r.push('box-shadow:0 6px 18px rgba(0,0,0,.55) !important');
       if (o.b === 1) r.push('font-weight:700 !important'); if (o.b === 0) r.push('font-weight:400 !important');
       if (o.z != null) r.push('z-index:' + o.z + ' !important', 'position:relative');
+      if (o.ord != null) r.push('order:' + o.ord + ' !important');
+      if (o.fl) r.push('display:flex !important', 'flex-direction:' + (o.fl === 'col' ? 'column' : 'row') + ' !important', 'flex-wrap:' + (o.fl === 'wrap' ? 'wrap' : 'nowrap') + ' !important', 'align-items:' + (o.fl === 'col' ? 'flex-start' : 'center') + ' !important');
       if (o.txt) r.push('font-size:0 !important');
       if (o.hide) r.push(DEV.on && !live ? 'opacity:.18 !important' : 'display:none !important');
       if (r.length) css += sel + '{' + r.join(';') + '}\n';
@@ -13465,7 +13470,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let g = document.getElementById('devgrid');
     if (DEV.on && DEV.grid) { if (!g) { g = document.createElement('div'); g.id = 'devgrid'; document.documentElement.appendChild(g); } } else if (g) g.remove();
   }
-  function devMark() { const de = document.documentElement, g = devGame(), o = devOr(); if (de.dataset.dg !== g) de.dataset.dg = g; if (de.dataset.or !== o) de.dataset.or = o; }
+  function devMark() { const de = document.documentElement, g = devGame(), o = devOr(), st = devSt(); if (de.dataset.dg !== g) de.dataset.dg = g; if (de.dataset.or !== o) de.dataset.or = o; if (de.dataset.st !== st) de.dataset.st = st; }
   // ---- Änderungen ----
   function devStamp(k) { const o = devSet()[k]; if (!o) return; const el = devEl(k); o.vw = LW(); o.vh = LH(); if (el) { const r = el.getBoundingClientRect(); o.rc = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; } o.t = Date.now(); }
   // prüft kurz danach, ob die Änderung sichtbar wurde (manche Teile setzt das Spiel selbst wieder an ihren Platz)
@@ -13483,8 +13488,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     DEV.sels.forEach(k => { const o = set[k] = set[k] || {}, el = devEl(k), bf = el ? devRect(el) : null; fn(o, el, el ? getComputedStyle(el) : null, k); devStamp(k); if (exp) devCheck(k, bf, exp(o)); });
     devClean(); devSave(); devCSS(); devBar(true);
   }
-  const DEV_PROPS = ['x', 'y', 's', 'w', 'h', 'f', 'p', 'm', 'op', 'r', 'bg', 'c', 'hide', 'bw', 'sh', 'b', 'z', 'txt', 'note'];
-  const devEmpty = o => !o || DEV_PROPS.every(p => p === 's' ? !o.s || o.s === 1 : ['p', 'm', 'op', 'r', 'bw', 'z', 'b'].indexOf(p) >= 0 ? o[p] == null : !o[p]);
+  const DEV_PROPS = ['x', 'y', 's', 'w', 'h', 'f', 'p', 'm', 'op', 'r', 'bg', 'c', 'hide', 'bw', 'sh', 'b', 'z', 'txt', 'note', 'ord', 'fl'];
+  const devEmpty = o => !o || DEV_PROPS.every(p => p === 's' ? !o.s || o.s === 1 : ['p', 'm', 'op', 'r', 'bw', 'z', 'b', 'ord'].indexOf(p) >= 0 ? o[p] == null : !o[p]);
   function devClean() { const set = devSet(); Object.keys(set).forEach(k => { if (DEV.sels.indexOf(k) < 0 && devEmpty(set[k])) delete set[k]; }); }
   const cs1 = (c, p) => c ? parseFloat(c[p]) || 0 : 0;
   const devBase = (o, el, prop) => { const r = el ? el.getBoundingClientRect() : null; return o[prop] || (r ? (prop === 'w' ? r.width : r.height) / (o.s || 1) : 100); };
@@ -13515,6 +13520,22 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (m === 'same') { const p = items[items.length - 1], ow = devSet()[p.k] || {}; const W = Math.round(p.r.w / (ow.s || 1)), Hh = Math.round(p.r.h / (ow.s || 1)); devChange((o, el, c) => { devIB(o, c); o.w = W; o.h = Hh; }); return; }
     devChange((o, el, c, k) => { const d = mv[k]; if (!d) return; o.x = Math.round((o.x || 0) + d[0]); o.y = Math.round((o.y || 0) + d[1]); });
   }
+  function devOrder(dir) {
+    const k = devPrim(), el = k && devEl(k), par = el && el.parentElement; if (!par) return;
+    const kids = [...par.children].filter(c => !devOwn(c) && c.getBoundingClientRect().width > 0);
+    const cur = kids.map(c => parseInt(getComputedStyle(c).order, 10) || 0), set = devSet();
+    // aktuelle sichtbare Reihenfolge
+    const seq = kids.map((c, i) => ({ c, o: cur[i], i })).sort((a, b) => a.o - b.o || a.i - b.i), pos = seq.findIndex(x => x.c === el), np = pos + dir;
+    if (pos < 0 || np < 0 || np >= seq.length) { toast(dir < 0 ? 'Ist schon ganz vorne.' : 'Ist schon ganz hinten.'); return; }
+    [seq[pos], seq[np]] = [seq[np], seq[pos]];
+    devPush();
+    // Geschwister über ihre Stelle im umgebenden Teil ansprechen – gilt so für alle gleichen umgebenden Teile (z. B. jedes Spielerfenster)
+    const pk = devSelOf(par), kOf = c => pk + ' > ' + devPart(c, true);
+    if (set[k] && kOf(el) !== k) { const o0 = set[k]; delete set[k]; set[kOf(el)] = Object.assign(set[kOf(el)] || {}, o0); }
+    DEV.sels[DEV.sels.length - 1] = kOf(el);
+    seq.forEach((x, i) => { const kk = kOf(x.c); const o = set[kk] = set[kk] || {}; o.ord = i + 1; DEV.els[kk] = x.c; devStamp(kk); });
+    devSave(); devCSS(); devBar(true);
+  }
   // ---- Knöpfe ----
   const DEV_ACTS = {
     up: () => { const k = devPrim(), el = k && devEl(k), p = el && el.parentElement; if (!p || p === document.body || /^html$/i.test(p.tagName)) return; const nk = devSelOf(p); DEV.sels[DEV.sels.length - 1] = nk; DEV.sels = DEV.sels.filter((x, i, a) => a.indexOf(x) === i); DEV.els[nk] = p; devCSS(); devBar(true); },
@@ -13524,6 +13545,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     scOne: () => { DEV.sc.one = !DEV.sc.one; devRescope(); },
     scGame: () => { DEV.sc.game = !DEV.sc.game; devRescope(); },
     scOr: () => { DEV.sc.or = !DEV.sc.or; devRescope(); },
+    scSt: () => { DEV.sc.st = !DEV.sc.st; devRescope(); },
     undo: () => devUndo(false), redo: () => devUndo(true),
     cmp: () => { DEV.cmp = !DEV.cmp; devCSS(); devBar(true); },
     sm: () => devChange(o => { o.s = Math.max(0.2, Math.round(((o.s || 1) - 0.05) * 100) / 100); }),
@@ -13546,6 +13568,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     bwp: () => devChange(o => { o.bw = (o.bw || 0) + 1; }),
     sh: () => { const any = DEV.sels.some(k => !(devSet()[k] || {}).sh); devChange(o => { if (any) o.sh = 1; else delete o.sh; }); },
     bold: () => devChange((o, el, c) => { const cur = o.b != null ? o.b : (c && +c.fontWeight >= 600 ? 1 : 0); o.b = cur ? 0 : 1; }),
+    // Reihenfolge innerhalb des umgebenden Teils (alle Geschwister bekommen feste Nummern, dann wird getauscht)
+    ordM: () => devOrder(-1), ordP: () => devOrder(1),
+    flx: t => devChange(o => { if (t.dataset.v) o.fl = t.dataset.v; else delete o.fl; }),
     zf: () => devChange((o, el, c) => { o.z = (o.z != null ? o.z : (parseInt(c && c.zIndex, 10) || 0)) + 1; }),
     zb: () => devChange((o, el, c) => { o.z = (o.z != null ? o.z : (parseInt(c && c.zIndex, 10) || 0)) - 1; }),
     colx: () => devChange(o => { delete o.bg; delete o.c; delete o.bc; }),
@@ -13646,6 +13671,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       devRow('Größe', devB('sm', '−') + devB('sp', '+') + '<i>Breite</i>' + devB('wm', '−') + devB('wp', '+') + '<i>Höhe</i>' + devB('hm', '−') + devB('hp', '+')) +
       devRow('Schrift', devB('fm', '−') + devB('fp', '+') + '<i>Innenabstand</i>' + devB('pm', '−') + devB('pp', '+') + '<i>Außenabstand</i>' + devB('mm', '−') + devB('mp', '+')) +
       (DEV.sels.length > 1 ? devRow('Ausrichten', devB('al', '⇤', 0, 'links', ' data-v="l"') + devB('al', '↔ Mitte', 0, 'waagrecht mittig', ' data-v="cx"') + devB('al', '⇥', 0, 'rechts', ' data-v="r"') + devB('al', '⤒', 0, 'oben', ' data-v="t"') + devB('al', '↕ Mitte', 0, 'senkrecht mittig', ' data-v="cy"') + devB('al', '⤓', 0, 'unten', ' data-v="b"') + devB('al', '⇹ verteilen', 0, 'gleiche Abstände waagrecht', ' data-v="dh"') + devB('al', '⇳ verteilen', 0, 'gleiche Abstände senkrecht', ' data-v="dv"') + devB('al', '▣ gleiche Größe', 0, 'wie der zuletzt gewählte', ' data-v="same"')) : '') +
+      devRow('Reihenfolge', devB('ordM', '◀ früher') + devB('ordP', 'später ▶') + '<i>Inhalt anordnen</i>' + devB('flx', '➡ Reihe', o.fl === 'row', '', ' data-v="row"') + devB('flx', '⬇ Spalte', o.fl === 'col', '', ' data-v="col"') + devB('flx', '↩ umbrechen', o.fl === 'wrap', '', ' data-v="wrap"') + devB('flx', 'wie vorher', 0, '', ' data-v=""')) +
       devRow('', devB('hide', o.hide ? '👁 einblenden' : '🚫 ausblenden') + devB('reset', '↺ gewählte zurück')) +
       devRow('Notiz', '<input type="text" data-val="note" placeholder="z. B. soll näher an die Karten" value="' + esc(o.note || '') + '" style="flex:1;min-width:12em">') : nosel;
     else if (DEV.tab === 'werte') { const v = (p, f) => o[p] != null ? f ? f(o[p]) : o[p] : ''; const inp = (p, lab, f, ph) => '<i>' + lab + '</i><input type="text" inputmode="decimal" data-val="' + p + '" value="' + esc(String(v(p, f))) + '" placeholder="' + (ph || '–') + '" style="width:4.2em">';
@@ -13680,7 +13706,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const cnt = Object.keys(set).length;
     const h = grip + '<div class="devinfo"><b>🛠 Entwicklermodus</b> · ' + (devCls() === 't' ? 'Touch' : 'Maus') + ' · ' + esc(devGame()) + ' · ' + devOr() + ' · ' + cnt + ' geändert' + (DEV.cmp ? ' · <b class="devw">VORHER-Ansicht</b>' : '') + '<br>' + info + '</div>' +
       '<div class="devrow devtop">' + devB('edit', DEV.edit ? '✋ Bearbeiten' : '▶ Spielen', DEV.edit) + devB('multi', '➕ Mehrfach', DEV.multi) + devB('undo', '↶', 0, 'rückgängig (Strg+Z)') + devB('redo', '↷', 0, 'wiederholen (Strg+Y)') + devB('cmp', DEV.cmp ? '👁 Nachher' : '👁 Vorher', DEV.cmp, 'eigene Änderungen kurz ausschalten') + devB('lines', '▢', DEV.lines, 'Umrisse') + devB('grid', '▦', DEV.grid, 'Raster ' + DEV_G + ' px') + devB('guides', '📏', DEV.guides, 'Hilfslinien und Abstände') + '</div>' +
-      devRow('Gilt für', devB('scOne', DEV.sc.one ? 'nur diesen Teil' : 'alle gleichen Teile', DEV.sc.one) + devB('scGame', DEV.sc.game ? 'nur dieses Spiel' : 'alle Spiele', !DEV.sc.game) + devB('scOr', DEV.sc.or ? 'nur ' + devOr() : 'hoch + quer', DEV.sc.or)) +
+      devRow('Gilt für', devB('scOne', DEV.sc.one ? 'nur diesen Teil' : 'alle gleichen Teile', DEV.sc.one) + devB('scGame', DEV.sc.game ? 'nur dieses Spiel' : 'alle Spiele', !DEV.sc.game) + devB('scOr', DEV.sc.or ? 'nur ' + devOr() : 'hoch + quer', DEV.sc.or) + devB('scSt', DEV.sc.st ? 'nur ' + DEV_STN[devSt()] : 'alle Ansichten', DEV.sc.st, 'z. B. Stichraten: Runde 1 mit verdeckter Karte getrennt von ab Runde 2')) +
       '<div class="devrow devtabs">' + tabs + '</div>' + body +
       devRow('', devB('exp', '📋 Exportieren') + devB('resetAll', '🗑 Alle zurück') + devB('pop', DEV.pop ? '⤓ zurück ins Spiel' : '🗗 eigenes Fenster', 0, 'Leiste in ein eigenes Fenster holen (z. B. auf den 2. Bildschirm)') + (DEV.pop ? '' : devB('mini', '▁ klein')) + devB('off', '✕ Aus'));
     if (force || b.dataset.h !== h) { const sc = b.querySelector('.devlay'), st = sc ? sc.scrollTop : 0; b.dataset.h = h; b.innerHTML = h; const sc2 = b.querySelector('.devlay'); if (sc2) sc2.scrollTop = st; }
@@ -14073,7 +14099,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           if (o.p != null) ch.push('Innenabstand ' + o.p + ' px'); if (o.m != null) ch.push('Außenabstand ' + o.m + ' px');
           if (o.op != null) ch.push('Deckkraft ' + Math.round(o.op * 100) + ' %'); if (o.r != null) ch.push('Ecken ' + o.r + ' px');
           if (o.bg) ch.push('Hintergrund ' + o.bg); if (o.c) ch.push('Textfarbe ' + o.c); if (o.bw != null) ch.push('Rahmen ' + o.bw + ' px ' + (o.bc || '#ffffff'));
-          if (o.sh) ch.push('Schatten'); if (o.b != null) ch.push(o.b ? 'fett' : 'nicht fett'); if (o.z != null) ch.push('Ebene ' + o.z); if (o.txt) ch.push('Text „' + o.txt + '“'); if (o.hide) ch.push('ausgeblendet');
+          if (o.sh) ch.push('Schatten'); if (o.b != null) ch.push(o.b ? 'fett' : 'nicht fett'); if (o.z != null) ch.push('Ebene ' + o.z); if (o.ord != null) ch.push('Reihenfolge ' + o.ord); if (o.fl) ch.push('Inhalt als ' + ({ row: 'Reihe', col: 'Spalte', wrap: 'Reihe mit Umbruch' })[o.fl]); if (o.txt) ch.push('Text „' + o.txt + '“'); if (o.hide) ch.push('ausgeblendet');
           L.push('- `' + devShort(k) + '`: ' + (ch.join(', ') || 'keine') + (o.warn ? ' ⚠ wirkte nicht (Spiel setzt den Teil selbst)' : '') + (o.vw ? ' (Fenster ' + o.vw + ' × ' + o.vh + (o.rc ? ', Teil danach bei ' + o.rc.join(', ') : '') + ')' : ''));
           if (o.note) L.push('  - 📝 Notiz: ' + o.note);
         });
