@@ -2318,7 +2318,9 @@ main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important
 .spechands.gm-poker > b{flex-basis:100%}
 .spechands.gm-poker .shrow{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .spechands.gm-poker .pgc{display:flex;gap:4px}
-.spechands.gm-poker .pgc .card{--cw:clamp(64px,min(7vw,13vh),120px);margin:0!important}
+.spechands.gm-poker .pgc .card{--cw:clamp(64px,min(8vw,17vh),140px);margin:0!important}
+.spechands.gm-poker .shrow .nm .pkeq{margin-left:8px}
+.spechands.gm-poker .shrow .nm i.fine{margin-left:8px}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2336,7 +2338,7 @@ main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'd157f3b1';
+var APP_V = '87dfccbb';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -12527,6 +12529,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     });
   }
   
+  // Poker: Gewinnchance in der Zuschauer-Liste (wenn „Zuschauer sehen die Gewinnchancen“ an ist)
+  function pkSpecEq(p) {
+    const v = settings().specEq === true && UI.pkEqV ? UI.pkEqV[p] : undefined, s = xState('poker'), f = s && s.h && s.h.folded && s.h.folded[p];
+    return f ? ' <i class="fine">Fold</i>' : v !== undefined && v !== null ? ' <span class="pkeq">' + Math.round(v * 100) + ' %</span>' : '';
+  }
   function specHands() {
     const m = S.meta, k = (m && m.game) || 'stich', X = tableX(), o = k === 'poker' ? {} : { cls: 'tiny' };   // Poker: normale Karten mit Wert in der Ecke
     if (settings().spec !== true) return '<p class="fine specoff">Die Spielleitung hat die Kartenansicht für Zuschauer ausgeschaltet.</p>';
@@ -12541,7 +12548,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       else if (k === 'hexstich') { const c = wctx(); if (c) { hands = c.d.left; fn = x => witCardHTML(x, X, o); } }
       else { const c = ctx(); if (c && c.rd) { hands = (c.d && c.d.left) || c.rd.hands; fn = x => cardHTML(x, X, o); } }
       if (!hands) return '';
-      return '<div class="spechands gm-' + k + '"><b>Alle Handkarten ' + sw + '</b>' + (m.order || []).filter(p => hands[p]).map(p => '<div class="shrow"><span class="nm">' + esc(pname(p)) + '</span><span class="pgc" data-hp="' + esc(p) + '">' + specSort(k, hands[p]).map(fn).join('') + '</span></div>').join('') + '</div>';
+      return '<div class="spechands gm-' + k + '"><b>Alle Handkarten ' + sw + '</b>' + (m.order || []).filter(p => hands[p]).map(p => '<div class="shrow"><span class="nm">' + esc(pname(p)) + (k === 'poker' ? pkSpecEq(p) : '') + '</span><span class="pgc" data-hp="' + esc(p) + '">' + specSort(k, hands[p]).map(fn).join('') + '</span></div>').join('') + '</div>';
     } catch (e) { return ''; }
   }
   function watchersHTML() {
@@ -17545,7 +17552,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + '<span class="pkhand"><button class="btn small ghost pkhbtn" data-act="modal" data-m="pkhands" title="Welche Blätter es gibt und was höher ist">🏆 Blätter</button>' + (myBest && !h.folded[me] ? '<span>' + pkHN(myBest) + '</span>' : '') + (eqMe !== null && eqMe !== undefined ? '<span class="pkeq" title="Gewinnchance (nur mit deinen Karten berechnet)' + pm(eqMe) + '">' + pct(eqMe) + '</span>' : '') + '</span>') +
             (tv && !drawMode && !under ? '' : xFan(hand.length, cw, k => ({ c: (h.folded[me] ? 'no' : '') + (drawMode && U.pkSel && U.pkSel[k] ? ' sel' : '') + (h.up[me][k] ? ' pkup' : ''), a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) })));
           if (tv && !under) mine += (onT ? '' : '<div class="scbtns spacer"></div>') + ''; // gleicher Platz wie für die Handkarten unten
-        } else mine = seated ? xMe(me, false, info(me)) + (busted && specSee ? specHands() : '') : specBar(s.order);   // Ausgeschiedene sehen die Liste wie Zuschauer
+        } else mine = seated ? (busted && specSee ? specHands() : '') + xMe(me, false, info(me)) : specHands() + specBar0(s.order);   // Zuschauer/Ausgeschiedene: Liste aller Hände über dem eigenen Fenster (nutzt den freien Platz unter dem Tisch)
         return xMain(K, { cls: tv ? 'pktv' + (under ? ' pkund' : '') : s.felt ? 'felt' : '', chips: xBtn('view', tv ? '▭ Normale Ansicht' : '🂠 Tischansicht', '', 'small ghost') + '<span class="chip">' + VARS[s.var] + '</span><span class="chip">' + STRUCT[s.struct] + '</span><span class="chip">Hand ' + s.round + '</span>' + (onT && h && s.phase === 'play' ? '<span class="chip">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</span>' : ''), seats: seats, center: center, status: status, mine: mine });
       },
       hands(X, me) {   // Übersicht der Blätter (stärkstes zuerst) mit Beispielkarten; eigene beste Hand markiert
