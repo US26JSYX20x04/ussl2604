@@ -2325,7 +2325,7 @@ main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '2c5b447e';
+var APP_V = '63b127b6';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5376,7 +5376,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const GAME_KEYS = ['stich', 'hexstich', 'stapel', 'mau', 'phasen'];
   
   const XG = {}, XPRE = {}, XDEF = {}, VAL_KEYS = { animMode: ['seq', 'all'] };
-  const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, lbAbort: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
+  const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, specEq: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, lbAbort: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
   const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'maexchen', 'poker', 'werwolf', 'wortspion'];
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
   const xKey = k => { const m = /^([a-z]{2})_([A-Za-z0-9]+)$/.exec(k || ''), g = m && XPRE[m[1]]; return g ? { g, id: m[2] } : null; };
@@ -11112,7 +11112,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       (S.watch && !S.joined ? '<p class="fine">Du schaust zu und spielst nicht mit.' + (st.spec === true ? ' Im Spiel siehst du alle Handkarten.' : '') + '</p>' : '') +
       (!S.joined && ps.length >= cap ? '<p class="fine">Der Tisch ist voll. Du kannst zuschauen.</p>' : '') +
       (host ? toggle('Lobby öffentlich', st.pub ? 'Jeder mit Code oder Link kommt direkt herein.' : 'Privat: Du erlaubst jeden neuen Beitritt selbst.', 'pub', !!st.pub) : '<p class="fine">Lobby: ' + (st.pub ? 'öffentlich' : 'privat') + '</p>') +
-      watchersHTML() + (host ? toggle('Zuschauer sehen alle Handkarten', 'Standardmäßig aus. Zuschauer sehen dann nur den Tisch.', 'spec', st.spec === true) : '') +
+      watchersHTML() + (host ? toggle('Zuschauer sehen alle Handkarten', 'Standardmäßig aus. Zuschauer sehen dann nur den Tisch.', 'spec', st.spec === true) + (st.spec === true ? toggle('Zuschauer sehen die Gewinnchancen (Poker)', 'Nur mit „Zuschauer sehen alle Handkarten“. Zeigt bei jedem Spieler die Gewinnchance in Prozent – auch für Ausgeschiedene.', 'specEq', st.specEq === true) : '') : '') +
       (host && S.mode === 'peer' ? toggle('Ersatz-Leitung', st.backup !== false ? 'An: Ein zweites Gerät hält den Spielstand verschlüsselt bereit. Fällt dein Gerät aus, übernimmt es nach etwa 30 Sekunden, und die Partie geht weiter.' : 'Aus: Fällt dein Gerät während einer Partie aus, ist die Partie verloren.', 'backup', st.backup !== false) : '') +
       lbSetHTML(host, toggle, stepper) +
       '<div class="lsep"></div><div class="subpanel"><h3>Gelegte Karten</h3>' + (host ? stepper('Überlappen', 'overlap', Math.max(0, Math.min(80, st.overlap || 0)) + ' %', 5, 0, 80) : '<p class="fine">Gelegte Karten überlappen um ' + Math.max(0, Math.min(80, st.overlap || 0)) + ' %.</p>') + '</div>' +
@@ -12099,8 +12099,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!txt) { if (box) box.remove(); return; }
     if (!box) { box = document.createElement('div'); box.id = 'tipbox'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
     box.textContent = rb('💡 Tipp: ' + txt);
+    // über dem eigenen Fenster – und auch über den Knöpfen darüber (z. B. Poker-Einsätze), damit nichts verdeckt wird
     const me = document.querySelector('main.game .mebar'), r = me && me.getBoundingClientRect();
-    box.style.left = (r ? r.left + r.width / 2 : LW() / 2) + 'px'; box.style.top = Math.max(60, (r ? r.top : LH() - 120) - 44) + 'px';
+    const tops = [...document.querySelectorAll('main.game section.mine .scbtns, main.game section.mine .pkbtns')].map(e => e.getBoundingClientRect()).filter(q => q.height > 0 && (!r || q.bottom <= r.top + 4)).map(q => q.top);
+    const ref = Math.min(r ? r.top : LH() - 120, ...tops);
+    box.style.left = (r ? r.left + r.width / 2 : LW() / 2) + 'px'; box.style.top = Math.max(60, ref - 44) + 'px';
   }
   function alignTags(root, onlyDirty) {
     const pick = sel => { const a = [...root.querySelectorAll(sel)]; return onlyDirty ? a.filter(regDirty) : a; };
@@ -17299,7 +17302,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         '<h3>Einsätze</h3>' + h.choice('pkStruct', st.pkStruct || 'nl', [['nl', 'No-Limit', 'Erhöhen bis All-in'], ['pl', 'Pot-Limit', 'Erhöhen höchstens um den Pot'], ['fl', 'Limit', 'Feste Stufen, höchstens 4 Einsätze je Runde']]) +
         '<h3>Turnier</h3>' + h.stepper('Startchips', 'pkChips', Math.max(200, Math.min(10000, st.pkChips || 1000)), 100, 200, 10000) + h.stepper('Blinds steigen alle … Hände', 'pkLvl', Math.max(3, Math.min(40, st.pkLvl || 10)), 1, 3, 40) +
         '<p class="fine">Start mit Blinds 10/20, danach ungefähr ×1,5 je Stufe. Wer keine Chips mehr hat, ist raus; wer am Ende alle hat, gewinnt.</p>' +
-        '<h3>Tisch</h3>' + h.toggle('Pokertisch', 'Grüner Filz mit Holzrand in der Tischmitte.', 'pkFelt', st.pkFelt !== false) + h.toggle('Übungsmodus', 'Jeder sieht seine Gewinnchance – berechnet nur mit den Karten, die er selbst kennt.', 'pkOdds', st.pkOdds === true),
+        '<h3>Tisch</h3>' + h.toggle('Pokertisch', 'Grüner Filz mit Holzrand in der Tischmitte.', 'pkFelt', st.pkFelt !== false) + h.toggle('Gewinnchance anzeigen', 'Jeder sieht neben seiner Hand seine Gewinnchance in Prozent – berechnet nur mit den Karten, die er selbst kennt. Unabhängig vom Übungsmodus (Tipps).', 'pkOdds', st.pkOdds === true),
       create(seats, st) {
         st = st || {};
         const s = { order: seats.slice(), var: VARS[st.pkVar] ? st.pkVar : 'holdem', struct: STRUCT[st.pkStruct] ? st.pkStruct : 'nl', chips: {}, outAt: {}, lvlN: Math.max(3, Math.min(40, +st.pkLvl || 10)), felt: st.pkFelt !== false, odds: st.pkOdds === true, winner: null, log: [], seq: 0, round: 0, scores: {} };
@@ -17326,14 +17329,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       html(X, s, me) {
         const h = s.h, seated = s.order.indexOf(me) >= 0, myTurn = seated && s.phase === 'play' && h.turn === me, cw = cardW(), U = UI.x;
         const lv = lvlOf(s), cwS = Math.max(26, Math.round(cw * 0.55));
-        // Zuschauer (wenn die Spielleitung Karten zeigt) und Ausgeschiedene sehen alle Karten und die Gewinnchance jeder Hand; im Übungsmodus sieht jeder seine eigene Chance
+        // Zuschauer und Ausgeschiedene sehen alle Karten, wenn die Spielleitung Karten zeigt; Gewinnchancen dazu nur mit eigenem Schalter (specEq); mit „Gewinnchance anzeigen“ sieht jeder Spieler seine eigene Chance
         const hasB = !!(h && (s.var === 'holdem' || s.var === 'omaha') && s.phase === 'play' && !s.over && !s.winner), busted = seated && !!h && h.seat.indexOf(me) < 0;
         const specSee = !!(h && settings().spec === true && (!seated || busted));
         let eqAll = null, eqMe = null;
-        if (hasB && (specSee || (s.odds && seated && h.seat.indexOf(me) >= 0 && !h.folded[me]))) {
-          const k = (specSee ? 'A' : 'M') + s.round + ':' + h.board.join(',') + ':' + h.seat.filter(p => h.folded[p]).join(',');
-          if (UI.pkEqK !== k) { const kn = {}; if (specSee) h.seat.forEach(p => { if (!h.folded[p] && h.hole[p]) kn[p] = h.hole[p]; }); else kn[me] = h.hole[me]; try { UI.pkEqV = equity(h, isOm(s), kn, specSee ? 500 : 400); } catch (e) { UI.pkEqV = null; } UI.pkEqK = k; }
-          if (specSee) eqAll = UI.pkEqV; else eqMe = UI.pkEqV && UI.pkEqV[me];
+        const specEq = specSee && settings().specEq === true;   // Gewinnchancen für Zuschauer: eigener Schalter, nur zusammen mit „Zuschauer sehen alle Handkarten“
+        if (hasB && (specEq || (!specSee && s.odds && seated && h.seat.indexOf(me) >= 0 && !h.folded[me]))) {
+          const k = (specEq ? 'A' : 'M') + s.round + ':' + h.board.join(',') + ':' + h.seat.filter(p => h.folded[p]).join(',');
+          if (UI.pkEqK !== k) { const kn = {}; if (specEq) h.seat.forEach(p => { if (!h.folded[p] && h.hole[p]) kn[p] = h.hole[p]; }); else kn[me] = h.hole[me]; try { UI.pkEqV = equity(h, isOm(s), kn, specEq ? 500 : 400); } catch (e) { UI.pkEqV = null; } UI.pkEqK = k; }
+          if (specEq) eqAll = UI.pkEqV; else eqMe = UI.pkEqV && UI.pkEqV[me];
         }
         const pct = v => Math.round(v * 100) + ' %';
         const mini = cs => '<div class="pkmini" style="--cw:' + cwS + 'px">' + cs.join('') + '</div>';
