@@ -2300,6 +2300,14 @@ main.game.stichtisch.round .seats > .seat.minss > .st{translate:0 1px!important}
 main.game.stichtisch.round .seats > .seat.minss > .st .nm,main.game.stichtisch.round .seats > .seat.minss > .st .av{translate:-1px 0!important}
 main.game.stichtisch.round .seats > .seat.minss > .st .gebs .tag.geb{translate:0 -4px!important}
 }
+/* Poker-Endansicht: insgesamt größer, Karten größer */
+.gm-poker.pktv section.center > .pktable ~ .summary{max-width:min(98%,1200px)!important;font-size:1.25rem}
+.gm-poker .summary h2,.gm-poker .summary h3{font-size:1.5em}
+.gm-poker .summary td,.gm-poker .summary th{padding-top:8px;padding-bottom:8px}
+.gm-poker .summary .pksumc .pkmini .tc,.gm-poker .summary .pksumc .pkmini .tc .card{--cw:72px!important;width:72px!important}
+.gm-poker .summary .pksumc .pkmini .tc .card{height:112px!important}
+main.game.gm-poker .summary .pksumc.big .pkmini .tc,main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{--cw:130px!important;width:130px!important}
+main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2317,7 +2325,7 @@ main.game.stichtisch.round .seats > .seat.minss > .st .gebs .tag.geb{translate:0
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '7c856b63';
+var APP_V = '98a3a730';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -16959,6 +16967,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     // Blattname zweizeilig umbrechbar: „Zwei Paare,“ / „Damen und Neunen“ – nur wenn der Platz nicht reicht
     const pkHN = t => { t = String(t || ''); const i = t.indexOf(', '); return i < 0 ? esc(t) : '<span class="pkhn"><span>' + esc(t.slice(0, i + 1)) + '</span> <span>' + esc(t.slice(i + 2)) + '</span></span>'; };
+    // Endansicht über dem Tisch: ist sie höher als der Platz bis unten, nach oben schieben und höchstens bis an die Bildschirmränder wachsen lassen
+    function pkSumFit() {
+      const el = document.querySelector('.gm-poker.pktv section.center > .pktable ~ .summary'); if (!el) return;
+      el.style.removeProperty('top'); el.style.removeProperty('max-height');
+      const vh = window.innerHeight, r = el.getBoundingClientRect(), need = el.scrollHeight + (r.height - el.clientHeight), m = 8;
+      if (r.top + need <= vh - m) return;
+      const nt = Math.max(m, vh - m - need), top0 = parseFloat(getComputedStyle(el).top) || 0;
+      el.style.setProperty('top', (top0 - (r.top - nt)) + 'px', 'important');
+      el.style.setProperty('max-height', (vh - 2 * m) + 'px', 'important');
+    }
     function hName(v) {
       const cat = Math.floor(v / Math.pow(16, 5)), k1 = Math.floor(v / Math.pow(16, 4)) % 16, k2 = Math.floor(v / Math.pow(16, 3)) % 16;
       return cat === 8 ? (k1 === 14 ? 'Royal Flush' : 'Straight Flush bis ' + RS[k1]) : cat === 7 ? 'Vierling ' + RN[k1] : cat === 6 ? 'Full House, ' + RN[k1] + ' und ' + RN[k2] : cat === 5 ? 'Flush, ' + RS[k1] + ' hoch' : cat === 4 ? 'Straße bis ' + RS[k1] : cat === 3 ? 'Drilling ' + RN[k1] : cat === 2 ? 'Zwei Paare, ' + RN[k1] + ' und ' + RN[k2] : cat === 1 ? 'Paar ' + RN[k1] : RS[k1] + ' hoch';
@@ -17442,6 +17460,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           const net = p => (o.win[p] || 0) - (h.put[p] || 0), wl = s.order.filter(p => o.win[p] && net(p) > 0);
           const title = s.winner ? xWin(s, me) : wl.length ? wl.map(p => xNm(p) + (p === me ? ' gewinnst +' : ' gewinnt +') + net(p)).join(' · ') : 'Niemand gewinnt etwas dazu';
           center = (tv && !s.winner ? tableHTML() : '') + xSum(s, title, (h.board.length && !(tv && !s.winner) ? '<div class="pkboard">' + mini(h.board.map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</div>' : '') + xTable(['', 'Karten', 'Hand', 'Gewinn', 'Chips'], rows), 'Nächste Hand');
+          if (tv && !s.winner) requestAnimationFrame(pkSumFit);   // Endansicht: passt sie nicht, bis an den Bildschirmrand vergrößern
         } else {
           const brd = h && h.board.length ? '<div class="pkbrdC' + (UI.pkZoom ? ' zoom' : '') + '" data-act="pkZoom">' + xSet(h.board, Math.round(cw * 2 * (typeof pkBoardScale === 'function' ? pkBoardScale() : 100) / 100), c => card(c, X)) + '</div>' : '<div class="pkboard empty"></div>';
           center = tv ? tableHTML() + (onT ? '' : '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>') : '<div class="pkpot"><span class="pkchip"></span> Pot: <b>' + pot + '</b></div>' + brd + '<p class="fine">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</p>';
