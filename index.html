@@ -2321,6 +2321,9 @@ main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important
 .spechands.gm-poker .pgc .card{--cw:clamp(64px,min(8vw,17vh),140px);margin:0!important}
 .spechands.gm-poker .shrow .nm .pkeq{margin-left:8px}
 .spechands.gm-poker .shrow .nm i.fine{margin-left:8px}
+/* Poker: nach Fold anzeigen, was man gehabt hätte */
+.pkwould{opacity:.75;font-style:italic}
+small.pkwould{font-size:.75em;margin-left:4px}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2338,7 +2341,7 @@ main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '87dfccbb';
+var APP_V = '103c77d4';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -17006,6 +17009,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const a = rk(hole[0]) - 2, b = rk(hole[1]) - 2, t = PF_T[Math.max(a, b) + '_' + Math.min(a, b) + '_' + (su(hole[0]) === su(hole[1]) && a !== b ? 1 : 0)];
       return t && opp >= 1 && opp <= 9 ? t[opp - 1] / 1000 : null;
     }
+    // Name der besten Hand aus Handkarten + Mitte (weniger als 5 Karten, z. B. vor dem Flop: Paar, Drilling … oder höchste Karte)
+    function pkNm(hand, board, om) {
+      if (hand.length + board.length >= 5) return hName(best(hand, board, om).v);
+      return (cs0 => {
+            if (!cs0.length) return ''; const cnt = {}; cs0.forEach(c => { cnt[rk(c)] = (cnt[rk(c)] || 0) + 1; }); const g = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a);
+            return cnt[g[0]] >= 4 ? 'Vierling ' + RN[g[0]] : cnt[g[0]] === 3 ? 'Drilling ' + RN[g[0]] : cnt[g[0]] === 2 && g.length > 1 && cnt[g[1]] === 2 ? 'Zwei Paare, ' + RN[g[0]] + ' und ' + RN[g[1]] : cnt[g[0]] === 2 ? 'Paar ' + RN[g[0]] : RS[g[0]] + ' hoch'; })(hand.concat(board));
+    }
     let eqHow = { n: 0 };   // wie die letzte Anzeige berechnet wurde (für ± im Hinweis)
     function eqShow(h, om, known, N) {   // Gewinnchance für die Anzeige (eigener Name: „equity“ ist die Rechnung der Computer)
       const pl = h.seat.filter(p => !h.folded[p]), used = new Set(h.board), hn = om ? 4 : 2; Object.keys(known).forEach(p => known[p].forEach(c => used.add(c)));
@@ -17522,7 +17532,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const sname = !h ? '' : s.var === 'draw' ? (h.phase === 'draw' ? 'Tauschen' : h.street === 0 ? 'Vor dem Tausch' : 'Nach dem Tausch') : s.var === 'stud' ? ['3rd Street', '4th Street', '5th Street', '6th Street', '7th Street'][h.street] : ['Preflop', 'Flop', 'Turn', 'River'][h.street];
         let center, status = '';
         if (s.phase === 'over' && !sumWait(s)) {
-          const o = s.over, back = {}; o.pots.forEach(r => { if (r.ret) back[r.ws[0]] = (back[r.ws[0]] || 0) + r.amt; }); const rows = s.order.filter(p => h.seat.indexOf(p) >= 0).map(p => ({ p: p, win: !!o.win[p], cells: [esc(pname(p)), (h.folded[p] || !o.show) && !(p === me && h.hole[p] && h.hole[p].length) ? '–' : '<span class="pksumc' + (UI.pkSumZ ? ' big' : '') + '" data-act="pkSumZoom">' + mini(h.hole[p].map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</span>', h.folded[p] ? '<i>Fold</i>' : pkHN(o.names[p]), (x => x > 0 ? '<b>+' + x + '</b>' : x < 0 ? '<b class="pkloss">−' + (-x) + '</b>' : (h.folded[p] && !h.put[p] ? '' : '±0'))((o.win[p] || 0) - (h.put[p] || 0)), String(s.chips[p])] }));
+          const o = s.over, back = {}; o.pots.forEach(r => { if (r.ret) back[r.ws[0]] = (back[r.ws[0]] || 0) + r.amt; }); const rows = s.order.filter(p => h.seat.indexOf(p) >= 0).map(p => ({ p: p, win: !!o.win[p], cells: [esc(pname(p)), (h.folded[p] || !o.show) && !(p === me && h.hole[p] && h.hole[p].length) ? '–' : '<span class="pksumc' + (UI.pkSumZ ? ' big' : '') + '" data-act="pkSumZoom">' + mini(h.hole[p].map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</span>', h.folded[p] ? '<i>Fold</i>' + (p === me && h.hole[me] && h.hole[me].length ? ' <small class="pkwould">(' + esc(pkNm(h.hole[me], h.board, isOm(s))) + ')</small>' : '') : pkHN(o.names[p]), (x => x > 0 ? '<b>+' + x + '</b>' : x < 0 ? '<b class="pkloss">−' + (-x) + '</b>' : (h.folded[p] && !h.put[p] ? '' : '±0'))((o.win[p] || 0) - (h.put[p] || 0)), String(s.chips[p])] }));
           const net = p => (o.win[p] || 0) - (h.put[p] || 0), wl = s.order.filter(p => o.win[p] && net(p) > 0);
           const title = s.winner ? xWin(s, me) : wl.length ? wl.map(p => xNm(p) + (p === me ? ' gewinnst +' : ' gewinnt +') + net(p)).join(' · ') : 'Niemand gewinnt etwas dazu';
           center = (tv && !s.winner ? tableHTML() : '') + xSum(s, title, (h.board.length && !(tv && !s.winner) ? '<div class="pkboard">' + mini(h.board.map(c => '<span class="tc">' + card(c, X) + '</span>')) + '</div>' : '') + xTable(['', 'Karten', 'Hand', 'Gewinn', 'Chips'], rows), 'Nächste Hand');
@@ -17535,9 +17545,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         let mine;
         if (seated && h && h.hole[me]) {
           const hand = h.hole[me], drawMode = myTurn && h.phase === 'draw';
-          const myBest = h.hole[me].length + h.board.length >= 5 ? hName(best(hand, h.board, isOm(s)).v) : (cs0 => {   // weniger als 5 Karten (z. B. vor dem Flop): Paar, Drilling … oder höchste Karte
-            if (!cs0.length) return ''; const cnt = {}; cs0.forEach(c => { cnt[rk(c)] = (cnt[rk(c)] || 0) + 1; }); const g = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a);
-            return cnt[g[0]] >= 4 ? 'Vierling ' + RN[g[0]] : cnt[g[0]] === 3 ? 'Drilling ' + RN[g[0]] : cnt[g[0]] === 2 && g.length > 1 && cnt[g[1]] === 2 ? 'Zwei Paare, ' + RN[g[0]] + ' und ' + RN[g[1]] : cnt[g[0]] === 2 ? 'Paar ' + RN[g[0]] : RS[g[0]] + ' hoch'; })(hand.concat(h.board));
+          const myBest = pkNm(hand, h.board, isOm(s));
           let btns = '';
           if (myTurn && h.phase === 'bet') {
             const L = limits(s, me); if (!U.pkAmt || U.pkAmt < L.min || U.pkAmt > L.max) U.pkAmt = L.min;
@@ -17549,7 +17557,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             }
           }
           if (drawMode) { const n = Object.keys(U.pkSel || {}).filter(i => U.pkSel[i]).length; btns += xBtn('draw', n ? n + (n === 1 ? ' Karte tauschen' : ' Karten tauschen') : 'Keine tauschen', '', 'primary'); status = 'Tippe die Karten an, die du tauschen willst.'; }
-          mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + '<span class="pkhand"><button class="btn small ghost pkhbtn" data-act="modal" data-m="pkhands" title="Welche Blätter es gibt und was höher ist">🏆 Blätter</button>' + (myBest && !h.folded[me] ? '<span>' + pkHN(myBest) + '</span>' : '') + (eqMe !== null && eqMe !== undefined ? '<span class="pkeq" title="Gewinnchance (nur mit deinen Karten berechnet)' + pm(eqMe) + '">' + pct(eqMe) + '</span>' : '') + '</span>') +
+          mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + '<span class="pkhand"><button class="btn small ghost pkhbtn" data-act="modal" data-m="pkhands" title="Welche Blätter es gibt und was höher ist">🏆 Blätter</button>' + (myBest ? (h.folded[me] ? '<span class="pkwould">(' + pkHN(myBest) + ')</span>' : '<span>' + pkHN(myBest) + '</span>') : '') + (eqMe !== null && eqMe !== undefined ? '<span class="pkeq" title="Gewinnchance (nur mit deinen Karten berechnet)' + pm(eqMe) + '">' + pct(eqMe) + '</span>' : '') + '</span>') +
             (tv && !drawMode && !under ? '' : xFan(hand.length, cw, k => ({ c: (h.folded[me] ? 'no' : '') + (drawMode && U.pkSel && U.pkSel[k] ? ' sel' : '') + (h.up[me][k] ? ' pkup' : ''), a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) })));
           if (tv && !under) mine += (onT ? '' : '<div class="scbtns spacer"></div>') + ''; // gleicher Platz wie für die Handkarten unten
         } else mine = seated ? (busted && specSee ? specHands() : '') + xMe(me, false, info(me)) : specHands() + specBar0(s.order);   // Zuschauer/Ausgeschiedene: Liste aller Hände über dem eigenen Fenster (nutzt den freien Platz unter dem Tisch)
