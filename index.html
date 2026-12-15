@@ -2308,6 +2308,11 @@ main.game.stichtisch.round .seats > .seat.minss > .st .gebs .tag.geb{translate:0
 .gm-poker .summary .pksumc .pkmini .tc .card{height:112px!important}
 main.game.gm-poker .summary .pksumc.big .pkmini .tc,main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{--cw:130px!important;width:130px!important}
 main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important}
+/* Poker-Zuschauer: Handkarten auf dem Tisch antippen = groß; Liste unten mit gut lesbaren Karten */
+.gm-poker .pkspot.pkzz{cursor:zoom-in}
+.gm-poker .pkspot.pkzz.zoom{z-index:40;cursor:zoom-out}
+.gm-poker .pkspot.pkzz.zoom .pkmini{scale:2.6;transition:scale .15s}
+.spechands.gm-poker .pgc .card.tiny{--cw:62px}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2325,7 +2330,7 @@ main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '46f52438';
+var APP_V = '4adb61df';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -8335,6 +8340,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     p10Add() { if (!isHost()) return; const sel = $('#p10-add'), l = PT.cleanList(settings().p10List); if (!sel || !PT.CAT[sel.value] || l.length >= 20) return; l.push(sel.value); w(backend.update(gamePath(), { settings: { p10List: l } })); },
     setv(el) { const k = el.dataset.k, v = el.dataset.v; if (isHost() && VAL_KEYS[k] && VAL_KEYS[k].indexOf(v) >= 0) { w(backend.update(gamePath(), { settings: { [k]: v } })); if (k === 'arRest' && v !== 'ask') { const xs = xState('arschloch'); if (xs && !xs.winner) xgWrite('arschloch', { $upd: { rest: v } }); toast(S.meta && S.meta.status === 'playing' ? 'Gilt ab der nächsten Runde.' : 'Gespeichert.'); } } },
     pkZoom() { UI.pkZoom = !UI.pkZoom; render(); },
+    pkHZ(el) { const p = el && el.dataset.p; UI.pkHZ = UI.pkHZ === p ? null : p; render(); },   // Poker: aufgedeckte Handkarten eines Spielers auf dem Tisch per Antippen groß (Zuschauer)
     pkSumZoom() { UI.pkSumZ = !UI.pkSumZ; render(); },   // Poker-Auswertung: Spielerkarten per Antippen groß   // Poker: Tischkarten per Antippen alle zusammen groß (für Touch, wo es kein Darüberfahren gibt)
     xg(el) {
       const k = S.meta && S.meta.game, G = XG[k], s = G && xState(k);
@@ -12522,14 +12528,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (specAtSeat()) return '<div class="spechands"><span class="fine">Die Handkarten stehen bei den Plätzen. ' + sw + '</span></div>';
     try {
       let hands = null, fn = null;
-      if (XG[k]) { const s = xState(k); if (s) { hands = s.hands || s.hand || (s.role ? s.order.reduce((a, p) => { a[p] = [s.role[p]]; return a; }, {}) : null); fn = c => XG[k].card(String(c && typeof c === 'object' ? c.v : c), X, o); } }
+      if (XG[k]) { const s = xState(k); if (s) { hands = (k === 'poker' && s.h ? s.h.hole : null) || s.hands || s.hand || (s.role ? s.order.reduce((a, p) => { a[p] = [s.role[p]]; return a; }, {}) : null); fn = c => XG[k].card(String(c && typeof c === 'object' ? c.v : c), X, o); } }
       else if (k === 'mau') { const s = xState('mau'); if (s) { hands = s.hands; fn = c => mauCardHTML(c, X, o); } }
       else if (k === 'phasen') { const s = xState('phasen'); if (s) { hands = s.hands; fn = c => p10CardHTML(c, X, o); } }
       else if (k === 'stapel') { const s = sbState(); if (s) { hands = s.hands; fn = c => sbCardHTML(c, X, o); } }
       else if (k === 'hexstich') { const c = wctx(); if (c) { hands = c.d.left; fn = x => witCardHTML(x, X, o); } }
       else { const c = ctx(); if (c && c.rd) { hands = (c.d && c.d.left) || c.rd.hands; fn = x => cardHTML(x, X, o); } }
       if (!hands) return '';
-      return '<div class="spechands gm-' + k + '"><b>Alle Handkarten ' + sw + '</b>' + (m.order || []).map(p => '<div class="shrow"><span class="nm">' + esc(pname(p)) + '</span><span class="pgc" data-hp="' + esc(p) + '">' + specSort(k, hands[p]).map(fn).join('') + '</span></div>').join('') + '</div>';
+      return '<div class="spechands gm-' + k + '"><b>Alle Handkarten ' + sw + '</b>' + (m.order || []).filter(p => hands[p]).map(p => '<div class="shrow"><span class="nm">' + esc(pname(p)) + '</span><span class="pgc" data-hp="' + esc(p) + '">' + specSort(k, hands[p]).map(fn).join('') + '</span></div>').join('') + '</div>';
     } catch (e) { return ''; }
   }
   function watchersHTML() {
@@ -16955,15 +16961,49 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       else { const all = hole.concat(board); if (all.length < 5) return { v: evPart(all), cards: all }; combos(all, 5, x => { const e = ev5(x); if (e > b) { b = e; bc = x; } }); }
       return { v: b, cards: bc };
     }
+    // ---- schnelle Handbewertung für Wahrscheinlichkeiten (5–7 Karten, Zahlen statt Texte, ohne alle 21 Kombinationen) ----
+    // Ergebnis: Kategorie·2^20 + bis zu 5 Ränge à 4 Bit – vergleichbar untereinander (nicht mit best().v mischen)
+    const FX = {}; ALL.forEach(c => { FX[c] = SU.indexOf(su(c)) * 13 + rk(c) - 2; });
+    const FC = new Uint8Array(13), FSM = new Int32Array(4), FSC = new Uint8Array(4), FB = new Int32Array(9);
+    const fStr = m => { for (let i = 12; i >= 4; i--) if (((m >> (i - 4)) & 31) === 31) return i; return (m & 0x100F) === 0x100F ? 3 : -1; };
+    function fEval(n) {   // Karten in FB[0..n-1]
+      FC.fill(0); FSM.fill(0); FSC.fill(0); let rm = 0;
+      for (let i = 0; i < n; i++) { const c = FB[i], r = c % 13, q = (c / 13) | 0; FC[r]++; FSM[q] |= 1 << r; FSC[q]++; rm |= 1 << r; }
+      for (let q = 0; q < 4; q++) if (FSC[q] >= 5) { const m = FSM[q], sh = fStr(m); if (sh >= 0) return (8 << 20) | (sh << 16); let v = 5, k = 0; for (let r = 12; r >= 0 && k < 5; r--) if ((m >> r) & 1) { v = (v << 4) | r; k++; } return v; }
+      let qd = -1, t = -1, t2 = -1, p1 = -1, p2 = -1;
+      for (let r = 12; r >= 0; r--) { const c = FC[r]; if (c === 4) qd = r; else if (c === 3) { if (t < 0) t = r; else if (t2 < 0) t2 = r; } else if (c === 2) { if (p1 < 0) p1 = r; else if (p2 < 0) p2 = r; } }
+      const kick = (n2, x1, x2, x3) => { let v = 0, k = 0; for (let r = 12; r >= 0 && k < n2; r--) if (FC[r] && r !== x1 && r !== x2 && r !== x3) { v = (v << 4) | r; k++; } while (k < n2) { v <<= 4; k++; } return v; };
+      if (qd >= 0) return (7 << 20) | (qd << 16) | (kick(1, qd) << 12);
+      if (t >= 0 && (t2 >= 0 || p1 >= 0)) return (6 << 20) | (t << 16) | (Math.max(t2, p1) << 12);
+      const sh = fStr(rm); if (sh >= 0) return (4 << 20) | (sh << 16);
+      if (t >= 0) return (3 << 20) | (t << 16) | (kick(2, t) << 8);
+      if (p1 >= 0 && p2 >= 0) return (2 << 20) | (p1 << 16) | (p2 << 12) | (kick(1, p1, p2) << 8);
+      if (p1 >= 0) return (1 << 20) | (p1 << 16) | (kick(3, p1) << 4);
+      return kick(5);
+    }
+    // Hand + Mitte bewerten; Omaha (genau 2 + 3) über die genaue Bewertung
+    function evv(hole, board, om) { if (om) return best(hole, board, true).v * 2; let n = 0; for (let i = 0; i < hole.length; i++) FB[n++] = FX[hole[i]]; for (let i = 0; i < board.length; i++) FB[n++] = FX[board[i]]; return n >= 5 ? fEval(n) * 2 : evPart(hole.concat(board)); }
     // Gewinnchance (Hold'em/Omaha): fehlende Tischkarten und unbekannte Handkarten zufällig ergänzen, oft wiederholen
+    // Vorflop-Tabelle (Hold'em): Gewinnchance jeder der 169 Starthände gegen 1–9 Gegner mit Zufallskarten, in Promille;
+    // vorab mit 260.000 Durchläufen je Wert berechnet (Genauigkeit etwa ±0,2 Prozentpunkte). Reihenfolge: hoher Rang A…2, niedriger Rang ≤ hoch, erst gleichfarbig, dann ungleich.
+    const PF_D = '852,735,640,560,492,437,387,345,309,670,508,415,353,311,278,249,226,206,653,482,387,324,276,243,216,192,174,660,495,397,335,291,261,234,211,193,645,468,367,304,260,225,196,175,156,654,481,384,324,280,246,219,199,180,635,455,353,289,243,211,183,162,143,645,471,371,309,268,236,209,189,174,625,442,340,275,229,198,170,151,134,628,446,345,282,244,211,188,168,154,607,416,310,245,202,170,146,128,112,620,435,333,274,232,202,180,161,149,598,405,299,236,194,161,137,119,104,610,425,323,264,223,195,174,156,144,588,393,289,226,183,154,131,114,100,600,411,312,254,215,189,168,151,138,575,378,275,214,172,144,126,109,96,600,413,317,261,221,196,174,156,144,578,381,279,220,180,152,131,115,101,590,407,308,254,217,191,171,155,142,566,372,272,213,174,149,128,112,99,581,395,302,247,212,189,166,151,139,559,363,266,206,169,143,123,108,97,574,387,294,241,206,182,162,148,135,550,352,255,199,163,138,119,103,94,823,689,584,498,432,375,330,292,259,635,470,382,325,284,251,225,205,186,615,442,352,293,250,216,191,170,151,625,458,367,310,269,239,212,194,175,606,430,338,278,234,203,176,156,141,619,447,355,299,258,228,203,185,169,597,420,324,264,221,191,168,148,131,600,420,328,271,234,202,179,162,148,579,393,294,235,194,163,142,123,108,583,402,309,252,214,186,164,149,136,562,370,271,211,175,146,124,108,94,577,392,300,244,208,179,161,146,131,550,360,262,203,165,138,118,102,89,567,383,290,235,201,175,155,141,128,542,349,251,196,160,131,113,99,86,558,375,282,229,194,170,151,136,125,535,338,245,189,153,128,109,94,82,549,365,276,224,189,166,148,134,123,523,330,235,181,149,122,105,91,81,541,358,266,218,184,164,146,131,121,512,321,228,176,144,119,102,89,78,532,347,261,213,181,159,144,131,119,506,311,221,171,139,116,101,86,77,798,648,535,447,379,326,282,249,221,603,443,359,301,262,232,209,189,172,582,414,325,269,229,198,172,154,137,595,430,345,291,252,222,199,181,166,572,402,313,257,218,186,162,146,129,578,406,319,264,226,199,176,159,145,554,376,284,227,189,161,139,119,106,559,385,296,244,206,180,159,144,133,535,352,260,206,168,142,120,104,91,542,364,276,226,189,166,148,131,120,516,331,239,186,151,125,107,91,80,538,358,271,219,186,161,143,128,118,510,322,231,178,144,119,101,88,76,528,349,261,212,179,157,140,126,116,502,314,224,171,139,116,97,85,74,518,340,256,209,176,154,137,124,114,492,304,216,165,134,112,94,81,71,509,330,251,201,171,151,132,121,111,482,295,208,161,129,107,91,80,70,502,325,242,196,168,147,131,120,109,473,288,201,156,123,104,89,77,69,774,612,491,402,337,286,246,217,194,575,418,340,286,248,220,198,180,166,552,391,306,253,216,185,164,146,131,557,394,313,261,223,197,175,159,146,533,362,278,225,187,159,138,124,109,541,374,291,240,206,179,159,144,132,515,340,255,204,168,141,121,107,94,523,353,271,222,188,164,145,131,120,496,318,233,184,148,124,106,92,82,505,333,253,204,173,149,133,122,111,478,296,212,164,132,109,94,81,71,500,328,248,199,169,146,129,118,109,474,289,209,159,128,105,89,78,67,490,319,238,194,164,144,127,116,105,460,281,198,154,122,101,86,75,65,482,312,234,189,161,141,126,114,104,453,274,192,147,118,98,84,73,64,473,302,226,184,158,139,123,112,102,442,264,186,141,114,94,81,72,62,748,575,450,363,298,253,218,191,171,541,388,309,260,223,199,178,161,148,514,357,276,224,191,161,142,126,113,525,366,289,240,206,181,163,147,136,497,333,254,204,169,144,125,110,101,507,346,269,223,189,165,148,134,122,479,313,232,184,149,128,109,96,86,489,325,250,204,173,152,135,121,112,461,291,211,165,134,112,95,82,74,473,307,234,188,159,139,124,112,104,442,270,194,148,119,99,84,72,63,465,302,226,184,156,136,121,109,101,435,265,186,143,115,96,81,70,62,458,295,220,179,154,132,119,108,99,426,256,181,138,110,92,78,68,60,448,286,214,174,149,131,117,106,97,415,246,172,134,106,89,76,65,58,720,535,410,326,266,224,193,172,155,507,362,285,238,202,176,159,146,134,480,328,250,201,167,141,124,110,98,492,340,267,219,188,166,149,135,124,462,305,229,184,149,128,111,98,88,475,322,249,203,173,151,136,124,114,445,286,211,165,134,113,98,86,78,457,302,231,189,159,139,126,112,104,429,264,192,147,120,99,86,75,66,440,284,213,173,144,127,113,102,94,405,245,175,131,105,86,73,63,56,433,279,209,170,144,124,111,102,92,399,239,170,128,101,83,71,61,55,423,271,204,163,141,122,109,99,91,391,230,160,121,98,81,68,60,52,692,501,377,295,241,204,178,158,144,480,339,265,221,189,168,149,136,127,451,304,231,186,154,130,115,103,92,462,319,249,205,176,156,139,129,119,432,285,212,169,139,118,102,91,84,446,301,231,189,162,144,131,118,108,414,264,193,151,122,104,91,81,72,427,281,214,175,149,131,116,106,97,395,244,175,133,109,91,78,68,60,410,264,198,161,137,118,108,98,89,375,224,157,119,94,78,67,58,52,402,258,194,156,134,117,105,96,88,368,219,152,114,91,75,64,57,50,662,465,344,269,218,186,164,148,137,453,320,251,208,179,159,142,131,123,422,282,214,170,141,122,107,96,88,435,302,234,194,168,148,134,122,114,404,264,197,154,129,111,96,87,78,418,282,219,179,152,136,123,111,104,386,246,179,138,114,96,84,75,68,400,265,201,164,140,122,111,102,95,367,226,159,123,100,84,72,63,58,381,245,185,149,128,113,101,93,85,345,205,143,106,86,72,60,53,48,632,430,315,246,200,171,153,141,129,432,302,238,199,171,151,138,129,119,398,265,200,158,132,116,102,92,84,414,285,221,184,158,142,129,119,111,381,249,182,144,119,103,91,83,75,395,269,204,169,146,129,118,108,101,361,228,164,128,106,91,79,70,64,377,248,188,154,132,118,107,97,89,340,206,146,112,91,77,67,59,53,603,400,290,224,185,161,146,132,122,412,291,226,191,164,148,134,126,116,382,255,189,151,127,110,99,89,82,396,272,211,176,154,138,125,118,109,362,233,172,137,114,99,88,80,73,378,253,195,162,141,126,115,106,98,345,214,155,121,101,86,75,69,63,571,367,262,206,173,154,138,130,121,387,264,204,169,149,132,120,112,104,352,224,164,130,107,92,82,75,68,369,246,188,156,137,122,111,104,95,333,208,148,116,96,82,73,66,60,538,336,240,189,163,145,134,126,120,360,239,182,150,131,118,107,99,91,323,197,140,108,90,78,68,60,55,503,306,219,179,156,141,131,126,119';
+    let PF_T = null;
+    function pfLook(hole, opp) {
+      if (!PF_T) { PF_T = {}; const v = PF_D.split(',').map(Number); let i = 0; for (let hi = 12; hi >= 0; hi--) for (let lo = hi; lo >= 0; lo--) for (let sd = 1; sd >= 0; sd--) { if (hi === lo && sd) continue; PF_T[hi + '_' + lo + '_' + sd] = v.slice(i, i + 9); i += 9; } }
+      const a = rk(hole[0]) - 2, b = rk(hole[1]) - 2, t = PF_T[Math.max(a, b) + '_' + Math.min(a, b) + '_' + (su(hole[0]) === su(hole[1]) && a !== b ? 1 : 0)];
+      return t && opp >= 1 && opp <= 9 ? t[opp - 1] / 1000 : null;
+    }
+    let eqHow = { n: 0 };   // wie die letzte Anzeige berechnet wurde (für ± im Hinweis)
     function eqShow(h, om, known, N) {   // Gewinnchance für die Anzeige (eigener Name: „equity“ ist die Rechnung der Computer)
       const pl = h.seat.filter(p => !h.folded[p]), used = new Set(h.board), hn = om ? 4 : 2; Object.keys(known).forEach(p => known[p].forEach(c => used.add(c)));
-      const rest = ALL.filter(c => !used.has(c)), w = {}; pl.forEach(p => { w[p] = 0; }); if (pl.length < 2) { pl.forEach(p => { w[p] = 1; }); return w; }
+      const rest = ALL.filter(c => !used.has(c)), w = {}; pl.forEach(p => { w[p] = 0; }); if (pl.length < 2) { pl.forEach(p => { w[p] = 1; }); eqHow = { exact: true }; return w; }
+      const kk = Object.keys(known); if (!om && !h.board.length && kk.length === 1 && known[kk[0]].length === 2) { const t = pfLook(known[kk[0]], pl.length - 1); if (t != null) { w[kk[0]] = t; eqHow = { tab: 1 }; return w; } }   // vor dem Flop: aus der Tabelle
+      eqHow = { n: N, exact: h.board.length >= 5 && pl.every(p => known[p]) };
       for (let it = 0; it < N; it++) {
         const d = rest.slice(); let n = 0; const take = () => { const j = n + Math.floor(Math.random() * (d.length - n)); const t = d[j]; d[j] = d[n]; d[n] = t; return d[n++]; };
         const bd = h.board.slice(); while (bd.length < 5) bd.push(take());
         let mx = -1, ws = [];
-        pl.forEach(p => { const hc = known[p] || Array.from({ length: hn }, take), v = best(hc, bd, om).v; if (v > mx) { mx = v; ws = [p]; } else if (v === mx) ws.push(p); });
+        pl.forEach(p => { const hc = known[p] || Array.from({ length: hn }, take), v = evv(hc, bd, om); if (v > mx) { mx = v; ws = [p]; } else if (v === mx) ws.push(p); });
         ws.forEach(p => { w[p] += 1 / ws.length; });
       }
       pl.forEach(p => { w[p] /= N; }); return w;
@@ -17194,13 +17234,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (s.var === 'holdem' || s.var === 'omaha') need = 5 - board.length;
         for (let i = 0; i < need; i++) board.push(take());
         const myH = mine.slice(); if (s.var === 'stud') while (myH.length < 7 && n > 0) myH.push(take());
-        const my = best(myH, board, om).v; let bestO = -1, ties = 0;
+        const my = evv(myH, board, om); let bestO = -1, ties = 0;
         for (const q of opp) {
           let hh;
           if (s.var === 'stud') { hh = h.hole[q].map((c, i) => h.up[q][i] ? c : take()); while (hh.length < 7 && n > 0) hh.push(take()); }
           else if (h.board.length && (h.aggB || {})[q] && thr[q] !== undefined) {
             let pick = null; const bc = h.board.length >= 5 ? Math.floor(best([], h.board, false).v / 1048576) : -1;
-            for (let t = 0; t < 10 && !pick; t++) { const ix = []; while (ix.length < holeN(s)) { const j = Math.floor(R() * n); if (ix.indexOf(j) < 0) ix.push(j); } const c = ix.map(j => d[j]); if (t === 9 || R() < (bl[q] || 0.2) || Math.floor(best(c, h.board, om).v / 1048576) > Math.max(bc, 0)) pick = ix; }
+            for (let t = 0; t < 10 && !pick; t++) { const ix = []; while (ix.length < holeN(s)) { const j = Math.floor(R() * n); if (ix.indexOf(j) < 0) ix.push(j); } const c = ix.map(j => d[j]); if (t === 9 || R() < (bl[q] || 0.2) || Math.floor(evv(c, h.board, om) / 2097152) > Math.max(bc, 0)) pick = ix; }
             hh = pick.map(j => d[j]); pick.sort((x, y) => y - x).forEach(j => { d[j] = d[--n]; });
           }
           else if (thr[q]) {
@@ -17209,7 +17249,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             hh = pick.map(j => d[j]); pick.sort((x, y) => y - x).forEach(j => { d[j] = d[--n]; });
           }
           else hh = Array.from({ length: holeN(s) }, take);
-          const v = best(hh, board, om).v; if (v > bestO) { bestO = v; ties = 0; } else if (v === bestO) ties++;
+          const v = evv(hh, board, om); if (v > bestO) { bestO = v; ties = 0; } else if (v === bestO) ties++;
         }
         if (my > bestO) win += 1; else if (my === bestO) win += 1 / (ties + 2);
       }
@@ -17342,15 +17382,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const specEq = specSee && settings().specEq === true;   // Gewinnchancen für Zuschauer: eigener Schalter, nur zusammen mit „Zuschauer sehen alle Handkarten“
         if (hasB && (specEq || (!specSee && (settings().pkOdds !== undefined ? settings().pkOdds === true : s.odds) && seated && h.seat.indexOf(me) >= 0 && !h.folded[me]))) {
           const k = (specEq ? 'A' : 'M') + s.round + ':' + h.board.join(',') + ':' + h.seat.filter(p => h.folded[p]).join(',');
-          if (UI.pkEqK !== k) { const kn = {}; if (specEq) h.seat.forEach(p => { if (!h.folded[p] && h.hole[p]) kn[p] = h.hole[p]; }); else kn[me] = h.hole[me]; try { UI.pkEqV = eqShow(h, isOm(s), kn, specEq ? 500 : 400); } catch (e) { UI.pkEqV = null; } UI.pkEqK = k; }
+          if (UI.pkEqK !== k) { const kn = {}; if (specEq) h.seat.forEach(p => { if (!h.folded[p] && h.hole[p]) kn[p] = h.hole[p]; }); else kn[me] = h.hole[me]; try { UI.pkEqV = eqShow(h, isOm(s), kn, isOm(s) ? 1500 : 5000); UI.pkEqH = eqHow; /* mit der schnellen Bewertung genügend Durchläufe für etwa ±1–2 Punkte */ } catch (e) { UI.pkEqV = null; } UI.pkEqK = k; }
           if (specEq) eqAll = UI.pkEqV; else eqMe = UI.pkEqV && UI.pkEqV[me];
         }
         const pct = v => Math.round(v * 100) + ' %';
+        // Hinweis beim Darüberfahren: Genauigkeit (95-%-Grenze) – Tabelle ±0,2, Simulation 1,96·√(p(1−p)/N), exakt ±0
+        const pm = v => { const E = UI.pkEqH || {}; const e = E.exact ? 0 : E.tab ? 0.2 : E.n ? 196 * Math.sqrt(Math.max(v * (1 - v), 0.0004) / E.n) : null; return e == null ? '' : ' · ±' + e.toFixed(1).replace('.', ',') + ' Punkte' + (E.exact ? ' (exakt)' : E.tab ? ' (Tabelle)' : ' (95 %, ' + E.n + ' Durchläufe)'); };
         const mini = cs => '<div class="pkmini" style="--cw:' + cwS + 'px">' + cs.join('') + '</div>';
         const tag = p => (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + (h && p === h.sbP ? '<span class="pktg">SB</span>' : '') + (h && p === h.bbP ? '<span class="pktg">BB</span>' : '');
         const cardsOf = p => { if (!h || !h.hole[p]) return ''; const open = specSee || h.shown[p] || (s.over && s.over.show && !h.folded[p]); return mini(h.hole[p].map((c, i) => open || h.up[p][i] ? '<span class="tc' + (h.folded[p] ? ' dim' : '') + '">' + card(c, X) + '</span>' : '<span class="tc' + (h.folded[p] ? ' dim' : '') + '">' + back(X) + '</span>')); };
         // genau eine Zeile unter „Chips“ (gleich hohe Fenster); eigener Einsatz direkt neben den Chips
-        const info = p => '<span class="pts">Chips: <b>' + s.chips[p] + '</b>' + (eqAll && eqAll[p] !== undefined ? ' <span class="pkeq" title="Gewinnchance">' + pct(eqAll[p]) + '</span>' : '') + '</span>' +
+        const info = p => '<span class="pts">Chips: <b>' + s.chips[p] + '</b>' + (eqAll && eqAll[p] !== undefined ? ' <span class="pkeq" title="Gewinnchance' + pm(eqAll[p]) + '">' + pct(eqAll[p]) + '</span>' : '') + '</span>' +
           '<span class="pkrow">' + (h && h.put[p] ? '<span class="pkput">im Pot: <b>' + h.put[p] + '</b></span>' : '') + (h && h.folded[p] ? '<span class="pklast">Fold</span>' : '') +
           '' + (!s.chips[p] && !(h && h.put[p] && !h.folded[p]) ? '<span class="fine">raus</span>' : '') + (tv && p !== me ? '' : tag(p)) + '&#8203;</span>';
         // Tischansicht (pro Gerät umschaltbar): Karten und Chips liegen auf dem Tisch vor jedem Platz
@@ -17446,7 +17488,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             const dkx = onT ? DKX : 0.5, dky = onT ? DKY : BCY, stg = i * 110, el = now - U.pkT - stg;
             const rot = (ang * 180 / Math.PI - 90).toFixed(1), ddx = (qS && onT && TWp ? (dkx - qS.x) * TW : Math.cos(ang) * 70).toFixed(0), ddy = (qS && onT && TWp ? (dky - qS.y) * TW : Math.sin(ang) * 70).toFixed(0), dl = el < 700 ? (el < 0 ? '' : '-') + Math.abs(el) + 'ms' : null;
             const cs = h.hole[p].map((c, k) => '<span class="tc" data-tk="pc:' + p + ':' + k + '" data-mk="pkc:' + s.round + ':' + p + ':' + k + '">' + (open || h.up[p][k] || (p === me && faceT) ? card(c, X) : back(X)) + '</span>').join('');
-            return '<div class="pkspot' + (p === me ? ' me' + (ownBig ? ' big' : '') : '') + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + '" style="' + (qS ? pcs(qS) : 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%') + (p === me ? ';--mes:' + MES.toFixed(3) : '') + ';--ix:' + (-Math.cos(ang)).toFixed(3) + ';--iy:' + (-Math.sin(ang)).toFixed(3) + '"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + (onT ? '' : chipStack(h.bets[p] || 0)) + (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + '</div>';
+            const zz = specSee && p !== me;   // Zuschauer: Karten antippen = groß
+            return '<div class="pkspot' + (p === me ? ' me' + (ownBig ? ' big' : '') : '') + (h.folded[p] ? ' fold' : '') + (h.turn === p && s.phase === 'play' ? ' turn' : '') + (zz ? ' pkzz' + (UI.pkHZ === p ? ' zoom' : '') : '') + '"' + (zz ? ' data-act="pkHZ" data-p="' + esc(p) + '"' : '') + ' style="' + (qS ? pcs(qS) : 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%') + (p === me ? ';--mes:' + MES.toFixed(3) : '') + ';--ix:' + (-Math.cos(ang)).toFixed(3) + ';--iy:' + (-Math.sin(ang)).toFixed(3) + '"><div class="pkmini pkrot' + (dl ? ' pkin' : '') + '" style="--rot:' + rot + 'deg;--dx:' + ddx + 'px;--dy:' + ddy + 'px' + (dl ? ';animation-delay:' + dl : '') + '">' + cs + '</div>' + (onT ? '' : chipStack(h.bets[p] || 0)) + (p === s.btn ? '<span class="pkbtn" title="Dealer-Button: Geber dieser Hand">D</span>' : '') + '</div>';
           }).join('');
           // neue Tischkarte: fliegt verdeckt vom Stapel auf ihren Platz und wird dort umgedreht
           const bd = (U.pkBd = U.pkBd && Object.keys(U.pkBd).length < 60 ? U.pkBd : {}); let bdMax = 0;
@@ -17493,10 +17536,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
             }
           }
           if (drawMode) { const n = Object.keys(U.pkSel || {}).filter(i => U.pkSel[i]).length; btns += xBtn('draw', n ? n + (n === 1 ? ' Karte tauschen' : ' Karten tauschen') : 'Keine tauschen', '', 'primary'); status = 'Tippe die Karten an, die du tauschen willst.'; }
-          mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + '<span class="pkhand"><button class="btn small ghost pkhbtn" data-act="modal" data-m="pkhands" title="Welche Blätter es gibt und was höher ist">🏆 Blätter</button>' + (myBest && !h.folded[me] ? '<span>' + pkHN(myBest) + '</span>' : '') + (eqMe !== null && eqMe !== undefined ? '<span class="pkeq" title="Gewinnchance (nur mit deinen Karten berechnet)">' + pct(eqMe) + '</span>' : '') + '</span>') +
+          mine = '<div class="scbtns top pkbtns">' + btns + '</div>' + xMe(me, myTurn, info(me) + '<span class="pkhand"><button class="btn small ghost pkhbtn" data-act="modal" data-m="pkhands" title="Welche Blätter es gibt und was höher ist">🏆 Blätter</button>' + (myBest && !h.folded[me] ? '<span>' + pkHN(myBest) + '</span>' : '') + (eqMe !== null && eqMe !== undefined ? '<span class="pkeq" title="Gewinnchance (nur mit deinen Karten berechnet)' + pm(eqMe) + '">' + pct(eqMe) + '</span>' : '') + '</span>') +
             (tv && !drawMode && !under ? '' : xFan(hand.length, cw, k => ({ c: (h.folded[me] ? 'no' : '') + (drawMode && U.pkSel && U.pkSel[k] ? ' sel' : '') + (h.up[me][k] ? ' pkup' : ''), a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) })));
           if (tv && !under) mine += (onT ? '' : '<div class="scbtns spacer"></div>') + ''; // gleicher Platz wie für die Handkarten unten
-        } else mine = seated ? xMe(me, false, info(me)) : specBar(s.order);
+        } else mine = seated ? xMe(me, false, info(me)) + (busted && specSee ? specHands() : '') : specBar(s.order);   // Ausgeschiedene sehen die Liste wie Zuschauer
         return xMain(K, { cls: tv ? 'pktv' + (under ? ' pkund' : '') : s.felt ? 'felt' : '', chips: xBtn('view', tv ? '▭ Normale Ansicht' : '🂠 Tischansicht', '', 'small ghost') + '<span class="chip">' + VARS[s.var] + '</span><span class="chip">' + STRUCT[s.struct] + '</span><span class="chip">Hand ' + s.round + '</span>' + (onT && h && s.phase === 'play' ? '<span class="chip">' + sname + ' · Blinds ' + lv[0] + '/' + lv[1] + '</span>' : ''), seats: seats, center: center, status: status, mine: mine });
       },
       hands(X, me) {   // Übersicht der Blätter (stärkstes zuerst) mit Beispielkarten; eigene beste Hand markiert
