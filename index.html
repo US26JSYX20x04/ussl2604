@@ -2289,6 +2289,17 @@ main.game.stichtisch.round .seats > .seat > .st .gebs .tag.geb{translate:0 0}
 /* Kartenanzahl links neben dem Stapel */
 main.game.stichtisch.round .seats > .seat.minss .minis > small{order:-1;margin:0 6px 0 0!important}
 }
+/* Stichraten am PC ab Runde 2: kompaktes Spielerfenster nach Entwicklermodus-Vorgabe (200 × 74, Zahlenbereich aufgelöst) */
+@media (pointer:fine){
+main.game.stichtisch.round section.seats > .seat.minss{width:200px!important;height:74px!important;min-width:0!important;max-width:none!important;min-height:0!important;max-height:none!important;flex:none!important;box-sizing:border-box!important}
+main.game.stichtisch.round .seats > .seat.minss > .ss.hasmin{display:contents!important}
+main.game.stichtisch.round .seats > .seat.minss > .ss.hasmin > .ssin{translate:0 -8px!important}
+main.game.stichtisch.round .seats > .seat.minss > .ss.hasmin > .ssin > span{translate:-4px 10px!important}
+main.game.stichtisch.round .seats > .seat.minss > .ss.hasmin > .minis{translate:-1px 39px!important}
+main.game.stichtisch.round .seats > .seat.minss > .st{translate:0 1px!important}
+main.game.stichtisch.round .seats > .seat.minss > .st .nm,main.game.stichtisch.round .seats > .seat.minss > .st .av{translate:-1px 0!important}
+main.game.stichtisch.round .seats > .seat.minss > .st .gebs .tag.geb{translate:0 -4px!important}
+}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
