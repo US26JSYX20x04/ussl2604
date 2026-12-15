@@ -2325,7 +2325,7 @@ main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '63b127b6';
+var APP_V = '4aa4c9cc';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -12999,6 +12999,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       l += msub('Ablauf');
       l += '<div class="animctl"><b>Zugzeit</b><button class="btn small" data-act="tog" data-k="tlOn">' + (st.tlOn ? 'ausschalten' : 'einschalten') + '</button>' + (st.tlOn ? stepBtns('tlSec', 15, 15, 300, tlSec(), ' s') : '') + '</div>';
       l += '<div class="animctl"><b>Übungsmodus: Tipps für alle<small class="mhint">zeigt, welche Karte oder Ansage der Computer wählen würde</small></b><button class="btn small" data-act="tog" data-k="tips">' + (st.tips ? 'ausschalten' : 'einschalten') + '</button></div>';
+      // Zuschauer und Gewinnchancen – dieselben Schalter wie im Warteraum, hier auch während des Spiels
+      l += msub('Zuschauer & Gewinnchancen');
+      l += '<div class="animctl"><b>Zuschauer sehen alle Handkarten</b><button class="btn small" data-act="tog" data-k="spec">' + (st.spec === true ? 'ausschalten' : 'einschalten') + '</button></div>';
+      if (st.spec === true) l += '<div class="animctl"><b>Zuschauer sehen die Gewinnchancen (Poker)<small class="mhint">nur zusammen mit „Zuschauer sehen alle Handkarten“</small></b><button class="btn small" data-act="tog" data-k="specEq">' + (st.specEq === true ? 'ausschalten' : 'einschalten') + '</button></div>';
+      if (GAMES.poker) l += '<div class="animctl"><b>Poker: Gewinnchance anzeigen<small class="mhint">jeder Spieler sieht seine eigene Chance</small></b><button class="btn small" data-act="tog" data-k="pkOdds">' + (st.pkOdds === true ? 'ausschalten' : 'einschalten') + '</button></div>';
+      l += msub('Hinweise');
       l += '<div class="animctl"><b>Hinweis „Du bist dran!“ für alle</b><button class="btn small" data-act="tog" data-k="tfOn">' + (st.tfOn ? 'ausschalten' : 'einschalten') + '</button></div>';
       l += msub('Computergegner');
       l += '<div class="animctl"><b>Computer überlegt mindestens</b>' + stepBtns('botMin', 5, 0, 50, botMinTxt(), '') + '</div>';
@@ -17334,7 +17340,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const specSee = !!(h && settings().spec === true && (!seated || busted));
         let eqAll = null, eqMe = null;
         const specEq = specSee && settings().specEq === true;   // Gewinnchancen für Zuschauer: eigener Schalter, nur zusammen mit „Zuschauer sehen alle Handkarten“
-        if (hasB && (specEq || (!specSee && s.odds && seated && h.seat.indexOf(me) >= 0 && !h.folded[me]))) {
+        if (hasB && (specEq || (!specSee && (settings().pkOdds !== undefined ? settings().pkOdds === true : s.odds) && seated && h.seat.indexOf(me) >= 0 && !h.folded[me]))) {
           const k = (specEq ? 'A' : 'M') + s.round + ':' + h.board.join(',') + ':' + h.seat.filter(p => h.folded[p]).join(',');
           if (UI.pkEqK !== k) { const kn = {}; if (specEq) h.seat.forEach(p => { if (!h.folded[p] && h.hole[p]) kn[p] = h.hole[p]; }); else kn[me] = h.hole[me]; try { UI.pkEqV = equity(h, isOm(s), kn, specEq ? 500 : 400); } catch (e) { UI.pkEqV = null; } UI.pkEqK = k; }
           if (specEq) eqAll = UI.pkEqV; else eqMe = UI.pkEqV && UI.pkEqV[me];
