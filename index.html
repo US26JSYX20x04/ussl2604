@@ -2313,6 +2313,12 @@ main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important
 .gm-poker .pkspot.pkzz.zoom{z-index:40;cursor:zoom-out}
 .gm-poker .pkspot.pkzz.zoom .pkmini{scale:2.6;transition:scale .15s}
 .spechands.gm-poker .pgc .card.tiny{--cw:62px}
+/* Poker-Zuschauer: Liste „Alle Handkarten“ – Spieler nebeneinander, Karten mit Werten, nicht überlappend */
+.spechands.gm-poker{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 22px}
+.spechands.gm-poker > b{flex-basis:100%}
+.spechands.gm-poker .shrow{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.spechands.gm-poker .pgc{display:flex;gap:4px}
+.spechands.gm-poker .pgc .card{--cw:64px;margin:0!important}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2330,7 +2336,7 @@ main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '4adb61df';
+var APP_V = 'd157f3b1';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -12522,7 +12528,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   
   function specHands() {
-    const m = S.meta, k = (m && m.game) || 'stich', X = tableX(), o = { cls: 'tiny' };
+    const m = S.meta, k = (m && m.game) || 'stich', X = tableX(), o = k === 'poker' ? {} : { cls: 'tiny' };   // Poker: normale Karten mit Wert in der Ecke
     if (settings().spec !== true) return '<p class="fine specoff">Die Spielleitung hat die Kartenansicht für Zuschauer ausgeschaltet.</p>';
     const sw = '<button class="btn small" data-act="specView">' + (specAtSeat() ? 'Handkarten unten anzeigen' : 'Handkarten beim Spieler anzeigen') + '</button>';
     if (specAtSeat()) return '<div class="spechands"><span class="fine">Die Handkarten stehen bei den Plätzen. ' + sw + '</span></div>';
