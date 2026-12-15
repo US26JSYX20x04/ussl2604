@@ -2325,7 +2325,7 @@ main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '4aa4c9cc';
+var APP_V = '46f52438';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -16956,7 +16956,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       return { v: b, cards: bc };
     }
     // Gewinnchance (Hold'em/Omaha): fehlende Tischkarten und unbekannte Handkarten zufällig ergänzen, oft wiederholen
-    function equity(h, om, known, N) {
+    function eqShow(h, om, known, N) {   // Gewinnchance für die Anzeige (eigener Name: „equity“ ist die Rechnung der Computer)
       const pl = h.seat.filter(p => !h.folded[p]), used = new Set(h.board), hn = om ? 4 : 2; Object.keys(known).forEach(p => known[p].forEach(c => used.add(c)));
       const rest = ALL.filter(c => !used.has(c)), w = {}; pl.forEach(p => { w[p] = 0; }); if (pl.length < 2) { pl.forEach(p => { w[p] = 1; }); return w; }
       for (let it = 0; it < N; it++) {
@@ -17342,7 +17342,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const specEq = specSee && settings().specEq === true;   // Gewinnchancen für Zuschauer: eigener Schalter, nur zusammen mit „Zuschauer sehen alle Handkarten“
         if (hasB && (specEq || (!specSee && (settings().pkOdds !== undefined ? settings().pkOdds === true : s.odds) && seated && h.seat.indexOf(me) >= 0 && !h.folded[me]))) {
           const k = (specEq ? 'A' : 'M') + s.round + ':' + h.board.join(',') + ':' + h.seat.filter(p => h.folded[p]).join(',');
-          if (UI.pkEqK !== k) { const kn = {}; if (specEq) h.seat.forEach(p => { if (!h.folded[p] && h.hole[p]) kn[p] = h.hole[p]; }); else kn[me] = h.hole[me]; try { UI.pkEqV = equity(h, isOm(s), kn, specEq ? 500 : 400); } catch (e) { UI.pkEqV = null; } UI.pkEqK = k; }
+          if (UI.pkEqK !== k) { const kn = {}; if (specEq) h.seat.forEach(p => { if (!h.folded[p] && h.hole[p]) kn[p] = h.hole[p]; }); else kn[me] = h.hole[me]; try { UI.pkEqV = eqShow(h, isOm(s), kn, specEq ? 500 : 400); } catch (e) { UI.pkEqV = null; } UI.pkEqK = k; }
           if (specEq) eqAll = UI.pkEqV; else eqMe = UI.pkEqV && UI.pkEqV[me];
         }
         const pct = v => Math.round(v * 100) + ' %';
