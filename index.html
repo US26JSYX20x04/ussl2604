@@ -2306,7 +2306,7 @@ main.game.stichtisch.round .seats > .seat.minss .minis > small{order:-1;margin:0
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'e8742722';
+var APP_V = '7c856b63';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -13486,6 +13486,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (o.ord != null) r.push('order:' + o.ord + ' !important');
       if (o.fl) r.push('display:flex !important', 'flex-direction:' + (o.fl === 'col' ? 'column' : 'row') + ' !important', 'flex-wrap:' + (o.fl === 'wrap' ? 'wrap' : 'nowrap') + ' !important', 'align-items:' + (o.fl === 'col' ? 'flex-start' : 'center') + ' !important');
       if (o.txt) r.push('font-size:0 !important');
+      if (o.dc) r.push('display:contents !important');   // Bereich aufgelöst: eigener Kasten weg, die inneren Teile stehen frei im umgebenden Bereich
       if (o.hide) r.push(DEV.on && !live ? 'opacity:.18 !important' : 'display:none !important');
       if (r.length) css += sel + '{' + r.join(';') + '}\n';
       if (o.txt) css += sel + '::after{content:"' + devEscC(o.txt) + '";font-size:' + (o.f || o.ft || 16) + 'px}\n';
@@ -13523,7 +13524,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     DEV.sels.forEach(k => { const o = set[k] = set[k] || {}, el = devEl(k), bf = el ? devRect(el) : null; fn(o, el, el ? getComputedStyle(el) : null, k); devStamp(k); if (exp) devCheck(k, bf, exp(o)); });
     devClean(); devSave(); devCSS(); devBar(true);
   }
-  const DEV_PROPS = ['x', 'y', 's', 'w', 'h', 'f', 'p', 'm', 'op', 'r', 'bg', 'c', 'hide', 'bw', 'sh', 'b', 'z', 'txt', 'note', 'ord', 'fl'];
+  const DEV_PROPS = ['x', 'y', 's', 'w', 'h', 'f', 'p', 'm', 'op', 'r', 'bg', 'c', 'hide', 'bw', 'sh', 'b', 'z', 'txt', 'note', 'ord', 'fl', 'dc'];
   const devEmpty = o => !o || DEV_PROPS.every(p => p === 's' ? !o.s || o.s === 1 : ['p', 'm', 'op', 'r', 'bw', 'z', 'b', 'ord'].indexOf(p) >= 0 ? o[p] == null : !o[p]);
   function devClean() { const set = devSet(); Object.keys(set).forEach(k => { if (DEV.sels.indexOf(k) < 0 && devEmpty(set[k])) delete set[k]; }); }
   const cs1 = (c, p) => c ? parseFloat(c[p]) || 0 : 0;
@@ -13609,6 +13610,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     zf: () => devChange((o, el, c) => { o.z = (o.z != null ? o.z : (parseInt(c && c.zIndex, 10) || 0)) + 1; }),
     zb: () => devChange((o, el, c) => { o.z = (o.z != null ? o.z : (parseInt(c && c.zIndex, 10) || 0)) - 1; }),
     colx: () => devChange(o => { delete o.bg; delete o.c; delete o.bc; }),
+    // Pfeile: 1 px (mit Raster 8 px), „10“ umgeschaltet: 10 px
+    mv: t => { const st = DEV.mvBig ? 10 : DEV.grid ? DEV_G : 1, d = t.dataset.v; devChange(o => { if (d === 'l') o.x = (o.x || 0) - st; if (d === 'r') o.x = (o.x || 0) + st; if (d === 'u') o.y = (o.y || 0) - st; if (d === 'd') o.y = (o.y || 0) + st; }); },
+    mvBig: () => { DEV.mvBig = !DEV.mvBig; devBar(true); },
+    dc: () => { const any = DEV.sels.some(k => !(devSet()[k] || {}).dc); devChange(o => { if (any) o.dc = 1; else delete o.dc; }); if (any) toast('Bereich aufgelöst – die inneren Teile kannst du jetzt einzeln antippen und verschieben.'); },
     hide: () => { const any = DEV.sels.some(k => !(devSet()[k] || {}).hide); devChange(o => { o.hide = any; }); },
     reset: () => { devPush(); DEV.sels.forEach(k => { delete devSet()[k]; }); devSave(); devCSS(); devBar(true); },
     resetAll: () => { if (Date.now() - DEV.clr > 3000) { DEV.clr = Date.now(); toast('Nochmal tippen: alle Änderungen auf diesem Gerätetyp löschen.'); return; } DEV.clr = 0; devPush(); devLoad()[devCls()] = {}; devLoad().g[devCls()] = []; DEV.sels = []; devSave(); devCSS(); devBar(true); toast('Alle Änderungen gelöscht.'); },
@@ -13694,7 +13699,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const grip = DEV.pop ? '' : '<span class="devgrip" title="Leiste verschieben">⠿</span>';
     if (DEV.mini && !DEV.pop) { const hm = grip + devB('mini', '🛠 aufklappen') + devB('edit', DEV.edit ? '✋' : '▶', DEV.edit) + devB('undo', '↶'); if (force || b.dataset.h !== hm) { b.dataset.h = hm; b.innerHTML = hm; } return; }
     const set = devSet(), k = devPrim(), o = k ? set[k] || {} : {}, n = k ? devQA(k).length : 0, el = k && devEl(k), rr = el ? el.getBoundingClientRect() : null;
-    const det = o2 => [(o2.x || o2.y) && '↔ ' + (o2.x || 0) + ' ↕ ' + (o2.y || 0), o2.s && o2.s !== 1 && 'Größe ' + Math.round(o2.s * 100) + ' %', o2.w && 'B ' + o2.w, o2.h && 'H ' + o2.h, o2.f && 'Schrift ' + o2.f, o2.p != null && 'Innen ' + o2.p, o2.m != null && 'Außen ' + o2.m, o2.op != null && 'Deckkraft ' + Math.round(o2.op * 100) + ' %', o2.r != null && 'Ecken ' + o2.r, o2.bg && 'Hintergrund ' + o2.bg, o2.c && 'Text ' + o2.c, o2.bw != null && 'Rahmen ' + o2.bw, o2.sh && 'Schatten', o2.b != null && (o2.b ? 'fett' : 'normal'), o2.z != null && 'Ebene ' + o2.z, o2.txt && 'Text „' + o2.txt + '“', o2.hide && 'ausgeblendet', o2.note && '📝'].filter(Boolean).join(' · ');
+    const det = o2 => [(o2.x || o2.y) && '↔ ' + (o2.x || 0) + ' ↕ ' + (o2.y || 0), o2.s && o2.s !== 1 && 'Größe ' + Math.round(o2.s * 100) + ' %', o2.w && 'B ' + o2.w, o2.h && 'H ' + o2.h, o2.f && 'Schrift ' + o2.f, o2.p != null && 'Innen ' + o2.p, o2.m != null && 'Außen ' + o2.m, o2.op != null && 'Deckkraft ' + Math.round(o2.op * 100) + ' %', o2.r != null && 'Ecken ' + o2.r, o2.bg && 'Hintergrund ' + o2.bg, o2.c && 'Text ' + o2.c, o2.bw != null && 'Rahmen ' + o2.bw, o2.sh && 'Schatten', o2.b != null && (o2.b ? 'fett' : 'normal'), o2.z != null && 'Ebene ' + o2.z, o2.txt && 'Text „' + o2.txt + '“', o2.hide && 'ausgeblendet', o2.dc && 'aufgelöst', o2.note && '📝'].filter(Boolean).join(' · ');
     const grpd = k && devGroups().some(g => g.indexOf(k) >= 0);
     const info = k ? (DEV.sels.length > 1 ? '<b>' + DEV.sels.length + ' Teile gewählt</b> – zuletzt: ' : '') + (grpd ? '🔗 ' : '') + (o.warn ? '<b class="devw">⚠ wirkt nicht</b> ' : '') + '<code>' + esc(devShort(k)) + '</code> <span>' + n + '× · ' + esc(devScopeTxt(k)) + (det(o) ? ' · ' + esc(det(o)) : '') + (rr ? ' · ' + Math.round(rr.width) + ' × ' + Math.round(rr.height) + ' px bei ' + Math.round(rr.left) + ', ' + Math.round(rr.top) : '') + '</span>'
       : '<span>' + (DEV.draw ? 'Malen: mit Finger/Maus zeichnen.' : DEV.edit ? 'Teil antippen, ziehen, an den grünen Punkten größer ziehen. Nochmal auf einen Unterteil tippen wählt diesen.' : 'Spielen – Bearbeiten ist aus.') + '</span>';
@@ -13703,11 +13708,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const nosel = devRow('', '<span>Erst einen Teil antippen.</span>');
     let body = '';
     if (DEV.tab === 'teil') body = k ? devRow('Auswahl', devB('up', '⬆ äußerer') + devB('down', '⬇ innerer') + devB('none', 'leeren') + devB('grp', '🔗 Gruppe bilden') + devB('ungrp', 'Gruppe lösen')) +
+      devRow('Bewegen', devB('mv', '←', 0, 'nach links', ' data-v="l"') + devB('mv', '↑', 0, 'nach oben', ' data-v="u"') + devB('mv', '↓', 0, 'nach unten', ' data-v="d"') + devB('mv', '→', 0, 'nach rechts', ' data-v="r"') + devB('mvBig', DEV.mvBig ? 'Schritt 10 px' : 'Schritt ' + (DEV.grid ? DEV_G : 1) + ' px', !!DEV.mvBig, 'Schrittweite umschalten')) +
       devRow('Größe', devB('sm', '−') + devB('sp', '+') + '<i>Breite</i>' + devB('wm', '−') + devB('wp', '+') + '<i>Höhe</i>' + devB('hm', '−') + devB('hp', '+')) +
       devRow('Schrift', devB('fm', '−') + devB('fp', '+') + '<i>Innenabstand</i>' + devB('pm', '−') + devB('pp', '+') + '<i>Außenabstand</i>' + devB('mm', '−') + devB('mp', '+')) +
       (DEV.sels.length > 1 ? devRow('Ausrichten', devB('al', '⇤', 0, 'links', ' data-v="l"') + devB('al', '↔ Mitte', 0, 'waagrecht mittig', ' data-v="cx"') + devB('al', '⇥', 0, 'rechts', ' data-v="r"') + devB('al', '⤒', 0, 'oben', ' data-v="t"') + devB('al', '↕ Mitte', 0, 'senkrecht mittig', ' data-v="cy"') + devB('al', '⤓', 0, 'unten', ' data-v="b"') + devB('al', '⇹ verteilen', 0, 'gleiche Abstände waagrecht', ' data-v="dh"') + devB('al', '⇳ verteilen', 0, 'gleiche Abstände senkrecht', ' data-v="dv"') + devB('al', '▣ gleiche Größe', 0, 'wie der zuletzt gewählte', ' data-v="same"')) : '') +
       devRow('Reihenfolge', devB('ordM', '◀ früher') + devB('ordP', 'später ▶') + '<i>Inhalt anordnen</i>' + devB('flx', '➡ Reihe', o.fl === 'row', '', ' data-v="row"') + devB('flx', '⬇ Spalte', o.fl === 'col', '', ' data-v="col"') + devB('flx', '↩ umbrechen', o.fl === 'wrap', '', ' data-v="wrap"') + devB('flx', 'wie vorher', 0, '', ' data-v=""')) +
-      devRow('', devB('hide', o.hide ? '👁 einblenden' : '🚫 ausblenden') + devB('reset', '↺ gewählte zurück')) +
+      devRow('', devB('hide', o.hide ? '👁 einblenden' : '🚫 ausblenden / löschen') + devB('dc', o.dc ? '⊞ Bereich wiederherstellen' : '⊟ Bereich auflösen', !!o.dc, 'Rahmen/Kasten entfernen, die inneren Teile bleiben und stehen frei') + devB('reset', '↺ gewählte zurück')) +
       devRow('Notiz', '<input type="text" data-val="note" placeholder="z. B. soll näher an die Karten" value="' + esc(o.note || '') + '" style="flex:1;min-width:12em">') : nosel;
     else if (DEV.tab === 'werte') { const v = (p, f) => o[p] != null ? f ? f(o[p]) : o[p] : ''; const inp = (p, lab, f, ph) => '<i>' + lab + '</i><input type="text" inputmode="decimal" data-val="' + p + '" value="' + esc(String(v(p, f))) + '" placeholder="' + (ph || '–') + '" style="width:4.2em">';
       body = k ? devRow('', inp('x', '↔') + inp('y', '↕') + inp('s', 'Größe %', x => Math.round(x * 100), '100')) + devRow('', inp('w', 'Breite', 0, rr ? Math.round(rr.width) : '') + inp('h', 'Höhe', 0, rr ? Math.round(rr.height) : '') + inp('f', 'Schrift')) +
@@ -14134,7 +14140,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           if (o.p != null) ch.push('Innenabstand ' + o.p + ' px'); if (o.m != null) ch.push('Außenabstand ' + o.m + ' px');
           if (o.op != null) ch.push('Deckkraft ' + Math.round(o.op * 100) + ' %'); if (o.r != null) ch.push('Ecken ' + o.r + ' px');
           if (o.bg) ch.push('Hintergrund ' + o.bg); if (o.c) ch.push('Textfarbe ' + o.c); if (o.bw != null) ch.push('Rahmen ' + o.bw + ' px ' + (o.bc || '#ffffff'));
-          if (o.sh) ch.push('Schatten'); if (o.b != null) ch.push(o.b ? 'fett' : 'nicht fett'); if (o.z != null) ch.push('Ebene ' + o.z); if (o.ord != null) ch.push('Reihenfolge ' + o.ord); if (o.fl) ch.push('Inhalt als ' + ({ row: 'Reihe', col: 'Spalte', wrap: 'Reihe mit Umbruch' })[o.fl]); if (o.txt) ch.push('Text „' + o.txt + '“'); if (o.hide) ch.push('ausgeblendet');
+          if (o.sh) ch.push('Schatten'); if (o.b != null) ch.push(o.b ? 'fett' : 'nicht fett'); if (o.z != null) ch.push('Ebene ' + o.z); if (o.ord != null) ch.push('Reihenfolge ' + o.ord); if (o.fl) ch.push('Inhalt als ' + ({ row: 'Reihe', col: 'Spalte', wrap: 'Reihe mit Umbruch' })[o.fl]); if (o.txt) ch.push('Text „' + o.txt + '“'); if (o.hide) ch.push('ausgeblendet'); if (o.dc) ch.push('Bereich aufgelöst (innere Teile frei)');
           L.push('- `' + devShort(k) + '`: ' + (ch.join(', ') || 'keine') + (o.warn ? ' ⚠ wirkte nicht (Spiel setzt den Teil selbst)' : '') + (o.vw ? ' (Fenster ' + o.vw + ' × ' + o.vh + (o.rc ? ', Teil danach bei ' + o.rc.join(', ') : '') + ')' : ''));
           if (o.note) L.push('  - 📝 Notiz: ' + o.note);
         });
