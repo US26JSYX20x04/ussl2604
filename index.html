@@ -2324,6 +2324,84 @@ main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important
 /* Poker: nach Fold anzeigen, was man gehabt hätte */
 .pkwould{opacity:.75;font-style:italic}
 small.pkwould{font-size:.75em;margin-left:4px}
+/* Kniffel: Spalten fest – die Auswahl-Knöpfe beim eigenen Zug verbreitern die Spalten nicht mehr */
+.fwsheet table{table-layout:fixed;width:100%}
+.fwsheet thead th:first-child{width:9.5em}
+.fwsheet thead th[scope=col]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fwsheet .fwopt{max-width:100%;overflow:hidden}
+/* ---- Kreuzreihen ---- */
+.qxd.qx-w{background:#f6f2e8}.qxd.qx-r{background:#d93a3a}.qxd.qx-y{background:#f2c230}.qxd.qx-g{background:#3aa55a}.qxd.qx-b{background:#3a6fd9}
+.qxd.qx-r i,.qxd.qx-g i,.qxd.qx-b i{background:#fff!important}.qxd.qx-y i,.qxd.qx-w i{background:#222!important}
+.qxd.qxn b,.qxd b{font-size:1.1em;color:#222}.qxd.qx-r b,.qxd.qx-g b,.qxd.qx-b b{color:#fff}
+.qxdice{flex-wrap:wrap;gap:8px}
+.qxsheet{background:#f7f4ec;color:#222;border-radius:12px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:5px;overflow-x:auto}
+.qxhead{font-weight:700;color:#444;font-size:.9rem;margin-bottom:2px}
+.qxrow{display:flex;align-items:center;gap:3px;padding:4px 6px;border-radius:8px}
+.qxrow.qx-r{background:#e46a6a}.qxrow.qx-y{background:#f3d060}.qxrow.qx-g{background:#6bbf83}.qxrow.qx-b{background:#6f95e3}
+.qxrow.closed{filter:saturate(.45)}
+.qxrow.qxbonus{background:#ddd5c3;padding:2px 6px}
+.qxrl{width:3.6em;font-size:.75rem;font-weight:700;color:#222;flex:none}
+.qxc{width:2.25em;height:2.25em;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:#fffdf7;color:#222;font-weight:700;font-size:.95rem;border:2px solid rgba(0,0,0,.15);position:relative;padding:0;font-family:inherit}
+.qxsheet.lang .qxc{width:1.95em;height:2.1em;font-size:.85rem}
+.qxc.qx-r{box-shadow:inset 0 0 0 3px #d93a3a}.qxc.qx-y{box-shadow:inset 0 0 0 3px #e3b21c}.qxc.qx-g{box-shadow:inset 0 0 0 3px #2f9a4f}.qxc.qx-b{box-shadow:inset 0 0 0 3px #2f62c9}
+.qxrow:not(.qxbonus) .qxc{box-shadow:none}
+.qxsheet .qxrow .qxc[class*=qx-]{}
+.qxc.qxb{width:2.25em;height:1.8em;border-radius:50%;font-size:.8rem}
+.qxc.dbl{border:3px double #222}
+.qxc.lkf{font-style:italic}
+.qxc.on::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.7em;color:#111;font-weight:400}
+.qxc.gone{opacity:.35}
+.qxc.gone:not(.on)::after{content:'';position:absolute;left:10%;right:10%;top:50%;border-top:2px solid #333}
+.qxc.can{cursor:pointer;border-color:#1b7f3b;background:#eaffe8;animation:qxpulse 1.2s ease-in-out infinite}
+@keyframes qxpulse{50%{box-shadow:0 0 0 4px rgba(46,204,64,.55)}}
+.qxlk{width:1.8em;text-align:center;font-size:1.1rem;flex:none;opacity:.6}.qxlk.on{opacity:1}
+.qxpts{width:2.6em;text-align:right;font-weight:800;flex:none}
+.qxfoot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:4px;font-size:.9rem}
+.qxpen i{display:inline-block;width:1.1em;height:1.1em;border:2px solid #555;border-radius:3px;margin-left:3px;vertical-align:middle}
+.qxpen i.on{background:#333}
+.qxtot{margin-left:auto}
+.qxplayers .qxpv{cursor:pointer;border-radius:12px}
+.qxplayers .qxpv.sel{outline:2px solid var(--brass-2,#c9a646);outline-offset:2px}
+.qxgrid .fwright{min-width:0}
+/* Farben gemischt: Reihen neutral, jedes Feld in seiner Farbe; Name zeigt die Farbe ganz rechts (Schloss) */
+.qxsheet.mix .qxrow:not(.qxbonus){background:#e4ddcc}
+.qxsheet.mix .qxc.qx-r{background:#f2a3a3}.qxsheet.mix .qxc.qx-y{background:#f6dc85}.qxsheet.mix .qxc.qx-g{background:#9fd8ae}.qxsheet.mix .qxc.qx-b{background:#a9c1f1}
+.qxsheet.mix .qxc.can{border-color:#1b7f3b}
+/* ---- Schlau gewürfelt ---- */
+.sgd.sgd-w{background:#f6f2e8}.sgd.sgd-y{background:#f2c230}.sgd.sgd-b{background:#3a6fd9}.sgd.sgd-g{background:#3aa55a}.sgd.sgd-o{background:#f08a24}.sgd.sgd-p{background:#8a4fc9}
+.sgd.sgd-b i,.sgd.sgd-g i,.sgd.sgd-p i,.sgd.sgd-o i{background:#fff!important}.sgd.sgd-y i,.sgd.sgd-w i{background:#222!important}
+.sgzone{display:flex;align-items:center;gap:8px;margin:4px 0}.sgzone>small{width:7.5em;opacity:.75;flex:none;text-align:right}
+.sgzone.tray .fwdice{background:linear-gradient(#c9ccd3,#9aa0aa);border-radius:12px;padding:4px 8px;min-height:44px}
+.sgdie{background:none;border:0;padding:2px;border-radius:10px;cursor:default}
+button.sgdie{cursor:pointer;outline:2px solid rgba(46,204,64,.6);outline-offset:1px}
+button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
+.sgsheet{background:#f7f4ec;color:#222;border-radius:12px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.sgch{color:#b3261e}
+.sgtop{display:flex;gap:10px;flex-wrap:wrap}
+.sga{border-radius:10px;padding:6px 8px}.sgt{font-weight:800;font-size:.8rem;margin-bottom:4px}
+.sga.sg-y{background:#f6dc85}.sga.sg-b{background:#a9c1f1}.sga.sg-g{background:#9fd8ae}.sga.sg-o{background:#f7c08a}.sga.sg-p{background:#cdb0ec}
+.sgyg{display:grid;grid-template-columns:repeat(4,2.3em) 2.2em;gap:3px;align-items:center}
+.sgbg{display:grid;grid-template-columns:repeat(4,2.3em) 2.2em;gap:3px;align-items:center}
+.sgbs{display:flex;gap:2px;font-size:.68rem;margin-bottom:3px}.sgbs span{width:1.75em;text-align:center;background:#fff8;border-radius:4px}.sgbs span.got{background:#2f62c9;color:#fff}
+.sgc{width:2.3em;height:2.3em;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:#fffdf7;border:2px solid rgba(0,0,0,.15);font-weight:700;font-size:.9rem;position:relative;padding:0;color:#222;font-family:inherit}
+.sgc.pre{background:#0002}.sgc.pre::after,.sgc.on:not(.sgcol .sgc)::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.6em;font-weight:400}
+.sgc.diag{border-color:#b98a00}
+.sgc.on{background:#fff}
+.sgc.can{cursor:pointer;border-color:#1b7f3b;background:#eaffe8;animation:qxpulse 1.2s ease-in-out infinite}
+.sgrb{font-size:.85rem;text-align:center;opacity:.55}.sgrb.got{opacity:1;font-weight:800}
+.sgcp{text-align:center;font-weight:800;font-size:.8rem;opacity:.6}.sgcp.got{opacity:1;color:#7a5600}
+.sgbon{display:inline-block;min-width:1.5em;padding:0 3px;border-radius:5px;background:#fff9;font-size:.8rem;font-weight:800}
+.sgrow{display:flex;gap:3px}
+.sgcol{display:flex;flex-direction:column;align-items:center;gap:2px}
+.sgcol small{font-size:.65rem;font-weight:700;opacity:.75}
+.sgcol .sgc{font-size:.8rem}
+.sgcol .sgc.on{background:#fff;box-shadow:inset 0 0 0 2px #333}
+.sg-g .sgcol .sgc.on::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.6em;font-weight:400}
+.sgbb{min-height:1.2em}
+.sgfoot{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;align-items:center}.sgsum{margin-left:auto}
+/* Fenster (z. B. Chipverlauf) immer über Spiel-Übersichten wie der Poker-Endansicht */
+#modal.open{z-index:70}
+#crop.open{z-index:71}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2341,7 +2419,7 @@ small.pkwould{font-size:.75em;margin-left:4px}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '103c77d4';
+var APP_V = 'e534e227';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5393,7 +5471,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   
   const XG = {}, XPRE = {}, XDEF = {}, VAL_KEYS = { animMode: ['seq', 'all'] };
   const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, specEq: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, lbAbort: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
-  const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'maexchen', 'poker', 'werwolf', 'wortspion'];
+  const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'kreuz', 'schlau', 'maexchen', 'poker', 'werwolf', 'wortspion'];
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
   const xKey = k => { const m = /^([a-z]{2})_([A-Za-z0-9]+)$/.exec(k || ''), g = m && XPRE[m[1]]; return g ? { g, id: m[2] } : null; };
   const CARD_KEY = { test: k => CARD_RE.test(k) || (x => !!x && XG[x.g].cards.indexOf(x.id) >= 0)(xKey(k)) };
@@ -8351,6 +8429,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     p10Add() { if (!isHost()) return; const sel = $('#p10-add'), l = PT.cleanList(settings().p10List); if (!sel || !PT.CAT[sel.value] || l.length >= 20) return; l.push(sel.value); w(backend.update(gamePath(), { settings: { p10List: l } })); },
     setv(el) { const k = el.dataset.k, v = el.dataset.v; if (isHost() && VAL_KEYS[k] && VAL_KEYS[k].indexOf(v) >= 0) { w(backend.update(gamePath(), { settings: { [k]: v } })); if (k === 'arRest' && v !== 'ask') { const xs = xState('arschloch'); if (xs && !xs.winner) xgWrite('arschloch', { $upd: { rest: v } }); toast(S.meta && S.meta.status === 'playing' ? 'Gilt ab der nächsten Runde.' : 'Gespeichert.'); } } },
     pkZoom() { UI.pkZoom = !UI.pkZoom; render(); },
+    sgView(el) { UI.sgV = el && el.dataset.p || null; render(); },
+    sgSel(el) { const c = el && el.dataset.c; UI.sgSel = UI.sgSel === c ? null : c; render(); },   // Schlau gewürfelt: Würfel antippen = Ziele zeigen
+    qxView(el) { UI.qxV = el && el.dataset.p || null; render(); },   // Kreuzreihen: Blatt eines anderen Spielers ansehen (nur hier)
     pkHZ(el) { const p = el && el.dataset.p; UI.pkHZ = UI.pkHZ === p ? null : p; render(); },   // Poker: aufgedeckte Handkarten eines Spielers auf dem Tisch per Antippen groß (Zuschauer)
     pkSumZoom() { UI.pkSumZ = !UI.pkSumZ; render(); },   // Poker-Auswertung: Spielerkarten per Antippen groß   // Poker: Tischkarten per Antippen alle zusammen groß (für Touch, wo es kein Darüberfahren gibt)
     xg(el) {
@@ -19093,12 +19174,548 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 ;"__WKXE__";
   // Neutrale Spielnamen (Standard); die Spielleitung kann die Originalnamen einschalten – gilt für alle im Raum
   // Spielnamen: im Code neutral; Originalnamen nur verschlüsselt, Umschalter „Originalnamen“ (Spielleitung)
-  const BRT = {wiz: ['Stichraten', 'ZHJhemlX'], skb: ['Stapelbau', 'b0ItcGlrUw=='], mau: ['Mau-Mau Bunt', 'b25V'], um: ['Mau-Mau', 'b25V'], uc: ['MAU', 'T05V'], ut: ['Mau', 'b25V'], nm: ['Mau-Mau Gnadenlos', 'eWNyZU0gb04gb25V'], aw: ['Mau-Mau Joker', 'ZGxpVyBsbEEgb25V'], awc: ['Alle Joker', 'ZGxpVyBsbEE='], p10: ['10 Phasen', 'MDEgZXNhaFA='], wit: ['Hexenstiche', 'c2VoY3RpVw=='], dru: ['Druidenstiche', 'c2RpdXJE'], sk: ['Piratenstiche', 'Z25pSyBsbHVrUw=='], skc: ['Piratenkönig', 'Z25pSyBsbHVrUw=='], tausch: ['Tauschkarten', 'b2JhQw=='], cc: ['Schluss', 'b2JhQw=='], dal: ['Der große Herrscher', 'aXR1bWxhRCBlw59vcmcgcmVE'], dl: ['Herrscher', 'aXR1bWxhRA=='], ll: ['Liebesbrief', 'cmV0dGVMIGV2b0w='], tx: ['Farbduell', 'bndvZHdvaFMgc2F4ZVQ='], cn: ['Wortspione', 'c2VtYW5lZG9D'], pn: ['Zahlenreihen', 'IXRoY2luIHRzc2FQ'], ox: ['Hornochsen', 'IXRtbWluIDY='], fw: ['Fünf Würfel', 'bGVmZmluSw=='], ms: ['Gemeinsame Mission', 'd2VyQyBlaUQ='], pc: ['Daneben!', 'IXRoY2luIHRzc2FQ'], dw: ['', 'ZGxhd3JldHPDvEQgbm92IA==']};
+  const BRT = {wiz: ['Stichraten', 'ZHJhemlX'], skb: ['Stapelbau', 'b0ItcGlrUw=='], mau: ['Mau-Mau Bunt', 'b25V'], um: ['Mau-Mau', 'b25V'], uc: ['MAU', 'T05V'], ut: ['Mau', 'b25V'], nm: ['Mau-Mau Gnadenlos', 'eWNyZU0gb04gb25V'], aw: ['Mau-Mau Joker', 'ZGxpVyBsbEEgb25V'], awc: ['Alle Joker', 'ZGxpVyBsbEE='], p10: ['10 Phasen', 'MDEgZXNhaFA='], wit: ['Hexenstiche', 'c2VoY3RpVw=='], dru: ['Druidenstiche', 'c2RpdXJE'], sk: ['Piratenstiche', 'Z25pSyBsbHVrUw=='], skc: ['Piratenkönig', 'Z25pSyBsbHVrUw=='], tausch: ['Tauschkarten', 'b2JhQw=='], cc: ['Schluss', 'b2JhQw=='], dal: ['Der große Herrscher', 'aXR1bWxhRCBlw59vcmcgcmVE'], dl: ['Herrscher', 'aXR1bWxhRA=='], ll: ['Liebesbrief', 'cmV0dGVMIGV2b0w='], tx: ['Farbduell', 'bndvZHdvaFMgc2F4ZVQ='], cn: ['Wortspione', 'c2VtYW5lZG9D'], pn: ['Zahlenreihen', 'IXRoY2luIHRzc2FQ'], ox: ['Hornochsen', 'IXRtbWluIDY='], fw: ['Fünf Würfel', 'bGVmZmluSw=='], sg: ['Schlau gewürfelt', 'cmV2ZWxjIG7DtmhjcyB6bmFH'], qx: ['Kreuzreihen', 'eHhpd1E='], ms: ['Gemeinsame Mission', 'd2VyQyBlaUQ='], pc: ['Daneben!', 'IXRoY2luIHRzc2FQ'], dw: ['', 'ZGxhd3JldHPDvEQgbm92IA==']};
   // Ergebnis merken; neu bestimmt wird nur, wenn sich der Schalter (Raum oder lokal) ändert
   let brC = null;
   const brandOn = () => { const st = S.meta ? (S.meta.settings || {}).brand : undefined, ls = S.meta ? '' : LS.get('wiz.brand'); if (brC && brC.st === st && brC.ls === ls) return brC.v; const v = S.meta ? settings().brand === true : ls === '1'; brC = { st: st, ls: ls, v: v }; return v; };
   const brDec = v => { try { return Array.from(new TextDecoder().decode(Uint8Array.from(atob(v), c => c.charCodeAt(0)))).reverse().join(''); } catch (e) { return ''; } };
   const rb = s => typeof s === 'string' && s.indexOf('⁅') >= 0 ? s.replace(/⁅(\w+)⁆/g, (m, k) => BRT[k] ? (brandOn() ? brDec(BRT[k][1]) : BRT[k][0]) : m) : s;
+  // ---- Kreuzreihen: vier Farbreihen, zwei weiße und vier farbige Würfel; alle dürfen die weiße Summe nutzen ----
+  // Varianten (vor dem Start wählbar): Grundspiel, Zahlen gemischt, Farben gemischt, Bonusreihen (große Punkte), Treppe (doppelte Felder), Lang (Achtseiter, 2–16, Glückszahlen)
+  (function () {
+    const K = 'kreuz';
+    const COL = ['r', 'y', 'g', 'b'], CNM = { r: 'Rot', y: 'Gelb', g: 'Grün', b: 'Blau', w: 'Weiß' };
+    const VAR = { base: 'Grundspiel', zahl: 'Zahlen gemischt', farbe: 'Farben gemischt', big: 'Bonusreihen', treppe: 'Treppe', lang: 'Lang (Achtseiter)' };
+    const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+    const die = (v, c, cls) => { v = +v; const ok = v >= 1 && v <= 6; return '<span class="sdie qxd qx-' + c + (v > 6 ? ' qxn' : '') + (cls ? ' ' + cls : '') + (v ? '' : ' hid') + '" data-v="' + (v || '') + '">' + (ok ? PIPS[v].map(q => '<i style="grid-area:' + (Math.floor((q - 1) / 3) + 1) + '/' + ((q - 1) % 3 + 1) + '"></i>').join('') : v ? '<b>' + v + '</b>' : '?') + '</span>'; };
+    const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const tri = n => n * (n + 1) / 2;
+    // ---- Blatt ----
+    function makeSheet(v) {
+      const lang = v === 'lang', hi = lang ? 16 : 12, up = []; for (let n = 2; n <= hi; n++) up.push(n);
+      const rows = COL.map((c, r) => ({ c, nums: r < 2 ? up.slice() : up.slice().reverse(), cols: up.map(() => c) }));
+      if (v === 'zahl') rows.forEach(R => { R.nums = shuf(R.nums); });
+      if (v === 'farbe') {   // vier Farbblöcke je Reihe; die Farbe ganz rechts ist je Reihe eine andere
+        const lastC = shuf(COL);
+        rows.forEach((R, r) => { const order = shuf(COL.filter(c => c !== lastC[r])).concat([lastC[r]]), len = [3, 3, 3, 2]; let i = 0; R.cols = []; order.forEach((c, k) => { for (let j = 0; j < len[k]; j++) R.cols[i++] = c; }); R.c = lastC[r]; });
+      }
+      return { v, lang, rows, lockN: lang ? 2 : 1, cap: v === 'big' ? 15 : lang ? 16 : 12, big: v === 'big' ? [up.slice(), up.slice().reverse()] : null };
+    }
+    const freshP = (sh, v) => { const p = { x: [[], [], [], []], lk: [false, false, false, false], pen: 0, bx: [[], []], dbl: null, luck: null };
+      if (v === 'treppe') { p.dbl = [[], [], [], []]; for (let i = 0; i < sh.rows[0].nums.length; i++) p.dbl[Math.floor(rnd() * 4)].push(i); }
+      if (v === 'lang') { const ns = shuf(sh.rows[0].nums.slice()); p.luck = [ns[0], ns[1]].sort((a, b) => a - b); }
+      return p; };
+    const lastX = (P, r) => P.x[r].length ? P.x[r][P.x[r].length - 1] : -1;
+    const nX = (P, r) => P.x[r].length;
+    // Kreuze einer Reihe für die Wertung (Schloss zählt mit, doppelte Felder doppelt, Bonusreihen für beide Nachbarn)
+    function rowCount(s, P, r) {
+      let n = P.x[r].length + (P.lk[r] ? 1 : 0);
+      if (P.dbl) n += P.x[r].filter(i => P.dbl[r].indexOf(i) >= 0).length;
+      if (s.sh.big) n += P.bx[r < 2 ? 0 : 1].length;
+      return Math.min(n, s.sh.cap);
+    }
+    const rowPts = (s, P, r) => tri(rowCount(s, P, r));
+    const total = (s, p) => { const P = s.pl[p]; return [0, 1, 2, 3].reduce((a, r) => a + rowPts(s, P, r), 0) - 5 * P.pen; };
+    // darf P in Reihe r das Feld i ankreuzen?
+    function canX(s, P, r, i) {
+      const R = s.sh.rows[r], L = R.nums.length;
+      if (s.closed[r] || i <= lastX(P, r) || i >= L) return false;
+      if (i >= L - s.sh.lockN && nX(P, r) < 5) return false;   // Abschlussfeld erst ab 5 Kreuzen
+      return true;
+    }
+    // Bonusreihe (Variante „Bonusreihen“): Zahl n schon in einer Nachbarreihe angekreuzt; nach rechts weiter
+    function canB(s, P, b, n, rowsOk) {
+      if (!s.sh.big) return -1; const B = s.sh.big[b], i = B.indexOf(n), lb = P.bx[b].length ? P.bx[b][P.bx[b].length - 1] : -1;
+      if (i < 0 || i <= lb) return -1;
+      const rs = b === 0 ? [0, 1] : [2, 3]; if (!rs.some(r => (!rowsOk || rowsOk.indexOf(r) >= 0) && P.x[r].some(k => s.sh.rows[r].nums[k] === n))) return -1;
+      return i;
+    }
+    // alle erlaubten Kreuze für eine Summe (weiß: jede Reihe; farbig: nur passende Farbe)
+    function options(s, p, n, dc) {
+      const P = s.pl[p], out = [];
+      s.sh.rows.forEach((R, r) => R.nums.forEach((m, i) => { if (m !== n) return; if (dc && R.cols[i] !== dc) return; if (canX(s, P, r, i)) out.push({ r, i }); }));
+      if (s.sh.big) [0, 1].forEach(b => { const rowsOk = dc ? (b === 0 ? [0, 1] : [2, 3]).filter(r => s.sh.rows[r].c === dc) : null; if (dc && !rowsOk.length) return; const i = canB(s, P, b, n, rowsOk); if (i >= 0) out.push({ b, i }); });
+      return out;
+    }
+    // Glückszahl (Variante „Lang“): nächstes freies Feld in der Reihe mit den wenigsten Kreuzen
+    function luckOpt(s, p, n) {
+      const P = s.pl[p]; if (!P.luck || P.luck.indexOf(n) < 0) return null;
+      let br = -1, bn = 99; [0, 1, 2, 3].forEach(r => { if (s.closed[r]) return; const c = nX(P, r); if (c < bn) { bn = c; br = r; } });
+      if (br < 0) return null; const i = lastX(P, br) + 1; return canX(s, P, br, i) ? { r: br, i, luck: 1 } : null;
+    }
+    const activeDice = s => COL.filter(c => !s.dead[c]);
+    const roll1 = s => 1 + Math.floor(rnd() * (s.sh.lang ? 8 : 6));
+    function doRoll(s0, p) {
+      if (s0.winner || s0.ph !== 'roll' || s0.order[s0.turn] !== p) return null;
+      const s = xClone(s0); s.d = { w1: roll1(s), w2: roll1(s) }; activeDice(s).forEach(c => { s.d[c] = roll1(s); });
+      s.ph = 'w'; s.wd = {}; s.mark = {}; s.pend = {}; s.seq++; s.rolls = (s.rolls || 0) + 1;
+      xLog(s, xc(pname(p) + ' würfelt: Weiß ' + (s.d.w1 + s.d.w2) + '.', []));
+      return s;
+    }
+    // ein Kreuz setzen (ohne Phasenlogik)
+    function put(s, p, o) {
+      const P = s.pl[p];
+      if (o.b != null) { P.bx[o.b].push(o.i); return; }
+      P.x[o.r].push(o.i);
+      if (o.i >= s.sh.rows[o.r].nums.length - s.sh.lockN) { P.lk[o.r] = true; s.pend[o.r] = 1; xLog(s, xc(pname(p) + ' schließt die Reihe ' + CNM[s.sh.rows[o.r].c] + '.', [])); }
+    }
+    function closeRows(s) {
+      Object.keys(s.pend || {}).forEach(r => { r = +r; if (s.closed[r]) return; s.closed[r] = true; const c = s.sh.rows[r].cols[s.sh.rows[r].cols.length - 1]; s.dead[c] = true; });
+      s.pend = {};
+    }
+    function checkEnd(s) {
+      const nC = s.closed.filter(Boolean).length;
+      if (nC >= 2 || s.order.some(p => s.pl[p].pen >= 4)) {
+        const tot = {}; s.order.forEach(p => { tot[p] = total(s, p); }); const hi = Math.max.apply(null, s.order.map(p => tot[p]));
+        s.winners = s.order.filter(p => tot[p] === hi); s.winner = s.winners[0]; s.scores = tot; s.over = { tot }; s.ph = 'over'; return true;
+      }
+      return false;
+    }
+    function endW(s) {   // alle haben über die weiße Summe entschieden
+      closeRows(s);
+      if (checkEnd(s)) return;
+      s.ph = 'c';
+      const a = s.order[s.turn]; if (!colorOpts(s, a).length) finishTurn(s);   // keine Farbkombination möglich → Zug endet gleich
+    }
+    function colorOpts(s, p) {
+      const out = []; ['w1', 'w2'].forEach(w => activeDice(s).forEach(c => { const n = s.d[w] + s.d[c]; options(s, p, n, c).forEach(o => { if (!out.some(q => q.r === o.r && q.b === o.b && q.i === o.i)) out.push(Object.assign({ n, w, c }, o)); }); }));
+      return out;
+    }
+    function finishTurn(s) {
+      const a = s.order[s.turn];
+      if (!s.mark[a]) { s.pl[a].pen++; xLog(s, xc(pname(a) + ' kreuzt nichts an – Fehlwurf (' + s.pl[a].pen + ').', [])); }
+      closeRows(s);
+      if (checkEnd(s)) return;
+      s.turn = (s.turn + 1) % s.order.length; s.ph = 'roll'; s.d = null; s.wd = {}; s.mark = {};
+    }
+    // Weiß-Entscheidung eines Spielers: o = {r,i} | {b,i} | {luck} | null (nicht ankreuzen)
+    function decideW(s0, p, o) {
+      if (s0.winner || s0.ph !== 'w' || s0.order.indexOf(p) < 0 || s0.wd[p]) return null;
+      const s = xClone(s0), n = s.d.w1 + s.d.w2;
+      if (o) {
+        let ok = null;
+        if (o.luck) ok = luckOpt(s, p, n); else ok = options(s, p, n, null).find(q => q.r === o.r && q.b === o.b && q.i === o.i);
+        if (!ok) return null;
+        put(s, p, ok); s.mark[p] = 1; s.wd[p] = 'x';
+      } else s.wd[p] = 'pass';
+      s.seq++;
+      if (s.order.every(q => s.wd[q])) endW(s);
+      return s;
+    }
+    function decideC(s0, p, o) {
+      if (s0.winner || s0.ph !== 'c' || s0.order[s0.turn] !== p) return null;
+      const s = xClone(s0);
+      if (o) { const ok = colorOpts(s, p).find(q => q.r === o.r && q.b === o.b && q.i === o.i); if (!ok) return null; put(s, p, ok); s.mark[p] = 1; }
+      s.seq++; finishTurn(s); return s;
+    }
+    // ---- Computer ----
+    // Kosten eines Kreuzes = übersprungene Felder; Abschluss lohnt sich, wenn die Reihe voll genug ist
+    function cost(s, P, o) {
+      if (o.b != null) { const lb = P.bx[o.b].length ? P.bx[o.b][P.bx[o.b].length - 1] : -1; return (o.i - lb - 1) * 0.4 - 0.6; }
+      let c = o.i - lastX(P, o.r) - 1;
+      if (P.dbl && P.dbl[o.r].indexOf(o.i) >= 0) c -= 0.8;
+      if (o.i >= s.sh.rows[o.r].nums.length - s.sh.lockN) c -= 1.5;
+      return c;
+    }
+    function botW(s, p, L) {
+      const n = s.d.w1 + s.d.w2, P = s.pl[p], act = s.order[s.turn] === p;
+      let opts = options(s, p, n, null); const lo = luckOpt(s, p, n); if (lo) opts = opts.concat([lo]);
+      if (!opts.length) return decideW(s, p, null);
+      if (L <= 1 && rnd() < 0.25) return decideW(s, p, null);
+      opts.sort((a, b) => (a.luck ? -0.5 : cost(s, P, a)) - (b.luck ? -0.5 : cost(s, P, b)));
+      const o = opts[0], c = o.luck ? -0.5 : cost(s, P, o), late = P.pen >= 2 || s.closed.filter(Boolean).length >= 1;
+      const thr = L >= 3 ? (act ? 0 : 0.5) : L >= 2 ? (act ? 0.5 : 1) : 1.5;
+      return decideW(s, p, c <= thr + (late ? 1 : 0) ? o : null);
+    }
+    function botC(s, p, L) {
+      const P = s.pl[p], opts = colorOpts(s, p);
+      if (!opts.length) return decideC(s, p, null);
+      opts.sort((a, b) => cost(s, P, a) - cost(s, P, b));
+      const o = opts[0], c = cost(s, P, o), crossed = !!s.mark[p];
+      const thr = crossed ? (L >= 2 ? 0 : 1) : (L >= 3 ? 2.5 : L >= 2 ? 3 : 4) - (P.pen >= 3 ? -4 : 0);
+      return decideC(s, p, c <= thr ? o : null);
+    }
+    xgReg(K, {
+      name: '⁅qx⁆', text: 'Würfelspiel für 1 bis 5: Zwei weiße und vier farbige Würfel – alle dürfen die weiße Summe ankreuzen, immer von links nach rechts.', min: 1, max: 5, rec: '2 bis 5', pre: 'qx',
+      cols: [['Würfel', '#f6f2e8', '']],
+      cards: ['1', '2', '3', '4', '5', '6'], sample: ['3', '5', '2', '6'], colOf: () => 0, label: id => 'Würfel ' + id, card: (id, X, o) => die(id, ['w', 'r', 'y', 'g', 'b', 'w'][(+id) % 6]),
+      def: { qxVar: 'base' }, nums: [], togs: [], vals: { qxVar: Object.keys(VAR) },
+      delay: s => s.ph === 'w' ? 650 : 900,
+      lobby: (st, h) => '<h3>Variante</h3>' + h.choice('qxVar', VAR[st.qxVar] ? st.qxVar : 'base', [
+        ['base', 'Grundspiel', 'Rot/Gelb 2→12, Grün/Blau 12→2'],
+        ['zahl', 'Zahlen gemischt', 'Zahlen jeder Reihe durcheinander; abgeschlossen wird mit der Zahl ganz rechts'],
+        ['farbe', 'Farben gemischt', 'Jede Reihe hat vier Farbbereiche; farbige Würfel nur auf Felder ihrer Farbe'],
+        ['big', 'Bonusreihen', 'Zwei Bonusreihen: schon angekreuzte Zahl nochmal gewürfelt → Bonuskreuz, zählt für beide Nachbarreihen; bis 15 Kreuze je Reihe'],
+        ['treppe', 'Treppe', 'In jeder Spalte zählt ein umrandetes Feld doppelt (bei jedem anders)'],
+        ['lang', 'Lang (Achtseiter)', 'Würfel 1–8, Reihen 2–16, Abschluss mit den letzten zwei Zahlen; jeder hat zwei Glückszahlen']]) +
+        '<p class="fine">Das Spiel endet, sobald zwei Reihen geschlossen sind oder jemand den vierten Fehlwurf hat.</p>',
+      create(seats, st) {
+        st = st || {}; const v = VAR[st.qxVar] ? st.qxVar : 'base', sh = makeSheet(v), st0 = Math.floor(rnd() * seats.length);
+        const s = { order: seats.slice(), turn: st0, ph: 'roll', v, sh, pl: {}, closed: [false, false, false, false], dead: {}, d: null, wd: {}, mark: {}, pend: {}, scores: {}, winner: null, log: [], seq: 0 };
+        seats.forEach(p => { s.pl[p] = freshP(sh, v); s.scores[p] = 0; }); return s;
+      },
+      act(a, d, s, me) {
+        if (a === 'roll') return doRoll(s, me);
+        if (a === 'x') { const o = d.luck ? { luck: 1 } : d.b != null && d.b !== '' ? { b: +d.b, i: +d.i } : { r: +d.r, i: +d.i };
+          if (s.ph === 'w' && !s.wd[me]) return decideW(s, me, o);
+          if (s.ph === 'c' && s.order[s.turn] === me) return decideC(s, me, o);
+          return null; }
+        if (a === 'pass') { if (s.ph === 'w' && !s.wd[me]) return decideW(s, me, null); if (s.ph === 'c' && s.order[s.turn] === me) return decideC(s, me, null); return null; }
+      },
+      bot(s, isB, lvl) {
+        if (s.winner) return null; const a = s.order[s.turn];
+        if (s.ph === 'roll') return isB(a) ? doRoll(s, a) : null;
+        if (s.ph === 'w') { const p = s.order.find(q => isB(q) && !s.wd[q]); return p ? botW(s, p, lvl(p)) : null; }
+        if (s.ph === 'c') return isB(a) ? botC(s, a, lvl(a)) : null;
+        return null;
+      },
+      tip(s, me) {
+        if (s.winner) return null; const a = s.order[s.turn];
+        if (s.ph === 'roll') return a === me ? { cards: [], txt: 'Würfle.' } : null;
+        const P = s.pl[me]; if (!P) return null;
+        if (s.ph === 'w' && !s.wd[me]) { const o = options(s, me, s.d.w1 + s.d.w2, null).sort((x, y) => cost(s, P, x) - cost(s, P, y))[0]; return { cards: [], txt: o && cost(s, P, o) <= 0.5 ? 'Kreuze die weiße ' + (s.d.w1 + s.d.w2) + (o.b != null ? ' in der Bonusreihe' : ' in ' + CNM[s.sh.rows[o.r].c]) + ' an.' : 'Lieber nicht ankreuzen – du würdest Felder überspringen.' }; }
+        if (s.ph === 'c' && a === me) { const o = colorOpts(s, me).sort((x, y) => cost(s, P, x) - cost(s, P, y))[0]; return { cards: [], txt: o ? 'Kreuze ' + o.n + (o.b != null ? ' in der Bonusreihe' : ' in ' + CNM[s.sh.rows[o.r].c]) + ' an (Weiß + ' + CNM[o.c] + ').' : 'Keine Kombination – ' + (s.mark[me] ? 'Zug beenden.' : 'Fehlwurf.') }; }
+        return null;
+      },
+      score: s => xTable(['Platz'].concat(s.sh.rows.map(R => CNM[R.c])).concat(['Fehlwürfe', 'Punkte']), s.order.slice().sort((a, b) => total(s, b) - total(s, a)).map((p, k) => ({ p, win: (s.winners || []).indexOf(p) >= 0, cells: [(k + 1) + '. ' + xNm(p)].concat([0, 1, 2, 3].map(r => String(rowPts(s, s.pl[p], r)))).concat([String(-5 * s.pl[p].pen), String(total(s, p))]) }))),
+      html(X, s, me) {
+        const seated = s.order.indexOf(me) >= 0, a = s.order[s.turn], myTurn = seated && !s.winner && a === me;
+        const view = UI.qxV && s.pl[UI.qxV] ? UI.qxV : seated ? me : s.order[0], P = s.pl[view], mine = view === me && seated;
+        const n = s.d ? s.d.w1 + s.d.w2 : 0;
+        // was ist gerade anklickbar?
+        let legal = [];
+        if (mine && !s.winner && s.d) {
+          if (s.ph === 'w' && !s.wd[me]) { legal = options(s, me, n, null); const lo = luckOpt(s, me, n); if (lo) legal.push(lo); }
+          else if (s.ph === 'c' && myTurn) legal = colorOpts(s, me);
+        }
+        const isL = (r, b, i) => legal.some(o => !o.luck && (b != null ? o.b === b : o.r === r && o.b == null) && o.i === i);
+        const cell = (r, R, i) => {
+          const m = R.nums[i], cc = R.cols[i], x = P.x[r].indexOf(i) >= 0, gone = !x && i < lastX(P, r), lk = i >= R.nums.length - s.sh.lockN, dbl = P.dbl && P.dbl[r].indexOf(i) >= 0;
+          const cls = 'qxc qx-' + cc + (x ? ' on' : '') + (gone || (s.closed[r] && !x) ? ' gone' : '') + (dbl ? ' dbl' : '') + (lk ? ' lkf' : '');
+          return isL(r, null, i) ? '<button class="' + cls + ' can" data-act="xg" data-a="x" data-r="' + r + '" data-i="' + i + '" title="' + m + ' ankreuzen">' + m + '</button>' : '<span class="' + cls + '">' + m + '</span>';
+        };
+        const bonusRow = b => { const B = s.sh.big[b], lb = P.bx[b].length ? P.bx[b][P.bx[b].length - 1] : -1; return '<div class="qxrow qxbonus"><span class="qxrl">Bonus</span>' + B.map((m, i) => { const x = P.bx[b].indexOf(i) >= 0, cls = 'qxc qxb' + (x ? ' on' : '') + (!x && i < lb ? ' gone' : ''); return isL(null, b, i) ? '<button class="' + cls + ' can" data-act="xg" data-a="x" data-b="' + b + '" data-i="' + i + '">' + m + '</button>' : '<span class="' + cls + '">' + m + '</span>'; }).join('') + '<span class="qxlk"></span><span class="qxpts"></span></div>'; };
+        const rowH = r => { const R = s.sh.rows[r]; return '<div class="qxrow qx-' + R.c + (s.closed[r] ? ' closed' : '') + '"><span class="qxrl">' + CNM[R.c] + '</span>' + R.nums.map((_, i) => cell(r, R, i)).join('') + '<span class="qxlk' + (P.lk[r] ? ' on' : '') + '" title="Schloss: zählt als Kreuz">' + (s.closed[r] ? '🔒' : '🔓') + '</span><span class="qxpts" title="' + rowCount(s, P, r) + ' Kreuze">' + rowPts(s, P, r) + '</span></div>'; };
+        const lucky = P.luck ? '<span class="qxluck">Glückszahlen: <b>' + P.luck.join(' · ') + '</b></span>' : '';
+        const sheet = '<div class="qxsheet' + (s.sh.lang ? ' lang' : '') + (s.v === 'farbe' ? ' mix' : '') + '"><div class="qxhead">' + (view === me && seated ? 'Dein Blatt' : 'Blatt von ' + xNm(view)) + ' · ' + VAR[s.v] + '</div>' +
+          rowH(0) + (s.sh.big ? bonusRow(0) : '') + rowH(1) + rowH(2) + (s.sh.big ? bonusRow(1) : '') + rowH(3) +
+          '<div class="qxfoot"><span class="qxpen">Fehlwürfe: ' + [0, 1, 2, 3].map(k => '<i class="' + (k < P.pen ? 'on' : '') + '"></i>').join('') + '</span>' + lucky + '<span class="qxtot">Gesamt: <b>' + total(s, view) + '</b></span></div></div>';
+        // Spieler links (antippen = deren Blatt ansehen)
+        const info = p => '<span class="pts">Punkte: <b>' + total(s, p) + '</b>' + (s.pl[p].pen ? ' · ✗' + s.pl[p].pen : '') + (s.ph === 'w' && !s.winner ? (s.wd[p] ? ' ✓' : ' …') : '') + '</span>';
+        const plist = '<div class="fwplayers qxplayers">' + s.order.map(p => '<div class="qxpv' + (p === view ? ' sel' : '') + '" data-act="qxView" data-p="' + esc(p) + '" title="Blatt ansehen">' + (p === me ? xMe(me, !s.winner && a === me, info(me)) : xSeat(p, !s.winner && a === p, info(p))) + '</div>').join('') + '</div>';
+        let center, status = '';
+        if (s.winner && !sumWait(s)) center = xSum(s, s.winners.length > 1 ? 'Es gewinnen ' + s.winners.map(xNm).join(' und ') : xWin(s, me), sheet);
+        else {
+          const rk = a + ':' + (s.rolls || 0); if (UI.qxRK !== rk) { UI.qxRK = rk; UI.qxRT = Date.now(); }
+          const age = Date.now() - (UI.qxRT || 0), wob = s.d && age < 750 ? 'rolled" style="animation-delay:-' + age + 'ms' : '';
+          if (wob) { clearTimeout(UI.qxRTo); UI.qxRTo = setTimeout(() => requestRender(), 800 - age); }
+          const dice = s.d ? die(s.d.w1, 'w', wob) + die(s.d.w2, 'w', wob) + COL.map(c => s.dead[c] ? '' : die(s.d[c], c, wob)).join('') : die(0, 'w') + die(0, 'w') + COL.filter(c => !s.dead[c]).map(c => die(0, c)).join('');
+          let btns = '';
+          if (myTurn && s.ph === 'roll') { btns = xBtn('roll', 'Würfeln', '', 'primary'); status = '<b>Du bist dran.</b> Würfle.'; }
+          else if (s.ph === 'w') {
+            const lo = mine && !s.wd[me] ? luckOpt(s, me, n) : null;
+            if (seated && !s.wd[me]) { btns = (lo ? xBtn('x', '🍀 Glückszahl: Kreuz in ' + CNM[s.sh.rows[lo.r].c], ' data-luck="1"') : '') + xBtn('pass', 'Weiße ' + n + ' nicht ankreuzen', '', 'ghost'); status = '<b>Weiße Summe ' + n + '.</b> ' + (legal.length ? 'Tippe ein leuchtendes Feld an – oder lass es.' : 'Passt bei dir nirgends.'); }
+            else status = 'Weiße Summe ' + n + ' – warte auf ' + s.order.filter(q => !s.wd[q]).map(xNm).join(', ') + ' …';
+          } else if (s.ph === 'c') {
+            if (myTurn) { btns = xBtn('pass', s.mark[me] ? 'Fertig' : 'Nichts ankreuzen (Fehlwurf)', '', 'ghost'); status = legal.length ? '<b>Weiß + Farbe:</b> Tippe ein leuchtendes Feld an.' : 'Keine Kombination möglich.'; }
+            else status = xNm(a) + ' wählt Weiß + Farbe …';
+          } else status = xNm(a) + ' würfelt gleich …';
+          center = '<div class="fwgrid qxgrid"><div class="fwleft">' + plist + '<div class="fwsp"></div><div class="fwroll"><div class="fwdice qxdice">' + dice + '</div><div class="fwbtns">' + btns + '</div><p class="status fwst" aria-live="polite">' + status + '</p></div></div><div class="fwright">' + sheet + '</div></div>';
+          status = '';
+        }
+        const mineH = seated ? (s.winner && !sumWait(s) ? xMe(me, myTurn, '<span class="pts">Punkte: <b>' + total(s, me) + '</b></span>') : '') : specBar(s.order);
+        return xMain(K, { chips: '<span class="chip">' + VAR[s.v] + '</span><span class="chip">Geschlossen: ' + s.closed.filter(Boolean).length + '/2</span>', seats: '', center, status, mine: mineH });
+      },
+      rules: '<h3>Ziel</h3><p>Möglichst viele Kreuze in den vier Farbreihen – je mehr Kreuze in einer Reihe, desto mehr Punkte (1, 3, 6, 10, 15 … bis 78).</p><h3>Ablauf</h3><p>Wer dran ist, würfelt alle Würfel.<br><b>1.</b> Die Summe der zwei weißen Würfel darf <b>jeder</b> in einer beliebigen Reihe ankreuzen.<br><b>2.</b> Danach darf nur, wer dran ist, <b>einen weißen und einen farbigen</b> Würfel zusammenzählen und die Summe in der Reihe dieser Farbe ankreuzen.<br>Kreuzt man als Aktiver gar nichts an, gibt es einen <b>Fehlwurf</b> (−5 Punkte).</p><h3>Von links nach rechts</h3><p>Kreuze nur rechts vom letzten Kreuz der Reihe – übersprungene Felder sind verloren.</p><h3>Reihe schließen</h3><p>Das Feld ganz rechts darf man erst ab fünf Kreuzen in der Reihe ankreuzen. Dann ist die Reihe für alle geschlossen, das Schloss zählt als weiteres Kreuz und der farbige Würfel fällt weg.</p><h3>Ende</h3><p>Sobald zwei Reihen geschlossen sind oder jemand den vierten Fehlwurf hat.</p><h3>Varianten</h3><p><b>Zahlen gemischt:</b> Die Zahlen jeder Reihe stehen durcheinander; geschlossen wird mit der Zahl ganz rechts.<br><b>Farben gemischt:</b> Jede Reihe hat vier Farbbereiche. Farbige Würfel nur auf Felder ihrer Farbe; die weiße Summe überall. Beim Schließen fällt der Würfel der Farbe ganz rechts weg.<br><b>Bonusreihen:</b> Zwischen Rot/Gelb und Grün/Blau liegt je eine Bonusreihe. Hast du eine Zahl in einer Nachbarreihe schon angekreuzt und würfelst sie wieder, darfst du sie dort ankreuzen. Bonuskreuze zählen für beide Nachbarreihen (bis 15 Kreuze je Reihe), nicht aber zum Schließen.<br><b>Treppe:</b> In jeder Spalte ist bei dir ein Feld umrandet – ein Kreuz dort zählt doppelt.<br><b>Lang:</b> Achtseitige Würfel, Reihen 2–16, Schließen mit den letzten zwei Zahlen. Würfelt jemand mit Weiß eine deiner Glückszahlen, darfst du stattdessen das nächste Feld der Reihe mit den wenigsten Kreuzen ankreuzen.</p>'
+    });
+  })();
+  // ---- Schlau gewürfelt: sechs Würfel, fünf Farbbereiche mit Ketten-Boni; wer nicht dran ist, nimmt vom Silbertablett ----
+  // Blatt nachempfunden (eigene Anordnung): Gelb 4×4, Blau 3×4 (Summe Blau+Weiß), Grün (Mindestwerte), Orange (×2/×3), Lila (aufsteigend, nach 6 frei)
+  (function () {
+    const K = 'schlau';
+    const DC = ['w', 'y', 'b', 'g', 'o', 'p'], CNM = { w: 'Weiß', y: 'Gelb', b: 'Blau', g: 'Grün', o: 'Orange', p: 'Lila' };
+    const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+    const die = (v, c, cls) => { v = +v; const ok = v >= 1 && v <= 6; return '<span class="sdie sgd sgd-' + c + (cls ? ' ' + cls : '') + (ok ? '' : ' hid') + '" data-v="' + (ok ? v : '') + '">' + (ok ? PIPS[v].map(q => '<i style="grid-area:' + (Math.floor((q - 1) / 3) + 1) + '/' + ((q - 1) % 3 + 1) + '"></i>').join('') : '?') + '</span>'; };
+    // ---- Blatt ----
+    const YV = [3, 6, 5, 0, 2, 1, 0, 5, 1, 0, 2, 4, 0, 3, 4, 6];   // 0 = vorab angekreuzt
+    const YROW = ['bX', 'o4', 'gX', 'fox'], YCOL = [10, 14, 16, 20], YDIAG = [0, 5, 10, 15];
+    const BV = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], BROW = ['o5', 'yX', 'fox'], BCOL = ['rr', 'gX', 'p6', 'pl'];
+    const BPTS = [0, 1, 2, 4, 7, 11, 16, 22, 29, 37, 46, 56];
+    const GT = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6], GPTS = [0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66], GB = { 4: 'pl', 6: 'bX', 7: 'fox', 9: 'p6', 10: 'rr' };
+    const OM = [1, 1, 1, 2, 1, 1, 2, 1, 2, 1, 3], OB = { 3: 'rr', 5: 'yX', 6: 'pl', 8: 'fox', 10: 'p6' };
+    const PB = { 3: 'rr', 4: 'bX', 5: 'pl', 6: 'yX', 7: 'fox', 8: 'rr', 9: 'gX', 10: 'o6', 11: 'pl' };
+    const RB = { 1: 'rr', 2: 'pl', 3: 'rr', 4: 'ch' };
+    const BNM = { bX: 'Kreuz in Blau', yX: 'Kreuz in Gelb', gX: 'Kreuz in Grün', o4: '4 in Orange', o5: '5 in Orange', o6: '6 in Orange', p6: '6 in Lila', fox: 'Fuchs', rr: 'Nachwurf', pl: '+1', ch: 'Kreuz oder 6 nach Wahl' };
+    const BIC = { bX: '✕', yX: '✕', gX: '✕', o4: '4', o5: '5', o6: '6', p6: '6', fox: '🦊', rr: '↻', pl: '+1', ch: '?' };
+    const freshSheet = () => ({ y: YV.map(v => v === 0), b: BV.map(v => v === 0), g: 0, o: [], p: [], rr: 0, pl: 0, fox: 0, yr: [0, 0, 0, 0], yd: 0, br: [0, 0, 0], bc: [0, 0, 0, 0], pend: [] });
+    // ---- Wertung ----
+    const yPts = S0 => YCOL.reduce((a, pts, c) => a + ([0, 1, 2, 3].every(r => S0.y[r * 4 + c]) ? pts : 0), 0);
+    const bPts = S0 => BPTS[S0.b.filter((x, i) => x && i > 0).length];
+    const gPts = S0 => GPTS[S0.g];
+    const oPts = S0 => S0.o.reduce((a, v, i) => a + v * OM[i], 0);
+    const pPts = S0 => S0.p.reduce((a, v) => a + v, 0);
+    const areas = S0 => ({ y: yPts(S0), b: bPts(S0), g: gPts(S0), o: oPts(S0), p: pPts(S0) });
+    const total = S0 => { const A = areas(S0), lo = Math.min(A.y, A.b, A.g, A.o, A.p); return A.y + A.b + A.g + A.o + A.p + S0.fox * lo; };
+    // ---- Ziele für einen Würfel: {a:'y'|'b'|'g'|'o'|'p', i} ----
+    const pOk = (S0, v) => S0.p.length < 11 && (!S0.p.length || S0.p[S0.p.length - 1] === 6 || v > S0.p[S0.p.length - 1]);
+    function targets(s, S0, c) {
+      const v = s.dice[c], out = [];
+      const yT = vv => YV.forEach((x, i) => { if (x === vv && !S0.y[i]) out.push({ a: 'y', i }); });
+      const bT = () => { const sum = s.dice.b + s.dice.w, i = BV.indexOf(sum); if (i > 0 && !S0.b[i]) out.push({ a: 'b', i }); };
+      const gT = vv => { if (S0.g < 11 && vv >= GT[S0.g]) out.push({ a: 'g', i: S0.g }); };
+      const oT = () => { if (S0.o.length < 11) out.push({ a: 'o', i: S0.o.length }); };
+      const pT = vv => { if (pOk(S0, vv)) out.push({ a: 'p', i: S0.p.length }); };
+      if (c === 'y') yT(v); else if (c === 'b') bT(); else if (c === 'g') gT(v); else if (c === 'o') oT(); else if (c === 'p') pT(v);
+      else { yT(v); bT(); gT(v); oT(); pT(v); }
+      return out;
+    }
+    // ---- eintragen + Boni (Ketten) ----
+    function grant(S0, k) { if (k === 'rr') S0.rr++; else if (k === 'pl') S0.pl++; else if (k === 'fox') S0.fox++; else S0.pend.push(k); }
+    function mark(S0, a, i, v) {
+      if (a === 'y') { S0.y[i] = true; const r = Math.floor(i / 4); if (!S0.yr[r] && [0, 1, 2, 3].every(c => S0.y[r * 4 + c])) { S0.yr[r] = 1; grant(S0, YROW[r]); } if (!S0.yd && YDIAG.every(q => S0.y[q])) { S0.yd = 1; grant(S0, 'pl'); } }
+      else if (a === 'b') { S0.b[i] = true; const r = Math.floor(i / 4), c = i % 4; if (!S0.br[r] && [0, 1, 2, 3].every(q => S0.b[r * 4 + q])) { S0.br[r] = 1; grant(S0, BROW[r]); } if (!S0.bc[c] && [0, 1, 2].every(q => S0.b[q * 4 + c])) { S0.bc[c] = 1; grant(S0, BCOL[c]); } }
+      else if (a === 'g') { S0.g++; if (GB[S0.g]) grant(S0, GB[S0.g]); }
+      else if (a === 'o') { S0.o.push(v); if (OB[S0.o.length]) grant(S0, OB[S0.o.length]); }
+      else if (a === 'p') { S0.p.push(v); if (PB[S0.p.length]) grant(S0, PB[S0.p.length]); }
+      autoPend(S0);
+    }
+    // Zahlen-Boni (Orange/Lila) und Grün-Kreuz sofort; Kreuze in Gelb/Blau und „nach Wahl“ brauchen eine Wahl
+    function autoPend(S0) {
+      for (let guard = 0; guard < 40; guard++) {
+        const k = S0.pend.find(q => /^(o\d|p6|gX)$/.test(q) || (q === 'yX' && !S0.y.some(x => !x)) || (q === 'bX' && !S0.b.some(x => !x)));
+        if (!k) return; S0.pend.splice(S0.pend.indexOf(k), 1);
+        if (/^o\d$/.test(k)) { if (S0.o.length < 11) mark(S0, 'o', S0.o.length, +k[1]); }
+        else if (k === 'p6') { if (S0.p.length < 11) mark(S0, 'p', S0.p.length, 6); }
+        else if (k === 'gX') { if (S0.g < 11) mark(S0, 'g', S0.g, 6); }
+      }
+    }
+    const needChoice = S0 => S0.pend.find(k => k === 'yX' || k === 'bX' || k === 'ch');
+    function choiceTargets(S0, k) {
+      const out = [];
+      if (k === 'yX' || k === 'ch') S0.y.forEach((x, i) => { if (!x) out.push({ a: 'y', i }); });
+      if (k === 'bX' || k === 'ch') S0.b.forEach((x, i) => { if (!x) out.push({ a: 'b', i }); });
+      if (k === 'ch') { if (S0.g < 11) out.push({ a: 'g', i: S0.g }); if (S0.o.length < 11) out.push({ a: 'o', i: S0.o.length }); if (S0.p.length < 11) out.push({ a: 'p', i: S0.p.length }); }
+      return out;
+    }
+    function resolve(s0, p, a, i) {
+      const S0 = s0.pl[p], k = S0 && needChoice(S0); if (!k) return null;
+      const t = choiceTargets(S0, k).find(q => q.a === a && q.i === i); if (!t) return null;
+      const s = xClone(s0), P = s.pl[p]; P.pend.splice(P.pend.indexOf(k), 1);
+      mark(P, a, i, 6); s.seq++; xLog(s, xc(pname(p) + ': Bonus ' + BNM[k] + '.', [])); advance(s); return s;
+    }
+    // ---- Ablauf ----
+    const roll1 = () => 1 + Math.floor(rnd() * 6);
+    const active = s => s.order[s.turn];
+    function newTurn(s) {
+      s.ph = 'roll'; s.dice = null; s.avail = DC.slice(); s.tray = []; s.spots = []; s.picks = 0; s.pd = {}; s.xd = {}; s.xu = {}; s.order.forEach(p => { s.xu[p] = []; });
+    }
+    function roundBonus(s) { const k = RB[s.round]; if (k) s.order.forEach(p => { grant(s.pl[p], k); autoPend(s.pl[p]); }); }
+    function doRoll(s0, p) {
+      if (s0.winner || s0.ph !== 'roll' || active(s0) !== p || needChoice(s0.pl[p])) return null;
+      const s = xClone(s0); s.dice = s.dice || {}; s.avail.forEach(c => { s.dice[c] = roll1(); }); s.ph = 'pick'; s.seq++; s.rolls = (s.rolls || 0) + 1; return s;
+    }
+    function reroll(s0, p) {
+      if (s0.winner || s0.ph !== 'pick' || active(s0) !== p || !(s0.pl[p].rr > 0)) return null;
+      const s = xClone(s0); s.pl[p].rr--; s.avail.forEach(c => { s.dice[c] = roll1(); }); s.seq++; s.rolls = (s.rolls || 0) + 1; xLog(s, xc(pname(p) + ' würfelt nach.', [])); return s;
+    }
+    // aktiver Spieler nimmt Würfel c (mit Ziel t oder ohne Eintrag)
+    function pickA(s0, p, c, t) {
+      if (s0.winner || s0.ph !== 'pick' || active(s0) !== p || s0.avail.indexOf(c) < 0 || needChoice(s0.pl[p])) return null;
+      if (t && !targets(s0, s0.pl[p], c).some(q => q.a === t.a && q.i === t.i)) return null;
+      const s = xClone(s0), v = s.dice[c];
+      if (t) mark(s.pl[p], t.a, t.i, v);
+      s.avail = s.avail.filter(q => q !== c); s.spots.push(c); s.picks++;
+      const low = s.avail.filter(q => s.dice[q] < v); s.tray = s.tray.concat(low); s.avail = s.avail.filter(q => low.indexOf(q) < 0);
+      xLog(s, xc(pname(p) + ' nimmt ' + CNM[c] + ' ' + v + (t ? ' → ' + CNM[t.a] : ' (ohne Eintrag)') + '.', []));
+      if (s.picks >= 3 || !s.avail.length) { s.tray = s.tray.concat(s.avail); s.avail = []; toPassive(s); } else s.ph = 'roll';
+      s.seq++; advance(s); return s;
+    }
+    function toPassive(s) {
+      s.ph = 'passive'; s.pd = {};
+      if (s.order.length === 1) {   // allein: alle sechs Würfel neu, die drei niedrigsten kommen aufs Tablett
+        DC.forEach(c => { s.dice[c] = roll1(); }); s.tray = DC.slice().sort((a, b) => s.dice[a] - s.dice[b]).slice(0, 3); s.spots = [];
+      } else s.order.forEach(p => { if (p === active(s)) s.pd[p] = 1; });
+      if (!s.tray.length) s.order.forEach(p => { s.pd[p] = 1; });
+    }
+    function pickP(s0, p, c, t) {
+      if (s0.winner || s0.ph !== 'passive' || s0.pd[p] || s0.order.indexOf(p) < 0 || needChoice(s0.pl[p])) return null;
+      if (c && s0.tray.indexOf(c) < 0) return null;
+      if (c && t && !targets(s0, s0.pl[p], c).some(q => q.a === t.a && q.i === t.i)) return null;
+      const s = xClone(s0); if (c && t) mark(s.pl[p], t.a, t.i, s.dice[c]); s.pd[p] = 1; s.xu[p] = s.xu[p] || [];
+      if (c) xLog(s, xc(pname(p) + ' nimmt vom Tablett ' + CNM[c] + ' ' + s.dice[c] + (t ? ' → ' + CNM[t.a] : '') + '.', []));
+      s.seq++; advance(s); return s;
+    }
+    // +1: am Ende des Zugs einen beliebigen der sechs Würfel nochmal nutzen (jeden nur einmal je Zug)
+    function plusOne(s0, p, c, t) {
+      if (s0.winner || s0.ph !== 'extra' || s0.xd[p] || !(s0.pl[p].pl > 0) || needChoice(s0.pl[p]) || (s0.xu[p] || []).indexOf(c) >= 0 || DC.indexOf(c) < 0) return null;
+      if (!targets(s0, s0.pl[p], c).some(q => q.a === t.a && q.i === t.i)) return null;
+      const s = xClone(s0); s.pl[p].pl--; s.xu[p] = (s.xu[p] || []).concat([c]); mark(s.pl[p], t.a, t.i, s.dice[c]);
+      xLog(s, xc(pname(p) + ' nutzt +1: ' + CNM[c] + ' ' + s.dice[c] + ' → ' + CNM[t.a] + '.', []));
+      if (!(s.pl[p].pl > 0)) s.xd[p] = 1;
+      s.seq++; advance(s); return s;
+    }
+    function doneX(s0, p) {
+      if (s0.winner || s0.order.indexOf(p) < 0) return null;
+      if (s0.ph === 'passive' && !s0.pd[p]) return pickP(s0, p, null, null);
+      if (s0.ph !== 'extra' || s0.xd[p]) return null;
+      const s = xClone(s0); s.xd[p] = 1; s.seq++; advance(s); return s;
+    }
+    // Phasen weiterschalten, sobald alle fertig sind (offene Wahl-Boni halten auf)
+    function advance(s) {
+      if (s.ph === 'passive' && s.order.every(p => s.pd[p]) && !s.order.some(p => needChoice(s.pl[p]))) {
+        s.ph = 'extra'; s.xd = {}; s.order.forEach(p => { if (!(s.pl[p].pl > 0)) s.xd[p] = 1; });
+      }
+      if (s.ph === 'extra' && s.order.every(p => s.xd[p]) && !s.order.some(p => needChoice(s.pl[p]))) endTurn(s);
+    }
+    function endTurn(s) {
+      s.turn = (s.turn + 1) % s.order.length;
+      if (s.turn === s.start) {
+        s.round++; const tt = {}; s.order.forEach(q => { tt[q] = total(s.pl[q]); }); s.hist.push({ n: s.round - 1, tot: tt });
+        if (s.round > s.rounds) {
+          const tot = {}; s.order.forEach(q => { tot[q] = total(s.pl[q]); }); const hi = Math.max.apply(null, s.order.map(q => tot[q]));
+          s.winners = s.order.filter(q => tot[q] === hi); s.winner = s.winners[0]; s.scores = tot; s.over = { tot }; s.ph = 'over'; return;
+        }
+        roundBonus(s);
+      }
+      newTurn(s);
+    }
+    // ---- Computer ----
+    const BVAL = { rr: 2, pl: 3.5, fox: 5, bX: 4, yX: 4, gX: 3, o4: 4, o5: 5, o6: 6, p6: 5, ch: 5 };
+    function gain(s, S0, c, t, v) {
+      const P = JSON.parse(JSON.stringify(S0)); const before = total(P), A0 = areas(P), pend0 = P.pend.length, rr0 = P.rr, pl0 = P.pl, f0 = P.fox;
+      mark(P, t.a, t.i, v); const A1 = areas(P);
+      let g = total(P) - before + (P.rr - rr0) * BVAL.rr + (P.pl - pl0) * BVAL.pl + (P.fox - f0) * 2 + (P.pend.length - pend0) * 4;
+      if (t.a === 'y') g += 2.5 + [0, 1, 2, 3].filter(r => S0.y[r * 4 + (t.i % 4)]).length * 1.2;
+      if (t.a === 'b') g += 1.5;
+      if (t.a === 'g') g += 1;
+      if (t.a === 'o') g += (v - 3.5) * OM[t.i] * 0.6;
+      if (t.a === 'p') { const prev = S0.p.length ? S0.p[S0.p.length - 1] : 0; g -= (prev === 6 || !S0.p.length ? Math.max(0, v - 2) * 0.5 : Math.max(0, v - prev - 1) * 0.9); g += v === 6 ? 2 : 0; }
+      return g;
+    }
+    function bestFor(s, S0, cs) { let best = null; cs.forEach(c => targets(s, S0, c).forEach(t => { const g = gain(s, S0, c, t, s.dice[c]); if (!best || g > best.g) best = { c, t, g }; })); return best; }
+    function botChoice(s, p) { const S0 = s.pl[p], k = needChoice(S0); const opts = choiceTargets(S0, k); let b = null; opts.forEach(t => { const g = gain(s, S0, 'w', t, 6); if (!b || g > b.g) b = { t, g }; }); return b ? resolve(s, p, b.t.a, b.t.i) : null; }
+    function botMove(s, p, L) {
+      if (needChoice(s.pl[p])) return botChoice(s, p);
+      const S0 = s.pl[p];
+      if (s.ph === 'roll' && active(s) === p) return doRoll(s, p);
+      if (s.ph === 'pick' && active(s) === p) {
+        let b = bestFor(s, S0, s.avail);
+        if (b) b.g -= s.avail.filter(q => q !== b.c && s.dice[q] < s.dice[b.c]).length * (L >= 2 ? 0.8 : 0.3);   // was aufs Tablett fällt, hilft den anderen und geht mir verloren
+        if ((!b || b.g < 1.5) && S0.rr > 0 && L >= 2) return reroll(s, p);
+        if (!b) { const lo = s.avail.slice().sort((a, c) => s.dice[a] - s.dice[c])[0]; return pickA(s, p, lo, null); }
+        return pickA(s, p, b.c, b.t);
+      }
+      if (s.ph === 'passive' && !s.pd[p]) { const b = bestFor(s, S0, s.tray); return b && b.g > 0 ? pickP(s, p, b.c, b.t) : pickP(s, p, null, null); }
+      if (s.ph === 'extra' && !s.xd[p]) { const b = S0.pl > 0 ? bestFor(s, S0, DC.filter(c => (s.xu[p] || []).indexOf(c) < 0)) : null; return b && b.g > (L >= 2 ? 3 : 1) ? plusOne(s, p, b.c, b.t) : doneX(s, p); }
+      return null;
+    }
+    xgReg(K, {
+      name: '⁅sg⁆', text: 'Würfelspiel für 1 bis 4: Sechs Würfel, fünf Farbbereiche – geschickt wählen, Boni verketten. Wer nicht dran ist, nimmt sich einen Würfel vom Silbertablett.', min: 1, max: 4, rec: '2 bis 4', pre: 'sg',
+      cols: [['Würfel', '#f6f2e8', '']],
+      cards: ['1', '2', '3', '4', '5', '6'], sample: ['6', '2', '5', '3'], colOf: () => 0, label: id => 'Würfel ' + id, card: id => die(id, DC[(+id) % 6]),
+      def: {}, nums: [], togs: [],
+      delay: s => s.ph === 'roll' ? 700 : 900,
+      lobby: () => '<p class="fine">4 Personen: 4 Runden · 3 Personen: 5 Runden · 1–2 Personen: 6 Runden. Allein spielst du abwechselnd aktiv und passiv.</p>',
+      create(seats) {
+        const n = seats.length, st0 = Math.floor(rnd() * n);
+        const s = { order: seats.slice(), turn: st0, start: st0, round: 1, rounds: n >= 4 ? 4 : n === 3 ? 5 : 6, pl: {}, scores: {}, winner: null, log: [], seq: 0, hist: [{ n: 0, tot: seats.reduce((a, q) => { a[q] = 0; return a; }, {}) }] };
+        seats.forEach(p => { s.pl[p] = freshSheet(); s.scores[p] = 0; }); newTurn(s); roundBonus(s); return s;
+      },
+      act(a, d, s, me) {
+        const t = d.ta ? { a: d.ta, i: +d.ti } : null;
+        if (a === 'roll') return doRoll(s, me);
+        if (a === 'rr') return reroll(s, me);
+        if (a === 'bon') return resolve(s, me, d.ta, +d.ti);
+        if (a === 'use') {   // Würfel d.c mit Ziel (oder ohne)
+          const c = d.c; if (DC.indexOf(c) < 0) return null; UI.sgSel = null;
+          if (s.ph === 'pick' && active(s) === me) return pickA(s, me, c, t);
+          if (s.ph === 'passive') return pickP(s, me, c, t);
+          if (s.ph === 'extra' && t) return plusOne(s, me, c, t);
+          return null;
+        }
+        if (a === 'done') { UI.sgSel = null; return doneX(s, me); }
+      },
+      bot(s, isB, lvl) {
+        if (s.winner) return null;
+        const pc = s.order.find(p => isB(p) && needChoice(s.pl[p])); if (pc) return botChoice(s, pc);
+        const a = active(s);
+        if ((s.ph === 'roll' || s.ph === 'pick') && isB(a)) return botMove(s, a, lvl(a));
+        if (s.ph === 'passive') { const p = s.order.find(q => isB(q) && !s.pd[q]); return p ? botMove(s, p, lvl(p)) : null; }
+        if (s.ph === 'extra') { const p = s.order.find(q => isB(q) && !s.xd[q]); return p ? botMove(s, p, lvl(p)) : null; }
+        return null;
+      },
+      tip(s, me) {
+        if (s.winner || !s.pl[me]) return null; const S0 = s.pl[me];
+        if (needChoice(S0)) return { cards: [], txt: 'Bonus: wähle ein leuchtendes Feld.' };
+        let b = null;
+        if (s.ph === 'pick' && active(s) === me) b = bestFor(s, S0, s.avail);
+        else if (s.ph === 'passive' && !s.pd[me]) b = bestFor(s, S0, s.tray);
+        else if (s.ph === 'extra' && !s.xd[me]) b = bestFor(s, S0, DC.filter(c => (s.xu[me] || []).indexOf(c) < 0));
+        else if (s.ph === 'roll' && active(s) === me) return { cards: [], txt: 'Würfle.' };
+        return b ? { cards: [], txt: 'Nimm ' + CNM[b.c] + ' ' + s.dice[b.c] + ' für ' + CNM[b.t.a] + '.' } : null;
+      },
+      score: s => (s.hist && s.hist.length > 1 && typeof ptChart === 'function' ? ptChart(s.order, s.hist.map((r, i) => ({ tot: r.tot, n: i ? r.n : 'Start' })), 'Punkteverlauf', true) : '') + xTable(['Platz', 'Gelb', 'Blau', 'Grün', 'Orange', 'Lila', '🦊', 'Punkte'], s.order.slice().sort((a, b) => total(s.pl[b]) - total(s.pl[a])).map((p, k) => { const A = areas(s.pl[p]), lo = Math.min(A.y, A.b, A.g, A.o, A.p); return { p, win: (s.winners || []).indexOf(p) >= 0, cells: [(k + 1) + '. ' + xNm(p), A.y, A.b, A.g, A.o, A.p, s.pl[p].fox + '×' + lo, total(s.pl[p])].map(String) }; })),
+      html(X, s, me) {
+        const seated = s.order.indexOf(me) >= 0, a = active(s), myTurn = seated && !s.winner && a === me;
+        const view = UI.sgV && s.pl[UI.sgV] ? UI.sgV : seated ? me : s.order[0], P = s.pl[view], own = view === me && seated;
+        const ch = own ? needChoice(P) : null;
+        // welche Würfel darf ich gerade nehmen?
+        let pool = [];
+        if (own && !s.winner && !ch && s.dice) {
+          if (s.ph === 'pick' && myTurn) pool = s.avail.slice();
+          else if (s.ph === 'passive' && !s.pd[me]) pool = s.tray.slice();
+          else if (s.ph === 'extra' && !s.xd[me] && P.pl > 0) pool = DC.filter(c => (s.xu[me] || []).indexOf(c) < 0);
+        }
+        const sel = pool.indexOf(UI.sgSel) >= 0 ? UI.sgSel : null;
+        const legal = ch ? choiceTargets(P, ch) : sel ? targets(s, P, sel) : [];
+        const isL = (ar, i) => legal.some(t => t.a === ar && t.i === i);
+        const cellBtn = (ar, i, inner, cls) => isL(ar, i) ? '<button class="sgc ' + cls + ' can" data-act="xg" data-a="' + (ch ? 'bon' : 'use') + '"' + (ch ? '' : ' data-c="' + sel + '"') + ' data-ta="' + ar + '" data-ti="' + i + '">' + inner + '</button>' : '<span class="sgc ' + cls + '">' + inner + '</span>';
+        const bic = k => k ? '<span class="sgbon" title="' + BNM[k] + '">' + BIC[k] + '</span>' : '';
+        // Gelb
+        let yh = '<div class="sga sg-y"><div class="sgt">Gelb</div><div class="sgyg">';
+        for (let r = 0; r < 4; r++) { for (let c = 0; c < 4; c++) { const i = r * 4 + c, v = YV[i]; yh += cellBtn('y', i, v ? v : '', (P.y[i] ? 'on' : '') + (v ? '' : ' pre') + (YDIAG.indexOf(i) >= 0 ? ' diag' : '')); } yh += '<span class="sgrb' + (P.yr[r] ? ' got' : '') + '">' + bic(YROW[r]) + '</span>'; }
+        yh += YCOL.map((v, c) => '<span class="sgcp' + ([0, 1, 2, 3].every(r => P.y[r * 4 + c]) ? ' got' : '') + '">' + v + '</span>').join('') + '<span class="sgrb' + (P.yd ? ' got' : '') + '" title="Diagonale: +1">↘' + BIC.pl + '</span></div></div>';
+        // Blau
+        let bh = '<div class="sga sg-b"><div class="sgt">Blau <small>(Blau + Weiß)</small></div><div class="sgbs">' + BPTS.slice(1).map((v, k) => '<span class="' + (P.b.filter((x, i) => x && i > 0).length === k + 1 ? 'got' : '') + '">' + v + '</span>').join('') + '</div><div class="sgbg">';
+        for (let r = 0; r < 3; r++) { for (let c = 0; c < 4; c++) { const i = r * 4 + c; bh += cellBtn('b', i, i ? BV[i] : '', (P.b[i] ? 'on' : '') + (i ? '' : ' pre')); } bh += '<span class="sgrb' + (P.br[r] ? ' got' : '') + '">' + bic(BROW[r]) + '</span>'; }
+        bh += BCOL.map((k, c) => '<span class="sgrb' + (P.bc[c] ? ' got' : '') + '">' + bic(k) + '</span>').join('') + '</div></div>';
+        // Reihen Grün / Orange / Lila
+        const rowA = (ar, nm, n, inner, bon, top) => '<div class="sga sgr sg-' + ar + '"><div class="sgt">' + nm + '</div><div class="sgrow">' + Array.from({ length: 11 }, (_, i) => '<div class="sgcol">' + (top ? '<small>' + top(i) + '</small>' : '') + cellBtn(ar, i, inner(i), i < n ? 'on' : '') + '<span class="sgbb">' + bic(bon[i + 1]) + '</span></div>').join('') + '</div></div>';
+        const gh = rowA('g', 'Grün', P.g, i => '≥' + GT[i], GB, i => GPTS[i + 1]);
+        const oh = rowA('o', 'Orange', P.o.length, i => P.o[i] != null ? P.o[i] : OM[i] > 1 ? '×' + OM[i] : '', OB);
+        const ph = rowA('p', 'Lila', P.p.length, i => P.p[i] != null ? P.p[i] : i ? '<' : '', PB);
+        const A = areas(P), lo = Math.min(A.y, A.b, A.g, A.o, A.p);
+        const foot = '<div class="sgfoot"><span>↻ Nachwürfe: <b>' + P.rr + '</b></span><span>+1: <b>' + P.pl + '</b></span><span>🦊 ' + P.fox + ' × ' + lo + '</span><span class="sgsum">Gelb ' + A.y + ' · Blau ' + A.b + ' · Grün ' + A.g + ' · Orange ' + A.o + ' · Lila ' + A.p + ' · <b>Gesamt ' + total(P) + '</b></span></div>';
+        const sheet = '<div class="sgsheet"><div class="qxhead">' + (own ? 'Dein Blatt' : 'Blatt von ' + xNm(view)) + (ch ? ' · <b class="sgch">Bonus: ' + BNM[ch] + ' – leuchtendes Feld antippen</b>' : '') + '</div><div class="sgtop">' + yh + bh + '</div>' + gh + oh + ph + foot + '</div>';
+        // Spieler
+        const info = p => '<span class="pts">Punkte: <b>' + total(s.pl[p]) + '</b>' + (s.ph === 'passive' && p !== a ? (s.pd[p] ? ' ✓' : ' …') : s.ph === 'extra' ? (s.xd[p] ? ' ✓' : ' +1?') : '') + '</span>';
+        const plist = '<div class="fwplayers qxplayers">' + s.order.map(p => '<div class="qxpv' + (p === view ? ' sel' : '') + '" data-act="sgView" data-p="' + esc(p) + '" title="Blatt ansehen">' + (p === me ? xMe(me, !s.winner && a === me, info(me)) : xSeat(p, !s.winner && a === p, info(p))) + '</div>').join('') + '</div>';
+        let center, status = '';
+        if (s.winner && !sumWait(s)) center = xSum(s, s.winners.length > 1 ? 'Es gewinnen ' + s.winners.map(xNm).join(' und ') : xWin(s, me), sheet);
+        else {
+          const rk = a + ':' + (s.rolls || 0); if (UI.sgRK !== rk) { UI.sgRK = rk; UI.sgRT = Date.now(); }
+          const age = Date.now() - (UI.sgRT || 0), wob = age < 750 ? 'rolled" style="animation-delay:-' + age + 'ms' : '';
+          if (age < 750) { clearTimeout(UI.sgRTo); UI.sgRTo = setTimeout(() => requestRender(), 800 - age); }
+          const dz = (c, where) => { const v = s.dice ? s.dice[c] : 0, can = pool.indexOf(c) >= 0, on = sel === c; const inner = die(v, c, where === 'av' ? wob : ''); return can ? '<button class="fwd sgdie' + (on ? ' sel' : '') + '" data-act="sgSel" data-c="' + c + '" title="' + CNM[c] + ' wählen">' + inner + '</button>' : '<span class="fwd sgdie">' + inner + '</span>'; };
+          const avail = s.dice ? s.avail : DC;
+          const dice = '<div class="sgzone"><small>Im Wurf</small><div class="fwdice">' + (avail.length ? avail.map(c => dz(c, 'av')).join('') : '<i class="fine">–</i>') + '</div></div>' +
+            '<div class="sgzone"><small>Genommen</small><div class="fwdice">' + ((s.spots || []).length ? s.spots.map(c => dz(c, 'sp')).join('') : '<i class="fine">–</i>') + '</div></div>' +
+            '<div class="sgzone tray"><small>Silbertablett</small><div class="fwdice">' + ((s.tray || []).length ? s.tray.map(c => dz(c, 'tr')).join('') : '<i class="fine">–</i>') + '</div></div>';
+          let btns = '';
+          if (ch && own) status = '<b>Bonus:</b> ' + BNM[ch] + ' – tippe ein leuchtendes Feld an.';
+          else if (s.ph === 'roll') { if (myTurn) { btns = xBtn('roll', s.picks ? 'Weiter würfeln (' + (3 - s.picks) + ')' : 'Würfeln', '', 'primary'); status = '<b>Du bist dran.</b>'; } else status = xNm(a) + ' würfelt …'; }
+          else if (s.ph === 'pick') { if (myTurn) { btns = (P.rr > 0 ? xBtn('rr', '↻ Nachwürfeln (' + P.rr + ')', '', 'ghost') : '') + (sel ? xBtn('use', CNM[sel] + ' ohne Eintrag nehmen', ' data-c="' + sel + '"', 'ghost') : ''); status = sel ? (legal.length ? 'Tippe ein leuchtendes Feld an.' : 'Passt nirgends – du kannst ihn trotzdem nehmen.') : '<b>Wähle einen Würfel</b> (' + (s.picks + 1) + ' von 3). Niedrigere fallen aufs Silbertablett.'; } else status = xNm(a) + ' wählt einen Würfel …'; }
+          else if (s.ph === 'passive') { if (seated && !s.pd[me]) { btns = (sel ? xBtn('use', CNM[sel] + ' ohne Eintrag', ' data-c="' + sel + '"', 'ghost') : '') + xBtn('done', 'Nichts nehmen', '', 'ghost'); status = '<b>Silbertablett:</b> Nimm dir einen Würfel davon.'; } else status = 'Warte auf ' + s.order.filter(q => !s.pd[q]).map(xNm).join(', ') + ' (Silbertablett) …'; }
+          else if (s.ph === 'extra') { if (seated && !s.xd[me]) { btns = xBtn('done', 'Fertig', '', 'primary'); status = '<b>+1:</b> Du darfst noch einen beliebigen Würfel nutzen (' + P.pl + ' übrig).'; } else status = 'Warte auf +1 von ' + s.order.filter(q => !s.xd[q]).map(xNm).join(', ') + ' …'; }
+          center = '<div class="fwgrid sggrid"><div class="fwleft">' + plist + '<div class="fwsp"></div><div class="fwroll">' + dice + '<div class="fwbtns">' + btns + '</div><p class="status fwst" aria-live="polite">' + status + '</p></div></div><div class="fwright">' + sheet + '</div></div>';
+          status = '';
+        }
+        const mineH = seated ? (s.winner && !sumWait(s) ? xMe(me, myTurn, '<span class="pts">Punkte: <b>' + total(s.pl[me]) + '</b></span>') : '') : specBar(s.order);
+        return xMain(K, { chips: '<span class="chip">Runde ' + Math.min(s.round, s.rounds) + '/' + s.rounds + '</span>' + (s.hist && s.hist.length > 1 ? '<button class="btn small ghost" data-act="modal" data-m="chart">📈 Punkteverlauf</button>' : ''), seats: '', center, status, mine: mineH });
+      },
+      rules: '<h3>Ziel</h3><p>Nach 4–6 Runden die meisten Punkte. Jeder Farbbereich wird anders gewertet; Füchse zählen so viel wie dein schwächster Bereich.</p><h3>Dein Zug</h3><p>Würfle alle Würfel, wähle einen und trage ihn in seinem Farbbereich ein. Alle Würfel mit <b>niedrigerer</b> Augenzahl fallen aufs <b>Silbertablett</b>. Mit dem Rest würfelst du erneut – höchstens dreimal. Danach kommen alle übrigen Würfel aufs Tablett.</p><h3>Die anderen</h3><p>Wer nicht dran ist, nimmt sich danach <b>einen</b> Würfel vom Silbertablett (mehrere dürfen denselben nehmen).</p><h3>Weiß</h3><p>Joker für Gelb, Grün, Orange, Lila – oder zusammen mit Blau als Summe für den blauen Bereich.</p><h3>Bereiche</h3><p><b>Gelb:</b> Zahl ankreuzen; volle Spalten bringen die Punkte darunter, volle Reihen einen Bonus, die Diagonale +1.<br><b>Blau:</b> Summe Blau + Weiß ankreuzen; je mehr Kreuze, desto mehr Punkte. Volle Reihen und Spalten geben Boni.<br><b>Grün:</b> von links, der Würfel muss mindestens die Zahl im Feld zeigen.<br><b>Orange:</b> von links eintragen, ×2/×3-Felder zählen mehrfach.<br><b>Lila:</b> jede Zahl größer als die vorige – nach einer 6 ist alles erlaubt.</p><h3>Boni</h3><p>✕ = Kreuz im Bereich nach Wahl (Grün: nächstes Feld), Zahlen = sofort in Orange/Lila eintragen, ↻ = einmal nachwürfeln (nur wer dran ist), +1 = am Zugende einen beliebigen der sechs Würfel nochmal nutzen, 🦊 = Fuchs. Runde 1: ↻, Runde 2: +1, Runde 3: ↻, Runde 4: Kreuz oder 6 nach Wahl.</p>'
+    });
+  })();
   (function () { // auch direkt gesetzte Texte (Karten, Hinweise) umschalten
     [[Element.prototype, 'innerHTML']].forEach(([P, k]) => { const d = Object.getOwnPropertyDescriptor(P, k); if (!d || !d.set) return; Object.defineProperty(P, k, { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { d.set.call(this, rb(v)); } }); });
   })();
