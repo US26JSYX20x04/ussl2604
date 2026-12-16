@@ -2447,6 +2447,13 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 .qxsheet .qxc.qxba{outline:3px solid #222;outline-offset:-4px}
 .qxc.qxbt::before{font-size:.85rem;top:-5px;right:-2px;background:#fff;border-radius:50%;width:1.05em;height:1.05em;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(0,0,0,.4);opacity:1;color:#111}
 .qxbt-oct::before{content:'⬡'}
+/* Uno-Spiele: Abfragen frei unter/über dem Stapel */
+.center.pkhost{position:relative}
+.center > .pkfl{position:absolute!important;left:50%;transform:translateX(-50%);z-index:8;width:max-content;max-width:min(46ch,92%);margin:0}
+.center > .pkfl.pkside{transform:none;max-width:none}
+/* Cabo: Knopf neben dem Stapel verändert die Breite der Mitte nicht (sonst springt der Stapel zur Seite) */
+.sbcenter{position:relative}
+.sbcenter > .tauschbtn{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:10px;white-space:nowrap}
 </style>
 <style id="dynT"></style>
 <style id="dynE"></style>
@@ -2464,7 +2471,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'b23291e1';
+var APP_V = '26dbd4ba';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -10231,7 +10238,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   function render() {
     if (HXC.on) return;
-    try { recTick(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
+    try { recTick(); jpSched(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
     { const fk = S.code && S.meta && S.meta.status === 'playing' ? S.code + '|' + (S.meta.game || '') + '|' + S.meta.g : ''; if (UI.flyKey !== undefined && fk !== UI.flyKey && UI.flyKey) flyAbort(); UI.flyKey = fk; }
     noFx();
     const hv = !UI.hsBase ? hsView() : null;
@@ -10297,6 +10304,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (flipOk()) root.querySelectorAll('main.game [data-mk]').forEach(el => { const c = el.querySelector('.card'), was = faceWas[el.dataset.mk]; if (!c || was === undefined || was === c.classList.contains('back')) return; c.classList.remove('flipin'); void c.offsetWidth; c.classList.add('flipin'); setTimeout(() => c.classList.remove('flipin'), 600); });
     if (PFU) void document.body.offsetHeight;   // Messung: Neuberechnung der Seite nach dem Abgleich getrennt ausweisen (fiele sonst beim ersten Messen an)
     pfU(0);
+    // (bei jedem Zeichnen: der Abgleich kann die gesetzte Mindestgröße entfernen)
+    // eigene Leiste: einmal erreichte Höhe halten (Knöpfe, die nur am Zug erscheinen, ließen sonst den Bereich und die Mitte springen)
+    { const mb = root.querySelector('main.game section.mine .mebar'); if (mb) { const k = (S.meta && S.meta.game) + '|' + (S.meta && S.meta.g) + '|' + innerWidth + 'x' + innerHeight; if (UI.mbK !== k) { UI.mbK = k; UI.mbH = 0; } if (UI.mbH) mb.style.minHeight = UI.mbH + 'px'; const h = mb.offsetHeight; if (h > UI.mbH && h < innerHeight / 3) { UI.mbH = h; mb.style.minHeight = h + 'px'; } } }
+    // Plätze ebenso: einmal erreichte Größe halten (Stichspiele: je Runde) (Schilder oder gezogene Karten, die kommen und gehen, ließen sonst die Plätze ringsum springen)
+    { const m = S.meta, xs = m && XG[m.game], k = (m && m.game) + '|' + (m && m.g) + '|' + (xs ? '' : (S.rounds || []).length) + '|' + innerWidth + 'x' + innerHeight;
+      if (UI.ssK !== k) { UI.ssK = k; UI.ssMax = {}; }
+      root.querySelectorAll('main.game > section.seats > .seat[data-p], main.game section.mine .seat[data-p], main.game .fwplayers .seat[data-p]').forEach(el => { const p = (el.closest('section.mine') ? 'me:' : el.closest('.fwplayers') ? 'fw:' : '') + el.dataset.p, o = UI.ssMax[p], set = n => { el.style.setProperty('min-width', n[0] + 'px', 'important'); el.style.setProperty('min-height', n[1] + 'px', 'important'); }; if (o) set(o); const w = el.offsetWidth, h = el.offsetHeight; if (!o || w > o[0] || h > o[1]) { const n = [Math.max(w, o ? o[0] : 0), Math.max(h, o ? o[1] : 0)]; UI.ssMax[p] = n; set(n); } }); }
     if (needLay) {
     seatMinis(root);
     // Namen kürzen gleich hier: liest im selben Layout wie die Größenmessung, die Position der Plätze ändert die Namensbreite nicht
@@ -10332,7 +10346,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     specSeatCards();
     pfU(5);
     }
-    } else RSK.geoSkip = (RSK.geoSkip || 0) + 1;
+    } else { RSK.geoSkip = (RSK.geoSkip || 0) + 1; pinCenter(); }   // Abfragen/Hinweise kamen dazu oder gingen: sofort frei legen, sonst springt der Stapel
     if (geoNeed && typeof geoLog === 'function') geoLog(why);
     }
     pfU(6);
@@ -10559,6 +10573,31 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Ereignis für die Zeitachse (nur bei Messung durch die Spielleitung); Zeit in der Uhr der Spielleitung
   const prNow = () => Date.now() + (PR ? PR.off : 0);
   const pfEv = (k, a, b) => { if (PR && PR.ev.length < 5000) PR.ev.push([prNow(), k, a == null ? null : a, b == null ? null : b]); };
+  // ---- Springen: während einer Messung nach jedem Zeichnen prüfen, ob sich Stapel/Stich, Plätze, eigener Bereich oder Handkarten bewegt haben ----
+  // (ohne Änderung der Fenstergröße, ohne Spielwechsel); gezählt je Spiel und Bereich, die letzten 30 mit Zeit und Statuszeile
+  let JPS = null, jpT = 0;
+  function jpSched() { if (jpT || !pfStores().length) return; jpT = requestAnimationFrame(() => { jpT = 0; try { jpCheck(); } catch (e) { } }); }
+  function jpCheck() {
+    const st = pfStores(); if (!st.length) { JPS = null; return; }
+    const main = document.querySelector('main.game'); if (!main || main.querySelector('.summary')) { JPS = null; return; }
+    const g = S.meta && S.meta.game, key = g + '|' + (S.meta && S.meta.g) + '|' + innerWidth + 'x' + innerHeight + '|' + (typeof appZ === 'function' ? appZ() : 1) + '|' + main.className;
+    const lay = e => { const q = e.getBoundingClientRect(); return [q.top, q.left, q.width, q.height]; };
+    const cur = {}, add = (k, e) => { if (e && e.offsetHeight) cur[k] = lay(e); };
+    main.querySelectorAll('section.seats > .seat[data-p]').forEach(e => add('Platz ' + pname(e.dataset.p), e));
+    add('eigener Bereich', main.querySelector('section.mine')); add('Handkarten', main.querySelector('section.mine .hand'));
+    const ce = main.querySelector('.center'); if (ce) add('Stapel/Stich', ce.querySelector(':scope > .sbcenter, :scope > .trick, :scope > .pinme, :scope > .asbox, :scope > .mxcup, :scope > .oxrows'));
+    const prev = JPS; JPS = { key, cur, t: Date.now() };
+    if (!prev || prev.key !== key) return;
+    const hit = [], kinds = [];
+    Object.keys(cur).forEach(k => { const a = prev.cur[k], c = cur[k]; if (!a) return; const dy = c[0] - a[0], dx = c[1] - a[1], dh = c[3] - a[3], dw = c[2] - a[2], f = v => (v > 0 ? '+' : '') + Math.round(v);
+      const mv = Math.abs(dy) > 2 || Math.abs(dx) > 2, sz = Math.abs(dh) > 2 || Math.abs(dw) > 2; if (!mv && !sz) return;
+      hit.push(k + (mv ? ' verschoben' + (Math.abs(dy) > 2 ? ' ↕' + f(dy) : '') + (Math.abs(dx) > 2 ? ' ↔' + f(dx) : '') : '') + (sz ? ' Größe' + (Math.abs(dh) > 2 ? ' Höhe ' + f(dh) : '') + (Math.abs(dw) > 2 ? ' Breite ' + f(dw) : '') : '') + ' px');
+      kinds.push(k.replace(/^Platz .*/, 'Platz') + (mv ? ' verschoben' : '') + (sz ? ' Größe' : '')); });
+    if (!hit.length) return;
+    const nm = rb((GAMES[g] || {}).name || g), stx = ((main.querySelector('.status') || {}).textContent || '').trim().slice(0, 60);
+    const txt = nm + ' · ' + innerWidth + '×' + innerHeight + ' · ' + hit.slice(0, 4).join(', ') + (hit.length > 4 ? ' (+' + (hit.length - 4) + ' weitere)' : '') + (stx ? ' · «' + stx + '»' : '');
+    st.forEach(x => { x.jpn = (x.jpn || 0) + 1; x.jpc = x.jpc || {}; [...new Set(kinds)].forEach(k => { const kk = nm + ': ' + k; x.jpc[kk] = (x.jpc[kk] || 0) + 1; }); x.jp = (x.jp || []).concat([[Date.now(), txt]]).slice(-30); });
+  }
   // ---- Lage der Bereiche (für die Auswertung): Momentaufnahme und Änderungen beim Ausrichten ----
   const geoR = el => { if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
   function geoSnap() {
@@ -10836,11 +10875,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     Object.keys(R).slice(0, 40).forEach(k => { const r = R[k]; if (!r || typeof r !== 'object' || !/^[a-zA-Z0-9äöüÄÖÜ]{1,20}$/.test(k)) return; const b = Array.isArray(r.b) ? r.b.slice(0, 6).map(x => pfNum(x)) : [0, 0, 0, 0, 0, 0]; while (b.length < 6) b.push(0); o.r[k] = { n: pfNum(r.n), ms: pfNum(r.ms), max: pfNum(r.max, 1e7), sk: pfNum(r.sk), b }; if (Array.isArray(r.st)) { o.r[k].st = r.st.slice(0, 5).map(x => pfNum(x)); o.r[k].sn = pfNum(r.sn); } if (Array.isArray(r.su)) { const su = r.su.slice(0, 8).map(x => pfNum(x)); while (su.length < 8) su.push(0); o.r[k].su = su; o.r[k].sg = pfNum(r.sg); if (Array.isArray(r.gr)) { const gr = r.gr.slice(0, 8).map(x => pfNum(x)); while (gr.length < 8) gr.push(0); o.r[k].gr = gr; } } if (Array.isArray(r.no)) { const no = r.no.slice(0, 8).map(x => pfNum(x)); while (no.length < 8) no.push(0); o.r[k].no = no; } if (r.fl && typeof r.fl === 'object') { const fl = {}; Object.keys(r.fl).slice(0, 12).forEach(l => { fl[String(l).slice(0, 30)] = pfNum(r.fl[l]); }); o.r[k].fl = fl; } });
     PF_G.forEach(g => { const s = d[g] && typeof d[g] === 'object' ? d[g] : {}; Object.keys(o[g]).forEach(k => { o[g][k] = pfNum(s[k]); }); });
     o.slow = (Array.isArray(d.slow) ? d.slow : []).slice(0, 5).filter(e => Array.isArray(e)).map(e => [pfNum(e[0], 1e7), pfNum(e[1], 4e12), String(e[2] || '').slice(0, 20), String(e[3] || '').slice(0, 20), pfNum(e[4], 1e6), (Array.isArray(e[5]) ? e[5] : []).slice(0, 5).map(x => pfNum(x, 1e7)), (Array.isArray(e[6]) ? e[6] : []).slice(0, 8).map(x => pfNum(x, 1e7))]);
+    o.jp = (Array.isArray(d.jp) ? d.jp : []).slice(-30).filter(e => Array.isArray(e)).map(e => [pfNum(e[0], 4e12), String(e[1] || '').slice(0, 300)]); o.jpn = pfNum(d.jpn); o.jpc = {}; if (d.jpc && typeof d.jpc === 'object') Object.keys(d.jpc).slice(0, 80).forEach(k => { o.jpc[String(k).slice(0, 80)] = pfNum(d.jpc[k]); });
+    o.ls = (Array.isArray(d.ls) ? d.ls : []).slice(-20).filter(e => Array.isArray(e)).map(e => [pfNum(e[0], 4e12), String(e[1] || '').slice(0, 300)]); o.lsn = pfNum(d.lsn);
     o.dom = pfNum(d.dom); o.mem = pfNum(d.mem); o.errs = pfNum(d.errs); o.errL = Array.isArray(d.errL) ? d.errL.filter(x => typeof x === 'string').slice(-5).map(x => x.slice(0, 200)) : []; o.zb = pfNum(d.zb);
     const ro = d.roles && typeof d.roles === 'object' ? d.roles : {}; ['Spielleitung', 'Mitspieler', 'Zuschauer'].forEach(k => { if (ro[k]) o.roles[k] = 1; });
     delete o.net0; delete o.nb0; return o;
   }
-  const pfEvClean = l => (Array.isArray(l) ? l : []).slice(0, 5000).filter(e => Array.isArray(e) && typeof e[0] === 'number' && /^[znesblhvygk]$/.test(e[1])).map(e => [pfNum(e[0], 4e12), e[1], typeof e[2] === 'number' ? e[2] : e[2] == null ? null : String(e[2]).slice(0, e[1] === 'g' || e[1] === 'k' ? 200 : 40), typeof e[3] === 'number' ? e[3] : e[3] == null ? null : String(e[3]).slice(0, e[1] === 'g' ? 40 : 24)]);
+  const pfEvClean = l => (Array.isArray(l) ? l : []).slice(0, 5000).filter(e => Array.isArray(e) && typeof e[0] === 'number' && /^[znesblhvygkx]$/.test(e[1])).map(e => [pfNum(e[0], 4e12), e[1], typeof e[2] === 'number' ? e[2] : e[2] == null ? null : String(e[2]).slice(0, e[1] === 'g' || e[1] === 'k' || e[1] === 'x' ? 200 : 40), typeof e[3] === 'number' ? e[3] : e[3] == null ? null : String(e[3]).slice(0, e[1] === 'g' ? 40 : 24)]);
   // Bericht aller Geräte: im Arbeitsspeicher, gesichert in IndexedDB in Stücken – gespeichert wird nur, was neu ist
   // (ein ganzer Abend auf einmal gespeichert würde das Gerät jedes Mal spürbar anhalten: gemessen 50–160 ms bei 20 000–60 000 Einträgen)
   const PCH = 2000;   // Einträge je Stück
@@ -10960,6 +11001,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     list.forEach(d => {
       Object.keys(d.r).forEach(k => { const a = o.r[k] || (o.r[k] = { n: 0, ms: 0, max: 0, sk: 0, b: [0, 0, 0, 0, 0, 0] }), r = d.r[k]; a.n += r.n; a.ms += r.ms; a.sk += r.sk; a.max = Math.max(a.max, r.max); r.b.forEach((x, i) => { a.b[i] += x; }); if (r.st) { a.st = a.st || [0, 0, 0, 0, 0]; a.sn = (a.sn || 0) + (r.sn || 0); r.st.forEach((x, i) => { a.st[i] += x; }); } if (r.su) { a.su = a.su || [0, 0, 0, 0, 0, 0, 0, 0]; a.sg = (a.sg || 0) + (r.sg || 0); r.su.forEach((x, i) => { a.su[i] += x; }); } if (r.gr) { a.gr = a.gr || [0, 0, 0, 0, 0, 0, 0, 0]; r.gr.forEach((x, i) => { a.gr[i] += x; }); } if (r.no) { a.no = a.no || [0, 0, 0, 0, 0, 0, 0, 0]; r.no.forEach((x, i) => { a.no[i] += x; }); } if (r.fl) { a.fl = a.fl || {}; Object.keys(r.fl).forEach(l => { a.fl[l] = (a.fl[l] || 0) + r.fl[l]; }); } });
       o.slow = o.slow.concat(d.slow || []).sort((a, b) => b[0] - a[0]).slice(0, 5);
+      o.ls = (o.ls || []).concat(d.ls || []).sort((a, b) => a[0] - b[0]).slice(-30); o.jp = (o.jp || []).concat(d.jp || []).sort((a, b) => a[0] - b[0]).slice(-40); o.jpn = (o.jpn || 0) + (d.jpn || 0); o.jpc = o.jpc || {}; Object.keys(d.jpc || {}).forEach(k => { o.jpc[k] = (o.jpc[k] || 0) + d.jpc[k]; }); o.lsn = (o.lsn || 0) + (d.lsn || 0);
       PF_G.forEach(g => Object.keys(o[g]).forEach(k => { const v = (d[g] || {})[k] || 0; o[g][k] = k === 'max' ? Math.max(o[g][k], v) : o[g][k] + v; }));
       o.dom = Math.max(o.dom, d.dom); o.mem = Math.max(o.mem, d.mem); o.errs += d.errs; o.errL = (o.errL || []).concat(d.errL || []).slice(-8); o.zb = (o.zb || 0) + (d.zb || 0); Object.assign(o.roles, d.roles);
     });
@@ -10996,6 +11038,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const gA = (o, s1) => o && o.n ? 'Ø ' + avg(o) + ' · längste ' + pfMs(o.max) + ' · ' + o.n + '×' : s1 || '–';
     if ((d.ack && d.ack.n) || (d.hp && d.hp.n)) out.push(['Eigene Züge', [['Antwort der Spielleitung nach', gA(d.ack)], ['auf dem eigenen Bildschirm nach', gA(d.see)], ['Züge der Mitspieler verarbeiten (als Spielleitung)', gA(d.hp)]]]);
     if (d.nb) out.push(['Datenmenge', [['empfangen / gesendet', Math.round(d.nb.i / 1024) + ' KB / ' + Math.round(d.nb.o / 1024) + ' KB'], ['größte Nachricht', (d.nb.max / 1024).toFixed(1).replace('.', ',') + ' KB']]]);
+    if (d.jpn) { const jc = d.jpc || {}; out.push(['Gesprungen (' + d.jpn + '× · je Spiel und Bereich)', Object.keys(jc).sort((a, b) => jc[b] - jc[a]).slice(0, 25).map(k => [k, jc[k] + '×'])]); out.push(['Gesprungen – die letzten ' + (d.jp || []).length, (d.jp || []).map(e => [new Date(e[0]).toLocaleTimeString('de-DE'), e[1]])]); }
+    if (d.lsn) out.push(['Verschiebungen durch Abfragen (' + d.lsn + '×' + (d.lsn > (d.ls || []).length ? ', die letzten ' + d.ls.length : '') + ')', (d.ls || []).map(e => [new Date(e[0]).toLocaleTimeString('de-DE'), e[1]])]);
     if (d.slow && d.slow.length) out.push(['Langsamste Neuzeichnungen', d.slow.map(e => [new Date(e[1]).toLocaleTimeString('de-DE') + ' · ' + e[0] + ' ms', (k => rb((GAMES[k] || {}).name || k))(e[2]) + (e[3] ? ' · Phase ' + e[3] : '') + ' · ' + e[4] + ' Seitenelemente' + (e[5] && e[5].length === 5 ? ' · Aufbauen ' + pfK(e[5][0]) + ' / Abgleichen ' + pfK(e[5][1]) + ' / Nachmessen ' + pfK(e[5][2]) + ' / Animationen ' + pfK(e[5][3]) + ' / Rest ' + pfK(e[5][4]) + ' ms' : '') + (e[6] && e[6].length === 8 ? ' · davon ' + PFU_N.map((n, i) => e[6][i] >= 0.5 ? n + ' ' + pfK(e[6][i]) + ' ms' : '').filter(Boolean).join(', ') : '')])]);
     if (d.zv && (d.zv.n || d.rtt.n)) out.push(['Verzögerung', [['Spieländerung zu sehen nach (ab Spielleitung)', d.zv.n ? 'Ø ' + avg(d.zv) + ' · längste ' + pfMs(d.zv.max) + ' · über 1 s: ' + d.zv.s1 + ' von ' + d.zv.n : '–'], ['davon nicht mitgezählt (kam an, während die Seite im Hintergrund war)', String(d.zb || 0)]].concat(d.qn && d.qn.n ? [['aufgeteilt (Ø / längste)', [['Übertragung', d.qn], ['Nachricht verarbeiten', d.qp], ['Warten aufs Zeichnen', d.qw], ['Zeichnen', d.qd]].map(([n, o]) => n + ' ' + (o && o.n ? avg(o) + ' / ' + pfMs(o.max) : '–')).join(' · ')]] : []).concat([['Antwortzeit zur Spielleitung (hin und zurück)', d.rtt.n ? 'Ø ' + avg(d.rtt) + ' · längste ' + pfMs(d.rtt.max) : '–']])]);
     return out;
@@ -11031,7 +11075,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const uniq = a => { const o = {}; a.forEach(x => { if (!o[x[0]] || x[1] < o[x[0]][1]) o[x[0]] = x; }); return Object.values(o); };
     Object.keys(zug).forEach(k => { zug[k] = uniq(zug[k]); const m = mv[k], t0 = m ? m[0] : null, tr = !t0 ? Math.min.apply(null, zug[k].map(x => typeof x[3] === 'number' ? x[3] - x[1] : Infinity)) : null, t = t0 || (isFinite(tr) ? tr : null); L.push([t || 0, (t ? hh(t) + (t0 ? '' : '~') : '?') + '  Spiel' + (m && m[1] ? ': ' + m[1] : 'änderung') + ' · zu sehen: ' + zug[k].map(x => x[0] + ' +' + pfMs(x[1]) + (x[2] ? ' (nach Rückkehr aus dem Hintergrund)' : '')).join(', ')]); });
     Object.keys(sent).forEach(k => { const s = sent[k], v = uniq(seen[k] || []); L.push([s[0], hh(s[0]) + '  ' + s[1] + ' sendet ' + s[2] + (v.length ? ' · angezeigt: ' + v.map(x => x[0] + ' +' + pfMs(Math.max(0, x[1] - s[0]))).join(', ') : '')]); });
-    const OT = { n: 'Sitzung beginnt (Seite geladen)', b: 'Seite in den Hintergrund', v: 'Seite wieder vorne nach', h: 'Hänger', l: 'langes Neuzeichnen' };
+    const OT = { x: 'Verschiebung durch Abfrage:', n: 'Sitzung beginnt (Seite geladen)', b: 'Seite in den Hintergrund', v: 'Seite wieder vorne nach', h: 'Hänger', l: 'langes Neuzeichnen' };
     // Sitzungsbeginn mit Version; wechselt die Version eines Geräts, wird das vermerkt
     const lastV = {};
     const inBg = {};
@@ -11039,6 +11083,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (o[2] === 'b') { if (inBg[o[1]]) return; inBg[o[1]] = 1; } else if (o[2] === 'v' || o[2] === 'n') inBg[o[1]] = 0;   // doppeltes „in den Hintergrund“ ohne Rückkehr dazwischen weglassen
       let ex = typeof o[3] === 'number' ? ' ' + pfMs(o[3]) : '';
       if (o[2] === 'n' && typeof o[3] === 'string' && o[3]) { ex = ' · Version ' + o[3] + (lastV[o[1]] && lastV[o[1]] !== o[3] ? ' (neue Version, vorher ' + lastV[o[1]] + ')' : ''); lastV[o[1]] = o[3]; }
+      if (o[2] === 'x') { L.push([o[0], hh(o[0]) + '  ' + o[1] + ': ' + OT.x + ' ' + o[3]]); return; }
       if (o[2] === 'k') { L.push([o[0], hh(o[0]) + '  ' + o[1] + ': Spiel ' + o[3]]); return; }
       if (o[2] === 'g') { L.push([o[0], hh(o[0]) + '  ' + o[1] + ': ausgerichtet' + (o[4] ? ' (' + o[4] + ')' : '') + ': ' + o[3]]); return; }
       L.push([o[0], hh(o[0]) + '  ' + o[1] + ': ' + OT[o[2]] + ex]);
@@ -12454,8 +12499,102 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   // Ankerelement der Tischmitte: Ablagestapel bzw. Stich (nicht Hinweistexte)
   function pinAnchor(kids) { return kids.find(k => k.classList.contains('pinme')) || kids.find(k => k.tagName !== 'P' && !k.classList.contains('status') && !k.classList.contains('summary') && !k.classList.contains('dealdeck') && !k.classList.contains('pendnote')) || null; }
   // Ohne Rundtisch (Handy): Stapel/Stich in der Mitte des freien Bereichs festhalten
+  // Abfragen (Farbe wählen, „Beide legen“, Hinweise …) frei unter bzw. über den Stapel/Stich legen, wenn dort Platz ist – sonst normal im Fluss (verschiebt dann den Stapel)
+  const isAskK = k => (k.classList.contains('pickbox') || k.classList.contains('maux') || k.classList.contains('pendnote')) && !k.classList.contains('summary');
+  // dazu Textzeilen unter dem Stapel (Status, letzter Zug): wechselnde Länge/Zeilenzahl soll den Stapel nicht verschieben
+  const isFloatK = isAskK;
+  function floatPick() {
+    const main = $('main.game'); if (!main) return;
+    const ce = main.querySelector('.center'); if (!ce) return;
+    // Spiele, deren Abfragen selbst der Inhalt der Mitte sind, bleiben wie gebaut
+    const g = S.meta && S.meta.game; if (['werwolf', 'wortspion', 'poker', 'fuenf', 'kreuz', 'schlau'].indexOf(g) >= 0) return;
+    const bx = [...ce.children].filter(isFloatK);
+    const off = () => { bx.forEach(b => { b.classList.remove('pkfl', 'pkside'); ['top', 'width', 'left'].forEach(k => b.style.removeProperty(k)); }); ce.classList.remove('pkhost'); };
+    if (!bx.length || ce.querySelector('.summary')) { off(); return; }
+    const rest = [...ce.children].filter(k => !isFloatK(k) && k.offsetHeight && getComputedStyle(k).position !== 'absolute');
+    const an = ce.querySelector(':scope > .sbcenter') || pinAnchor(rest);
+    if (!an) { off(); return; }
+    ce.classList.add('pkhost'); bx.forEach(b => b.classList.add('pkfl'));
+    const cs = getComputedStyle(ce), cr = ce.getBoundingClientRect().zz, ar = an.getBoundingClientRect().zz;
+    // Hindernisse: Karten und Texte in der Mitte, Plätze, eigener Bereich (leere Flächen in Behältern wie dem Stich-Kreis dürfen genutzt werden)
+    const R0 = e => e.getBoundingClientRect().zz;
+    const hs = bx.map(b => R0(b).height), tot = hs.reduce((a, b) => a + b + 10, 0) - 10;
+    const ws = bx.map(b => R0(b).width), bw = Math.max.apply(null, ws), cx = (cr.left + cr.right) / 2, L = cx - bw / 2 - 4, R = cx + bw / 2 + 4;
+    const inner = [...ce.querySelectorAll('.card, .bp, .who')].filter(e => e.offsetHeight && !e.closest('.pkfl'));
+    const obs = inner.concat(rest.filter(k => !k.querySelector('.card, .bp')), [...main.querySelectorAll('.seat, section.mine')])
+      .map(R0).filter(q => q.width && q.height && q.right > L && q.left < R);
+    const ac = [...an.querySelectorAll('.card, .bp')].filter(e => e.offsetHeight).map(R0), aT = ac.length ? Math.min.apply(null, ac.map(q => q.top)) : ar.top, aB = ac.length ? Math.max.apply(null, ac.map(q => q.bottom)) : ar.bottom;
+    const bot = cr.bottom - (parseFloat(cs.paddingBottom) || 0) - 4, top = cr.top + 4;
+    const free = (y0, y1) => obs.every(q => q.bottom <= y0 || q.top >= y1);
+    // nächstgelegene freie Lücke: erst unter dem Stapel nach unten, dann darüber nach oben, zuletzt dazwischen
+    let y = null;
+    for (let t = aB + 10; t + tot <= bot && y == null; t += 4) if (free(t - 6, t + tot + 6)) y = t - cr.top;
+    for (let t = aT - tot - 10; t >= top && y == null; t -= 4) if (free(t - 6, t + tot + 6)) y = t - cr.top;
+    for (let t = aT; t + tot <= aB && y == null; t += 4) if (free(t - 6, t + tot + 6)) y = t - cr.top;
+    if (y == null && bx.length === 1 && sideBox(main, ce, bx[0], an, ac, cr, cs, R0, inner, rest)) return;
+    if (y == null) { off(); return; }
+    bx.forEach(b => { b.classList.remove('pkside'); b.style.removeProperty('width'); b.style.removeProperty('left'); });
+    bx.forEach((b, i) => { b.style.setProperty('top', Math.round(y) + 'px', 'important'); y += hs[i] + 10; });
+  }
+  // kein Platz über/unter dem Stich: Abfrage seitlich neben die Karten (zwischen Stich und Plätzen), wenn dort genug Breite ist
+  function sideBox(main, ce, b, an, ac, cr, cs, R0, inner, rest) {
+    const cl = cr.left + (parseFloat(cs.paddingLeft) || 0), crr = cr.right - (parseFloat(cs.paddingRight) || 0);
+    const box = ac.length ? { l: Math.min.apply(null, ac.map(q => q.left)), r: Math.max.apply(null, ac.map(q => q.right)), t: Math.min.apply(null, ac.map(q => q.top)), b: Math.max.apply(null, ac.map(q => q.bottom)) } : (q => ({ l: q.left, r: q.right, t: q.top, b: q.bottom }))(an.getBoundingClientRect().zz);
+    const all = inner.concat(rest.filter(k => !k.querySelector('.card, .bp')), [...main.querySelectorAll('.seat, section.mine')]).map(R0).filter(q => q.width && q.height);
+    const top = cr.top + 4, bot = cr.bottom - (parseFloat(cs.paddingBottom) || 0) - 4;
+    for (const side of ['r', 'l']) {
+      const x0 = side === 'r' ? box.r + 14 : cl, x1 = side === 'r' ? crr : box.l - 14, w = Math.min(340, x1 - x0);
+      if (w < 190) continue;
+      b.classList.add('pkside'); b.style.setProperty('width', Math.floor(w) + 'px');
+      const q = R0(b), h = q.height, xl = side === 'r' ? x0 : x1 - w;
+      let t = Math.max(top, Math.min(bot - h, (box.t + box.b) / 2 - h / 2));
+      const ok = tt => all.every(o => o.right <= xl || o.left >= xl + w || o.bottom <= tt - 4 || o.top >= tt + h + 4);
+      let y = null; for (let d = 0; d < 400 && y == null; d += 6) { if (t + d + h <= bot && ok(t + d)) y = t + d; else if (t - d >= top && ok(t - d)) y = t - d; }
+      if (y == null) continue;
+      b.style.setProperty('left', Math.round(xl - cr.left) + 'px'); b.style.setProperty('top', Math.round(y - cr.top) + 'px', 'important');
+      return true;
+    }
+    b.classList.remove('pkside'); b.style.removeProperty('width'); b.style.removeProperty('left');
+    return false;
+  }
   function pinCenter() {
-    const main = $('main.game'); if (!main || main.classList.contains('round')) return;
+    floatPick(); pinCenter0(); floatPick();
+    try { lsCheck(); } catch (e) { if (typeof __kw === 'function') __kw(e); }
+  }
+  // Während „Leistung messen“: prüfen, ob eine neu erschienene Abfrage Stapel/Stich, Plätze oder den eigenen Bereich verschoben hat
+  let LSX = null;
+  function lsCheck() {
+    if (typeof pfStores !== 'function' || !pfStores().length) { LSX = null; return; }
+    const main = $('main.game'), ce = main && main.querySelector('.center'); if (!ce || ce.querySelector('.summary')) { LSX = null; return; }
+    const g = S.meta && S.meta.game, key = g + '|' + innerWidth + 'x' + innerHeight + '|' + main.className;
+    const bx = [...ce.children].filter(isFloatK), sig = bx.filter(isAskK).map(b => (b.querySelector('p') || b).textContent.slice(0, 30)).join('|');
+    const pos = {}; const add = (k, e) => { if (e && e.offsetHeight) { const q = e.getBoundingClientRect().zz; pos[k] = [q.top, q.left, q.height]; } };
+    main.querySelectorAll('.seat[data-p]').forEach(e => add('Platz ' + pname(e.dataset.p), e)); add('eigener Bereich', main.querySelector('section.mine'));
+    const an = ce.querySelector(':scope > .sbcenter') || pinAnchor([...ce.children].filter(k => !isFloatK(k) && k.offsetHeight && getComputedStyle(k).position !== 'absolute'));
+    if (an) add('Mitte (' + ((an.className || an.tagName) + '').split(' ')[0] + ')', an);
+    const prev = LSX; LSX = { key, sig, pos };
+    if (!prev || prev.key !== key || !sig || prev.sig === sig) return;
+    const mv = Object.keys(pos).filter(k => prev.pos[k]).map(k => [k, Math.round(Math.max(Math.abs(pos[k][0] - prev.pos[k][0]), Math.abs(pos[k][1] - prev.pos[k][1])))]).filter(x => x[1] > 2);
+    const ab = bx.filter(isAskK), fl = ab.some(b => b.classList.contains('pkfl')) ? (ab.some(b => b.classList.contains('pkside')) ? 'seitlich' : 'frei') : 'im Fluss (kein Platz)';
+    if (!mv.length && fl !== 'im Fluss (kein Platz)') return;
+    const txt = rb((GAMES[g] || {}).name || g) + ' · ' + innerWidth + '×' + innerHeight + ' · Abfrage „' + sig.split('|').pop() + '“ ' + fl + (mv.length ? ' · verschoben: ' + mv.map(x => x[0] + ' ' + x[1] + ' px').join(', ') : '');
+    pfStores().forEach(x => { x.lsn = (x.lsn || 0) + 1; x.ls = (x.ls || []).concat([[Date.now(), txt]]).slice(-20); });
+    if (typeof pfEv === 'function') pfEv('x', txt.slice(0, 200));
+  }
+  // Rundtisch: Stapel/Stich an der beim Anordnen gemerkten Höhe halten (Hinweise, Status oder Abfragen darüber/darunter ändern sich ohne neues Anordnen)
+  function pinKeep(main) {
+    const ce = main.querySelector('.center'); if (!ce || UI.pinY == null || ce.querySelector('.summary, :scope > .fwdice, :scope > .fwgrid')) return;
+    const c0 = parseFloat(ce.style.getPropertyValue('--cdy')) || 0;
+    const kids = [...ce.children].filter(k => k.offsetHeight && getComputedStyle(k).position !== 'absolute'), an = pinAnchor(kids); if (!an || (an.classList.contains('pile') && UI.pileCy)) return;   // Kreis-Stich setzt layoutPile genau
+    const rs = cdyRects(kids, c0), ab = rs[kids.indexOf(an)], cr = ce.getBoundingClientRect().zz;
+    const r0 = Math.min.apply(null, rs.map(r => r.top)), r1 = Math.max.apply(null, rs.map(r => r.bottom));
+    let dy = UI.pinY - (ab.top + ab.bottom) / 2;
+    dy = Math.max(cr.top + 4 - r0, Math.min(cr.bottom - 6 - r1, dy));
+    if (Math.abs(dy - c0) >= 1) sSet(ce, '--cdy', Math.round(dy) + 'px');
+  }
+  function pinCenter0() {
+    const main = $('main.game'); if (main && main.classList.contains('round')) { pinKeep(main); return; }
+    if (!main) return;
     const ce = main.querySelector('.center'); if (!ce) return;
     if (ce.querySelector('.summary')) { sSet(ce, '--cdy', '0px'); return; }
     // mit der jetzigen Verschiebung messen und herausrechnen (statt erst zurückzusetzen und neu zu messen)
@@ -12617,6 +12756,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         dy = top0 - r0;
       } else if (ce.style.getPropertyValue('--fwz')) ce.style.removeProperty('--fwz');
       sSet(ce, '--cdy', Math.round(dy) + 'px');
+      UI.pinY = ab && !ce.querySelector(':scope > .fwdice') ? (ab.top + ab.bottom) / 2 + dy : null;   // gemerkt: hier soll Stapel/Stich bleiben, auch wenn sich ohne neues Anordnen Text darüber/darunter ändert
     } else sSet(ce, '--cdy', '0px');
   }
   // Ein gemeinsamer, entprellter Handler für Größenänderungen: Pinch-Zoom zählt nicht; kehrt die Größe in der Ruhezeit zurück, passiert nichts.
@@ -14654,7 +14794,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       html(X, s, me) {
         const U = UI.x, seated = s.order.indexOf(me) >= 0, cur = s.chan || s.order[s.turn], myTurn = seated && !s.over && !s.chan && cur === me, cw = cardW(), tok = s.ext ? '♥' : '◆';
         const tiny = c => card(c, X, { cls: 'tiny' });
-        const tags = p => (s.out[p] ? '<span class="tag dim">ausgeschieden</span>' : s.prot[p] ? '<span class="tag gold">geschützt</span>' : '') + (s.jester && s.jester.on === p ? '<span class="tag">Tipp des Hofnarren</span>' : '') + (s.force === p ? '<span class="tag">Ziel des Schmeichlers</span>' : '') + (s.disc[p].indexOf('b0') >= 0 ? '<span class="tag">Spionin gespielt</span>' : '') + (s.disc[p].indexOf('5g') >= 0 ? '<span class="tag">Graf</span>' : '') + (s.disc[p].indexOf('6m') >= 0 ? '<span class="tag">Marschall</span>' : '');
+        const tags = p => (s.out[p] ? '<span class="tag dim geb">ausgeschieden</span>' : s.prot[p] ? '<span class="tag gold geb">geschützt</span>' : '') + (s.jester && s.jester.on === p ? '<span class="tag geb">Tipp des Hofnarren</span>' : '') + (s.force === p ? '<span class="tag geb">Ziel des Schmeichlers</span>' : '') + (s.disc[p].indexOf('b0') >= 0 ? '<span class="tag geb">Spionin gespielt</span>' : '') + (s.disc[p].indexOf('5g') >= 0 ? '<span class="tag geb">Graf</span>' : '') + (s.disc[p].indexOf('6m') >= 0 ? '<span class="tag geb">Marschall</span>' : '');
         
         const seats = aroundMe(s.order).map(p => xSeat(p, cur === p && !s.over, tags(p)).replace('</div><div class="ss">', '<span class="lltok">' + tok + ' <b>' + s.tokens[p] + '</b></span></div><div class="ss">')).join('');
         const ws = s.winners || (s.winner ? [s.winner] : []);
@@ -15746,7 +15886,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     
     const CNT = { awW: 26, awR: 14, awS: 14, awS2: 14, awD2: 14, awT2: 14, awD4: 8, awX: 8 };
     const KEY = { W: 'awW', R: 'awR', S: 'awS', S2: 'awS2', D2: 'awD2', D4: 'awD4', T2: 'awT2', X: 'awX' };
-    const cntOf = (st, k) => Math.max(0, Math.min(40, typeof st[k] === 'number' ? st[k] : CNT[k]));
+    const cntOf = (st, k) => k === 'awX' && st.awSwap === false ? 0 : Math.max(0, Math.min(40, typeof st[k] === 'number' ? st[k] : CNT[k]));
     const card = (id, X, o) => xCard(K, id, 0, TXT[id] || id, X, Object.assign(LBL[id] ? { label: LBL[id] } : {}, o || {}));
     const name = id => LONG[id] || id;
     const pts = c => c === 'W' ? 20 : 50;
@@ -15886,13 +16026,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       cols: [['⁅awc⁆', '#22202e', '']],
       cards: KINDS.slice(), sample: ['W', 'S2', 'D4', 'T2', 'X'],
       colOf: () => 0, label: name, card: card,
-      def: Object.assign({ awHand: 7, awPts: false, awGoal: 500, awDbl: false, awAny: false, awStay: true, awJump: false, awCall: true, awPlaces: true, awPVote: true }, CNT), nums: ['awHand', 'awGoal'].concat(Object.keys(CNT)), togs: ['awPts', 'awDbl', 'awAny', 'awStay', 'awJump', 'awCall', 'awPlaces', 'awPVote'], jumpOk: (s, p, i) => awJumpOk(s, p, i), jump: (s, p, i) => awJump(s, p, i), catchOk: xMmCatchOk, catch: (s, q) => xMmCatch(s, q, take),
+      def: Object.assign({ awHand: 7, awPts: false, awGoal: 500, awDbl: false, awAny: false, awStay: true, awJump: false, awCall: true, awPlaces: true, awPVote: true, awSwap: true }, CNT), nums: ['awHand', 'awGoal'].concat(Object.keys(CNT)), togs: ['awPts', 'awDbl', 'awAny', 'awStay', 'awJump', 'awCall', 'awPlaces', 'awPVote', 'awSwap'], jumpOk: (s, p, i) => awJumpOk(s, p, i), jump: (s, p, i) => awJump(s, p, i), catchOk: xMmCatchOk, catch: (s, q) => xMmCatch(s, q, take),
       lobby: (st, h) => '<h3>Karten auf der Hand</h3>' + h.stepper('Startkarten je Person', 'awHand', Math.max(3, Math.min(15, st.awHand || 7)), 1, 3, 15) +
         '<h3>Wertung</h3>' + h.toggle('Mit Punkten über mehrere Runden', 'Wer eine Runde gewinnt, bekommt die Karten der anderen gutgeschrieben: Joker 20, jede Aktionskarte 50 Punkte. Aus: Wer zuerst keine Karten mehr hat, gewinnt sofort.', 'awPts', !!st.awPts) +
         (st.awPts ? h.stepper('Spielende bei Punkten', 'awGoal', Math.max(100, Math.min(2000, st.awGoal || 500)), 50, 100, 2000) : '') +
         '<h3>Regeln</h3>' + h.toggle('Doppeln', 'Wer denselben Joker oder Richtungswechsel zweimal hat, darf beide zusammen ablegen. Beenden darf man damit nicht.', 'awDbl', !!st.awDbl) + h.toggle('Nach dem Ziehen alles spielbar', 'Wer eine Karte gezogen hat, darf danach jede Karte der Hand legen, nicht nur die gezogene.', 'awAny', !!st.awAny) + h.toggle('Reinwerfen (Jump-In)', 'Wer genau dieselbe Karte hat wie die gerade gelegte, darf sie sofort legen, auch wenn er nicht dran ist. Danach geht es bei ihm weiter.', 'awJump', !!st.awJump) + (st.awPts ? '' : h.toggle('Weitere Plätze ausspielen', 'Wer alle Karten los ist, ist fertig – die übrigen spielen um die weiteren Plätze weiter (nur ohne Punktewertung).', 'awPlaces', st.awPlaces !== false) + (st.awPlaces !== false ? h.toggle('Abstimmung nach dem ersten Platz', 'Ist der Erste fertig, stimmen alle ab, ob weitergespielt wird (Mehrheit, bei Gleichstand weiter).', 'awPVote', st.awPVote !== false) : '')) + h.toggle('⁅uc⁆ rufen', 'Vor der vorletzten Karte „⁅uc⁆!“ drücken. Wer es vergisst und erwischt wird, bevor er wieder dran ist, zieht 2 Karten.', 'awCall', st.awCall !== false) +
           h.toggle('Nach +2/+4 weiterspielen', st.awStay !== false ? 'An: Wer durch +2 oder +4 ziehen muss, ist danach trotzdem dran und darf legen.' : 'Aus: Wer durch +2 oder +4 ziehen muss, setzt aus.', 'awStay', st.awStay !== false) +
-        '<h3>Karten im Stapel</h3><div class="step2">' + STEPS.map(x => h.stepper(x[1], x[0], cntOf(st, x[0]), 1, 0, 40)).join('') + '</div>' + '<p class="fine">Im Stapel sind damit ' + deck(st).length + ' Karten. Voreingestellt sind 112 Karten; die Aufteilung auf die Kartenarten ist geschätzt und lässt sich hier anpassen.</p>',
+          h.toggle('Kartentausch', st.awSwap !== false ? 'An: Mit dem Joker Zwangstausch tauscht man die Hand mit jemandem.' : 'Aus: Ohne Zwangstausch-Joker im Stapel – niemand tauscht Hände.', 'awSwap', st.awSwap !== false) +
+        '<h3>Karten im Stapel</h3><div class="step2">' + STEPS.filter(x => x[0] !== 'awX' || st.awSwap !== false).map(x => h.stepper(x[1], x[0], cntOf(st, x[0]), 1, 0, 40)).join('') + '</div>' + '<p class="fine">Im Stapel sind damit ' + deck(st).length + ' Karten. Voreingestellt sind 112 Karten; die Aufteilung auf die Kartenarten ist geschätzt und lässt sich hier anpassen.</p>',
       create(seats, st) {
         const s = { order: seats.slice(), dealer: Math.floor(rnd() * seats.length), handSize: Math.max(3, Math.min(15, st.awHand || 7)), hands: {}, pile: [], draw: [], dir: 1, scores: {}, round: 1, log: [], seq: 0, winner: null, cfg: {}, rules: { places: st.awPlaces !== false, pvote: st.awPVote !== false, jump: !!st.awJump, call: st.awCall !== false, dbl: !!st.awDbl, any: !!st.awAny, stay: st.awStay !== false, pts: !!st.awPts, goal: Math.max(100, Math.min(2000, st.awGoal || 500)) } };
         Object.keys(CNT).forEach(k => { s.cfg[k] = cntOf(st, k); });
@@ -18522,7 +18663,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       score: s => '<p class="fine">Wenige Hornochsen sind gut. Spielende ab ' + s.goal + '.</p>' + xTable(['Platz', 'Hornochsen'], s.order.slice().sort((a, b) => s.scores[a] - s.scores[b]).map((p, i) => ({ p: p, win: (s.winners || []).indexOf(p) >= 0, cells: [(i + 1) + '. ' + xNm(p), String(s.scores[p])] }))),
       html(X, s, me) {
         const seated = s.order.indexOf(me) >= 0, cw = cardW(), waitSel = !s.over && !s.rev;
-        const seats = aroundMe(s.order).map(p => xSeat(p, waitSel ? s.sel[p] == null : s.pick === p, minisHTML((s.hands[p] || []).length) + (waitSel && s.sel[p] != null ? '<span class="tag gold">✓ gewählt</span>' : '') + '<span>Runde: <b>🐂 ' + rowHeads(s.got[p] || []) + '</b></span><span class="pts">Gesamt: <b>' + s.scores[p] + '</b></span>')).join('');
+        const seats = aroundMe(s.order).map(p => xSeat(p, waitSel ? s.sel[p] == null : s.pick === p, minisHTML((s.hands[p] || []).length) + (waitSel && s.sel[p] != null ? '<span class="tag gold geb">✓ gewählt</span>' : '') + '<span>Runde: <b>🐂 ' + rowHeads(s.got[p] || []) + '</b></span><span class="pts">Gesamt: <b>' + s.scores[p] + '</b></span>')).join('');
         let center, status = '';
         if (s.over && !sumWait(s)) center = xSum(s, s.winner ? (s.winners.length > 1 ? 'Es gewinnen ' + s.winners.map(xNm).join(' und ') : xWin(s, me)) : 'Runde ' + s.round + ' ist gespielt', xTable(['', 'Diese Runde', 'Gesamt'], s.order.slice().sort((a, b) => s.scores[a] - s.scores[b]).map(p => ({ p: p, win: (s.winners || []).indexOf(p) >= 0, cells: [xNm(p), '🐂 ' + s.over.pen[p], String(s.scores[p])] }))));
         else {
