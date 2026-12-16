@@ -2471,7 +2471,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '26dbd4ba';
+var APP_V = 'c90111ac';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -12719,7 +12719,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Größten bisher nötigen Abstand behalten (gleiches Spiel, gleiche Fenstergröße): wächst ein oberer Platz kurz, springt die Mitte nicht hin und her
     { const nk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()); if (UI.needK !== nk) { UI.needK = nk; UI.needMax = 0; } UI.needMax = Math.max(UI.needMax || 0, need); need = UI.needMax; }
     ce.classList.toggle('sumover', !!sum);
+    // gleiche Breite der seitlichen Plätze nur für die Auswertung (danach wieder frei)
+    if (!sum) seats.forEach(el => { if (el.dataset.sumw) { el.style.removeProperty('width'); delete el.dataset.sumw; } });
     if (sum) {
+      // Auswertung: seitliche Plätze gleich breit und mit gleichem Randabstand – dann sind auch die Abstände zur Auswertung links und rechts gleich
+      { const isSide = b => b.y + b.h > ct && (b.x + b.w < mr.width * 0.3 || b.x > mr.width * 0.7), sb = bs.filter(isSide);
+        if (sb.length >= 2 && sb.some(b => b.x + b.w / 2 < mr.width / 2) && sb.some(b => b.x + b.w / 2 > mr.width / 2)) {
+          const wM = Math.max.apply(null, sb.map(b => b.w)), m = Math.max(8, Math.min.apply(null, sb.map(b => b.x + b.w / 2 < mr.width / 2 ? b.x : mr.width - b.x - b.w)));
+          sb.forEach(b => { const left = b.x + b.w / 2 < mr.width / 2; if (Math.abs(b.w - wM) > 0.5) { b.el.style.setProperty('width', wM + 'px', 'important'); b.el.dataset.sumw = '1'; } b.w = wM; b.x = left ? m : mr.width - m - wM; b.el.style.left = b.x + 'px'; });
+        } }
       // Auswertung zwischen die seitlichen Plätze setzen, wenn dort genug Platz ist; sonst wie bisher fast volle Breite
       const side = Math.max(0, ...bs.filter(b => b.y + b.h > ct && (b.x + b.w < mr.width * 0.3 || b.x > mr.width * 0.7)).map(b => b.x + b.w < mr.width / 2 ? b.x + b.w : mr.width - b.x)) + 10;
       const pd = mr.width - 2 * side >= 380 ? side : 12;
@@ -12729,7 +12737,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       pad(pd + 'px', pd + 'px', tpu ? tpu + 'px' : '', '');
       // Auswertung nicht höher als der Platz bis zum eigenen Fenster: sonst wächst die Mitte und schiebt das eigene Fenster nach unten (und bei der nächsten Runde zurück)
       { const av = Math.floor(bot - mr.top - ct - tpu - (parseFloat(getComputedStyle(ce).paddingBottom) || 0) - 2); sSet(ce, '--sumh', (av >= 200 ? av : 200) + 'px'); }
-      sSet(ce, '--cdy', '0px'); return;
+      // senkrecht genau in die Mitte zwischen den oberen Plätzen und dem eigenen Fenster
+      { const c0 = parseFloat(ce.style.getPropertyValue('--cdy')) || 0, sr = sum.getBoundingClientRect().zz, sT = sr.top - c0, sB = sr.bottom - c0;
+        const upB = Math.max(top, ...bs.filter(b => b.y + b.h / 2 < cy && b.x + b.w > pd && b.x < mr.width - pd).map(b => b.el.getBoundingClientRect().zz.bottom));   // echte Unterkante (die gemerkte Größe kann vom Stil abweichen)
+        let dy = (upB + bot) / 2 - (sT + sB) / 2;
+        dy = Math.max(upB + 8 - sT, Math.min(bot - 8 - sB, dy));
+        sSet(ce, '--cdy', (sB - sT > bot - upB - 16 ? 0 : Math.round(dy)) + 'px'); }
+      return;
     }
     // Kreis-Stapel wird genau gesetzt (--cdy): oben/unten kein Zusatzabstand, sonst schiebt die Mitte das eigene Fenster nach unten
     { const pz = ce.querySelector(':scope > .trick.pile, :scope > .fwdice, :scope > .fwgrid') ? '0px' : ''; pad(cl + 'px', cl + 'px', pz, pz); }   // Fünf Würfel wird oben angesetzt: kein Polster, sonst schiebt die Mitte das eigene Fenster aus dem Bild
