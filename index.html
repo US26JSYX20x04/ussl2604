@@ -2471,7 +2471,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = 'c90111ac';
+var APP_V = '79c8ead2';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -10310,7 +10310,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     // Plätze ebenso: einmal erreichte Größe halten (Stichspiele: je Runde) (Schilder oder gezogene Karten, die kommen und gehen, ließen sonst die Plätze ringsum springen)
     { const m = S.meta, xs = m && XG[m.game], k = (m && m.game) + '|' + (m && m.g) + '|' + (xs ? '' : (S.rounds || []).length) + '|' + innerWidth + 'x' + innerHeight;
       if (UI.ssK !== k) { UI.ssK = k; UI.ssMax = {}; }
-      root.querySelectorAll('main.game > section.seats > .seat[data-p], main.game section.mine .seat[data-p], main.game .fwplayers .seat[data-p]').forEach(el => { const p = (el.closest('section.mine') ? 'me:' : el.closest('.fwplayers') ? 'fw:' : '') + el.dataset.p, o = UI.ssMax[p], set = n => { el.style.setProperty('min-width', n[0] + 'px', 'important'); el.style.setProperty('min-height', n[1] + 'px', 'important'); }; if (o) set(o); const w = el.offsetWidth, h = el.offsetHeight; if (!o || w > o[0] || h > o[1]) { const n = [Math.max(w, o ? o[0] : 0), Math.max(h, o ? o[1] : 0)]; UI.ssMax[p] = n; set(n); } }); }
+      // nur die Höhe: eine festgehaltene Breite passte nicht mehr zur berechneten Lage (Platz ragte über den Rand); während einer Auswertung nichts merken
+      const sumNow = !!root.querySelector('main.game .summary');
+      if (!sumNow) root.querySelectorAll('main.game .seat[data-sumw]').forEach(el => { el.style.removeProperty('width'); delete el.dataset.sumw; });   // Breite aus der Auswertung sicher wieder lösen
+      root.querySelectorAll('main.game > section.seats > .seat[data-p], main.game section.mine .seat[data-p], main.game .fwplayers .seat[data-p]').forEach(el => { const p = (el.closest('section.mine') ? 'me:' : el.closest('.fwplayers') ? 'fw:' : '') + el.dataset.p, o = UI.ssMax[p]; el.style.removeProperty('min-width'); if (o) el.style.setProperty('min-height', o + 'px', 'important'); if (sumNow) return; const h = el.offsetHeight; if (!o || h > o) { UI.ssMax[p] = h; el.style.setProperty('min-height', h + 'px', 'important'); } }); }
     if (needLay) {
     seatMinis(root);
     // Namen kürzen gleich hier: liest im selben Layout wie die Größenmessung, die Position der Plätze ändert die Namensbreite nicht
