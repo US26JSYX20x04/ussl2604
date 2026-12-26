@@ -1,4 +1,17 @@
 <!DOCTYPE html>
+<!-- 230Rund3 v.0382 -->
+<!-- Änderungen in v.0382:
+  - Wizard: neue Variante „Maximus“ (Schalter in der Lobby): fünf Runden, in jeder werden alle Karten verteilt; Trumpf steht fest: Blau, Rot, Grün, Gelb, in Runde 5 keiner; Sonderkarten, „Erste Runde“ und Einfarbig sind dabei aus.
+    - Ort: src/spiele/wizard/wizard_regeln.js (dealRound, deriveRound, MAXT), src/spiele/wizard/wizard_sonderkarten.js (startGame), src/spiele/wizard/wizard_naechste_runde.js (nextRound), src/grundlagen/hilfen_raum.js (plan), src/oberflaeche/start_lobby.js (Karten und Stiche), src/tisch/stichtisch_plaetze.js (trumpChip)
+  - Wizard: Weihnachtszauberer mit Auswahl „Austausch“ (ersetzen die vier Zauberer) oder „Acht Zauberer“ (64 Karten, vom 1. Advent bis 6. Januar stärker als normale Zauberer); dazu Schalter „Immer stärker“ und „Der letzte Weihnachtszauberer gewinnt“ (Verlagsregel); die Computer rechnen mit den neuen Karten.
+    - Ort: src/spiele/wizard/wizard_regeln.js (makeDeck, trickWinner, Computer), src/spiele/wizard/wizard_sonderkarten.js (xmSeason, xmOf), src/spiele/wizard/wizard_tisch.js (Kopfleiste), src/oberflaeche/start_lobby.js (Weihnachtszauberer), src/grundlagen/spieleliste_design.js (Einstellungen)
+  - Wizard: Weihnachtszauberer haben eigene Karten (🎅/🤶) und je einen Platz für eigene Bilder im Karten-Editor.
+    - Ort: src/oberflaeche/karten_darstellung.js (WSP_C), src/editor/editor_raster.js (edCards, edGrid), src/editor/zuschnitt.js (IMG_RE)
+  - Wizard: In Stichen nur aus Narren und Sonderkarten gewinnt jetzt der erste Narr, sonst die Fee, sonst die erste Karte außer der Bombe (vorher immer die zuerst gelegte Karte, auch Fee, Hexe oder Bombe).
+    - Ort: src/spiele/wizard/wizard_regeln.js (trickWinner)
+  - Wizard: Regeltext um Maximus und Weihnachtszauberer ergänzt.
+    - Ort: src/oberflaeche/regeltexte.js (RULES)
+-->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -74,10 +87,10 @@ label { font-size: .88rem; color: var(--mist); font-weight: 500; }
 .chip { font-size: .82rem; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: rgba(255, 255, 255, .08); white-space: nowrap; }
 .chip.on { background: rgba(217, 164, 65, .2); color: var(--brass-2); }
 .av { --h: 200; flex: none; width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 .9rem var(--body); background: hsl(var(--h) 45% 38%); color: #fff; line-height: 1; overflow: hidden; }
-.av.emo { font-size: 1.12rem; background: hsl(var(--h) 38% 24%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.av.emo { font-size: 1.125rem; background: hsl(var(--h) 38% 24%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
 .av.pic { background-color: var(--line); background-size: cover; background-position: center; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
 .av.big { width: 52px; height: 52px; font-size: 1.5rem; }
-.av.emo.big { font-size: 1.9rem; }
+.av.emo.big { font-size: 1.875rem; }
 .namerow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .namerow input { flex: 1 1 180px; max-width: 320px; font-size: 1.1rem; }
 .avbtn { all: unset; cursor: pointer; border-radius: 50%; display: grid; }
@@ -89,7 +102,24 @@ label { font-size: .88rem; color: var(--mist); font-weight: 500; }
 .avopt:hover { background: rgba(255, 255, 255, .07); }
 .avopt.on { border-color: var(--brass); background: rgba(217, 164, 65, .15); }
 .avopt:focus-visible { outline: 2px solid var(--brass-2); }
-.avown { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 6px; border-top: 1px solid var(--line); }
+.avown { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.avc { display: block; line-height: 1; white-space: nowrap; }
+.av.suitav svg { width: 62%; height: 62%; display: block; }
+.av.suitav.onDark svg { filter: drop-shadow(0 0 .7px #f3ead3) drop-shadow(0 0 .7px #f3ead3) drop-shadow(0 0 .7px #f3ead3); }
+@media (max-width: 520px) { .avown { gap: 8px; } .avown .btn { padding: 9px 10px; font-size: .94rem; white-space: nowrap; } }
+/* Fenster „Hintergrundfarbe“ */
+.bgtop { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.bgpre { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 8px; }
+.bgsw { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); padding: 0; cursor: pointer; }
+.bgsw.on { outline: 3px solid var(--brass-2); outline-offset: 2px; }
+.bgcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px 24px; }
+.bgcols h3 { margin-bottom: 8px; }
+.bgwheel { position: relative; width: 190px; max-width: 100%; aspect-ratio: 1; margin: 0 auto 10px; border-radius: 50%; cursor: crosshair; touch-action: none; background: linear-gradient(rgba(0, 0, 0, var(--dark)), rgba(0, 0, 0, var(--dark))), radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)), conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.bgwheel i { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #000; pointer-events: none; }
+.bgmixrow { display: grid; grid-template-columns: 3em minmax(0, 1fr) 4.2em auto; align-items: center; gap: 8px; margin-bottom: 8px; }
+.bgmixrow.bgv { grid-template-columns: auto minmax(0, 1fr); }
+.bgmixrow input[type=range] { width: 100%; min-width: 0; }
+.bgmixrow input[type=number] { font: 500 1rem var(--body); color: var(--parch); background: rgba(8, 6, 24, .55); border: 1px solid var(--line); border-radius: 10px; padding: 7px 8px; min-width: 0; width: 100%; }
 .av.none { background: transparent; border: 1px dashed var(--line); }
 .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .banner { background: rgba(240, 133, 114, .16); border-bottom: 1px solid var(--bad); padding: 8px 16px; font-weight: 500; text-align: center; }
@@ -142,15 +172,53 @@ label { font-size: .88rem; color: var(--mist); font-weight: 500; }
 .fc { position: absolute; left: 67px; top: 18px; transform-origin: 50% 150%; transform: rotate(calc(var(--i) * 13deg)); animation: fan .7s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes fan { from { transform: rotate(0deg); } }
 .brand h1 { font-size: clamp(3.4rem, 11vw, 6rem); letter-spacing: -.01em; color: var(--brass-2); line-height: .9; }
-.sub { font-size: 1.2rem; color: var(--mist); max-width: 32ch; }
 .start { display: flex; flex-direction: column; gap: 8px; }
-.start > input { max-width: 320px; font-size: 1.1rem; }
 .startrow { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin-top: 8px; }
 .joinbox { display: flex; gap: 6px; }
 .joinbox input { width: 132px; text-transform: uppercase; letter-spacing: .14em; font-weight: 700; }
 .how { max-width: 62ch; color: var(--mist); }
 .how h2 { color: var(--parch); margin-bottom: 8px; font-size: 1.3rem; }
-.how ol { margin: 0 0 8px; padding-left: 22px; display: grid; gap: 4px; }
+/* Startseite: Titel, rechts daneben der Kartenfächer (am Handy darüber); der Kasten ist so breit wie beide zusammen */
+.hstart { width: fit-content; max-width: 100%; grid-template-columns: minmax(0, 1fr); }
+.hstart > :not(.brand) { width: 0; min-width: 100%; max-width: none; }
+.hstart .brand { grid-template-columns: auto auto; justify-content: start; align-items: center; }
+.hstart .brand .fan { grid-area: 1 / 2; margin: -26px 0 -9px; }
+.hstart .brand h1 { grid-area: 1 / 1; align-self: end; }
+.hstart .brand h1 { font-size: min(13vw, 8rem); white-space: nowrap; }
+/* Namenszeile endet auf gleicher Höhe wie „Beitreten“ */
+.startfelder { width: fit-content; max-width: 100%; }
+.hstart .namerow { flex-wrap: nowrap; width: 0; min-width: 100%; }
+.hstart .namerow .namefld { flex: 1 1 0; min-width: 0; max-width: none; }
+.hstart > .how { margin-top: -14px; }
+.hstart .how .instlink { margin: 0; }
+.dicebtn svg { display: block; }
+.hstart .startrow { gap: 8px; }
+.hstart .startrow .btn { white-space: nowrap; }
+.hstart .startrow .newroom { min-width: 174px; }
+.hstart .joinbox { gap: 8px; }
+.hstart .joinbox input { text-align: center; text-indent: .14em; }
+.hstart .joinbox input.codefull { outline: none; }
+.btn.wait6 { opacity: .45; }
+.msgbox { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
+.msgbox > * { grid-area: 1 / 1; min-width: 0; }
+.msgbox p { margin: 0; line-height: 1.3; font-size: .92rem; }
+.msgnow { width: 0; min-width: 100% !important; }
+.msgghost { visibility: hidden; pointer-events: none; }
+.connbox { margin-top: 12px; }
+.connbox summary { cursor: pointer; }
+.connbtns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+@media (max-width: 760px) {
+  .hstart { width: 100%; }
+  .hstart .brand { grid-template-columns: minmax(0, 1fr); }
+  .hstart .brand .fan { grid-area: 1 / 1; justify-self: center; margin: 0; }
+  .hstart .brand h1 { grid-area: 2 / 1; justify-self: center; }
+  .hstart .brand h1 { font-size: min(17.8vw, 8rem); }
+}
+@media (max-width: 520px) {
+  .startfelder { width: 100%; }
+  .hstart .startrow .newroom, .hstart .joinbox { flex: 1 1 100%; }
+  .hstart .joinbox input { flex: 1 1 0; }
+}
 
 /* Lobby */
 .lobby { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 16px 24px; display: flex; flex-direction: column; gap: 16px; }
@@ -377,7 +445,44 @@ table.score thead th { position: sticky; top: 0; background: var(--velvet); text
 .pp-flags { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; flex: 1 1 100%; order: 5; }
 .ppf { display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; color: var(--parch); cursor: pointer; }
 .ppf input { width: 18px; height: 18px; accent-color: var(--brass); }
-
+/* Bild zuschneiden: Bild links (bleibt beim Scrollen stehen), rechts daneben alle Werkzeuge untereinander; schmal: alles untereinander */
+#crop .sheet.cropsheet.crneu { max-width: min(1040px, 98vw); }
+#crop .cropsheet.crneu .sheetbody { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(290px, 430px); gap: 8px 20px; align-items: start; }
+#crop .cropsheet.crneu .sheetbody > * { grid-column: auto; min-width: 0; }
+.crbild { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+#crop .cropsheet.crneu .cropstage { max-width: 100%; }
+#crop .cropsheet.crneu #crop-cv { max-height: min(58vh, 640px); }
+#crop .cropsheet.crrund #crop-cv { width: min(400px, 52vh, 100%); }
+#crop .cropsheet.crrund .cropstage { width: fit-content; }
+.crcol { display: grid; gap: 14px; }
+.crsec { background: rgba(255, 255, 255, .035); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.crsec h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.crbtns { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.crbtns.crmid { justify-content: center; margin: 0; }
+.crunten { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 34px; }
+#crop .cropsheet.crneu .crpv { flex-direction: column; gap: 4px; margin: 0; }
+#crop .cropsheet.crneu .crrow { grid-template-columns: 5.6em 30px minmax(50px, 1fr) 30px 3.7em; }
+#crop .cropsheet.crneu .crrow.crbig { grid-template-columns: 28px 28px minmax(60px, 1fr) 28px 28px 3.9em; }
+#crop .cropsheet.crneu .crrow.crbig > label { display: none; }
+#crop .cropsheet.crneu .crrow .rb { width: 30px; height: 30px; }
+#crop .cropsheet.crneu .crrow.crbig .rb { width: 28px; height: 28px; }
+@media (min-width: 681px) {
+  #crop .cropsheet.crneu .crbild { grid-row: 1 / span 2; position: sticky; top: 0; }
+  #crop .cropsheet.crneu .crcol { gap: 8px; }
+  #crop .cropsheet.crneu .crsec { padding: 6px 12px; }
+  #crop .cropsheet.crneu .crsec h3 { margin-bottom: 2px; }
+  #crop .cropsheet.crneu .crrow { margin: 2px 0; }
+  #crop .cropsheet.crneu .crbtns, #crop .cropsheet.crneu .crrow2 { margin: 4px 0; }
+}
+@media (min-width: 681px) and (max-width: 1020px) { #crop .cropsheet.crneu .sheetbody { grid-template-columns: minmax(240px, 1fr) minmax(290px, 340px); } }
+/* Handy: alles untereinander, das Bild bleibt beim Scrollen oben stehen */
+@media (max-width: 680px) {
+  #crop .cropsheet.crneu .sheetbody { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding-top: 0; }
+  #crop .cropsheet.crneu .crbild { display: contents; }
+  #crop .cropsheet.crneu .cropstage { position: sticky; top: 0; z-index: 3; flex: none; width: auto; max-width: none; margin: 0 -16px; padding: 8px; display: grid; background: var(--velvet); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+  #crop .cropsheet.crneu #crop-cv { max-height: 34vh; }
+  #crop .cropsheet.crrund #crop-cv { width: min(260px, 30vh); max-height: none; }
+}
 /* Stapelbau */
 .sbrow { display: flex; align-items: center; gap: 10px; }
 .sbstock { display: inline-flex; align-items: center; gap: 5px; }
@@ -681,9 +786,6 @@ button.pnst { cursor: pointer; }
 .banner.reqs{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;background:var(--panel2,#2a2f45);border:1px solid var(--gold,#d8b45a)}
 .banner.reqs .rq{display:inline-flex;align-items:center;gap:.4rem}
 .banner.reqs .rq .av{width:28px;height:28px;font-size:.8rem}
-.turnbox{margin:.6rem 0;font-size:.9rem}
-.turnbox summary{cursor:pointer;color:var(--muted,#aab)}
-.turnbox input{display:block;width:100%;max-width:340px;margin:.3rem 0}
 .crrow .rbb {
   font-size: .8rem;
   letter-spacing: -1px;
@@ -2471,7 +2573,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
 // Version dieses Builds (setzt build.py); Spielleitung und Mitspieler vergleichen sie, damit veraltete Seiten auffallen
-var APP_V = '79c8ead2';
+var APP_V = '211ddb56';
 // Letzte Fehler für die Fehleranalyse (Menü → Bedienung)
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -2514,13 +2616,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   const isSpec = c => !!c && c[0] === 'X';
 
-  function makeDeck() {
-    const d = [];
+  // Weihnachtszauberer: Z5 bis Z8. xm = { m: 1 ersetzen die vier Zauberer | 2 kommen dazu (64 Karten), s: stärker als normale Zauberer, l: bei mehreren gewinnt der zuletzt gespielte }
+  const isXmas = c => /^Z[5-8]$/.test(c);
+  function makeDeck(xm) {
+    const d = [], m = xm ? xm.m : 0;
     for (const s of SUITS) for (let v = 1; v <= 13; v++) d.push(s + v);
-    for (let i = 1; i <= 4; i++) { d.push('Z' + i); d.push('N' + i); }
+    for (let i = 1; i <= 4; i++) { if (m !== 1) d.push('Z' + i); if (m) d.push('Z' + (i + 4)); d.push('N' + i); }
     return d;
   }
-  function maxRounds(P) { return Math.floor(60 / P); }
+  const deckSize = m => m === 2 ? 64 : 60;
+  function maxRounds(P, m) { return Math.floor(deckSize(m) / P); }
+  // Maximus: fünf Runden mit allen Karten, Trumpf fest: Blau, Rot, Grün, Gelb, keiner
+  const MAXT = ['d', 'a', 'c', 'b', null];
 
   
   function leadSuit(cards) {
@@ -2538,10 +2645,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return hand.filter(c => suitOf(c) === ls || isWiz(c) || isJes(c) || isSpec(c));
   }
   
-  function trickWinner(cards, trump) {
+  function trickWinner(cards, trump, xm) {
     // Drache schlägt alles, nur die Fee schlägt den Drachen
     const di = cards.indexOf('XD');
     if (di >= 0) { const fi = cards.indexOf('XF'); return fi >= 0 ? fi : di; }
+    if (xm && xm.s) { const xi = xm.l ? cards.map(isXmas).lastIndexOf(true) : cards.findIndex(isXmas); if (xi >= 0) return xi; }
     const wi = cards.findIndex(isWiz);
     if (wi >= 0) return wi;
     const ls = leadSuit(cards);
@@ -2552,7 +2660,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const score = (trump && s === trump ? 200 : s === ls ? 100 : 0) + valOf(c);
       if (score > bestScore) { bestScore = score; best = i; }
     });
-    return best < 0 ? 0 : best;
+    if (best >= 0) return best;
+    // Nur Narren und Sonderkarten: erster Narr, sonst Fee, sonst die erste Karte außer der Bombe
+    const ni = cards.findIndex(isJes); if (ni >= 0) return ni;
+    const fe = cards.indexOf('XF'); return fe >= 0 ? fe : Math.max(0, cards.findIndex(c => c !== 'XB'));
   }
   
   function monoVal(c) { return isWiz(c) ? 14 : isJes(c) ? 0 : valOf(c); }
@@ -2588,23 +2699,24 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         hands[p] = own.slice(0, Math.min(cards, 15));
       });
     } else {
-      const deck = shuffle(makeDeck().concat((o.spec || []).filter(c => SPECIALS.indexOf(c) >= 0)), rnd);
+      const deck = shuffle(makeDeck(o.xm).concat((o.spec || []).filter(c => SPECIALS.indexOf(c) >= 0)), rnd);
       for (const p of order) hands[p] = [];
       for (let k = 0; k < cards; k++) for (const p of order) hands[p].push(deck.pop());
-      trumpCard = deck.length ? deck.pop() : null;
+      trumpCard = deck.length && !o.max ? deck.pop() : null;
     }
     const wolfP = trumpCard ? Object.keys(hands).find(p => hands[p].indexOf('XV') >= 0) || null : null;
-    return { g: o.g, n: o.n, cards, dealer: o.seats[o.dealerIdx], order, hands, trumpCard, blind: !!o.blind, mono: !!o.mono, msuit, spec: (o.spec || []).length ? o.spec.slice() : null, wolfP, pick: null, bids: {}, plays: {}, at: Date.now() };
+    return { g: o.g, n: o.n, cards, dealer: o.seats[o.dealerIdx], order, hands, trumpCard, blind: !!o.blind, mono: !!o.mono, msuit, spec: (o.spec || []).length ? o.spec.slice() : null, xm: !o.mono && o.xm ? { m: o.xm.m, s: !!o.xm.s, l: !!o.xm.l } : null, max: !!o.max, fix: o.max ? MAXT[(o.n - 1) % 5] : null, wolfP, pick: null, bids: {}, plays: {}, at: Date.now() };
   }
   function roundPoints(bid, won) { return bid === won ? 20 + 10 * won : -10 * Math.abs(bid - won); }
 
   function deriveRound(rd0, variant) {
     const wolfWait = !!rd0.wolfP && !rd0.wolf && !!rd0.trumpCard, rd = wolfApply(rd0);
-    const order = rd.order, P = order.length, n = rd.cards || rd.n, mono = !!rd.mono;
+    const order = rd.order, P = order.length, n = rd.cards || rd.n, mono = !!rd.mono, xm = rd.xm || null;
     const bids = rd.bids || {}, playsMap = rd.plays || {};
     const tc = rd.trumpCard || null;
     const needPick = !!tc && !rd0.wolf && PICK_TC(tc);
     let trump = null;
+    if (rd.max) trump = rd.fix || null;
     if (tc) { if (isSuitCard(tc)) trump = suitOf(tc); else if (rd0.wolf) trump = SUITS.indexOf(rd0.wolf.pick) >= 0 ? rd0.wolf.pick : null; else if (needPick) trump = rd.pick || null; }
     const simultaneous = variant === 'hidden' || variant === 'secret';
     const hasBid = p => typeof bids[p] === 'number';
@@ -2641,7 +2753,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (h) { const k = h.indexOf(pl.c); if (k >= 0) h.splice(k, 1); }
         if (cur.cards.length === P) {
           const cs = cur.cards.map(x => x.c), ti = tricks.length;
-          cur.winner = cur.cards[mono ? trickWinnerMono(cs) : trickWinner(cs, trump)].p;
+          cur.winner = cur.cards[mono ? trickWinnerMono(cs) : trickWinner(cs, trump, xm)].p;
           // Bombe: Den Stich bekommt niemand; anspielen darf trotzdem, wer ihn sonst bekommen hätte
           if (cs.indexOf('XB') >= 0) cur.bomb = true; else won[cur.winner]++;
           tricks.push(cur);
@@ -2686,7 +2798,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       turn = order[(li + cur.cards.length) % P];
     }
     if (phase === 'done') wait = null;
-    return { P, n, order, dealer: rd.dealer, trumpCard: tc, needPick, trump, simultaneous, bids: bidsEff, bids0: bids, wait, wolfP: wolfWait ? rd0.wolfP : null, hasBid, bidCount, allBid, phase, bidTurn, forbidden, tricks, cur, playCount, turn, won, left, points, mono, msuit: rd.msuit || null, blind: !!rd.blind };
+    return { P, n, order, dealer: rd.dealer, trumpCard: tc, needPick, trump, simultaneous, bids: bidsEff, bids0: bids, wait, wolfP: wolfWait ? rd0.wolfP : null, hasBid, bidCount, allBid, phase, bidTurn, forbidden, tricks, cur, playCount, turn, won, left, points, mono, msuit: rd.msuit || null, blind: !!rd.blind, xm, max: !!rd.max };
   }
 
   
@@ -2724,14 +2836,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const avg = sum / 15;
     return Math.min(0.97, monoRaw(c, n, P) * (avg > 0 ? (1 / P) / avg : 1));
   }
-  function botBid(hand, trump, n, P, forbidden, blind, rnd, mono) {
+  // Wie sicher ein Zauberer sticht: zu acht im Stapel kommt öfter ein anderer zuvor
+  const wizEst = (c, xm, base) => !xm || xm.m !== 2 ? base : xm.s ? (isXmas(c) ? 0.97 : 0.8) : 0.88;
+  const wizStr = (c, xm) => xm && xm.s && isXmas(c) ? 1050 : 1000;
+  function botBid(hand, trump, n, P, forbidden, blind, rnd, mono, xm) {
     let est = 0;
     if (blind) est = rnd() < 0.35 ? 1 : 0;
     else if (mono) hand.forEach(c => { est += monoP(c, n, P); });
     else {
       const k = Math.min(1.1, Math.sqrt(4 / P));
       for (const c of hand) {
-        if (isWiz(c)) est += 0.95;
+        if (isWiz(c)) est += wizEst(c, xm, 0.95);
         else if (c === 'XD') est += 1;
         else if (c === 'XG') est += 0.5;
         else if (isJes(c) || isSpec(c)) est += 0;
@@ -2743,11 +2858,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (forbidden !== null && forbidden !== undefined && bid === forbidden) bid = bid + 1 <= n ? bid + 1 : bid - 1;
     return bid;
   }
-  function botPlay(hand, trickCards, trump, wants, isLast, mono) {
+  function botPlay(hand, trickCards, trump, wants, isLast, mono, xm) {
     const legal = legalCards(hand, trickCards, mono);
     const ls = mono ? null : leadSuit(trickCards);
-    const strength = c => mono ? monoVal(c) : c === 'XD' ? 1100 : c === 'XG' ? 990 : c === 'XF' ? -2 : c === 'XB' ? -1.5 : isWiz(c) ? 1000 : isJes(c) ? -1 : (trump && suitOf(c) === trump ? 200 : (!ls || suitOf(c) === ls) ? 100 : 0) + valOf(c);
-    const win = cs => mono ? trickWinnerMono(cs) : trickWinner(cs, trump);
+    const strength = c => mono ? monoVal(c) : c === 'XD' ? 1100 : c === 'XG' ? 990 : c === 'XF' ? -2 : c === 'XB' ? -1.5 : isWiz(c) ? wizStr(c, xm) : isJes(c) ? -1 : (trump && suitOf(c) === trump ? 200 : (!ls || suitOf(c) === ls) ? 100 : 0) + valOf(c);
+    const win = cs => mono ? trickWinnerMono(cs) : trickWinner(cs, trump, xm);
     const wins = c => win(trickCards.concat([c])) === trickCards.length;
     const asc = legal.slice().sort((x, y) => strength(x) - strength(y));
     const winning = asc.filter(wins), losing = asc.filter(c => !wins(c));
@@ -2780,9 +2895,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const seen = {};
       d.order.forEach(p => { if (p !== pid) (rd.hands[p] || []).forEach(c => { seen[c] = 1; }); });
       if (rd.trumpCard) seen[rd.trumpCard] = 1;
-      const pool = makeDeck().concat(rd.spec || []).filter(c => !seen[c]);
+      const pool = makeDeck(rd.xm).concat(rd.spec || []).filter(c => !seen[c]);
       let win = 0;
-      pool.forEach(x => { const cs = d.order.map(p => p === pid ? x : rd.hands[p][0]); if (d.order[trickWinner(cs, trump)] === pid) win++; });
+      pool.forEach(x => { const cs = d.order.map(p => p === pid ? x : rd.hands[p][0]); if (d.order[trickWinner(cs, trump, rd.xm)] === pid) win++; });
       return pool.length ? win / pool.length : 0;
     }
     let est = 0;
@@ -2790,10 +2905,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const mine = {};
     hand.forEach(c => { mine[c] = 1; });
     const seen = c => mine[c] || c === rd.trumpCard;
-    const U = Math.max(1, 60 - hand.length - (rd.trumpCard ? 1 : 0));
+    const U = Math.max(1, deckSize(rd.xm && rd.xm.m) - hand.length - (rd.trumpCard ? 1 : 0));
     const q = Math.min(1, (P - 1) * n / U);
     let wUnseen = 0, tUnseen = 0;
-    for (let i = 1; i <= 4; i++) if (!seen('Z' + i)) wUnseen++;
+    makeDeck(rd.xm).forEach(c => { if (isWiz(c) && !seen(c)) wUnseen++; });
     if (trump) for (let v = 1; v <= 13; v++) if (!seen(trump + v)) tUnseen++;
     const len = {};
     SUITS.forEach(s => { len[s] = hand.filter(c => c[0] === s).length; });
@@ -2803,7 +2918,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const leads = d.order[0] === pid;
     let lowTrumps = 0;
     for (const c of hand) {
-      if (isWiz(c)) { est += 0.96; continue; }
+      if (isWiz(c)) { est += wizEst(c, rd.xm, 0.96); continue; }
       if (isJes(c)) continue;
       // Sonderkarten: Drache fast sicher, Gestaltenwandler flexibel, Jongleur/Wolke wie mittlere Karten, der Rest sticht nicht
       if (isSpec(c)) { est += c === 'XD' ? 0.95 : c === 'XG' ? 0.6 : c === 'XW' ? 0.3 : c === 'XJ' ? 0.15 : c === 'XA' && rd.trumpCard && isWiz(rd.trumpCard) ? 0.9 : 0; continue; }
@@ -2847,7 +2962,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     d.cur.cards.forEach(x => { gone[x.c] = 1; if (x.r) gone[x.r] = 1; });
     (d.left[pid] || []).forEach(c => { gone[c] = 1; });
     if (rd.trumpCard) gone[rd.trumpCard] = 1;
-    const unseen = makeDeck().concat(rd.spec || []).filter(c => !gone[c]);
+    const unseen = makeDeck(rd.xm).concat(rd.spec || []).filter(c => !gone[c]);
     const voids = {};
     d.order.forEach(p => { voids[p] = {}; });
     const scan = cards => {
@@ -2894,18 +3009,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const led = leadSuit(trick), suit = want ? (trump || led || 'a') : (led && led !== trump ? led : SUITS.find(x => x !== trump) || 'a');
     return effCard({ c, m: want ? 'Z' : 'N', s: suit }, tc);
   }
-  function playout(order, P, trump, mono, hands, trick, leader, won, bids, tc) {
+  function playout(order, P, trump, mono, hands, trick, leader, won, bids, tc, xm) {
     let li = order.indexOf(leader);
     for (let guard = 0; guard < 400; guard++) {
       if (trick.length === P) {
-        const cs = trick.map(x => x.c), wn = trick[mono ? trickWinnerMono(cs) : trickWinner(cs, trump)].p;
+        const cs = trick.map(x => x.c), wn = trick[mono ? trickWinnerMono(cs) : trickWinner(cs, trump, xm)].p;
         if (cs.indexOf('XB') < 0) won[wn]++;   // Bombe: niemand bekommt den Stich
         li = order.indexOf(wn); trick.length = 0;
       }
       const p = order[(li + trick.length) % P], hand = hands[p];
       if (!hand || !hand.length) break;
       const tcs = trick.map(x => x.c), want = won[p] < bids[p];
-      const c = botPlay(hand, tcs, trump, want, tcs.length === P - 1, mono);
+      const c = botPlay(hand, tcs, trump, want, tcs.length === P - 1, mono, xm);
       hand.splice(hand.indexOf(c), 1);
       trick.push({ p, c: simEff(c, want, tcs, trump, tc) });
     }
@@ -2918,7 +3033,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     d.order.forEach(r => {
       if (r === info.pid) bids[r] = d.hasBid(r) ? d.bids[r] : 0;
       else if (info.open && d.hasBid(r)) bids[r] = d.bids[r];
-      else bids[r] = (d.won[r] || 0) + botBid(hands[r], d.trump, hands[r].length, d.P, null, false, rnd, d.mono);
+      else bids[r] = (d.won[r] || 0) + botBid(hands[r], d.trump, hands[r].length, d.P, null, false, rnd, d.mono, d.xm);
     });
     return bids;
   }
@@ -2940,7 +3055,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const won = {};
         d.order.forEach(p => { won[p] = 0; });
         bids[pid] = b;
-        playout(d.order, P, d.trump, d.mono, copyHands(hands), [], d.order[0], won, bids, d.trumpCard);
+        playout(d.order, P, d.trump, d.mono, copyHands(hands), [], d.order[0], won, bids, d.trumpCard, d.xm);
         sum[ci] += roundPoints(b, won[pid]);
       });
     }
@@ -2961,7 +3076,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     d.order.forEach(p => { moves += (d.left[p] || []).length; });
     const K = Math.max(10, Math.min(60, Math.floor(20000 / (legal.length * Math.max(1, moves)))));
     const need = d.bids[pid] - d.won[pid];
-    const strength = c => mono ? monoVal(c) : c === 'XD' ? 1100 : c === 'XG' ? 990 : c === 'XF' ? -2 : c === 'XB' ? -1.5 : isWiz(c) ? 1000 : isJes(c) ? -1 : (d.trump && suitOf(c) === d.trump ? 200 : 100) + valOf(c);
+    const strength = c => mono ? monoVal(c) : c === 'XD' ? 1100 : c === 'XG' ? 990 : c === 'XF' ? -2 : c === 'XB' ? -1.5 : isWiz(c) ? wizStr(c, d.xm) : isJes(c) ? -1 : (d.trump && suitOf(c) === d.trump ? 200 : 100) + valOf(c);
     
     const cands = legal.slice().sort((a, b) => need > 0 ? strength(a) - strength(b) : strength(b) - strength(a));
     const sum = cands.map(() => 0);
@@ -2976,7 +3091,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         hs[pid].splice(hs[pid].indexOf(c), 1);
         const tr = d.cur.cards.map(x => ({ p: x.p, c: x.c }));
         tr.push({ p: pid, c: simEff(c, need > 0, tr.map(x => x.c), d.trump, d.trumpCard) });
-        playout(d.order, P, d.trump, mono, hs, tr, d.cur.leader, won, bids, d.trumpCard);
+        playout(d.order, P, d.trump, mono, hs, tr, d.cur.leader, won, bids, d.trumpCard, d.xm);
         // Eigene Punkte zählen voll; zusätzlich (Sabotage) etwas weniger Punkte für die Gegner – vor allem für die, die in der Gesamtwertung vorn liegen
         let opp = 0, ow = 0;
         if (SAB) d.order.forEach(p => { if (p !== pid) { const wt = 1 + (lead[p] || 0); opp += wt * roundPoints(bids[p], won[p]); ow += wt; } });
@@ -2992,7 +3107,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let est, bid;
     if (info.level >= 3) { const r = mcBid(info, rnd); est = r.est; bid = r.bid; }
     else {
-      bid = botBid(hand, d.trump, n, d.P, null, rd.blind, rnd, d.mono); est = bid;
+      bid = botBid(hand, d.trump, n, d.P, null, rd.blind, rnd, d.mono, d.xm); est = bid;
       if (info.level <= 1 && rnd() < 0.45) { bid += rnd() < 0.5 ? 1 : -1; est = bid; }
     }
     // Blinde Runde (eigene Karte unsichtbar): Hat jemand anderes einen Zauberer (oder Drache) oder einen hohen Trumpf (ab 10), sagt der Bot 0
@@ -3009,7 +3124,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (oth.some(c => isWiz(c) || c === 'XD' || (d.trump && !isSpec(c) && !isJes(c) && suitOf(c) === d.trump && valOf(c) >= 10))) bid = 0;
     }
     // Sicherheitsnetz: nie eine ungültige Ansage (z. B. durch unbekannte Karten)
-    if (!Number.isFinite(bid)) bid = botBid(hand, d.trump, n, d.P, null, rd.blind, rnd, d.mono);
+    if (!Number.isFinite(bid)) bid = botBid(hand, d.trump, n, d.P, null, rd.blind, rnd, d.mono, d.xm);
     bid = Math.max(0, Math.min(n, Math.round(bid)));
     if (d.forbidden !== null && bid === d.forbidden) {
       const up = est >= bid ? 1 : -1;
@@ -3022,7 +3137,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const d = info.d, pid = info.pid, hand = d.left[pid] || [], trick = d.cur.cards.map(x => x.c);
     if (info.level >= 3) { const c = mcPlay(info, rnd); if (c) return c; }
     if (info.level <= 1 && rnd() < 0.5) { const legal = legalCards(hand, trick, d.mono); return legal[Math.floor(rnd() * legal.length)]; }
-    return botPlay(hand, trick, d.trump, d.won[pid] < d.bids[pid], trick.length === d.P - 1, d.mono);
+    return botPlay(hand, trick, d.trump, d.won[pid] < d.bids[pid], trick.length === d.P - 1, d.mono, d.xm);
   }
 
   function botPick(hand) {
@@ -3031,7 +3146,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return SUITS.slice().sort((x, y) => cnt[y] - cnt[x])[0];
   }
 
-  const api = { SUITS, SPECIALS, isSpec, isJug, isCloud, effCard, wolfApply, PICK_TC, suitOf, valOf, isWiz, isJes, isSuitCard, makeDeck, maxRounds, leadSuit, legalCards, trickWinner, shuffle, dealRound, roundPoints, deriveRound, gameTable, botBid, botPlay, botPick, monoVal, trickWinnerMono, botBidL, botPlayL };
+  const api = { SUITS, SPECIALS, isSpec, isJug, isCloud, effCard, wolfApply, PICK_TC, suitOf, valOf, isWiz, isXmas, isJes, isSuitCard, makeDeck, maxRounds, leadSuit, legalCards, trickWinner, shuffle, dealRound, roundPoints, deriveRound, gameTable, botBid, botPlay, botPick, monoVal, trickWinnerMono, botBidL, botPlayL };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.StichEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -4537,8 +4652,6 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return { ok, get: k => tx('readonly', st => st.get(k)), set: (k, v) => tx('readwrite', st => st.put(v, k)), del: k => tx('readwrite', st => st.delete(k)) };
   })();
 
-  // Fest eingebauter Umleitungsserver (TURN). Der frühere freie Zugang „staticauth.openrelay“ funktioniert nicht mehr (Fehler 701); eigene Zugangsdaten gehen über „Verbindungsprobleme“ oder hier.
-  const TURN_PUB = null;
   function makePeerBackend(hooks) {
     const mem = new MemStore();
     let role = null, peer = null, code = null, myPid = null;
@@ -4552,10 +4665,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const TAKE_MS = 60000;
     
     const peerOpts = () => {
-      // Die früheren Umleitungsserver von PeerJS (turn.peerjs.com) und Twilio sind nicht mehr erreichbar (Fehler 701).
       const ice = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }];
-      if (TURN_PUB) ice.push(TURN_PUB);
-      try { const t = JSON.parse(localStorage.getItem('wiz.turn') || 'null'); if (t && t.urls) ice.push({ urls: String(t.urls).split(/[\s,]+/).filter(Boolean), username: t.username || '', credential: t.credential || '' }); } catch (e) { if (typeof __kw === 'function') __kw(e); }
       return { debug: 1, config: { iceServers: ice, sdpSemantics: 'unified-plan' } };
     };
     let lostAt = null, takeT = null, taking = false, hoMe = false;
@@ -5255,13 +5365,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         peer.on('disconnected', () => { if (!closed) setTimeout(() => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, 2000); });
         peer.on('error', e => {
           if (e.type === 'peer-unavailable') {
-            if (conn && conn._fail) conn._fail(new Error('Raum nicht gefunden. Stimmt der Code, und hat der Ersteller die Seite offen?'));
+            if (conn && conn._fail) conn._fail(new Error('Raum nicht gefunden. Stimmt der Code, und hat der Ersteller die Seite noch offen?'));
           } else if (!opened && first.pending) { first.pending = false; clearTimeout(to); rej(new Error('Verbindung fehlgeschlagen (' + (e.type || 'Fehler') + ').')); }
         });
       }));
     }
 
-    // Verbindungstest ohne Raum: Welche Wege findet dieses Gerät? (WLAN direkt, Internet über STUN, Umleitungsserver über TURN)
+    // Verbindungstest ohne Raum: Welche Wege findet dieses Gerät? (WLAN direkt, Internet über STUN)
     function iceTest() {
       dgStart(); dg('Verbindungstest startet …');
       if (typeof RTCPeerConnection !== 'function') { dg('Dieser Browser kann keine direkten Verbindungen (WebRTC fehlt).'); return Promise.resolve(); }
@@ -5270,8 +5380,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       pc.createDataChannel('t');
       return new Promise(res => {
         const end = () => { clearTimeout(t); try { pc.close(); } catch (e) { }
-          dg('Ergebnis – WLAN direkt: ' + (found['WLAN'] || found['WLAN (verschlüsselt)'] ? 'ja' : 'NEIN') + ' · Internet (STUN): ' + (found['Internet'] ? 'ja' : 'NEIN') + ' · Umleitungsserver (TURN): ' + (found['Umleitung'] ? 'ja' : 'NEIN'));
-          if (!found['Umleitung']) dg('Ohne Umleitungsserver klappt es nur, wenn sich die Geräte direkt erreichen. Ist das WLAN abgeschottet (Gastnetz, Isolierung), hilft ein eigener TURN-Server oder mobile Daten auf einem Gerät.');
+          dg('Ergebnis – WLAN direkt: ' + (found['WLAN'] || found['WLAN (verschlüsselt)'] ? 'ja' : 'NEIN') + ' · Internet (STUN): ' + (found['Internet'] ? 'ja' : 'NEIN'));
+          dg('Es klappt nur, wenn sich die Geräte direkt erreichen. Ist das WLAN abgeschottet (Gastnetz, Isolierung), helfen mobile Daten auf einem Gerät.');
           res(); };
         const t = setTimeout(end, 9000);
         pc.addEventListener('icecandidate', e => { if (!e.candidate) return end(); const c = e.candidate.candidate || ''; const k = candKind(c); if (!found[k]) dg('Weg gefunden: ' + k + (e.candidate.url ? ' (über ' + String(e.candidate.url).replace(/\?.*$/, '') + ')' : '')); found[k] = (found[k] || 0) + 1; if (e.candidate.url) srv[e.candidate.url] = 1; });
@@ -5510,7 +5620,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       f('Ziffern Gotisch', 'grenze-gotisch-v20-latin-500', 500, 123) + f('Ziffern Gotisch', 'grenze-gotisch-v20-latin-700', 700, 123);
     document.head.appendChild(st);
   })();
-  const CARD_RE = /^(c_([abcd](1[0-3]|[1-9])|[ZN][1-4]|X[BDFGJWVAH])|sb_(1[0-2]|[1-9]|w)|u_([abcd]([0-9]|[SRD])|W|F)|p_([abcd](1[0-2]|[1-9])|W|S)|w_([abcd](1[0-4]|[1-9])|Z[1-4]))$/;
+  const CARD_RE = /^(c_([abcd](1[0-3]|[1-9])|Z[1-8]|N[1-4]|X[BDFGJWVAH])|sb_(1[0-2]|[1-9]|w)|u_([abcd]([0-9]|[SRD])|W|F)|p_([abcd](1[0-2]|[1-9])|W|S)|w_([abcd](1[0-4]|[1-9])|Z[1-4]))$/;
   const SB_DEF = { c1: '#2f6fc4', c2: '#2f8f5b', c3: '#c8402f', wcolor: '#e08a1e', wname: 'Joker', wsym: '★' };
   const LEVELS = { 1: 'Leicht', 2: 'Mittel', 3: 'Stark' };
   const clampInt = (v, lo, hi, d) => { v = Math.round(Number(v)); return isFinite(v) && v >= lo && v <= hi ? v : d; };
@@ -5521,8 +5631,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const str = (s, d, n) => (typeof s === 'string' && s.trim() ? s.trim().slice(0, n) : d);
   const GAME_KEYS = ['stich', 'hexstich', 'stapel', 'mau', 'phasen'];
   
-  const XG = {}, XPRE = {}, XDEF = {}, VAL_KEYS = { animMode: ['seq', 'all'] };
-  const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, specEq: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, lbAbort: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
+  const XG = {}, XPRE = {}, XDEF = {}, VAL_KEYS = { animMode: ['seq', 'all'], wzXm: ['aus', 'tausch', 'acht'] };
+  const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, wzMax: 1, wzXs: 1, wzXl: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, specEq: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, lbAbort: 1, tfOn: 1, flipOff: 1, p10HitLate: 1 };
   const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'kreuz', 'schlau', 'maexchen', 'poker', 'werwolf', 'wortspion'];
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
   const xKey = k => { const m = /^([a-z]{2})_([A-Za-z0-9]+)$/.exec(k || ''), g = m && XPRE[m[1]]; return g ? { g, id: m[2] } : null; };
@@ -5609,10 +5719,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const cb = !im && game === 'arschloch' && G.back.pattern !== 'deck'; if (cb) cls.push('cback'); // Arschloch ohne eigenes Rückseitenbild: klassische rote Kartendeck-Rückseite
     return '<span class="' + cls.join(' ') + '"><span class="bs">' + (im || cb ? '' : sym(G.back.sym)) + '</span></span>';
   }
-  const WSP_C = { XB: ['💣', 'Bombe'], XD: ['🐉', 'Drache'], XF: ['🧚', 'Fee'], XG: ['🎭', 'Gestaltenwandler'], ZG: ['🎭', 'als Zauberer'], NG: ['🎭', 'als Narr'], XJ: ['🤹', 'Jongleur'], XW: ['☁️', 'Wolke'], XV: ['🐺', 'Werwolf'], XA: ['🧛', 'Vampir'], XH: ['🧙‍♀️', 'Hexe'], NA: ['🧛', 'als Narr'] };
+  const WSP_C = { XB: ['💣', 'Bombe'], XD: ['🐉', 'Drache'], XF: ['🧚', 'Fee'], XG: ['🎭', 'Gestaltenwandler'], ZG: ['🎭', 'als Zauberer'], NG: ['🎭', 'als Narr'], XJ: ['🤹', 'Jongleur'], XW: ['☁️', 'Wolke'], XV: ['🐺', 'Werwolf'], XA: ['🧛', 'Vampir'], XH: ['🧙‍♀️', 'Hexe'], NA: ['🧛', 'als Narr'], Z5: ['🎅', 'Weihnacht'], Z6: ['🤶', 'Weihnacht'], Z7: ['🎅', 'Weihnacht'], Z8: ['🤶', 'Weihnacht'] };
   const wspEff = c => /^[abcd]7\.5$/.test(c) ? ['🤹', 'Jongleur', '7½'] : /^[abcd]9\.75$/.test(c) ? ['☁️', 'Wolke', '9¾'] : null;
   function cardName(c, D) {
     const ef = wspEff(c); if (ef) return ef[1] + ' (' + D.suits[SUITS.indexOf(c[0])].name + ' ' + ef[2] + ')';
+    if (E.isXmas(c)) return 'Weihnachtszauberer';
     if (WSP_C[c]) return c === 'ZG' || c === 'NG' ? 'Gestaltenwandler ' + WSP_C[c][1] : c === 'NA' ? 'Vampir als Narr' : WSP_C[c][1];
     if (E.isWiz(c)) return D.wiz.name;
     if (E.isJes(c)) return D.jes.name;
@@ -5722,17 +5833,58 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const v = UI.bidV, o = $('#bid-o'), r = $('#bid-r'), b = $('#bid-b');
     if (o) o.textContent = v; if (r && +r.value !== v) r.value = v; if (b && UI.bidBtn) b.innerHTML = UI.bidBtn(v, v === UI.bidForb);
   }
-  const cardSort = (x, y) => { const r = c => c === 'XH' ? -3 : c === 'XF' ? -2 : c === 'XB' ? -1 : c === 'XD' ? 1000 : E.isSpec(c) ? 950 : E.isJes(c) ? 0 : E.isWiz(c) ? 900 : (SUITS.indexOf(c[0]) + 1) * 20 + E.valOf(c); return r(x) - r(y); };
+  const cardSort = (x, y) => { const r = c => c === 'XH' ? -3 : c === 'XF' ? -2 : c === 'XB' ? -1 : c === 'XD' ? 1000 : E.isSpec(c) ? 950 : E.isJes(c) ? 0 : E.isXmas(c) ? 910 : E.isWiz(c) ? 900 : (SUITS.indexOf(c[0]) + 1) * 20 + E.valOf(c); return r(x) - r(y); };
 
   
   const AV_PRESETS = ['🧙', '🧝', '🧛', '🧚', '🦹', '🤴', '👸', '🤖', '👽', '👻', '👺', '🃏', '🂡', '🎴', '♠️', '♥️', '♦️', '♣️', '🎲', '🧹', '🐉', '🦖', '🦉', '🦊', '🐈', '🐺', '🐻', '🐼', '🐨', '🐯', '🦁', '🐵', '🐸', '🦄', '🦓', '🦙', '🦥', '🦦', '🦡', '🦔', '🐹', '🐑', '🐔', '🐧', '🦆', '🦩', '🦜', '🐦', '🦢', '🕊️', '🐚', '🐊', '🦎', '🐙', '🐳', '🦈', '🐌', '🦇', '🐆', '🌵', '🍄', '🍪', '🥨', '🥔', '🥒', '🌙', '⭐', '🔥', '🍀', '👑', '🗝️', '🔮', '🏆', '💎', '🚀'];
-  const avKind = av => typeof av !== 'string' || !av ? '' : av.indexOf('data:') === 0 ? (av.length < 40000 && DATA_RE.test(av) ? 'img' : '') : av.length <= 8 ? 'emo' : '';
+  // Spielerbild = Bild oder Emoji, dahinter (wenn gewählt) die Hintergrundfarbe, z. B. „🦊#c8402f“; nur Farbe = Anfangsbuchstabe auf dieser Farbe
+  const AV_BG = '#432654', AV_BGRE = /#[0-9a-f]{6}$/i;
+  const avPic = av => typeof av === 'string' ? av.replace(AV_BGRE, '') : '';
+  const avBg = av => { const m = AV_BGRE.exec(typeof av === 'string' && av.length < 40 ? av : ''); return m ? m[0].toLowerCase() : ''; };
+  const avKind = av0 => { const av = avPic(av0); return !av ? '' : av.indexOf('data:') === 0 ? (av.length < 40000 && DATA_RE.test(av) ? 'img' : '') : av.length <= 8 ? 'emo' : ''; };
+  const avBgMine = () => { const c = LS.get('wiz.avbg') || ''; return HEX.test(c) ? c.toLowerCase() : ''; };
+  const avWith = (v, bg) => { const p = avPic(v || ''); return avKind(p) === 'img' ? p : p + (bg === undefined ? avBgMine() : bg); };
+  const avInk = c => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) > 125 ? '#1b1730' : '#fff'; };
+  const AV_SUIT = { '♣': [0, '#22202e'], '♠': [1, '#22202e'], '♥': [2, '#c8402f'], '♦': [3, '#d9682b'] };   // Zeichen wie auf den Spielkarten
   const cssId = id => String(id).replace(/[^A-Za-z0-9_-]/g, '_');
+  // Zeichen genau in die Kreismitte rücken: Emoji-Schriften haben je Gerät und Zeichen andere Ränder,
+  // deshalb wird die sichtbare Fläche hier einmal je Zeichen ausgemessen und die Abweichung (in em) ausgeglichen
+  const AVMID = new Map(), AV_EMOF = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
+  let avCx = null, avLetF = '', avRem = 16;
+  function avNudge(ch, emo, big) {
+    const k = (emo ? 'e' : 'b') + (big ? '2' : '1') + ch; if (AVMID.has(k)) return AVMID.get(k);
+    let res = '';
+    try {
+      if (!avCx) { const c = document.createElement('canvas'); c.width = 384; c.height = 256; avCx = c.getContext('2d', { willReadFrequently: true }); }
+      if (!avLetF) { const cs = getComputedStyle(document.documentElement); avLetF = cs.getPropertyValue('--body').trim() || 'sans-serif'; avRem = parseFloat(cs.fontSize) || 16; }
+      // gemessen wird in der gezeigten Größe (Browser runden Schriftmaße je Größe), vierfach vergrößert
+      const px = avRem * (emo ? (big ? 1.875 : 1.125) : (big ? 1.5 : .9)), Q = 4, W = 384, H = 256, bx = 20, by = 46, wt = emo ? '400 ' : '700 ', ff = emo ? AV_EMOF : avLetF;
+      avCx.setTransform(1, 0, 0, 1, 0, 0); avCx.clearRect(0, 0, W, H); avCx.setTransform(Q, 0, 0, Q, 0, 0);
+      avCx.font = wt + px + 'px ' + ff; avCx.textBaseline = 'alphabetic'; avCx.fillStyle = '#000'; avCx.fillText(ch, bx, by);
+      const d = avCx.getImageData(0, 0, W, H).data; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 >= 0 && x0 > 0 && y0 > 0 && x1 < W - 1 && y1 < H - 1) {
+        // Breite und Grundlinie des Zeichens im echten Layout
+        const e = document.createElement('span'); e.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;display:block;white-space:nowrap;font:' + wt + px + 'px/1 ' + ff;
+        e.textContent = ch; document.body.appendChild(e); const r = e.getBoundingClientRect();
+        const i = document.createElement('i'); i.style.cssText = 'display:inline-block;width:100px;height:0'; e.appendChild(i); const q = i.getBoundingClientRect(), z = q.width / 100 || 1, w1 = r.width / z, base = (q.bottom - r.top) / z; e.remove();   // z = Zoom der Seite
+        let dx = bx + w1 / 2 - (x0 + x1 + 1) / 2 / Q, dy = r.height / z / 2 - base + by - (y0 + y1 + 1) / 2 / Q;
+        if (emo) { dx = Math.round(dx); dy = Math.round(dy); }   // Emojis zeichnet der Browser nur auf ganze Pixel
+        if (Math.abs(dx) < px * .4 && Math.abs(dy) < px * .4) res = 'translate(' + (dx / px).toFixed(3) + 'em,' + (dy / px).toFixed(3) + 'em)';
+      }
+    } catch (e) { if (typeof __kw === 'function') __kw(e); }
+    AVMID.set(k, res); return res;
+  }
+  const avMid = (ch, emo, big) => { const t = avNudge(ch, emo, big); return '<span class="avc"' + (t ? ' style="transform:' + t + '"' : '') + '>' + esc(ch) + '</span>'; };
+  const avLetter = name => (Array.from(String(name || '').trim() || '?')[0] || '?').toUpperCase();
+  try { document.fonts.ready.then(() => { AVMID.clear(); if (typeof requestRender === 'function') requestRender(); }); } catch (e) { if (typeof __kw === 'function') __kw(e); }
   function avHTML(av, name, seed, key, extra) {
     const k = avKind(av), x = extra || '';
     if (k === 'img') return '<span class="av pic av-' + cssId(key) + x + '"></span>';
-    if (k === 'emo') return '<span class="av emo' + x + '" style="--h:' + hueOf(seed) + '">' + esc(av) + '</span>';
-    return '<span class="av' + x + '" style="--h:' + hueOf(seed) + '">' + esc((Array.from(String(name || '?'))[0] || '?').toUpperCase()) + '</span>';
+    const bg = avBg(av) || AV_BG, pic = avPic(av), su = AV_SUIT[pic.charAt(0)];
+    if (su && XG.arschloch && XG.arschloch.suitSvg) return '<span class="av suitav' + (avInk(bg) === '#fff' ? ' onDark' : '') + x + '" style="background:' + bg + ';color:' + su[1] + '">' + XG.arschloch.suitSvg(su[0]) + '</span>';
+    if (k === 'emo') return '<span class="av emo' + x + '" style="background:' + bg + '">' + avMid(pic, true, / big/.test(x)) + '</span>';
+    return '<span class="av' + x + '" style="' + (isBot(seed) ? '--h:' + hueOf(seed) : 'background:' + bg + ';color:' + avInk(bg)) + '">' + avMid(avLetter(name), false, / big/.test(x)) + '</span>';
   }
 
   
@@ -5915,12 +6067,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const OLDG_MAP = (() => { const o = Object.create(null); (window.__OLDG || []).forEach(x => { o[x[0]] = x[1]; }); return o; })();
   // Einstellungen zusammensetzen ist teuer (über 100 Grundwerte) und wird pro Zug hunderte Male gebraucht: Ergebnis merken, solange sich der Raumzustand nicht ändert
   let SET_C = null, SET_M, SET_S;
-  const settings0 = () => Object.assign({ emoCd: 6, emjCd: 6, qmCd: 6, thrCd: 6, thrOp: 80, specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbAbort: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {}, (() => { const g = S.meta && S.meta.settings && S.meta.settings.game; return g && OLDG_MAP[g] ? { game: OLDG_MAP[g] } : null; })());
+  const settings0 = () => Object.assign({ emoCd: 6, emjCd: 6, qmCd: 6, thrCd: 6, thrOp: 80, specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbAbort: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, wzMax: false, wzXm: 'aus', wzXs: false, wzXl: false, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {}, (() => { const g = S.meta && S.meta.settings && S.meta.settings.game; return g && OLDG_MAP[g] ? { game: OLDG_MAP[g] } : null; })());
   const settings = () => { const m = S.meta, s = m && m.settings; if (SET_C && SET_M === m && SET_S === s) return SET_C; SET_C = settings0(); SET_M = m; SET_S = s; return SET_C; };
   
   function plan(P, st) {
     if (st.mono) return { ok: P === 3 || P === 4, start: 4, max: 12, total: st.rounds ? Math.min(st.rounds, 12) : 12 };
-    const full = E.maxRounds(Math.max(2, P)), start = Math.max(1, Math.min(full, st.start || 1)), max = full - start + 1;
+    const xm8 = st.wzXm === 'acht' ? 2 : 0;
+    if (st.wzMax) return { ok: P >= 2, start: E.maxRounds(Math.max(2, P), xm8), max: 5, total: st.rounds ? Math.min(st.rounds, 5) : 5, wmax: true };
+    const full = E.maxRounds(Math.max(2, P), xm8), start = Math.max(1, Math.min(full, st.start || 1)), max = full - start + 1;
     return { ok: P >= 2, start, max, total: st.rounds ? Math.min(st.rounds, max) : max };
   }
   function reseat(ids) {
@@ -6357,7 +6511,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (a !== dynA) { dynA = a; $('#dynA').textContent = a; }
   }
   function setAvatar(v) {
-    S.av = v || '';
+    S.av = avWith(v);
     LS.set('wiz.av', S.av);
     if (S.code && S.meta && S.joined && S.meta.players && S.meta.players[S.pid]) w(backend.update(gamePath(), { players: { [S.pid]: { av: S.av } } }));
     S.modal = null;
@@ -6433,9 +6587,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     return { name: 'Kartenhai', av: '🦈' };
   }
+  const ERR_NAME = 'Bitte gib zuerst deinen Namen ein oder drücke den Würfel.', ERR_CODE = 'Der Raumcode besteht aus 6 Zeichen.';
+  const errTaken = code => new Error('Der Raum konnte nicht erstellt werden, da der Raumcode ' + code + ' gerade vergeben ist.');
   function needName() {
     S.name = S.name.trim().slice(0, 16);
-    if (!S.name) { S.err = 'Bitte gib zuerst deinen Namen ein.'; render(); return true; }
+    if (!S.name) { S.err = ERR_NAME; render(); return true; }
     LS.set('wiz.name', S.name); if (S.av && !LS.get('wiz.av') && avKind(S.av) === 'emo') LS.set('wiz.av', S.av);
     return false;
   }
@@ -6464,8 +6620,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (/^[A-Z0-9]{6}$/.test(want)) {
         // Code aus dem Feld „Raumcode“ übernehmen
         code = want;
-        if (S.mode === 'peer') { try { await backend.host(code, false); } catch (e) { backend.leave(); if (e.type === 'unavailable-id') throw new Error('Der Raumcode ' + code + ' ist gerade vergeben. Tritt bei oder lösche den Code für einen neuen Raum.'); throw e; } }
-        else if (await backend.get('games/' + code)) throw new Error('Den Raum ' + code + ' gibt es schon. Tritt bei oder lösche den Code für einen neuen Raum.');
+        if (S.mode === 'peer') { try { await backend.host(code, false); } catch (e) { backend.leave(); if (e.type === 'unavailable-id') throw errTaken(code); throw e; } }
+        else if (await backend.get('games/' + code)) throw errTaken(code);
       } else if (S.mode === 'peer') {
         for (let i = 0; ; i++) {
           code = genCode();
@@ -6490,7 +6646,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   async function joinRoom(code, resumeHost) {
     if (S.busy || needName()) return;
     code = String(code || '').trim().toUpperCase();
-    if (!/^[A-Z0-9]{6}$/.test(code)) { S.err = 'Der Raumcode besteht aus 6 Zeichen.'; render(); return; }
+    if (!/^[A-Z0-9]{6}$/.test(code)) { S.err = ERR_CODE; render(); return; }
     S.busy = true; S.err = ''; render();
     try {
       if (S.mode === 'peer') {
@@ -6508,7 +6664,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         } else await backend.join(code);
       }
       const meta = await backend.get('games/' + code);
-      if (!meta) { if (backend.leave) backend.leave(); throw new Error('Raum ' + code + ' wurde nicht gefunden.'); }
+      if (!meta) { if (backend.leave) backend.leave(); throw new Error('Raum nicht gefunden. Stimmt der Code, und hat der Ersteller die Seite noch offen?'); }
       if (LS.get('wiz.pid.' + code) && (LS.get('wiz.rid.' + code) || '') !== (meta.rid || '')) ['pid', 'claim', 'rid'].forEach(k => LS.del('wiz.' + k + '.' + code));
       S.pid = LS.get('wiz.pid.' + code) || S.baseId;
       
@@ -7274,7 +7430,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (gated(meta)) {
       UI.reqAt = UI.reqAt || {};
       const no = (meta.no || {})[S.pid], rq = (meta.req || {})[S.pid];
-      if (no && UI.reqAt[S.code] && no >= UI.reqAt[S.code]) { UI.reqAt[S.code] = 0; exitRoom('Die Spielleitung hat deinen Beitritt nicht erlaubt.'); return; }
+      if (no && UI.reqAt[S.code] && no >= UI.reqAt[S.code]) { UI.reqAt[S.code] = 0; exitRoom('Die Spielleitung hat deine Beitrittsanfrage abgelehnt.'); return; }
       if (!rq && S.name && !UI.reqAt[S.code]) { UI.reqAt[S.code] = Date.now(); w(backend.update(gamePath(), { req: { [S.pid]: { name: uniqName(S.name, S.pid), av: S.av || '', at: UI.reqAt[S.code] } } })); }
       requestRender(); return;
     }
@@ -7297,7 +7453,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       // Nur echtes Entfernen durch die Spielleitung (Zeitstempel in rm) führt zum Verlassen – ein alter, gelöschter Eintrag oder ein noch nicht angekommener Beitritt nicht
       const rmT = (meta.rm || {})[S.pid] || 0;
       if ((meta.watchers || {})[S.pid]) { S.joined = false; S.watch = true; if (UI.wAdd) UI.wAdd[S.code] = 1; toast('Die Spielleitung hat dich zu den Zuschauern gesetzt.'); }
-      else if (rmT && rmT !== UI.rm0) { exitRoom('Du wurdest aus dem Raum entfernt. Du kannst jederzeit wieder beitreten.'); return; }
+      else if (rmT && rmT !== UI.rm0) { exitRoom('Du wurdest aus dem Raum entfernt.'); return; }
       else if (Date.now() - (UI.joinW || 0) > 4000) S.joined = false;   // Beitritt kam nicht an: gleich unten erneut eintragen
     }
     if (!S.joined && !S.readonly && !(S.watch && !mine)) {
@@ -8089,7 +8245,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     ['XJ', 'wzJ', 'Jongleur', 'Zählt 7½ in einer Farbe, die du beim Legen wählst. Nach dem Stich gibt jeder eine Handkarte an den linken Nachbarn weiter (nicht im letzten Stich).', '🤹'], ['XW', 'wzW', 'Wolke', 'Zählt 9¾ in einer Farbe, die du beim Legen wählst. Wer den Stich bekommt, muss seine Ansage um 1 erhöhen oder senken.', '☁️'],
     ['XV', 'wzV', 'Werwolf', 'Wer ihn bekommt, tauscht ihn vor den Ansagen gegen die Trumpfkarte und bestimmt den Trumpf (oder „kein Trumpf“).', '🐺'], ['XA', 'wzA', 'Vampir', 'Wirkt genau wie die aufgedeckte Trumpfkarte, mit allen Effekten (bei Werwolf als Trumpfkarte: wie ein Narr).', '🧛'],
     ['XH', 'wzH', 'Hexe', 'Niedriger als ein Narr. Nach dem Stich legst du eine Handkarte in den Stich und nimmst dir eine andere Karte daraus auf die Hand.', '🧙‍♀️']];
-  const wizSpecs = st => st.wzSp && !st.mono ? WSPEC.filter(x => st[x[1]] !== false).map(x => x[0]) : [];
+  // Weihnachtszauberer: stärker nur vom 1. Advent bis zum 6. Januar (Datum der Spielleitung beim Start)
+  const xmSeason = t => { const y = t.getFullYear(), d = new Date(y, t.getMonth(), t.getDate()), h = new Date(y, 11, 24), adv = new Date(y, 11, 24 - h.getDay() - 21); return d >= adv || d <= new Date(y, 0, 6); };
+  const xmOf = st => st.mono || (st.wzXm !== 'tausch' && st.wzXm !== 'acht') ? null : st.wzXm === 'tausch' ? { m: 1, s: false, l: false } : { m: 2, s: !!st.wzXs || xmSeason(new Date()), l: !!st.wzXl };
+  const wizSpecs = st => st.wzSp && !st.mono && !st.wzMax ? WSPEC.filter(x => st[x[1]] !== false).map(x => x[0]) : [];
   async function startGame() {
     const gk = settings().game, n0 = players().length, G0 = GAMES[gk] || GAMES.stich;
     if (n0 > G0.max || n0 < G0.min) { toast(n0 > G0.max ? 'Zu viele Personen am Tisch: ' + G0.name + ' geht mit höchstens ' + G0.max + '.' : G0.name + ' braucht mindestens ' + G0.min + ' Personen.'); return; }
@@ -8097,20 +8256,20 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (gk === 'stapel') return startStapel();
     if (gk !== 'stich' && GAMES[gk]) return startOther(gk);
     const m = S.meta, seats = players().slice(0, seatCap()).map(p => p.id);
-    const st = settings(), pl = plan(seats.length, st);
+    const st = settings(), pl = plan(seats.length, st), xm = xmOf(st);
     if (!isHost() || !pl.ok || S.busy) return;
     S.busy = true;
     const g = (m.g || 0) + 1, first = Math.floor(rnd() * seats.length);
     S.rounds.forEach(r => { if (r.data && r.data.g < g) w(backend.del(gamePath() + '/rounds/' + r.id)); });
-    await w(backend.set(gamePath() + '/rounds/' + rid(g, 1), E.dealRound({ g, n: 1, cards: pl.start, seats, dealerIdx: first, blind: !!st.blind && pl.start === 1 && !st.mono, mono: !!st.mono, spec: wizSpecs(st) }, rnd)));
-    await w(backend.update(gamePath(), withAutoOff({ status: 'playing', g, order: seats, firstDealer: first, total: pl.total, start: pl.start, mono: !!st.mono, wspec: wizSpecs(st), game: 'stich' })));
+    await w(backend.set(gamePath() + '/rounds/' + rid(g, 1), E.dealRound({ g, n: 1, cards: pl.start, seats, dealerIdx: first, blind: !!st.blind && pl.start === 1 && !st.mono, mono: !!st.mono, spec: wizSpecs(st), xm, max: !!pl.wmax }, rnd)));
+    await w(backend.update(gamePath(), withAutoOff({ status: 'playing', g, order: seats, firstDealer: first, total: pl.total, start: pl.start, mono: !!st.mono, wspec: wizSpecs(st), wxm: xm, wmax: !!pl.wmax, game: 'stich' })));
     S.busy = false;
   }
   function nextRound() {
     const c = ctx();
     if (!c || !c.d || c.d.phase !== 'done' || c.over || !canDeal('r' + c.rd.n) || S.busy) return;
     const n = c.rd.n + 1, P = c.m.order.length;
-    w(backend.set(gamePath() + '/rounds/' + rid(c.rd.g, n), E.dealRound({ g: c.rd.g, n, cards: (c.m.start || 1) + n - 1, seats: c.m.order, dealerIdx: ((c.m.firstDealer || 0) + n - 1) % P, blind: false, mono: !!c.m.mono, spec: c.m.wspec || [] }, rnd)));
+    w(backend.set(gamePath() + '/rounds/' + rid(c.rd.g, n), E.dealRound({ g: c.rd.g, n, cards: (c.m.start || 1) + (c.m.wmax ? 0 : n - 1), seats: c.m.order, dealerIdx: ((c.m.firstDealer || 0) + n - 1) % P, blind: false, mono: !!c.m.mono, spec: c.m.wspec || [], xm: c.m.wxm || null, max: !!c.m.wmax }, rnd)));
   }
 
 
@@ -8277,7 +8436,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const A = {
     devTog: () => devToggle(),
     create: () => createRoom(),
-    rndName: () => { let r; do r = rndNameAv(); while (r.name === S.name); S.name = r.name; LS.set('wiz.name', r.name); if (avKind(S.av) !== 'img') { S.av = r.av; LS.set('wiz.av', r.av); } render(); },
+    rndName: () => { let r; do r = rndNameAv(); while (r.name === S.name); S.name = r.name; LS.set('wiz.name', r.name); if (avKind(S.av) !== 'img') { S.av = avWith(r.av); LS.set('wiz.av', S.av); } if (S.err === ERR_NAME) S.err = ''; const i = $('#in-name'); if (i) i.value = r.name; render(); },
     join: () => joinRoom(S.joinCode),
     copy() {
       const link = /^https?:/.test(location.protocol) && S.mode === 'peer' ? location.href.split('#')[0] + '#raum-' + S.code : S.code;
@@ -8313,7 +8472,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const ps = DIAG.peers ? DIAG.peers() : [], kind = t => t === 'host' ? 'WLAN' : t === 'srflx' || t === 'prflx' ? 'Internet' : t === 'relay' ? 'Umleitung' : '?';
       const nc = navigator.connection || {};
       DIAG.dg('Prüfung laufender Verbindungen · Raum ' + (S.code || '–') + ' · Rolle: ' + (DIAG.role && DIAG.role() === 'host' ? 'Spielleitung' : S.code ? 'Mitspieler' : '–') + ' · online: ' + (navigator.onLine ? 'ja' : 'NEIN') +
-        (nc.type ? ' · Netz: ' + ({ wifi: 'WLAN', cellular: 'Mobilfunk', ethernet: 'Kabel' }[nc.type] || nc.type) : '') + ' · eigener TURN: ' + (LS.get('wiz.turn') ? 'ja' : 'nein'));
+        (nc.type ? ' · Netz: ' + ({ wifi: 'WLAN', cellular: 'Mobilfunk', ethernet: 'Kabel' }[nc.type] || nc.type) : ''));
       if (!ps.length) { DIAG.dg('Keine offene Verbindung.'); render(); return; }
       Promise.all(ps.map(p => !p.pc || !p.pc.getStats ? Promise.resolve(null) : p.pc.getStats().then(st => {
         let pair = null; const by = {}; st.forEach(r => { by[r.id] = r; if (r.type === 'transport' && r.selectedCandidatePairId) pair = r.selectedCandidatePairId; });
@@ -8330,14 +8489,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     reloadPage() { try { location.reload(); } catch (e) { } },
     errCopy() { const t = errReport().map(g => '## ' + g[0] + '\n' + g[1].map(r => r[0] + ': ' + r[1]).join('\n')).join('\n\n'); try { navigator.clipboard.writeText(t).then(() => toast('Fehleranalyse kopiert – füge sie in deine Nachricht ein.'), () => { UI.errTxt = t; renderModal(true); }); } catch (e) { UI.errTxt = t; renderModal(true); } },
     diagCopy() { const t = 'Version ' + APP_V + ' · ' + navigator.userAgent + '\n' + DIAG.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Protokoll kopiert – du kannst es mir schicken.'), () => toast('Kopieren ging nicht. Mach bitte einen Screenshot.')); } catch (e) { toast('Kopieren ging nicht. Mach bitte einen Screenshot.'); } },
-    turnSave() {
-      const v = id => (($('#' + id) || {}).value || '').trim(), u = v('turn-u');
-      UI.turnOpen = true;
-      if (u) LS.set('wiz.turn', JSON.stringify({ urls: u, username: v('turn-n'), credential: v('turn-p') })); else LS.del('wiz.turn');
-      toast(u ? 'TURN-Server gespeichert. Gilt für neue Verbindungen.' : 'TURN-Server entfernt.'); render();
-    },
     lanHelp() { lanUnlock(true).then(ok => { toast(ok ? 'WLAN-Hilfe ist an. Jetzt (neu) beitreten oder den Raum neu öffnen.' : 'Ohne Freigabe geht die WLAN-Hilfe nicht. Ggf. in den Browser-Einstellungen das Mikrofon für diese Seite erlauben.'); render(); }); },
-    turnDel() { LS.del('wiz.turn'); UI.turnOpen = true; toast('TURN-Server entfernt.'); render(); },
     animOff() { if (isHost()) w(backend.update(gamePath(), { settings: { anim: settings().anim === false } })); },
     optInfo(el) {
       UI.optOpen = UI.optOpen || {}; const k = el.dataset.k, open = !UI.optOpen[k]; UI.optOpen[k] = open;
@@ -8401,8 +8553,28 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     },
     cnForce() { if (!UI.x || (settings().cnDict || 'ask') !== 'warn') return; UI.x.dict = null; const b = document.getElementById('cn-send'); if (b) b.click(); },
     cnRetry() { if (!UI.x) return; UI.x.dict = null; UI.x.cl = ''; render(); setTimeout(() => { const i = document.getElementById('cn-clue'); if (i) { i.value = ''; i.focus(); } }, 30); },
-    cnDel(el) { if (!isHost()) return; const o = cnLists(), n = el && el.dataset && el.dataset.n; if (!o[n]) return; delete o[n]; LS.set('wiz.cnLists', JSON.stringify(o)); if (!Object.keys(o).length && ['own', 'mix'].indexOf(settings().cnList) >= 0) w(backend.update(gamePath(), { settings: { cnList: 'main' } })); toast('Liste „' + n + '“ entfernt.'); requestRender(); },
-    cnSel(el) { if (!isHost()) return; const n = el && el.dataset && el.dataset.n; if (!cnLists()[n]) return; LS.set('wiz.cnSel', n); if (['own', 'mix'].indexOf(settings().cnList) < 0) w(backend.update(gamePath(), { settings: { cnList: 'own' } })); requestRender(); },
+    cnDel(el) {
+      if (!isHost()) return; const o = cnLists(), n = el && el.dataset && el.dataset.n; if (!o[n]) return;
+      const keys = cnKeys(settings().cnList), rest = cnSelNames().filter(x => x !== n);
+      delete o[n]; LS.set('wiz.cnLists', JSON.stringify(o)); LS.set('wiz.cnSel', JSON.stringify(rest));
+      if (keys.indexOf('own') >= 0 && !rest.length) { const k = keys.filter(x => x !== 'own'); cnSetKeys(k.length ? k : ['main']); }
+      toast('Liste „' + n + '“ entfernt.'); requestRender();
+    },
+    // eigene Liste an-/abwählen (mehrere möglich)
+    cnSel(el) {
+      if (!isHost()) return; const n = el && el.dataset && el.dataset.n; if (!cnLists()[n]) return;
+      const keys = cnKeys(settings().cnList), on = keys.indexOf('own') >= 0, cur = on ? cnSelNames() : [], neu = cur.indexOf(n) >= 0 ? cur.filter(x => x !== n) : cur.concat(n);
+      if (!neu.length && keys.length === 1) return toast('Mindestens eine Wortliste muss ausgewählt sein.');
+      if (neu.length) LS.set('wiz.cnSel', JSON.stringify(neu));
+      if (neu.length && on) requestRender(); else cnSetKeys(neu.length ? keys.concat('own') : keys.filter(x => x !== 'own'));
+    },
+    // mitgelieferte Liste an-/abwählen
+    cnTog(el) {
+      if (!isHost()) return; const v = el && el.dataset && el.dataset.v; if (['main', 'std', 'orig', 'duett'].indexOf(v) < 0) return;
+      const keys = cnKeys(settings().cnList), neu = keys.indexOf(v) >= 0 ? keys.filter(x => x !== v) : keys.concat(v);
+      if (!neu.length) return toast('Mindestens eine Wortliste muss ausgewählt sein.');
+      cnSetKeys(neu);
+    },
     lbFold() { LS.set('wiz.lbFold', LS.get('wiz.lbFold') === '1' ? '0' : '1'); render(); },
     lbReset() { if (!isHost()) return; confirmBox('Rangliste zurücksetzen? Alle Punkte und Siege werden für alle gelöscht.', 'Zurücksetzen', () => w(backend.update(gamePath(), { lb: null }))); },
     lbTab(el) { UI.lbTab = el.dataset.v || 'all'; render(); renderModal(true); },
@@ -8441,7 +8613,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!isHost() || players().length >= seatCap()) return;
       const names = ['Alba', 'Bruno', 'Cleo', 'Dario', 'Enna', 'Fritz', 'Greta', 'Hugo', 'Ida', 'Jona', 'Kira', 'Lars', 'Mila', 'Nils', 'Olga', 'Paul', 'Runa'];
       let i = 1; while (S.meta.players['bot' + i]) i++;
-      w(backend.update(gamePath(), { players: { ['bot' + i]: { name: names[(i - 1) % names.length], av: '🤖', bot: true, lvl: 3, at: Date.now(), cs: Math.floor(Math.random() * 1e9) } } }));
+      w(backend.update(gamePath(), { players: { ['bot' + i]: { name: names[(i - 1) % names.length], av: '🤖' + bgBot(), bot: true, lvl: 3, at: Date.now(), cs: Math.floor(Math.random() * 1e9) } } }));
     },
     variant(el) { if (isHost()) w(backend.update(gamePath(), { settings: { variant: el.dataset.v } })); },
     blind() { if (isHost()) w(backend.update(gamePath(), { settings: { blind: !settings().blind } })); },
@@ -8453,7 +8625,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     },
     startStep(el) {
       if (!isHost()) return;
-      const full = E.maxRounds(Math.max(2, players().length)), cur = Math.min(full, settings().start || 1);
+      const full = E.maxRounds(Math.max(2, players().length), settings().wzXm === 'acht' ? 2 : 0), cur = Math.min(full, settings().start || 1);
       w(backend.update(gamePath(), { settings: { start: Math.max(1, Math.min(full, cur + (+el.dataset.d))) } }));
     },
     game(el) { if (isHost() && GAMES[el.dataset.v]) w(backend.update(gamePath(), { settings: { game: el.dataset.v } })); },
@@ -8910,6 +9082,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     closeModal() { S.modal = null; refreshDyn(); renderModal(true); requestRender(); },
     confirmYes() { const f = UI.confirm && UI.confirm.yes; S.modal = null; UI.confirm = null; renderModal(true); if (f) f(); },
     avPick(el) { setAvatar(el.dataset.v || ''); },
+    avBgOpen() { bgSet({ hex: avBgMine() || AV_BG }); S.modal = 'avbg'; renderModal(true); },
+    avBgPick(el) { bgSet({ hex: el.dataset.v }); renderModal(true); },
+    avBgBack() { S.modal = 'avatar'; renderModal(true); },
+    avBgOk() {
+      const c = UI.abg.hex; if (c === AV_BG) LS.del('wiz.avbg'); else LS.set('wiz.avbg', c);
+      setAvatar(avPic(S.av)); S.modal = 'avatar'; renderModal(true);
+    },
     avUpload() { const f = $('#av-file'); if (f) { f.value = ''; f.click(); } },
     
     edNew() {
@@ -9004,8 +9183,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     cropStep(el) {
       const k = el.dataset.k, d = +el.dataset.d, big = Math.abs(d) > 1, sgn = d > 0 ? 1 : -1;
       if (k === 'zoom') { const f = big ? 1.05 : 1.002; cropSet('zoom', CR.zoom * (sgn > 0 ? f : 1 / f)); return; }
-      const step = { ang: big ? 1 : 0.1, br: big ? 10 : 1, ct: big ? 10 : 1, sa: big ? 10 : 1 }[k];
-      cropSet(k, CR[k] + sgn * step);
+      const step = { ang: big ? 1 : 0.1, br: big ? 10 : 1, ct: big ? 10 : 1, sa: big ? 10 : 1 }[k] || 1;   // Schärfen, Rot, Grün, Blau, Schwarzwert: 1
+      cropSet(k, (CR[k] || 0) + sgn * step);
     },
     cropMove(el) { CR.ox -= +el.dataset.x; CR.oy -= +el.dataset.y; cropDraw(); },
     cropCenter() { CR.ox = 0; CR.oy = 0; cropDraw(); },
@@ -9036,7 +9215,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       else if (v && id === S.pid) {
         S.name = v; LS.set('wiz.name', v);
         // Gewürfelter Name: passendes Bild dazu (außer bei eigenem hochgeladenem Bild)
-        const nav = UI.rnAv && avKind(S.av) !== 'img' ? UI.rnAv : null; UI.rnAv = null;
+        const nav = UI.rnAv && avKind(S.av) !== 'img' ? avWith(UI.rnAv) : null; UI.rnAv = null;
         if (nav) { S.av = nav; LS.set('wiz.av', nav); if ((S.meta.players || {})[id]) w(backend.update(gamePath(), { players: { [id]: { av: nav } } })); if ((S.meta.watchers || {})[id]) w(backend.update(gamePath(), { watchers: { [id]: { av: nav } } })); }
         if ((S.meta.players || {})[id]) w(backend.update(gamePath(), { players: { [id]: { name: v } } }));
         if ((S.meta.watchers || {})[id]) w(backend.update(gamePath(), { watchers: { [id]: { name: v } } }));
@@ -9140,14 +9319,20 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   document.addEventListener('input', ev => {
     const t = ev.target;
     if (t.id === 'cn-clue') { UI.x = UI.x || {}; UI.x.cl = t.value; return; }
-    if (t.id === 'in-name') { S.name = t.value; const a = $('.namerow .av'); if (a && !avKind(S.av)) a.textContent = (Array.from(S.name.trim())[0] || '?').toUpperCase(); }
-    else if (t.id === 'in-code') S.joinCode = t.value;
+    if (t.id === 'in-name') { S.name = t.value; const a = $('.namerow .av'); if (a && !avKind(S.av)) a.innerHTML = avMid(avLetter(S.name), false, true); if (S.err === ERR_NAME && S.name.trim()) { S.err = ''; requestRender(); } }
+    else if (t.id === 'in-code') { S.joinCode = t.value; if (S.err === ERR_CODE && codeOk()) S.err = ''; requestRender(); }
+    else if (t.id === 'bg-v') { bgSet({ v: +t.value / 100 }); renderModal(true); }
+    else if (t.dataset.bgmix) { const m = UI.abg.mix.slice(); m[+t.dataset.bgmix] = Math.max(0, Math.min(100, Math.round(+t.value) || 0)); bgSet({ mix: m }); renderModal(true); }
     else if (t.id === 'bid-r') { UI.bidV = +t.value; bidSlUpd(); }
     else if (t.dataset.crop) cropSet(t.dataset.crop, +t.value);
     else if (t.dataset.ed && (t.type === 'color' || t.type === 'range')) edChange(t, true);
     else if (t.dataset.theme) { const th = themeGet(); th[t.dataset.theme] = t.value; LS.set('wiz.theme', JSON.stringify(th)); themeKeep(th); applyTheme(); }
   });
-  document.addEventListener('toggle', ev => { const t = ev.target; if (t && t.classList && t.classList.contains('edgrp')) UI.edGrpOpen = t.open; if (t && t.classList && t.classList.contains('mlead')) UI.leadOpen = t.open; if (t && t.classList && t.classList.contains('mdisp')) UI.dispOpen = t.open; if (t && t.classList && t.classList.contains('msec') && t.dataset.mk2) { UI.mopen = UI.mopen || {}; UI.mopen[t.dataset.mk2] = t.open; } }, true);
+  // Farbkreis: tippen oder ziehen
+  document.addEventListener('pointerdown', ev => { const el = ev.target.closest && ev.target.closest('.bgwheel'); if (!el) return; ev.preventDefault(); UI.bgDrag = el; bgWheel(ev, el); });
+  document.addEventListener('pointermove', ev => { if (UI.bgDrag) bgWheel(ev, UI.bgDrag); });
+  ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { UI.bgDrag = null; }));
+  document.addEventListener('toggle', ev => { const t = ev.target; if (t && t.classList && t.classList.contains('connbox')) UI.connOpen = t.open; if (t && t.classList && t.classList.contains('edgrp')) UI.edGrpOpen = t.open; if (t && t.classList && t.classList.contains('mlead')) UI.leadOpen = t.open; if (t && t.classList && t.classList.contains('mdisp')) UI.dispOpen = t.open; if (t && t.classList && t.classList.contains('msec') && t.dataset.mk2) { UI.mopen = UI.mopen || {}; UI.mopen[t.dataset.mk2] = t.open; } }, true);
   document.addEventListener('change', ev => {
     const t = ev.target;
     if (t.id === 'ed-sel') { ED.id = t.value; ED.pick = null; ensureImgs(ED.id); refreshDyn(); renderModal(true); }
@@ -9200,7 +9385,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (ev.target.id !== 'crop-cv' || !CR.on) return;
     ev.preventDefault();
     const cv = ev.target;
-    CR.drag = { x: ev.clientX, y: ev.clientY, ox: CR.ox, oy: CR.oy, k: cv.width / (cv.clientWidth || cv.width) };
+    CR.drag = { x: ev.clientX, y: ev.clientY, ox: CR.ox, oy: CR.oy, k: (CR.W + 2 * cropPad()) / (cv.clientWidth || cv.width) };
     try { cv.setPointerCapture(ev.pointerId); } catch (e) { if (typeof __kw === 'function') __kw(e); }
   });
   document.addEventListener('pointermove', ev => {
@@ -9358,6 +9543,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const CROP_FRAMES = { orange: '#f2cd72', weiss: '#ffffff', schwarz: '#000000', rot: '#ff4d4d', gruen: '#3ddc84', aus: '' };
   const cropFrame = () => { const v = LS.get('wiz.cropframe'); return CROP_FRAMES[v] !== undefined ? v : 'orange'; };
   const cropPad = () => Math.round(Math.max(CR.W, CR.H) * 0.15);
+  const cropK = () => CR.round ? 4 : 1;   // Spielerbild ist klein (128 px): Arbeitsbild vierfach zeichnen, damit es groß und scharf ist
   
   function cropPaint(cx, px, py, raw) {
     
@@ -9384,11 +9570,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const iw = turned ? im.height : im.width, ih = turned ? im.width : im.height, s = Math.max(W / iw, H / ih) * CR.zoom;
     const mx = (iw * s + W) / 2 - 4, my = (ih * s + H) / 2 - 4;
     CR.ox = Math.max(-mx, Math.min(mx, CR.ox)); CR.oy = Math.max(-my, Math.min(my, CR.oy));
-    cx.clearRect(0, 0, cv.width, cv.height);
+    const vw = W + 2 * P, vh = H + 2 * P, K = cv.width / vw; cx.setTransform(K, 0, 0, K, 0, 0);
+    cx.clearRect(0, 0, vw, vh);
     
-    cx.fillStyle = '#15132e'; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.fillStyle = '#15132e'; cx.fillRect(0, 0, vw, vh);
     cropPaint(cx, P, P);
-    cx.save(); cx.fillStyle = 'rgba(10, 8, 26, .62)'; cx.beginPath(); cx.rect(0, 0, cv.width, cv.height); cropShape(cx, P, P, W, H, true); cx.fill('evenodd'); cx.restore();
+    cx.save(); cx.fillStyle = 'rgba(10, 8, 26, .62)'; cx.beginPath(); cx.rect(0, 0, vw, vh); cropShape(cx, P, P, W, H, true); cx.fill('evenodd'); cx.restore();
     
     cx.save(); cropShape(cx, P, P, W, H); cx.clip(); cx.fillStyle = CR.fill; cx.fillRect(P, P, W, H); cropPaint(cx, P, P);
     if (CR.grid) { cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = 1; cx.beginPath(); [1, 2].forEach(k => { cx.moveTo(P + W * k / 3, P); cx.lineTo(P + W * k / 3, P + H); cx.moveTo(P, P + H * k / 3); cx.lineTo(P + W, P + H * k / 3); }); cx.stroke(); }
@@ -9817,19 +10004,24 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const big = k => k === 'zoom' || k === 'ang';
     const rng = (k, label, min, max, step) => '<div class="crrow' + (big(k) ? ' crbig' : '') + '"><label for="cr-' + k + '">' + label + '</label>' + (big(k) ? '<button class="rb rbb" data-act="cropStep" data-k="' + k + '" data-d="-2" aria-label="' + label + ' viel weniger">−−</button>' : '') + '<button class="rb" data-act="cropStep" data-k="' + k + '" data-d="-1" aria-label="' + label + ' weniger">−</button><input id="cr-' + k + '" data-crop="' + k + '" type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + CR[k] + '"><button class="rb" data-act="cropStep" data-k="' + k + '" data-d="1" aria-label="' + label + ' mehr">+</button>' + (big(k) ? '<button class="rb rbb" data-act="cropStep" data-k="' + k + '" data-d="2" aria-label="' + label + ' viel mehr">++</button>' : '') + '<output id="cro-' + k + '"></output></div>';
     const mv = (dx, dy, l, t) => '<button class="rb" data-act="cropMove" data-x="' + dx + '" data-y="' + dy + '" aria-label="' + l + '">' + t + '</button>';
-    root.innerHTML = '<div class="scrim"></div><div class="sheet cropsheet" role="dialog" aria-modal="true" aria-label="Bild zuschneiden"><header class="sheethead crhead"><h2>Bild zuschneiden</h2><div class="crheadb"><button class="btn primary small" data-act="cropOk">Übernehmen</button><button class="btn small" data-act="cropCancel">Abbrechen</button><button class="btn small" data-act="cropReset">Alles zurücksetzen</button></div></header><div class="sheetbody">' +
-      '<p class="fine">Verschieben mit Finger oder Maus, zoomen mit dem Mausrad. Tastatur: Pfeiltasten 1 Pixel (mit Umschalt 10), + und − zoomen, Q und E drehen (mit Umschalt größere Schritte), Enter übernimmt. Genau das, was innerhalb des Rahmens hell zu sehen ist, kommt ' + (CR.round ? 'in dein Spielerbild' : 'auf die Karte') + '; der abgedunkelte Bereich und der Rahmen selbst nicht.</p>' +
-      '<div class="cropwrap"><div class="cropstage"><canvas id="crop-cv" width="' + (CR.W + 2 * cropPad()) + '" height="' + (CR.H + 2 * cropPad()) + '" style="aspect-ratio:' + (CR.W + 2 * cropPad()) + '/' + (CR.H + 2 * cropPad()) + '"></canvas></div>' +
-      '<div class="crpad"><span></span>' + mv(0, -1, 'Nach oben', '↑') + '<span></span>' + mv(-1, 0, 'Nach links', '←') + '<button class="rb" data-act="cropCenter" aria-label="Mittig ausrichten">◎</button>' + mv(1, 0, 'Nach rechts', '→') + '<span></span>' + mv(0, 1, 'Nach unten', '↓') + '<span></span><output id="cro-pos"></output></div></div>' +
-      rng('zoom', 'Zoom', 0.1, 6, 0.001) + rng('ang', 'Drehen', -45, 45, 0.1) +
-      '<div class="sumfoot"><button class="btn small" data-act="cropRot" data-d="-1">↺ 90°</button><button class="btn small" data-act="cropRot" data-d="1">↻ 90°</button><button class="btn small" data-act="cropFlip" data-k="fx">⇋ Spiegeln</button><button class="btn small" data-act="cropFlip" data-k="fy">⇵ Kippen</button></div>' +
-      '<div class="sumfoot"><button class="btn small" data-act="cropFit" data-v="fit">Ganzes Bild zeigen</button><button class="btn small" data-act="cropFit" data-v="fill">Rahmen füllen</button><button class="btn small" data-act="cropCenter">Mittig</button><button class="btn small' + (CR.grid ? ' on' : '') + '" data-act="cropGrid">Hilfslinien</button></div>' +
-      '<div class="sumfoot crtools"><button class="btn small" id="crop-undo" data-act="cropUndo"' + (UI.crH && UI.crH.i > 0 ? '' : ' disabled') + '>↶ Rückgängig</button><button class="btn small" id="crop-redo" data-act="cropRedo"' + (UI.crH && UI.crH.i < UI.crH.st.length - 1 ? '' : ' disabled') + '>↷ Wiederholen</button><button class="btn small" id="crop-orig" title="Gedrückt halten: Original zeigen">Vorher</button></div>' +
-      '<div class="sumfoot crtools"><button class="btn small" data-act="cropAuto">✨ Auto-Korrektur</button><button class="btn small" data-act="cropDetectAct">Karte erkennen</button><button class="btn small" data-act="cropPersp">Perspektive entzerren</button></div>' +
-      '<details class="crmore" open><summary>Helligkeit, Kontrast, Farbe</summary>' + rng('br', 'Helligkeit', 40, 180, 1) + rng('ct', 'Kontrast', 40, 180, 1) + rng('sa', 'Sättigung', 0, 250, 1) + rng('sh', 'Schärfen', 0, 100, 1) + rng('rg', 'Rot', 50, 250, 1) + rng('gg', 'Grün', 50, 250, 1) + rng('bg', 'Blau', 50, 250, 1) + rng('bk', 'Schwarzwert', 0, 80, 1) + '</details>' +
-      '<div class="crpv"><span class="fine">So groß im Spiel:</span><canvas id="crop-pv" width="60" height="94"></canvas></div>' +
+    // Anordnung: links Bild (mit Werkzeugleiste, Pfeilen, Vorschau), Mitte Ausschnitt/Drehen/Anzeige, rechts Farbe; schmal: untereinander
+    const K = cropK(), vw = CR.W + 2 * cropPad(), vh = CR.H + 2 * cropPad();
+    const b = (act, t, attr) => '<button class="btn small" data-act="' + act + '"' + (attr || '') + '>' + t + '</button>', sec = (t, h) => '<section class="crsec"><h3>' + t + '</h3>' + h + '</section>';
+    const card = b('cropDetectAct', 'Karte erkennen') + b('cropPersp', 'Perspektive entzerren');
+    root.innerHTML = '<div class="scrim"></div><div class="sheet cropsheet crneu' + (CR.round ? ' crrund' : '') + '" role="dialog" aria-modal="true" aria-label="Bild zuschneiden"><header class="sheethead crhead"><h2>Bild zuschneiden</h2><div class="crheadb"><button class="btn primary small" data-act="cropOk">Übernehmen</button><button class="btn small" data-act="cropCancel">Abbrechen</button><button class="btn small" data-act="cropReset">Alles zurücksetzen</button></div></header><div class="sheetbody">' +
+      '<div class="crbild"><div class="cropstage"><canvas id="crop-cv" width="' + vw * K + '" height="' + vh * K + '" style="aspect-ratio:' + vw + '/' + vh + '"></canvas></div>' +
+      '<div class="crbtns crmid"><button class="btn small" id="crop-undo" data-act="cropUndo"' + (UI.crH && UI.crH.i > 0 ? '' : ' disabled') + '>↶ Rückgängig</button><button class="btn small" id="crop-redo" data-act="cropRedo"' + (UI.crH && UI.crH.i < UI.crH.st.length - 1 ? '' : ' disabled') + '>↷ Wiederholen</button><button class="btn small" id="crop-orig" title="Gedrückt halten: Original zeigen">Vorher</button></div>' +
+      '<div class="crunten"><div class="crpad"><span></span>' + mv(0, -1, 'Nach oben', '↑') + '<span></span>' + mv(-1, 0, 'Nach links', '←') + '<button class="rb" data-act="cropCenter" title="Mittig ausrichten" aria-label="Mittig ausrichten">◎</button>' + mv(1, 0, 'Nach rechts', '→') + '<span></span>' + mv(0, 1, 'Nach unten', '↓') + '<span></span><output id="cro-pos"></output></div>' +
+      '<div class="crpv"><canvas id="crop-pv" width="60" height="94"></canvas><span class="fine">So groß im Spiel</span></div></div></div>' +
+      '<div class="crcol">' +
+      sec('Ausschnitt', rng('zoom', 'Zoom', 0.1, 6, 0.001) + '<div class="crbtns">' + b('cropFit', 'Rahmen füllen', ' data-v="fill"') + b('cropFit', 'Ganzes Bild zeigen', ' data-v="fit"') + '</div>') +
+      sec('Drehen und spiegeln', rng('ang', 'Drehen', -45, 45, 0.1) + '<div class="crbtns">' + b('cropRot', '↺ 90°', ' data-d="-1"') + b('cropRot', '↻ 90°', ' data-d="1"') + b('cropFlip', '⇋ Spiegeln', ' data-k="fx"') + b('cropFlip', '⇵ Kippen', ' data-k="fy"') + '</div>') +
+      (CR.round ? '' : sec('Karte auf dem Foto', '<div class="crbtns">' + card + '</div>')) + '</div>' +
+      '<div class="crcol">' +
+      sec('Farbe und Schärfe', '<div class="crbtns">' + b('cropAuto', '✨ Auto-Korrektur') + '</div>' + rng('br', 'Helligkeit', 40, 180, 1) + rng('ct', 'Kontrast', 40, 180, 1) + rng('sa', 'Sättigung', 0, 250, 1) + rng('sh', 'Schärfen', 0, 100, 1)) +
+      sec('Farbstich ausgleichen', rng('rg', 'Rot', 50, 250, 1) + rng('gg', 'Grün', 50, 250, 1) + rng('bg', 'Blau', 50, 250, 1) + rng('bk', 'Schwarzwert', 0, 80, 1)) +
       (UI.crLast || (ED.id && !CR.round) ? '<div class="sumfoot crtools">' + (UI.crLast ? '<button class="btn small" data-act="cropSame">Wie beim letzten Bild</button>' : '') + (ED.id && !CR.round && S.modal === 'editor' ? '<button class="btn small' + (CR.allSet ? ' on' : '') + '" data-act="cropAllSet" aria-pressed="' + !!CR.allSet + '">' + (CR.allSet ? '✓ ' : '') + 'Farben (Rot, Grün, Blau, Schwarzwert) auf alle Karten des Sets anwenden</button><button class="btn small' + (CR.allSet2 ? ' on' : '') + '" data-act="cropAllSet2" aria-pressed="' + !!CR.allSet2 + '">' + (CR.allSet2 ? '✓ ' : '') + 'Zusätzlich Helligkeit, Kontrast, Sättigung und Schärfe übertragen</button>' + (CR.allSet || CR.allSet2 ? '<span class="fine">Gilt für:</span><button class="btn small' + (CR.allAll ? '' : ' on') + '" data-act="cropAllScope" data-v="0">Nur ' + esc((GAMES[ED.tab || 'stich'] || GAMES.stich).name) + '</button><button class="btn small' + (CR.allAll ? ' on' : '') + '" data-act="cropAllScope" data-v="1">Alle Spiele des Sets</button>' : '') : '') + '</div>' : '') +
-      '<div class="crrow2"><span class="fine">Rahmen</span>' + Object.keys(CROP_FRAMES).map(k => '<button class="btn small' + (cropFrame() === k ? ' on' : '') + '" data-act="cropFrameSet" data-v="' + k + '">' + (k === 'aus' ? 'aus' : '<i class="swatch" style="background:' + CROP_FRAMES[k] + '"></i>' + { orange: 'Orange', weiss: 'Weiß', schwarz: 'Schwarz', rot: 'Rot', gruen: 'Grün' }[k]) + '</button>').join('') + '</div>' +
+      sec('Hilfen beim Zuschneiden', '<div class="crbtns"><button class="btn small' + (CR.grid ? ' on' : '') + '" data-act="cropGrid">Hilfslinien</button></div>' + '<div class="crrow2"><span class="fine">Rahmen</span>' + Object.keys(CROP_FRAMES).map(k => '<button class="btn small' + (cropFrame() === k ? ' on' : '') + '" data-act="cropFrameSet" data-v="' + k + '">' + (k === 'aus' ? 'aus' : '<i class="swatch" style="background:' + CROP_FRAMES[k] + '"></i>' + { orange: 'Orange', weiss: 'Weiß', schwarz: 'Schwarz', rot: 'Rot', gruen: 'Grün' }[k]) + '</button>').join('') + '</div>') + '</div>' +
       '</div></div>';
     cropSync();
     cropDraw();
@@ -9837,7 +10029,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (ob) { const on = v => e => { if (e) e.preventDefault(); CR.orig = v; cropDraw(); }; ob.addEventListener('pointerdown', on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => ob.addEventListener(t, on(false))); }
   }
 
-  const IMG_RE = /^(back|c_[abcd](1[0-3]|[1-9])|c_[ZN][1-4]|c_X[BDFGJWVAH]|sb_(1[0-2]|[1-9]|w|back)|u_([abcd]([0-9]|[SRD])|W|F|back)|p_([abcd](1[0-2]|[1-9])|W|S|back)|w_([abcd](1[0-4]|[1-9])|Z[1-4]|back))$/;
+  const IMG_RE = /^(back|c_[abcd](1[0-3]|[1-9])|c_Z[1-8]|c_N[1-4]|c_X[BDFGJWVAH]|sb_(1[0-2]|[1-9]|w|back)|u_([abcd]([0-9]|[SRD])|W|F|back)|p_([abcd](1[0-2]|[1-9])|W|S|back)|w_([abcd](1[0-4]|[1-9])|Z[1-4]|back))$/;
   async function saveFile(filename, data, okMsg) {
     if (S.mode === 'claude') {
       const dl = DLP ? await DLP : null;
@@ -10510,16 +10702,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return b;
   }
   
-  function turnBox() {
-    let t = null; try { t = JSON.parse(LS.get('wiz.turn') || 'null'); } catch (e) { if (typeof __kw === 'function') __kw(e); }
-    t = t || {};
-    return '<details class="turnbox"' + (UI.turnOpen ? ' open' : '') + '><summary>Verbindungsprobleme (z. B. mit Handys)?</summary><p class="fine">Klappt der Beitritt nicht, blockiert meist das Netz die direkte Verbindung. Ein TURN-Server leitet die Daten dann weiter. Trage auf <b>allen</b> Geräten dieselben Zugangsdaten ein (z. B. kostenloses Konto bei metered.ca / Open Relay).' + (t.urls ? ' <b>Aktiv.</b>' : '') + '</p>' +
-      '<input id="turn-u" type="text" autocomplete="off" placeholder="turn:server:80 turns:server:443" value="' + esc(t.urls || '') + '"><input id="turn-n" type="text" autocomplete="off" placeholder="Benutzername" value="' + esc(t.username || '') + '"><input id="turn-p" type="text" autocomplete="off" placeholder="Passwort" value="' + esc(t.credential || '') + '">' +
-      '<p><button class="btn small" data-act="turnSave">Speichern</button> ' + (t.urls ? '<button class="btn small ghost" data-act="turnDel">Entfernen</button>' : '') + '</p>' +
-      lanBox() + '</details>';
+  // Klappmenü auf der Startseite: WLAN-Hilfe, Verbindungstest, neueste Version laden
+  function connBox(peer) {
+    const more = (peer ? '<button class="btn small" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>📶 ' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button>' : '') + '<button class="btn small" data-act="hardReload">🔄 Neu laden (neueste Version)</button>';
+    return '<details class="connbox"' + (UI.connOpen ? ' open' : '') + '><summary>Verbindungsprobleme?</summary>' + (peer ? lanBox(more) : '<div class="connbtns">' + more + '</div>') + '</details>';
   }
-  const lanBox = () => '<p class="fine">Klappt es im <b>selben WLAN</b> nicht? Die WLAN-Hilfe fragt einmal nach dem Mikrofon (es wird nie benutzt). Danach finden sich die Geräte direkt. Am besten beim Host einschalten, notfalls auch beim Beitretenden.</p><p>' +
-    (UI.lanOn ? '<span class="tag gold">WLAN-Hilfe an</span>' : '<button class="btn small" data-act="lanHelp">📶 WLAN-Hilfe einschalten</button>') + '</p>';
+  const lanBox = more => '<div class="connbtns">' + (UI.lanOn ? '<span class="tag gold">WLAN-Hilfe an</span>' : '<button class="btn small" data-act="lanHelp">📶 WLAN-Hilfe einschalten</button>') + (more || '') + '</div>' +
+    '<p class="fine">Klappt es im selben WLAN nicht? Wenn die WLAN-Hilfe eingeschaltet wird, fragt der Browser einmal nach dem Mikrofon. Das Mikrofon wird dabei nur kurz geöffnet und sofort wieder geschlossen – nichts wird aufgenommen. Durch die Freigabe nutzt der Browser beim Verbinden die echte WLAN-Adresse statt eines Decknamens, sodass sich Geräte im selben WLAN direkt finden.</p>';
   // ---- Fehleranalyse: alle wichtigen Angaben zur aktuellen Lage auf einen Blick (und zum Kopieren) ----
   function errReport() {
     const ua = navigator.userAgent, br = (ua.match(/(Edg|OPR|Firefox|Chrome|CriOS|FxiOS|Version)\/([\d.]+)/g) || []).join(' ');
@@ -10550,7 +10739,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
   function diagHTML() {
     const lines = DIAG.log.length ? DIAG.log.map(l => esc(l)).join('\n') : 'Noch nichts aufgezeichnet. Tritt einem Raum bei oder starte den Test.';
-    return '<p class="fine">Zeigt, was beim Verbinden passiert. „WLAN“ = Geräte direkt im selben Netz, „Internet“ = über die öffentliche Adresse, „Umleitung“ = über einen Umleitungsserver (TURN).</p>' +
+    return '<p class="fine">Zeigt, was beim Verbinden passiert. „WLAN“ = Geräte direkt im selben Netz, „Internet“ = über die öffentliche Adresse.</p>' +
       '<pre class="diaglog">' + lines + '</pre>' +
       '<p><button class="btn small primary" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button> ' + (S.code ? '<button class="btn small" data-act="diagLive">Laufende Verbindungen prüfen</button> ' : '') + '<button class="btn small" data-act="diagCopy">Protokoll kopieren</button></p>' + lanBox() +
       '<p class="fine">Version ' + esc(APP_V) + '</p>';
@@ -11210,21 +11399,24 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (t.extra && now - (t.ex || 0) > 6000 + Math.random() * 5000) { t.ex = now; try { testExtra(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }
   }
   setInterval(() => { try { testTick(); } catch (e) { if (typeof __kw === 'function') __kw(e); } }, 1000);
+  // Würfel im Namensfeld: selbst gezeichnet, damit alle Augen (auch die Eins) auf jedem Gerät schwarz sind
+  const DICE_SVG = '<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><g stroke="#8d8776" stroke-width=".8" stroke-linejoin="round"><path d="M16 2.5 28.5 9 16 15.5 3.5 9Z" fill="#fffdf6"/><path d="M3.5 9 16 15.5V29.5L3.5 23Z" fill="#ece6d6"/><path d="M28.5 9 16 15.5V29.5L28.5 23Z" fill="#d6cebb"/></g><g fill="#111"><ellipse cx="16" cy="9" rx="2.7" ry="1.5"/><ellipse cx="6.9" cy="14.6" rx="1.2" ry="1.7"/><ellipse cx="12.6" cy="23.9" rx="1.2" ry="1.7"/><ellipse cx="25.2" cy="14.4" rx="1.2" ry="1.7"/><ellipse cx="22.2" cy="19.3" rx="1.2" ry="1.7"/><ellipse cx="19.2" cy="24.2" rx="1.2" ry="1.7"/></g></svg>';
+  // Unsichtbarer Platzhalter: hält unter den Knöpfen Platz für eine der üblichen Meldungen frei (nichts springt)
+  const MSG_GHOST = '<p class="err msgghost" aria-hidden="true">Der Raum konnte nicht erstellt werden, da der Raumcode AB1C2D gerade vergeben ist.</p>';
+  const codeOk = () => /^[A-Z0-9]{6}$/.test(String(S.joinCode || '').trim().toUpperCase());
   function homeHTML(X) {
     const fan = ['a10', 'a11', 'a12', 'a13', 'a14'].map((c, i) => '<span class="fc" style="--i:' + (i - 2) + '">' + (XG.poker ? XG.poker.card(c, X) : cardHTML(c, X)) + '</span>').join('');
-    let how;
-    if (S.mode === 'claude') how = '<h2>So spielt ihr zusammen</h2><ol><li>Du erstellst einen Raum und nennst den anderen den Raumcode.</li><li>Alle öffnen diese Seite, tragen ihren Namen ein und treten mit dem Code bei.</li><li>Die Spielleitung stellt Variante, Rundenzahl und Kartendesign ein und startet.</li></ol><p class="fine">Mitspielen kann, wer diese Seite öffnen und bearbeiten darf.</p>';
-    else if (S.mode === 'peer') how = '<h2>So spielt ihr zusammen</h2><ol><li>Du erstellst einen Raum und schickst den anderen den Einladungslink oder den Raumcode.</li><li>Alle öffnen dieselbe Seite und treten bei. Die Geräte verbinden sich direkt miteinander.</li><li>Wer den Raum erstellt hat, lässt die Seite bis zum Spielende geöffnet. Dieser Browser hält den Spielstand.</li></ol>' + (isApp() ? '' : '<p class="instlink"><button class="btn small" data-act="modal" data-m="install">📲 Als App auf den Home-Bildschirm</button></p>');
-    else how = '<h2>Online-Spiel nicht verfügbar</h2><p>Diese Ansicht kann keine Spieldaten speichern. Melde dich bei Claude an und öffne die Seite erneut.</p>';
-    const dis = S.busy || S.mode === 'none' ? ' disabled' : '';
-    return '<main class="home">' + banner() +
-      '<header class="brand"><div class="fan" aria-hidden="true">' + fan + '</div><h1>Kartenrunde</h1><p class="sub">Dreizehn Kartenspiele, online zusammen von verschiedenen Orten.</p></header>' +
-      '<section class="panel start"><label for="in-name">Dein Name und dein Bild</label><div class="namerow"><button class="avbtn" data-act="modal" data-m="avatar" aria-label="Dein Bild wählen">' + avHTML(S.av, S.name, 'me', 'me', ' big') + '</button><span class="namefld"><input id="in-name" type="text" maxlength="16" autocomplete="off" placeholder="Dein Name" value="' + esc(S.name) + '"><button class="dicebtn" data-act="rndName" title="Zufälliger Name" aria-label="Zufälliger Name">🎲</button></span><button class="btn small" data-act="modal" data-m="avatar">Bild wählen</button></div>' +
-      '<div class="startrow"><button class="btn primary" data-act="create"' + dis + '>' + (S.busy ? 'Einen Moment …' : 'Neuen Raum erstellen') + '</button>' +
-      '<div class="joinbox"><label class="vh" for="in-code">Raumcode</label><input id="in-code" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Raumcode" value="' + esc(S.joinCode) + '"><button class="btn" data-act="join"' + dis + '>Beitreten</button></div></div>' +
-      (S.busy && DIAG.st ? '<p class="fine dgline">' + esc(DIAG.st) + ' (' + Math.round((Date.now() - DIAG.t0) / 1000) + ' s)</p>' : '') +
-      (S.err ? '<p class="err" role="alert">' + esc(S.err) + '</p>' + (DIAG.log.length ? '<p><button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll anzeigen</button></p>' : '') : '') + '</section>' +
-      '<section class="how">' + (S.mode === 'peer' ? '<p class="howtools"><button class="btn small" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>📶 ' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button> <button class="btn small" data-act="modal" data-m="diag">Verbindungsprotokoll</button></p>' : '') + how + (S.mode === 'peer' ? turnBox() : '') + '<p><button class="btn small" data-act="modal" data-m="menu">☰ Menü</button> <button class="btn small" data-act="modal" data-m="theme">Farben anpassen</button> <button class="btn small" data-act="hardReload">🔄 Neu laden (neueste Version)</button></p></section></main>';
+    const dis = S.busy || S.mode === 'none' ? ' disabled' : '', peer = S.mode === 'peer', ok = codeOk();
+    const msg = S.busy ? (DIAG.st ? '<p class="fine dgline">' + esc(DIAG.st) + ' (' + Math.round((Date.now() - DIAG.t0) / 1000) + ' s)</p>' : '')
+      : S.err ? '<p class="err" role="alert">' + esc(S.err) + '</p>' : '';
+    return '<main class="home hstart">' + banner() +
+      '<header class="brand"><div class="fan" aria-hidden="true">' + fan + '</div><h1>Kartenrunde</h1></header>' +
+      '<section class="panel start"><div class="startfelder"><div class="namerow"><button class="avbtn" data-act="modal" data-m="avatar" aria-label="Dein Bild wählen">' + avHTML(S.av, S.name, 'me', 'me', ' big') + '</button><span class="namefld"><input id="in-name" type="text" maxlength="16" autocomplete="off" placeholder="Dein Name" aria-label="Dein Name" value="' + esc(S.name) + '"><button class="dicebtn" data-act="rndName" title="Zufälliger Name" aria-label="Zufälliger Name">' + DICE_SVG + '</button></span></div>' +
+      '<div class="startrow"><button class="btn newroom' + (ok ? '' : ' primary') + '" data-act="create"' + dis + '>' + (S.busy ? 'Einen Moment …' : 'Neuen Raum erstellen') + '</button>' +
+      '<div class="joinbox"><label class="vh" for="in-code">Raumcode</label><input id="in-code"' + (ok ? ' class="codefull"' : '') + ' type="text" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Raumcode" value="' + esc(S.joinCode) + '"><button class="btn' + (ok ? ' primary' : ' wait6') + '" data-act="join"' + (ok ? '' : ' aria-disabled="true"') + dis + '>Beitreten</button></div></div></div>' +
+      '<div class="msgbox"><div class="msgnow">' + msg + '</div>' + MSG_GHOST + '</div></section>' +
+      '<section class="how">' + (S.mode === 'none' ? '<h2>Online-Spiel nicht verfügbar</h2><p>Diese Ansicht kann keine Spieldaten speichern. Melde dich bei Claude an und öffne die Seite erneut.</p>' : '') +
+      (peer && !isApp() ? '<p class="instlink"><button class="btn small" data-act="modal" data-m="install">📲 Als App auf den Home-Bildschirm</button></p>' : '') + connBox(peer) + '</section></main>';
   }
 
   function avatar(p, extra) { const pl = S.meta && S.meta.players && S.meta.players[p]; return avHTML(pl && pl.av, pname(p), p, p, extra); }
@@ -11317,13 +11509,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       '<h3>Karten und Stiche</h3><div class="opts" role="radiogroup" aria-label="Kartenverteilung"><button class="opt' + (st.mono ? '' : ' on') + '" role="radio" aria-checked="' + !st.mono + '" data-act="mono" data-v="0"' + hd + '><b>Klassisch</b><span>Ein gemeinsamer Stapel mit Trumpf und Bedienpflicht.</span></button>' +
       '<button class="opt' + (st.mono ? ' on' : '') + '" role="radio" aria-checked="' + !!st.mono + '" data-act="mono" data-v="1"' + hd + '><b>Einfarbig</b><span>Für 3 oder 4: Jeder spielt mit den 15 Karten einer Farbe. Kein Trumpf, Farben zählen nicht, die höchste Karte gewinnt. 12 Runden mit 4 bis 15 Karten.</span></button></div>' +
       (st.mono && !pl.ok ? '<p class="err">Einfarbig geht nur zu dritt oder zu viert. Am Tisch sind ' + ps.length + '.</p>' : '') +
-      (st.mono ? '' : '<h3>Erste Runde</h3><div class="roundsrow"><div class="opt slim stepper' + (pl.start > 1 ? ' on' : '') + '"><b>Karten in der ersten Runde</b><span class="steps"><button class="rb" data-act="startStep" data-d="-1" aria-label="Mit einer Karte weniger beginnen"' + hd + '>−</button><output>' + pl.start + '</output><button class="rb" data-act="startStep" data-d="1" aria-label="Mit einer Karte mehr beginnen"' + hd + '>+</button></span></div>' +
+      (st.mono ? '' : '<div class="opts">' + toggle('Maximus', 'Nur fünf Runden, in jeder werden alle Karten verteilt. Der Trumpf steht vorher fest: ' + ['d', 'a', 'c', 'b'].map(s => esc(X.D.suits[SUITS.indexOf(s)].name)).join(', ') + ', in Runde 5 gibt es keinen. Ohne Sonderkarten.', 'wzMax', st.wzMax) + '</div>') +
+      (st.mono || pl.wmax ? '' : '<h3>Erste Runde</h3><div class="roundsrow"><div class="opt slim stepper' + (pl.start > 1 ? ' on' : '') + '"><b>Karten in der ersten Runde</b><span class="steps"><button class="rb" data-act="startStep" data-d="-1" aria-label="Mit einer Karte weniger beginnen"' + hd + '>−</button><output>' + pl.start + '</output><button class="rb" data-act="startStep" data-d="1" aria-label="Mit einer Karte mehr beginnen"' + hd + '>+</button></span></div>' +
       '<button class="opt slim toggle' + (st.blind && pl.start === 1 ? ' on' : '') + '" role="switch" aria-checked="' + !!(st.blind && pl.start === 1) + '" data-act="blind"' + (host && pl.start === 1 ? '' : ' disabled') + '><b>Blinde erste Runde</b><span>' + (pl.start === 1 ? 'Mit einer Karte: Du siehst nur die Karten der anderen, deine eigene nicht.' : 'Nur möglich, wenn die erste Runde mit einer Karte beginnt.') + '</span></button></div>') +
-      (st.mono ? '' : '<h3>Sonderkarten</h3><button class="opt slim toggle' + (st.wzSp ? ' on' : '') + '" role="switch" aria-checked="' + !!st.wzSp + '" data-act="tog" data-k="wzSp"' + hd + '><b>Sonderkarten der Jubiläumsausgabe</b><span>Zusätzliche Karten im Stapel. Welche, wählst du darunter.</span></button>' +
+      (st.mono ? '' : '<h3>Weihnachtszauberer</h3>' + choice('wzXm', st.wzXm || 'aus', [['aus', 'Aus', 'Nur die vier normalen Zauberer.'], ['tausch', '🎅 Austausch', 'Vier Weihnachtszauberer ersetzen die normalen. Die Regeln bleiben gleich.'], ['acht', '🎅 Acht Zauberer', 'Vier Weihnachtszauberer kommen dazu (64 Karten). Vom 1. Advent bis zum 6. Januar schlagen sie die normalen Zauberer, sonst sind alle acht gleich stark.']]) +
+        (st.wzXm === 'acht' ? '<div class="opts">' + toggle('Immer stärker', 'Weihnachtszauberer schlagen die normalen das ganze Jahr. Jetzt gerade: ' + (xmSeason(new Date()) ? 'Weihnachtszeit, sie sind ohnehin stärker.' : 'keine Weihnachtszeit.'), 'wzXs', st.wzXs) + toggle('Der letzte Weihnachtszauberer gewinnt', (st.wzXl ? 'An: Liegen mehrere im Stich, gewinnt der zuletzt gespielte (so steht es in der Verlagsregel).' : 'Aus: Liegen mehrere im Stich, gewinnt der zuerst gespielte.') + ' Gilt nur, solange sie stärker sind.', 'wzXl', st.wzXl) + '</div>' : '')) +
+      (st.mono || pl.wmax ? '' : '<h3>Sonderkarten</h3><button class="opt slim toggle' + (st.wzSp ? ' on' : '') + '" role="switch" aria-checked="' + !!st.wzSp + '" data-act="tog" data-k="wzSp"' + hd + '><b>Sonderkarten der Jubiläumsausgabe</b><span>Zusätzliche Karten im Stapel. Welche, wählst du darunter.</span></button>' +
         (st.wzSp ? '<div class="opts wzsp">' + WSPEC.map(x => '<button class="opt slim toggle' + (st[x[1]] !== false ? ' on' : '') + '" role="switch" aria-checked="' + (st[x[1]] !== false) + '" data-act="tog" data-k="' + x[1] + '"' + hd + '><b>' + x[4] + ' ' + x[2] + '</b><span>' + x[3] + '</span></button>').join('') + '</div>' : '')) +
       '<h3 class="noinfo">Rundenzahl</h3><div class="roundsrow"><button class="opt slim' + (!st.rounds ? ' on' : '') + '" data-act="roundsStd"' + hd + '><b>Volles Spiel</b><span>' + max + ' Runden' + (st.mono ? '' : ' bei ' + Math.max(2, ps.length) + ' Personen') + '</span></button>' +
       '<div class="opt slim stepper' + (st.rounds ? ' on' : '') + '"><b>Eigene Anzahl</b><span class="steps"><button class="rb" data-act="roundsStep" data-d="-1" aria-label="Eine Runde weniger"' + hd + '>−</button><output>' + rounds + '</output><button class="rb" data-act="roundsStep" data-d="1" aria-label="Eine Runde mehr"' + hd + '>+</button></span></div></div>' +
-      '<p class="fine">Gespielt werden ' + rounds + (rounds === 1 ? ' Runde' : ' Runden') + ': Die erste mit ' + pl.start + (pl.start === 1 ? ' Karte' : ' Karten') + ', jede weitere mit einer mehr' + (rounds > 1 ? ', die letzte mit ' + (pl.start + rounds - 1) : '') + '.</p>') +
+      '<p class="fine">Gespielt werden ' + rounds + (rounds === 1 ? ' Runde' : ' Runden') + (pl.wmax ? ' mit je ' + pl.start + ' Karten.</p>' : ': Die erste mit ' + pl.start + (pl.start === 1 ? ' Karte' : ' Karten') + ', jede weitere mit einer mehr' + (rounds > 1 ? ', die letzte mit ' + (pl.start + rounds - 1) : '') + '.</p>')) +
       '<div class="lsep"></div><h3>Karten</h3><div class="designrow"><div class="sample gm-' + game + '">' + sample + '</div><div class="designctl"><label for="lob-design">Design am Tisch</label><select id="lob-design"' + hd + '>' + dOpts + '</select><button class="btn small" data-act="modal" data-m="editor">' + (host ? 'Karten bearbeiten' : 'Karten ansehen') + '</button></div></div>' +
       '</section></div></div>' +
       '<footer class="lobfoot">' + (host ? '<button class="btn primary big" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten' + '</button>' + (sb ? (!canStart ? '<span class="fine">Für ' + GI.name + ' braucht ihr ' + GI.min + ' bis ' + GI.max + ' am Tisch.</span>' : '') : ps.length < 2 ? '<span class="fine">Ihr braucht mindestens zwei am Tisch. Offiziell spielt man zu dritt bis zu sechst.</span>' : ps.length < 3 ? '<span class="fine">Zu zweit geht es, offiziell spielt man zu dritt bis zu sechst.</span>' : '') : '<span class="waitline">Warte auf ' + esc(pname(m.host)) + ' …</span>') +
@@ -11333,15 +11528,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function trumpChip(c, X) {
     const d = c.d, tc = d.trumpCard;
     if (d.mono) return '<span class="trump"><span class="tl2">Kein Trumpf</span><small>höchste Karte gewinnt</small></span>';
+    if (d.max) return '<span class="trump"><span class="tl2">' + (d.trump ? '<i class="dot" style="background:var(--s' + d.trump + ')"></i>Trumpf ' + esc(X.D.suits[SUITS.indexOf(d.trump)].name) : 'Kein Trumpf') + '</span><small>Maximus: steht vorher fest</small></span>';
     if (!tc) return '<span class="trump"><span class="tl2">Kein Trumpf</span><small>letzte Runde</small></span>';
     let label;
     // Sonderkarten wie Drache, Werwolf oder Gestaltenwandler lassen eine Trumpffarbe wählen – dann die gewählte Farbe anzeigen
     const tsuit = d.trump && SUITS.indexOf(d.trump) >= 0;
     if (!tsuit && (E.isJes(tc) || d.trump === 'none' || (E.isSpec(tc) && !d.needPick && d.wolfP == null && d.phase !== 'wolf'))) label = '<span class="tl2">Kein Trumpf</span>';
     else if (tsuit && E.isSpec(tc)) label = '<span class="tl2"><i class="dot" style="background:var(--s' + d.trump + ')"></i>Trumpf ' + esc(X.D.suits[SUITS.indexOf(d.trump)].name) + '</span>';
-    else if (d.trump) label = '<span class="tl2"><i class="dot" style="background:var(--s' + d.trump + ')"></i>Trumpf ' + esc(X.D.suits[SUITS.indexOf(d.trump)].name) + '</span>' + (d.needPick ? '<small>' + esc(X.D.wiz.name) + ' aufgedeckt: ' + esc(pname(d.dealer)) + ' (Geber) hat gewählt</small>' : '');
+    else if (d.trump) label = '<span class="tl2"><i class="dot" style="background:var(--s' + d.trump + ')"></i>Trumpf ' + esc(X.D.suits[SUITS.indexOf(d.trump)].name) + '</span>' + (d.needPick ? '<small>' + esc(cardName(tc, X.D)) + ' aufgedeckt: ' + esc(pname(d.dealer)) + ' (Geber) hat gewählt</small>' : '');
     else if (d.phase === 'wolf' && d.wolfP) label = '<span class="tl2">Trumpf wird gewählt</span><small>🐺 Werwolf: ' + esc(pname(d.wolfP)) + ' wählt</small>';
-    else label = '<span class="tl2">Trumpf wird gewählt</span><small>' + esc(E.isSpec(tc) ? cardName(tc, X.D) : X.D.wiz.name) + ' aufgedeckt: ' + esc(pname(d.dealer)) + ' (Geber) wählt</small>';
+    else label = '<span class="tl2">Trumpf wird gewählt</span><small>' + esc(cardName(tc, X.D)) + ' aufgedeckt: ' + esc(pname(d.dealer)) + ' (Geber) wählt</small>';
     return '<span class="trump">' + cardHTML(tc, X, { cls: 'tiny' }) + label + '</span>';
   }
   function suitDot(d, p) { const s = d.msuit && d.msuit[p]; return s ? '<i class="dot" style="background:var(--s' + s + ')" title="Farbe dieser Person"></i>' : ''; }
@@ -11445,7 +11641,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const showTrick = lt || (d.phase === 'play' ? d.cur : null);
     if (d.phase === 'done' && !lt) center = summaryHTML(c);
     else if (d.phase === 'trump') {
-      if (d.dealer === me) center = '<div class="pickbox"><p>' + (E.isWiz(d.trumpCard) ? 'Ein ' + esc(X.D.wiz.name) : esc(cardName(d.trumpCard, X.D))) + ' liegt als Trumpfkarte. Du gibst, also wählst du die Trumpffarbe.</p><div class="picks">' + SUITS.map((s, i) => '<button class="pick s-' + s + '" data-act="pick" data-s="' + s + '">' + sym(X.D.suits[i].sym) + ' ' + esc(X.D.suits[i].name) + '</button>').join('') + '</div></div>';
+      if (d.dealer === me) center = '<div class="pickbox"><p>' + (E.isWiz(d.trumpCard) ? 'Ein ' : '') + esc(cardName(d.trumpCard, X.D)) + ' liegt als Trumpfkarte. Du gibst, also wählst du die Trumpffarbe.</p><div class="picks">' + SUITS.map((s, i) => '<button class="pick s-' + s + '" data-act="pick" data-s="' + s + '">' + sym(X.D.suits[i].sym) + ' ' + esc(X.D.suits[i].name) + '</button>').join('') + '</div></div>';
       else status = esc(pname(d.dealer)) + ' wählt die Trumpffarbe …';
     } else if (d.phase === 'wolf') {
       if (d.wolfP === me) center = '<div class="pickbox"><p>🐺 Du hast den Werwolf: Er tauscht den Platz mit der Trumpfkarte. Bestimme den Trumpf.</p><div class="picks">' + SUITS.map((s, i) => '<button class="pick s-' + s + '" data-act="wolfPick" data-s="' + s + '">' + sym(X.D.suits[i].sym) + ' ' + esc(X.D.suits[i].name) + '</button>').join('') + '<button class="pick" data-act="wolfPick" data-s="none">Kein Trumpf</button></div></div>';
@@ -11510,7 +11706,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
 
     return '<main class="game stichtisch">' + banner() +
-      '<header class="topbar' + tbCls() + '"><div class="tb1">' + tbTog() + '<span class="rnd">Runde <b>' + c.rd.n + '</b>/' + c.total + '</span><span class="chip">' + VARIANTS[c.variant].name + '</span>' + (d.mono ? '<span class="chip">Einfarbig</span>' : '') + (d.blind ? '<span class="chip">Blind</span>' : '') + bidSumChip(c) + (d.n !== c.rd.n ? '<span class="chip">' + d.n + ' Karten</span>' : '') + '</div>' + trumpChip(c, X) +
+      '<header class="topbar' + tbCls() + '"><div class="tb1">' + tbTog() + '<span class="rnd">Runde <b>' + c.rd.n + '</b>/' + c.total + '</span><span class="chip">' + VARIANTS[c.variant].name + '</span>' + (d.mono ? '<span class="chip">Einfarbig</span>' : '') + (d.max ? '<span class="chip">Maximus</span>' : '') + (d.xm && d.xm.m === 2 ? '<span class="chip" title="Weihnachtszauberer">🎅 ' + (d.xm.s ? 'stärker' : 'gleich stark') + '</span>' : '') + (d.blind ? '<span class="chip">Blind</span>' : '') + bidSumChip(c) + (d.n !== c.rd.n ? '<span class="chip">' + d.n + ' Karten</span>' : '') + '</div>' + trumpChip(c, X) +
       '<div class="tb3">' + wChip() + '<button class="btn small" data-act="modal" data-m="score">Punkte</button>' + (S.joined ? '<button class="btn small emotb" data-act="emoToggle" aria-label="Emoji senden">😊</button>' : '') + '<button class="btn small" data-act="modal" data-m="menu" aria-label="Menü">Menü</button></div></header>' +
       '<section class="seats">' + seats + '</section>' +
       '<section class="center">' + center + (status ? '<p class="status" aria-live="polite">' + status + '</p>' : '') + '</section>' +
@@ -13252,6 +13448,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     '<h3>Varianten</h3>' + Object.keys(VARIANTS).map(k => '<p><b>' + VARIANTS[k].name + ':</b> ' + VARIANTS[k].text + '</p>').join('') +
     '<h3>Sonderkarten (wahlweise)</h3><ul>' + WSPEC.map(x => '<li><b>' + x[4] + ' ' + x[2] + ':</b> ' + x[3] + '</li>').join('') + '</ul><p>Sonderkarten dürfen immer gelegt werden, auch wenn man bedienen könnte. Liegt Bombe, Fee oder Hexe als Trumpfkarte, gibt es keinen Trumpf; bei den anderen Sonderkarten wählt der Geber den Trumpf.</p>' +
     '<p><b>Einfarbig (3 oder 4 Personen):</b> Jeder bekommt alle 13 Karten einer Farbe, dazu einen Zauberer und einen Narren. Bei drei Personen bleibt eine Farbe draußen. Vor jeder Runde mischt jeder seinen Stapel und zieht davon: in Runde 1 vier Karten, dann jede Runde eine mehr, zwölf Runden lang. Es gibt keinen Trumpf und keine Bedienpflicht. Den Stich gewinnt die höchste Karte; der Zauberer ist die höchste, der Narr die niedrigste. Bei gleich hohen Karten gewinnt die zuerst gespielte.</p>' +
+    '<p><b>Maximus:</b> Fünf Runden, in jeder werden alle Karten verteilt. Es wird keine Trumpfkarte aufgedeckt: Trumpf ist nacheinander Blau, Rot, Grün und Gelb, in Runde 5 gibt es keinen (Farbnamen des Standard-Kartensets). Nicht zusammen mit Einfarbig oder Sonderkarten.</p>' +
+    '<p><b>Weihnachtszauberer, Austausch:</b> Vier Weihnachtszauberer ersetzen die vier normalen Zauberer. Die Regeln ändern sich nicht.</p>' +
+    '<p><b>Weihnachtszauberer, Acht Zauberer:</b> Die vier Weihnachtszauberer kommen zusätzlich in den Stapel (64 Karten), dadurch ändert sich die Rundenzahl: zu dritt 21, zu viert 16, zu fünft 12, zu sechst 10. Vom 1. Advent bis zum 6. Januar schlagen sie die normalen Zauberer; liegen mehrere im Stich, gewinnt der zuerst gespielte. In der Lobby lässt sich einstellen, dass sie immer stärker sind und dass stattdessen der zuletzt gespielte gewinnt (Verlagsregel). Außerhalb dieser Zeit sind alle acht gleich stark, und der erste gewinnt. Bleibt nach dem Austeilen keine Karte übrig, gibt es keinen Trumpf.</p>' +
     '<p><b>Startrunde:</b> Die Spielleitung kann festlegen, mit wie vielen Karten die erste Runde beginnt.</p>' +
     '<p><b>Blinde erste Runde:</b> In Runde 1 siehst du nur die Karten der anderen und tippst, ohne deine eigene zu kennen.</p>';
 
@@ -13437,7 +13636,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (tab === 'hexstich') return [].concat.apply([], SUITS.map((c, i) => Array.from({ length: 14 }, (_, k) => 'w_' + c + (14 - k)).concat(['w_Z' + (i + 1)])));
     if (tab === 'stapel') return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 'w'].map(v => 'sb_' + v);
     
-    return [].concat.apply([], SUITS.map((c, i) => ['c_Z' + (i + 1), 'c_N' + (i + 1)].concat(Array.from({ length: 13 }, (_, k) => 'c_' + c + (13 - k))))).concat(WSPEC.map(x => 'c_' + x[0]));
+    return [].concat.apply([], SUITS.map((c, i) => ['c_Z' + (i + 1), 'c_N' + (i + 1)].concat(Array.from({ length: 13 }, (_, k) => 'c_' + c + (13 - k))))).concat(WSPEC.map(x => 'c_' + x[0]), ['c_Z5', 'c_Z6', 'c_Z7', 'c_Z8']);
   }
   
   const ED_FLAT = { stich: 1, hexstich: 1, tausch: 1, stapel: 1, herrscher: 1, arschloch: 1, werwolf: 1, alljoker: 1 };
@@ -13463,7 +13662,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function edGrid(tab, cell) {
     const rows = edRows(tab), base = 'grid60 gm-' + tab;
     // Stichraten: Sonderkarten der Jubiläumsausgabe in eigener Reihe
-    if (!rows && tab === 'stich') { const all = edCards(tab), sp = all.filter(k => /^c_X/.test(k)); return '<div class="' + base + ' rows15">' + all.filter(k => !/^c_X/.test(k)).map(cell).join('') + '</div><p class="fine edsp">Sonderkarten (wahlweise im Spiel)</p><div class="' + base + ' rows15">' + sp.map(cell).join('') + '</div>'; }
+    if (!rows && tab === 'stich') { const all = edCards(tab), sp = all.filter(k => /^c_(X|Z[5-8])/.test(k)); return '<div class="' + base + ' rows15">' + all.filter(k => !/^c_(X|Z[5-8])/.test(k)).map(cell).join('') + '</div><p class="fine edsp">Sonderkarten und Weihnachtszauberer (wahlweise im Spiel)</p><div class="' + base + ' rows15">' + sp.map(cell).join('') + '</div>'; }
     if (!rows) return '<div class="' + base + (tab === 'stich' || tab === 'hexstich' ? ' rows15' : '') + '">' + edCards(tab).map(cell).join('') + '</div>';
     const n = Math.max.apply(null, rows.map(r => r.length));
     return '<div class="' + base + ' rowsN" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr));--cw:min(52px,calc((100vw - 120px) / ' + n + '))">' +
@@ -13538,12 +13737,54 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return h;
   }
   function avatarModalHTML() {
-    const kind = avKind(S.av);
-    const opt = (v, inner, label) => '<button class="avopt' + (S.av === v ? ' on' : '') + '" data-act="avPick" data-v="' + esc(v) + '" aria-label="' + esc(label) + '" aria-pressed="' + (S.av === v) + '">' + inner + '</button>';
-    return '<p class="fine">Dein Bild erscheint neben deinem Namen am Tisch. Wähle eines aus oder lade ein eigenes hoch.</p>' +
-      '<div class="avgrid">' + opt('', avHTML('', S.name, S.pid || 'me', 'me', ' big'), 'Anfangsbuchstabe') + AV_PRESETS.map(e => opt(e, avHTML(e, '', e, 'me', ' big'), 'Bild ' + e)).join('') + '</div>' +
-      '<div class="avown">' + (kind === 'img' ? avHTML(S.av, '', 'me', 'me', ' big') + '<span class="fine">Dein eigenes Bild ist aktiv.</span>' : '') + '<button class="btn primary" data-act="avUpload">' + (kind === 'img' ? 'Anderes eigenes Bild hochladen' : 'Eigenes Bild hochladen') + '</button></div>' +
-      '<p class="fine">Eigene Bilder werden quadratisch zugeschnitten und verkleinert. Die anderen am Tisch sehen sie.</p>';
+    const kind = avKind(S.av), cur = avPic(S.av), bg = avBgMine();
+    const opt = (v, inner, label) => '<button class="avopt' + (cur === v ? ' on' : '') + '" data-act="avPick" data-v="' + esc(v) + '" aria-label="' + esc(label) + '" aria-pressed="' + (cur === v) + '">' + inner + '</button>';
+    return '<div class="avown">' + (kind === 'img' ? avHTML(S.av, '', 'me', 'me', ' big') + '<span class="fine">Dein eigenes Bild ist aktiv.</span>' : '') + '<button class="btn primary" data-act="avUpload">' + (kind === 'img' ? 'Anderes eigenes Bild hochladen' : 'Eigenes Bild hochladen') + '</button><button class="btn" data-act="avBgOpen">Hintergrundfarbe</button></div>' +
+      '<div class="avgrid">' + opt('', avHTML(bg, S.name, 'me', 'me', ' big'), 'Anfangsbuchstabe') + AV_PRESETS.map(e => opt(e, avHTML(e + bg, '', 'me', 'me', ' big'), 'Bild ' + e)).join('') + '</div>';
+  }
+
+  // ---- Fenster „Hintergrundfarbe“: Vorauswahl, Farbkreis mit Helligkeit, Anteile Rot/Blau/Gelb (Mischen wie mit Malfarben) ----
+  const BG_PRE = [[AV_BG, 'Standard'], ['#8f89c9', 'Flieder'], ['#f3ead3', 'Creme'], ['#f2c94c', 'Gelb'], ['#ee8f3c', 'Orange'], ['#d9483b', 'Rot'], ['#8e2f4a', 'Weinrot'], ['#ec8fb5', 'Rosa'], ['#9b51c9', 'Lila'], ['#4a3f9a', 'Violett'], ['#2f6fc4', 'Blau'], ['#7cc4ee', 'Hellblau'], ['#2a9d9a', 'Türkis'], ['#2f8f5b', 'Grün'], ['#a5cf5a', 'Hellgrün'], ['#8a5a3b', 'Braun'], ['#8d93a1', 'Grau'], ['#262335', 'Dunkel'], ['#ffffff', 'Weiß']];
+  // Computergegner: beim Hinzufügen eine zufällige Farbe der Vorauswahl, möglichst eine, die am Tisch noch niemand hat
+  const bgBot = () => { const used = players().map(p => avBg(p.av) || AV_BG), free = BG_PRE.map(p => p[0]).filter(c => used.indexOf(c) < 0); return rndOf(free.length ? free : BG_PRE.map(p => p[0])); };
+  const bgHex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const bgRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const bgHsvRgb = (h, s, v) => [5, 3, 1].map(n => { const k = (n + h / 60) % 6; return 255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1))); });
+  const bgToHsv = c => { const [r, g, b] = c.map(x => x / 255), mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); return { h: !d ? 0 : 60 * (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4), s: mx ? d / mx : 0, v: mx }; };
+  // Ecken des Malfarben-Würfels [Rot, Gelb, Blau]: weiß, blau, gelb, grün, rot, lila, orange, dunkelbraun
+  const RYB = [[255, 255, 255], [42, 95, 200], [255, 225, 20], [20, 150, 60], [225, 30, 30], [125, 25, 140], [245, 130, 10], [40, 22, 12]];
+  const bgMix = (r, y, b) => [0, 1, 2].map(i => { let t = 0; for (let n = 0; n < 8; n++) t += RYB[n][i] * (n & 4 ? r : 1 - r) * (n & 2 ? y : 1 - y) * (n & 1 ? b : 1 - b); return t; });
+  // nächstliegende Mischung zu einer Farbe (erst grob, dann auf 1 % genau)
+  function bgUnmix(c) {
+    let best = [0, 0, 0], bd = 1e9;
+    const test = (r, y, b) => { if (r < 0 || y < 0 || b < 0 || r > 100 || y > 100 || b > 100) return; const m = bgMix(r / 100, y / 100, b / 100), d = (m[0] - c[0]) ** 2 + (m[1] - c[1]) ** 2 + (m[2] - c[2]) ** 2; if (d < bd) { bd = d; best = [r, y, b]; } };
+    for (let r = 0; r <= 100; r += 10) for (let y = 0; y <= 100; y += 10) for (let b = 0; b <= 100; b += 10) test(r, y, b);
+    [4, 1].forEach(st => { const o = best; for (let i = -3; i <= 3; i++) for (let k = -3; k <= 3; k++) for (let l = -3; l <= 3; l++) test(o[0] + i * st, o[1] + k * st, o[2] + l * st); });
+    return best;
+  }
+  // Zustand des Fensters: je nach Eingabe (Farbe / Farbkreis / Anteile) die übrigen Werte nachziehen
+  function bgSet(n) {
+    const a = Object.assign({}, UI.abg || {});
+    if (n.mix) { a.mix = n.mix; a.hex = bgHex(bgMix(n.mix[0] / 100, n.mix[1] / 100, n.mix[2] / 100)); Object.assign(a, bgToHsv(bgRgb(a.hex))); }
+    else {
+      if (n.hex) { a.hex = n.hex; Object.assign(a, bgToHsv(bgRgb(n.hex))); } else { Object.assign(a, n); a.hex = bgHex(bgHsvRgb(a.h, a.s, a.v)); }
+      a.mix = bgUnmix(bgRgb(a.hex));
+    }
+    UI.abg = a;
+  }
+  function bgWheel(ev, el) {
+    const r = el.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 2 - 1, y = (ev.clientY - r.top) / r.height * 2 - 1;
+    bgSet({ h: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, s: Math.min(1, Math.hypot(x, y)), v: Math.max(.15, UI.abg.v) }); renderModal(true);
+  }
+  function avBgModalHTML() {
+    const a = UI.abg, w0 = a.h * Math.PI / 180, img = avKind(S.av) === 'img', pc = Math.round(a.v * 100);
+    const row = (n, i, c) => '<div class="bgmixrow"><label for="bgm' + i + '">' + n + '</label><input type="range" min="0" max="100" data-bgmix="' + i + '" value="' + a.mix[i] + '" aria-label="' + n + '-Anteil" style="accent-color:' + c + '"><input type="number" inputmode="numeric" min="0" max="100" id="bgm' + i + '" data-bgmix="' + i + '" value="' + a.mix[i] + '"><span>%</span></div>';
+    return '<div class="bgtop">' + avHTML((img ? '' : avPic(S.av)) + a.hex, S.name, 'me', 'me', ' big') + '<button class="btn primary" data-act="avBgOk">Übernehmen</button><button class="btn" data-act="avBgBack">Zurück</button></div>' +
+      (img ? '<p class="fine">Dein eigenes Bild hat keinen Hintergrund. Die Farbe gilt, sobald du ein Bild aus der Auswahl nimmst.</p>' : '') +
+      '<h3>Vorauswahl</h3><div class="bgpre">' + BG_PRE.map(p => '<button class="bgsw' + (p[0] === a.hex ? ' on' : '') + '" data-act="avBgPick" data-v="' + p[0] + '" style="background:' + p[0] + '" title="' + p[1] + '" aria-label="' + p[1] + '" aria-pressed="' + (p[0] === a.hex) + '"></button>').join('') + '</div>' +
+      '<div class="bgcols"><div><h3>Farbkreis</h3><div class="bgwheel" style="--dark:' + (1 - a.v).toFixed(3) + '"><i style="left:' + (50 + 50 * a.s * Math.sin(w0)).toFixed(1) + '%;top:' + (50 - 50 * a.s * Math.cos(w0)).toFixed(1) + '%;background:' + a.hex + '"></i></div>' +
+      '<div class="bgmixrow bgv"><label for="bg-v">Helligkeit</label><input type="range" id="bg-v" min="0" max="100" value="' + pc + '"></div></div>' +
+      '<div><h3>Selbst mischen</h3>' + row('Rot', 0, '#e11e1e') + row('Blau', 2, '#2a5fc8') + row('Gelb', 1, '#ffe114') + '<p class="fine">Mischt wie Malfarben: Blau und Gelb ergeben Grün, 0 % überall ist Weiß.</p></div></div>';
   }
 
   const MAU_RULES = '<h3>Ziel</h3><p>Werde als Erster alle Handkarten los.</p>' +
@@ -13584,7 +13825,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const X0 = designX(ED.id), imgSig = ED.id + '|' + Object.keys(X0.imgs).map(k => k + (X0.imgs[k] || '').length).join(',');
       if (ae && root.contains(ae) && /^(INPUT|SELECT)$/.test(ae.tagName) && ae.type !== 'checkbox' && ae.type !== 'file' && UI.edImgSig === imgSig) { renderEdPreview(); const sh = root.querySelector('.sheet'); if (sh) sh.className = 'sheet editor dzE' + scopeCls(designX(ED.id).D); return; }
     }
-    if (!force && (S.modal === 'rules' || S.modal === 'confirm' || S.modal === 'avatar' || S.modal === 'rename') && lastModal === S.modal) return;
+    if (!force && (S.modal === 'rules' || S.modal === 'confirm' || S.modal === 'avatar' || S.modal === 'avbg' || S.modal === 'rename') && lastModal === S.modal) return;
     
     if (S.modal === 'editor') {
       
@@ -13614,6 +13855,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     else if (S.modal === 'testmode') { title = 'Testmodus'; body = testHTML(); cls += ' mid'; }
     else if (S.modal === 'install') { title = 'Als App auf den Home-Bildschirm'; body = installHTML(); cls += ' narrow'; }
     else if (S.modal === 'avatar') { title = 'Dein Bild'; body = avatarModalHTML(); cls += ' mid'; }
+    else if (S.modal === 'avbg') { title = 'Hintergrundfarbe'; body = avBgModalHTML(); cls += ' mid'; }
     else if (S.modal === 'rename') {
       title = UI.rename === S.pid ? 'Deinen Namen ändern' : 'Computergegner umbenennen'; cls += ' narrow';
       body = '<div class="field"><label for="rn-name">Neuer Name</label>' + (UI.rename === S.pid ? '<span class="namefld">' : '') + '<input id="rn-name" type="text" maxlength="' + nameMax() + '" value="' + esc(UI.rename === S.pid ? (S.name || pname(UI.rename)) : pname(UI.rename)) + '">' + (UI.rename === S.pid ? '<button class="dicebtn" data-act="rnDice" title="Zufälliger Name" aria-label="Zufälliger Name">🎲</button></span>' : '') + '</div>' + (UI.rnErr ? '<p class="err" role="alert">' + esc(UI.rnErr) + '</p>' : '') + '<div class="sumfoot"><button class="btn primary" data-act="renameSave">Speichern</button><button class="btn" data-act="closeModal">Abbrechen</button></div>';
@@ -15533,7 +15775,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     xgReg(K, {
       name: 'Arschloch', text: 'Für 3 bis 8: Karten loswerden, König werden – und bloß nicht das Arschloch.', min: 3, max: 16, rec: '3 bis 8, mit doppeltem Blatt bis 16', pre: 'ar',
-      cols: [['Kreuz', '#22202e', '♣'], ['Pik', '#22202e', '♠'], ['Herz', '#c8402f', '♥'], ['Karo', '#d9682b', '♦']],
+      suitSvg: suitSvg, cols: [['Kreuz', '#22202e', '♣'], ['Pik', '#22202e', '♠'], ['Herz', '#c8402f', '♥'], ['Karo', '#d9682b', '♦']],
       cards: ALL.concat(['j1']), sample: ['c14', 'b13', 'a10', 'd7', 'c2'], colOf: colOf, label: (id, D) => isJ(id) ? 'Joker' : ((D && D.games && D.games[K] && D.games[K].cols[colOf(id)] || {}).name || '') + ' ' + rnm(rk(id)), card: card,
       def: { arRounds: 10, arSkat: true, arRevo: false, arDbl: false, arGuess: true, arGX: 0, arJoker: false, arJN: 2, arKeepAce: false, arStart: true, arPassOut: true, arBomb: true, arBombAce: false, arAceLast: false, arAces: false, arMore: false, arViceB: false, arRest: 'ask' }, nums: ['arRounds', 'arJN', 'arGX'], togs: ['arPassOut', 'arSkat', 'arRevo', 'arDbl', 'arGuess', 'arJoker', 'arKeepAce', 'arStart', 'arBomb', 'arBombAce', 'arAceLast', 'arAces', 'arMore', 'arViceB'], vals: { arRest: ['ask', 'joker', 'cut', 'keep'] },
       delay: s => s.phase === 'tax' && (s.tax || []).every(t => (s.taxSub || {})[s.order[t.from]]) ? 2000 : 900,
@@ -17950,14 +18192,24 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   })();
 
   // Wortspione: eigene Wortliste der Spielleitung (nur auf diesem Gerät gespeichert)
-  // Eigene Wortlisten der Spielleitung (nur auf diesem Gerät): mehrere benannte Listen, eine davon ausgewählt
+  // Eigene Wortlisten der Spielleitung (nur auf diesem Gerät): mehrere benannte Listen, beliebig viele davon ausgewählt
   function cnLists() {
     let o = {}; try { o = JSON.parse(LS.get('wiz.cnLists') || '{}') || {}; } catch (e) { o = {}; }
     try { const old = JSON.parse(LS.get('wiz.cnWords') || 'null'); if (Array.isArray(old) && old.length) { o['Eigene Liste'] = old; LS.set('wiz.cnLists', JSON.stringify(o)); LS.del('wiz.cnWords'); } } catch (e) { }
     Object.keys(o).forEach(k => { if (!Array.isArray(o[k])) delete o[k]; }); return o;
   }
-  const cnSelName = () => { const o = cnLists(), n = LS.get('wiz.cnSel'); return o[n] ? n : Object.keys(o)[0] || ''; };
-  function cnOwnList() { const o = cnLists(), n = cnSelName(); return n ? o[n].filter(x => typeof x === 'string') : []; }
+  // ausgewählte eigene Listen (gespeichert als JSON-Liste von Namen; früher ein einzelner Name)
+  function cnSelNames() {
+    const o = cnLists(), raw = LS.get('wiz.cnSel') || ''; let a = null; try { a = JSON.parse(raw); } catch (e) { }
+    a = (Array.isArray(a) ? a : [raw]).filter(n => o[n]); return a.length ? a : Object.keys(o).slice(0, 1);
+  }
+  function cnOwnList() { const o = cnLists(); return [].concat(...cnSelNames().map(n => o[n].filter(x => typeof x === 'string'))); }
+  // Einstellung cnList: ausgewählte Listen, durch Komma getrennt; „own“ = eigene Listen (ohne eigene Listen auf dem Gerät der Spielleitung: entfällt)
+  const cnKeys = v => {
+    v = v === 'mix' ? 'main,own' : String(v || ''); const sel = v.split(',');
+    const a = ['main', 'std', 'orig', 'duett', 'own'].filter(k => sel.indexOf(k) >= 0 && (k !== 'own' || !isHost() || Object.keys(cnLists()).length)); return a.length ? a : ['main'];
+  };
+  const cnSetKeys = a => { w(backend.update(gamePath(), { settings: { cnList: a.join(',') } })); requestRender(); };
   // Hinweis im deutschen Wiktionary nachschlagen: true = gefunden, false = nicht vorhanden, null = nicht prüfbar (kein Netz)
   async function cnLookup(word) {
     const w = String(word || '').trim(); if (!w) return null;
@@ -18025,9 +18277,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const o = cnLists(), names = [];
       Object.keys(sets).forEach(k => { const l = clean(sets[k]); if (l.length) { o[k] = l; names.push(k + ' (' + l.length + ')'); } });
       if (!names.length) { toast('In der Datei wurden keine Wörter gefunden.'); return; }
-      LS.set('wiz.cnLists', JSON.stringify(o)); LS.set('wiz.cnSel', Object.keys(sets).find(k => o[k]) || '');
+      const cur = cnKeys(settings().cnList), had = cur.indexOf('own') >= 0 ? cnSelNames() : [], neu = Object.keys(sets).filter(k => o[k]);
+      LS.set('wiz.cnLists', JSON.stringify(o)); LS.set('wiz.cnSel', JSON.stringify([...new Set(had.concat(neu))]));
       toast((names.length > 1 ? names.length + ' Listen geladen: ' : 'Liste geladen: ') + names.join(', ') + '.');
-      if (isHost() && ['own', 'mix'].indexOf(settings().cnList) < 0) w(backend.update(gamePath(), { settings: { cnList: 'own' } }));
+      // nur die voreingestellte Hauptliste aktiv: durch die neuen Listen ersetzen, sonst dazunehmen
+      if (isHost() && cur.indexOf('own') < 0) cnSetKeys(cur.join() === 'main' ? ['own'] : cur.concat('own'));
       requestRender();
     };
     r.onerror = () => toast('Die Datei konnte nicht gelesen werden.');
@@ -18062,6 +18316,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
        SOFTWARE. */
     const MAIN = 'ABFLUSS|ABGABE|ABKRATZEN|ABLEHNUNG|ABSATZ|ABSTRAKT|ABSTURZ|ABZUG|ADLER|AFRIKA|AGENT|ÄGYPTEN|ÄHRE|AKNE|AKT|AKTIONÄR|ALBTRAUM|ALIEN|ALIMENTE|ALKOHOL|ALLEE|ALLIGATOR|ALPEN|ALPHATIER|ALPTRAUM|AMAZON|AMERIKA|AMERIKANER|ANALYSE|ANGEL|ANGELN|ANKER|ANTARKTIS|ANWALT|ANWENDUNG|APATHIE|APFEL|APFELSAFT|APOTHEKE|APPLAUS|ARBEIT|ARBEITSLOSIGKEIT|ARCHÄOLOGE|ARISTOKRAT|ARM|ARMADA|ARMBANDUHR|ART|ARZT|ASCHE|ASTRONAUT|ATEM|ATLANTIS|ATLAS|AUFGABE|AUFLAUF|AUFTAUEN|AUFZUG|AUGE|AUGENBRAUE|AUSBLENDEN|AUSDRUCK|AUSFALL|AUSSENSEITE|AUSTRALIEN|AUSWAHL|AUSWEIS|AUTO|AUTOBAHN|AVOCADO|BABYSITTER|BACH|BAGUETTE|BAHN|BALKON|BALL|BALLON|BANANE|BAND|BANDE|BÄNDER|BANK|BAR|BÄR|BARREN|BART|BASEBALL|BASKETBALL|BATTERIE|BAU|BAUER|BAUM|BAYERN|BECKEN|BEDAUERN|BEDIENUNG|BEETHOVEN|BEGRIFF|BEIN|BEITRAG|BENZIN|BERATER|BERG|BERGSTEIGER|BERLINER|BESEN|BESSERWISSER|BETRIEB|BETRUG|BETT|BETTWANZE|BEUTEL|BEVÖLKERUNG|BEWEIS|BIBEL|BIENENSTICH|BIER|BILANZ|BILD|BILDSCHIRM|BINDUNG|BIRNE|BISS|BLASE|BLATT|BLAU|BLAUPAUSE|BLAUWAL|BLEICHMITTEL|BLEISTIFT|BLINKER|BLINZELN|BLUME|BLUT|BLÜTE|BLÜTEZEIT|BOBFAHRT|BOCK|BODEN|BOGEN|BOHNENSTANGE|BOMBE|BONSAI|BOOT|BÖRSE|BOTSCHAFT|BOX|BOXER|BRAND|BRATEN|BRAUCHTUM|BRAUSE|BRAUT|BRÄUTIGAM|BRAUTKLEID|BREMSE|BREMSLICHT|BRIEF|BRILLE|BROKKOLI|BRÖTCHEN|BROTZEIT|BRUCH|BRÜCKE|BRUDER|BRUNFT|BRUST|BRUT|BUCH|BUCHUNG|BÜFFEL|BUG|BULLE|BUND|BUNTSTIFT|BURG|BÜRO|BUS|BUSCH|BUTTERBROT|CAFÉ|CAFETERIA|CAMPINGPLATZ|CD|CHAMPION|CHARME|CHEERLEADER|CHEF|CHEFKOCH|CHEMIE|CHINA|CHIP|CHOR|CLIP|CLOWN|COACH|COLA|COLLEGE|COMPUTER|CORONA|COWBOY|CREME|DACH|DAME|DANKBARKEIT|DART|DATENBANK|DAUMEN|DECKE|DELLE|DEMO|DEMONTIEREN|DEPONIE|DEUTSCHLAND|DICHTERIN|DICHTUNG|DIEB|DIELE|DIETRICH|DILDO|DINOSAURIER|DIREKTOR|DISKURS|DISTANZ|DOKTOR|DOMINOSTEINE|DONNER|DOSE|DOSEN|DOZENT|DRACHE|DRACHEN|DRAGQUEEN|DREIECK|DROSSEL|DRÜCKEN|DRUCKER|DUNST|DUSCHE|DUTZEND|EBENHOLZ|ECKE|EDELSTEIN|EHRE|EI|EIDECHSE|EIMER|EINBRUCH|EINHORN|EINLADUNG|EIS|EISBAHN|EISEN|EISTEE|EIZELLE|ELEFANT|ELEKTRIZITÄT|ELEMENT|ELF|ELFENBEIN|ELLE|ELLENBOGEN|ENERGIE|ENGEL|ENGLAND|ENTE|ENTWICKLUNG|ERBEN|ERDE|ERGONOMIE|ERIKA|ERSTATTUNG|ERWEITERUNG|ESELSOHR|ESSEN|ETAPPE|EUREKA|EUROPA|EXFREUND|FACKEL|FAHNENMAST|FAHRRAD|FALL|FALLSCHIRM|FALTE|FÄSSER|FASTENBRECHEN|FATAL|FAULENZER|FEDER|FEE|FEHLER|FEIGE|FELGE|FERNSEHEN|FESSEL|FEST|FEUDALISMUS|FEUER|FIGUR|FILM|FINGER|FINGERHUT|FISCH|FLÄCHE|FLANELL|FLASCHE|FLATTERN|FLECK|FLECKEN|FLEDERMAUS|FLEISCH|FLIEGE|FLOCK|FLOSS|FLÖTE|FLÜGEL|FLUGZEUG|FLUGZEUGE|FLUR|FLUSS|FOLIE|FORM|FORSCHER|FORTSCHRITT|FOTO|FRACHT|FRANKREICH|FRANSEN|FRAU|FREUDE|FREUNDLICHKEIT|FREUNDSCHAFT|FRIEDEN|FROSCH|FRÜHLING|FUCHS|FUGE|FUNKEN|FUSS|FUSSBALL|FUSSBALLSCHUHE|FUTTER|GABEL|GALOPP|GANG|GARTEN|GAS|GASTHAUS|GEBÄCK|GEBEN|GEBIET|GEBIRGSÜBERGANG|GEBURTSTAG|GEDANKE|GEDICHT|GEFAHR|GEGENTEIL|GEHALT|GEHIRN|GEIGE|GEIST|GELÄNDER|GELD|GELEE|GENIE|GENOSSE|GERICHT|GESCHIRR|GESCHOSS|GESELLSCHAFT|GESETZ|GESICHT|GESINNUNG|GEWALT|GEWEBE|GEWEHR|GIESSKANNE|GIFT|GIPFEL|GITARRE|GLANZ|GLAS|GLATZE|GLETSCHER|GLOCKE|GLOCKENSPIEL|GLÜCK|GLÜCKLICH|GLÜHBIRNE|GOLD|GOLF|GOOGLE|GOTT|GRABEN|GRAD|GRAFIK|GRANATE|GRAPHIT|GRAS|GREIFEN|GRIECHENLAND|GRIFF|GRIPPE|GROSS|GRÜBCHEN|GRUBE|GRUND|GRUPPE|GUMMI|GÜRTEL|HAARE|HAFERMILCH|HAFTEN|HAHN|HAI|HALB|HAMBURGER|HAMMER|HAND|HANDEL|HANDELN|HANDSCHRIFT|HANDSCHUH|HANDY|HÄNGEN|HARZ|HASE|HAUPT|HAUS|HAUSAUFGABEN|HAUSBOOT|HECK|HECKE|HEFT|HEIDE|HEIM|HEMD|HERAUSGEBER|HERBERGE|HERD|HERING|HERZ|HEXE|HIMALAJA|HIMMEL|HINWEIS|HIRTE|HITZE|HOCHZEIT|HOCKEY|HÖHE|HÖHLE|HOLLYWOOD|HOLZ|HOMÖOPATHIE|HONIG|HORN|HORST|HOSE|HOSEN|HOTEL|HUBSCHRAUBER|HÜGEL|HUHN|HUND|HUNDEHÜTTE|HUPE|HUPEN|HÜRDE|HUSTEN|HUT|HÜTTE|IMPLODIEREN|INDIANER|INDIEN|INGWER|INKA|INQUISITION|INTERNET|IRIS|IRONIE|JÄGER|JAGUAR|JAHR|JAHRHUNDERT|JAPAN|JEANS|JET|JOGGEN|JOINT|JOURNAL|JUGEND|JUNGE|JUNGFRAU|JURA|KABINE|KÄFER|KAFFEE|KAISER|KALK|KAMIN|KAMM|KANADA|KANAL|KÄNGURU|KANONE|KANTE|KANZLER|KAPELLE|KAPITALISMUS|KAPITÄN|KAROTTE|KARTE|KARTOFFEL|KARTOGRAPHIE|KARTON|KASINO|KATAPULT|KATER|KATZE|KATZENAUGE|KAUEN|KAUFEN|KAUGUMMI|KEGEL|KERZE|KESSEL|KETCHUP|KETTE|KIEFER|KIEL|KILLER|KILOGRAMM|KIND|KINDERBETT|KIPPE|KIRCHE|KISSEN|KITA|KIWI|KLAPPE|KLAVIER|KLEID|KLEIDERSTANGE|KLEMPNER|KLIPPE|KLUFT|KNEIFEN|KNETE|KNIE|KNÖCHEL|KNOPF|KOALA|KOCH|KOCHEN|KOHLE|KOKS|KOMFORT|KOMMENTAR|KOMPASS|KONDOM|KÖNIG|KÖNIGIN|KONTINUUM|KONVERSATION|KONZERT|KOPFHÖRER|KORB|KORN|KÖRPER|KORREKTUR|KRAFT|KRÄHE|KRANKENHAUS|KRANKHEIT|KRAUT|KREBS|KREIDE|KREIS|KREISVERKEHR|KREUZ|KREUZFAHRT|KRIEG|KRIPPE|KRITIK|KRONE|KRÜMEL|KRUSTE|KÜCHE|KUCHEN|KUGELSCHREIBER|KUH|KULTUR|KUNDE|KUNST|KUTSCHE|LACHEN|LACHS|LACK|LADEGERÄT|LADUNG|LAGER|LAKEN|LAKRITZE|LÄRCHE|LASER|LAST|LASTER|LASTWAGEN|LATEIN|LÄTZCHEN|LÄUFER|LAUTSPRECHER|LEBEN|LEBENSSTIL|LEBERFLECK|LEBKUCHEN|LEHRER|LEIDENSCHAFT|LEIM|LEITER|LEUCHTE|LEVEL|LICHT|LICHTSCHWERT|LIEBE|LIED|LIEDTEXT|LIEDTEXTE|LIMOUSINE|LINIE|LINSE|LIPPE|LOCH NESS|LOCH|LÖFFEL|LOGE|LOLLI|LONDON|LOS|LÖSCHEN|LÖSUNG|LÖWE|LÖWENZAHN|LOYALITÄT|LUFT|LUFTSCHIFF|LUMPEN|LUNCHBOX|LUST|LUXEMBURG|MACHINE|MACHO|MÄDCHEN|MAGNETISMUS|MÄHER|MAL|MALER|MAMA|MAMMUT|MANDEL|MANGEL|MANIPULATION|MANN|MANSCHETTE|MARIA|MARIENKÄFER|MARIONETTE|MARK|MARKE|MARKIERUNG|MARS|MÄRTYRER|MASCHINE|MASKOTTCHEN|MASSSTAB|MAST|MATRATZE|MATRIARCHAT|MATTE|MAUER|MAUS|MEER|MELONE|MESSE|MESSER|MEXIKO|MIKROSKOP|MILLIONÄR|MINE|MINI|MINUS|MISTGABEL|MITTAGESSEN|MITTEL|MITTSOMMER|MODELL|MODERN|MOMENT|MOND|MONITOR|MONSTER|MONTAG|MOOS|MORAL|MORGENROT|MORGENSTERN|MOSKAU|MOTOR|MOTORHAUBE|MOTORRAD|MOTTE|MÜDE|MÜHLE|MÜLL|MUND|MURMEL|MUSCHEL|MUSIK|MUTTER|NACHBAR|NACHT|NACHTRAG|NADEL|NAGEL|NAGELHAUT|NARBE|NASE|NATION|NATUR|NEBEL|NEST|NETZ|NEUTRON|NICHTE|NICHTSNUTZ|NIESEN|NIETE|NINJA|NONNE|NOTE|NOTLÜGE|NULL|NUSS|NUTZEN|OFEN|ÖFFNER|OHR|OKTOPUS|ÖL|OLYMP|OLYMPIA|OPA|OPER|OPPOSITION|OPTIK|ORANGE|ORGAN|ORGANISIEREN|ORT|OSTEN|OSTERN|OTTER|OZEAN|PALAST|PANZER|PAPA|PAPIER|PARK|PARODIE|PARTEI|PARTY|PASS|PASSWORT|PAUKEN|PEITSCHE|PEKING|PENDEL|PENIS|PENNY|PENSION|PERSÖNLICHKEIT|PERÜCKE|PFEFFER|PFEIFE|PFEIFEN|PFERD|PFLANZE|PFLASTER|PFLEGE|PFLOCK|PFLÜGEN|PHILOSOPH|PHÖNIX|PHYSIK|PICKEL|PICKNICK|PILOT|PILZ|PINGUIN|PINSEL|PIRAT|PISTOLE|PLAKATWAND|PLANEN|PLATTE|PLUTO|PO|POL|POLIZEI|PONG|POOL|PORNODARSTELLER|PORTFOLIO|POSTFACH|PRAKTIKANT|PRÄSENTATION|PRELLUNG|PRIESTER|PRINZESSIN|PROFESSOR|PROKURIST|PROTESTANT|PROTHESE|PROTOKOLL|PSYCHOLOGIN|PULLOVER|PUNK|PUNKT|PUPPE|PYJAMAS|PYRAMIDE|QUADRAT|QUARANTÄNE|QUARTETT|QUELLE|RAD|RADIO|RASEN|RASENMÄHER|RÄTSEL|RAUM|RAUPE|RAUTE|REBELL|RECHNER|RECHT|RECYCLING|REDNER|REGAL|REGEN|REGENBOGEN|REGENWASSER|REIFE|REIFEN|REIHE|REIM|REIS|REISE|REITEN|RELATION|RELIGION|RENNEN|RIEGEL|RIEMEN|RIESE|RING|RIPPE|RITTER|ROBOTER|ROCK|ROLLE|ROLLSTUHL|ROLLTREPPE|ROM|RÖMER|ROSE|ROSINE|ROST|ROULETTE|RÜCKEN|RÜCKGRAT|RUCKSACK|RÜCKZUG|RUDER|RUNDE|RUTE|SAISON|SAITE|SALON|SALZ|SAMMLUNG|SANDBURG|SANDKASTEN|SANDWICH|SÄNGER|SARG|SATELLIT|SATURN|SATZ|SAUM|SCHACH|SCHADEN|SCHAF|SCHAFE|SCHALE|SCHALTER|SCHÄRPE|SCHATZ|SCHAUFEL|SCHEIBE|SCHEIN|SCHELLE|SCHEUERN|SCHIFF|SCHIFFBRUCH|SCHILD|SCHIMMEL|SCHIMPANSE|SCHIRM|SCHLAF|SCHLAFEN|SCHLAMM|SCHLANGE|SCHLAUCH|SCHLEIER|SCHLEIFE|SCHLENDRIAN|SCHLIPS|SCHLITZ|SCHLOSS|SCHLUCK|SCHLUMMERN|SCHLÜSSEL|SCHNABELTIER|SCHNEE|SCHNEEBESEN|SCHNEEMANN|SCHNUR|SCHNÜRSENKEL|SCHOKOLADE|SCHÖNHEIT|SCHONZEIT|SCHOTTEN|SCHRAUBE|SCHREIBTISCH|SCHRUMPFEN|SCHUH|SCHULE|SCHUPPEN|SCHURKE|SCHWAMM|SCHWARM|SCHWEIF|SCHWEIN|SCHWEINSOHR|SCHWEISSER|SCHWERKRAFT|SCHWIEGERMUTTER|SCHWIMMEN|SCHWINDEL|SCHWINGEN|SEGEL|SEITE|SEKRETÄR|SEKT|SET|SEUCHE|SEX|SHAKESPEARE|SHAMPOO|SHERIFF|SICHEL|SICHERHEIT|SICHTWEISE|SIEB|SIEGEL|SIESTA|SIGNAL|SILHOUETTE|SINN|SKELETT|SKI|SOFA|SOFTDRINK|SOLDAT|SOLDATIN|SONNE|SONNENBRAND|SOUVENIR|SOZIALISMUS|SPEED|SPIEGEL|SPIEL|SPIELPLATZ|SPINNE|SPION|SPITZE|SPORT|SPORTLER|SPRINGER|SPROSSE|SPRUDELN|SPRUNG|SPUCKE|SPULE|SPÜLUNG|STAAT|STAB|STACHEL|STADION|STAMM|STAND|STAR|STARK|STÄRKE|STAUB|STECKEN|STEHEND|STEIN|STEMPEL|STEPPE|STERN|STERNWARTE|STEUER|STIFT|STIMME|STIRN|STIRNRUNZELN|STOCK|STOFF|STOLLEN|STRAND|STRASSE|STRAUSS|STREAM|STREICHHOLZ|STREIFEN|STROHHALM|STROM|STRUDEL|STUDENT|STUHL|STUMM|STUMPF|STURM|SÜDEN|SUMME|SUMPF|SUPERHELD|SUPPE|SUSHI|SÜSSIGKEITEN|TAFEL|TAG|TAGESZEIT|TAIGA|TAKT|TALMUD|TANTE|TANZ|TASCHE|TASCHENLAMPE|TASSE|TASTE|TAU|TAUBE|TAUCHER|TÄUSCHUNG|TAXI|TEEKANNE|TEELÖFFEL|TEENAGER|TEIL|TELEFON|TELESKOP|TELLER|TEMPO|TENNIS|THEATER|TIEF|TIER|TIGER|TISCH|TOAST|TOD|TOILETTE|TOKIO|TON|TÖNUNG|TOR|TORNADO|TORTE|TRAINIEREN|TRAKTOR|TRANSFORMATION|TRAUBE|TRAUER|TRAUM|TRÄUMEN|TREIBEN|TREIBSAND|TREPPE|TRICHTER|TRINKEN|TROCKNER|TROLL|TROMPETE|TROPFEN|TRUMPF|TUBA|TÜR|TURM|TURNIER|TÜTENSUPPE|TUTOR|ÜBERSCHRIFT|UHR|UHRWERK|UMARMUNG|UMHANG|UMLAUFBAHN|UMSCHLAG|UMZUG|UNENDLICHKEIT|UNSCHÄRFE|UNTERSCHRIFT|UNTERSETZER|VAGINA|VATER|VEILCHEN|VENTILATOR|VENUS|VERBAND|VERBINDUNG|VEREIN|VERENGUNG|VERGELTUNG|VERHANDELN|VERLETZTUNG|VERRÜCKT|VERSPRECHEN|VERWIRRUNG|VERZÖGERUNG|VIERTEL|VISION|VOGEL|VOGELNEST|VORHANG|VORRICHTUNG|VORSATZ|WACHS|WAFFE|WAL|WALD|WAND|WANDEL|WANNE|WANZE|WÄSCHEREI|WASHINGTON|WASSER|WASSERMELONE|WATT|WEDEL|WEIDE|WEISE|WEISS|WEIZEN|WELLE|WELPE|WELT|WERBUNG|WERKZEUG|WERT|WESTE|WETTBEWERB|WIKINGER|WIKIPEDIA|WILLE|WIND|WINDMÜHLE|WINKEL|WINNETOU|WINTER|WIRTSCHAFT|WISCHMOPP|WITZ|WOLF|WOLKENKRATZER|WOLLE|WÖRTERBUCH|WUNSCH|WURF|WÜRFEL|WURM|WURZEL|YORK|ZAHN|ZAHNARZT|ZAHNBÜRSTE|ZAHNRAD|ZAR|ZAUN|ZEHE|ZEHENSPITZEN|ZEICHNEN|ZEIGER|ZEIT|ZEITUNG|ZELLE|ZEMENT|ZEN|ZENTAUR|ZIEL|ZIRKUS|ZITRONE|ZOLL|ZOLLSTOCK|ZONE|ZOO|ZUCKER|ZUFALL|ZUG|ZWEIG|ZWERG|ZWILLING|ZYLINDER'.split('|');
+    // Weitere Listen „Original“ und „Duett“ (überschneiden sich nicht)
+    const ORIG = 'ABGABE|ABSATZ|ADLER|AFRIKA|ÄGYPTEN|AKT|ALIEN|ALPEN|AMERIKANER|ANTARKTIS|ANWALT|APFEL|ARM|ATLANTIS|ATLAS|AUFLAUF|AUFZUG|AUGE|AUSDRUCK|AUSTRALIEN|AUTO|BACH|BAHN|BALL|BANDE|BANK|BAR|BÄR|BARREN|BART|BATTERIE|BAU|BAUER|BAYERN|BECKEN|BEIN|BERGSTEIGER|BERLIN|BETT|BINDUNG|BIRNE|BLATT|BLAU|BLINKER|BLÜTE|BOCK|BOGEN|BOMBE|BOOT|BÖRSE|BOTSCHAFT|BOXER|BRAND|BRAUSE|BREMSE|BRÖTCHEN|BRÜCKE|BULLE|BUND|BURG|BUSCH|CHEMIE|CHINA|CHOR|DAME|DAUMEN|DECKE|DEMO|DEUTSCHLAND|DICHTUNG|DIEB|DIETRICH|DINOSAURIER|DOKTOR|DRACHE|DROSSEL|DRUCKER|EINHORN|EIS|ELF|ELFENBEIN|ENGEL|ENGLAND|ENTE|ERDE|ERIKA|ESSEN|EUROPA|FACKEL|FALL|FALLSCHIRM|FEDER|FEIGE|FESSEL|FEST|FEUER|FIGUR|FILM|FINGER|FISCH|FLÄCHE|FLASCHE|FLECK|FLIEGE|FLÖTE|FLÜGEL|FLUR|FORSCHER|FRANKREICH|FUCHS|FUNKEN|FUSS|FUTTER|GABEL|GANG|GEHALT|GEIST|GENIE|GERICHT|GESCHIRR|GESCHOSS|GESICHT|GIFT|GLAS|GLOCKE|GLÜCK|GOLD|GOLF|GRAD|GRAS|GRIECHENLAND|GRUND|GÜRTEL|GUT|HAHN|HAMBURGER|HAND|HARZ|HASE|HAUPT|HEIDE|HERING|HERZ|HEXE|HIMALAJA|HOLLYWOOD|HONIG|HORN|HORST|HOTEL|HUBSCHRAUBER|HUND|HUPE|HUT|INDIEN|INKA|IRIS|JÄGER|JAHR|JET|JURA|KÄFER|KAMM|KANAL|KÄNGURU|KAPELLE|KAPITÄN|KAROTTE|KARTE|KASINO|KATER|KATZE|KERZE|KETCHUP|KIEFER|KIEL|KIPPE|KIRCHE|KIWI|KNIE|KNOPF|KOCH|KOHLE|KOKOS|KÖNIG|KÖNIGIN|KONZERT|KORB|KORN|KRAFT|KRANKENHAUS|KRANKHEIT|KREBS|KREIS|KREUZ|KRIEG|KRONE|KUNDE|LADUNG|LAGER|LAKRITZE|LASER|LASTER|LÄUFER|LEBEN|LEHRER|LEIM|LEITER|LEUCHTE|LIMOUSINE|LINIE|LINSE|LIPPE|LOCH|LOCH NESS|LÖFFEL|LOGE|LONDON|LÖSUNG|LÖWE|LUFT|LUXEMBURG|MAL|MALER|MANDEL|MANGEL|MARK|MASCHINE|MAST|MATTE|MAUS|MEER|MELONE|MESSE|MESSER|MEXIKO|MIENE|MIKROSKOP|MILLIONÄR|MINI|MITTEL|MOND|MOOS|MORGENSTERN|MOSKAU|MÜHLE|MUND|MUSCHEL|MUTTER|NACHT|NADEL|NAGEL|NETZ|NEW YORK|NIETE|NINJA|NOTE|NUSS|OKTOPUS|ÖL|OLYMP|OPER|OPTIK|ORANGE|OSTEN|PAPIER|PASS|PEITSCHE|PEKING|PENSION|PFEIFE|PFERD|PFLASTER|PILOT|PINGUIN|PIRAT|PISTOLE|PLATTE|PO|POL|POLIZEI|PRINZESSIN|PUNKT|PYRAMIDE|QUARTETT|QUELLE|RASEN|RAUTE|REIF|RIEGEL|RIEMEN|RIESE|RING|RITTER|ROBOTER|ROCK|ROLLE|ROM|RÖMER|ROST|ROULETTE|RÜCKEN|RUTE|SATELLIT|SATURN|SATZ|SCHALE|SCHALTER|SCHEIBE|SCHEIN|SCHELLE|SCHIFF|SCHILD|SCHIMMEL|SCHIRM|SCHLANGE|SCHLOSS|SCHNABELTIER|SCHNEE|SCHNEEMANN|SCHNUR|SCHOKOLADE|SCHOTTEN|SCHUH|SCHULE|SCHUPPEN|SEITE|SEKRETÄR|SHAKESPEARE|SIEGEL|SKELETT|SOLDAT|SPIEL|SPINNE|SPION|STAAT|STADION|STAMM|STAR|STEMPEL|STERN|STEUER|STIFT|STOCK|STRAND|STRASSE|STRAUSS|STROM|STRUDEL|STUHL|SUPERHELD|TAFEL|TAG|TAKT|TANZ|TASTE|TAU|TAUCHER|TELESKOP|TEMPO|THEATER|TISCH|TOAST|TOD|TOKIO|TON|TOR|TORTE|TURM|UHR|UMZUG|VERBAND|VEREIN|VIERTEL|VORSATZ|WAL|WALD|WAND|WANZE|WASHINGTON|WASSER|WATT|WEIDE|WELLE|WIND|WINNETOU|WIRTSCHAFT|WOLKENKRATZER|WURF|WÜRFEL|WURM|ZAHN|ZEIT|ZELLE|ZENTAUR|ZITRONE|ZOLL|ZUG|ZWERG|ZYLINDER'.split('|');
+    const DUETT = 'ABFALL|ACHSE|ACHT|ACKER|AFFE|AGENT|AIDA|ALBUM|ALPHA|ALUMINIUM|AMAZONAS|AMBOSS|AMPEL|AMT|ANFANG|ANKER|ANSCHLAG|ARKTIS|ARZT|ASSISTENT|AUGUST|AUSBRUCH|BABY|BACKE|BAD|BALKAN|BALLETT|BAND|BAUM|BELGIEN|BERMUDA|BESEN|BESPRECHUNG|BESTECK|BIKINI|BILD|BLECH|BLEI|BLITZ|BLOCK|BLUME|BLUT|BODEN|BORD|BOX|BRASILIEN|BRILLE|BROT|BRÜSSEL|BUDE|BUG|BÜHNE|BUS|CÄSAR|CLIP|CLOWN|DACH|DAVID|DELFIN|DIAMANT|DIELE|DIRIGENT|DIVISION|DOM|DONAU|DORN|DRACULA|DYNAMIT|EINLAGE|ELEMENT|ELLE|ENGLÄNDER|EXPEDITION|FACH|FAHNE|FALKE|FASSUNG|FELD|FELGE|FENSTER|FERIEN|FETT|FIEBER|FINGERHUT|FLANKE|FLEDERMAUS|FLORENZ|FORST|FOTO|FRANKFURT|FÜLLER|FUSSBALL|GABE|GALGEN|GARTEN|GAS|GEBURTSTAG|GEHIRN|GENERAL|GESCHENK|GESELLE|GESETZ|GEWEHR|GIPS|GITTER|GOETHE|GOTT|GRABEN|GRILL|GROSSVATER|HAFEN|HAI|HALLE|HALS|HANDLUNG|HAUPTMANN|HAWAII|HECHT|HEER|HEFT|HELD|HENKEL|HERBST|HIRSCH|HITZE|HOBEL|HÖHLE|HOLLAND|IGEL|INSEL|ISLAND|JACHT|JAPAN|JERUSALEM|JOKER|JUMBO|JUPITER|KABEL|KAFFEE|KAHN|KAISER|KAMMER|KANADA|KANTE|KARIBIK|KASSETTE|KEGEL|KEHLE|KELCH|KERN|KLAMMER|KLAPPE|KLASSE|KLEID|KNOCHEN|KOHL|KÖLN|KOMPASS|KONGO|KONSTANZ|KONTO|KOPF|KOREA|KOSTÜM|KRALLE|KREUZUNG|KÜCHE|KULI|KÜRBIS|KURS|KÜSTE|KUTSCHE|LABYRINTH|LAMA|LAPPEN|LAUF|LAUS|LEHRE|LEINE|LEIPZIG|LEITUNG|LENKER|LIBELLE|LICHT|LIFT|LOKAL|LOKOMOTIVE|LUNGE|LUTHER|MADONNA|MAGNET|MAMMUT|MANN|MANTEL|MARINE|MARIONETTE|MARS|MASS|MATROSE|MAUL|MAURITIUS|MEDIZIN|MENÜ|MIETE|MITTELMEER|MOSAIK|MURMEL|MUSKETIER|NAPOLEON|NEBEL|NEGATIV|NEON|NEPTUN|NERV|NERZ|NORDPOL|NUMMER|NÜRNBERG|OASE|OPERATION|ORGEL|OSTSEE|PANDA|PAPAGEI|PAPPE|PARADE|PARFÜM|PARK|PASSAGE|PAUKE|PAUSE|PAZIFIK|PECH|PEDAL|PENTAGON|PERIODE|PEST|PFANNE|PFLANZE|PFLUG|PLAN|PLASTIK|PLUTO|POLO|PONY|POST|PRAG|PREIS|PRESSE|PUCK|PUDEL|PULVER|PYTHON|QUADRAT|QUALLE|QUARK|QUARZ|RABATT|RACHEN|RAD|RAHMEN|RAPUNZEL|RAT|RAUM|REGAL|REGEN|REICH|REIFEN|RENTIER|RHEIN|RINDE|ROMAN|ROSA|RÜBE|RUM|RUSSLAND|RÜSTUNG|SÄBEL|SACK|SÄGE|SALAT|SALZ|SAMT|SAND|SATTEL|SÄULE|SÄURE|SCHAF|SCHATTEN|SCHATZ|SCHAUM|SCHERE|SCHIENE|SCHLEPPER|SCHLEUDER|SCHLIFF|SCHLÜSSEL|SCHMALZ|SCHMIED|SCHNABEL|SCHNEIDER|SCHNITZEL|SCHOLLE|SCHONER|SCHRANK|SCHUSTER|SCHWAMM|SCHWEIF|SCHWEIZ|SCHWIMMER|SEE|SET|SICHEL|SILBER|SITZ|SIZILIEN|SKORPION|SOHLE|SOLITÄR|SONNE|SONNTAG|SPANGE|SPEICHER|SPIEGEL|SPIELER|SPRUNG|STAFFEL|STAHL|STALL|STAND|STÄRKE|STAUB|STEIN|STELLE|STIEL|STIER|STIMME|STORCH|STREICH|STRICK|STÜCK|STUDENT|STUNDE|STURM|SUPPE|SURFER|TANGO|TANTE|TASCHE|TASSE|TASTATUR|TAUBE|TEE|TEMPERATUR|TENOR|TEUFEL|TIBET|TITANIC|TORNADO|TOUR|TRÄGER|TRANSPORTER|TRESOR|TRIEB|TRUPPE|TÜR|UHU|UNTERGANG|UNTERTASSE|URTEIL|VATIKAN|VERKLEIDUNG|VITAMIN|VOGEL|VORHANG|WAAGE|WAGEN|WAHL|WATTE|WENDE|WETTER|WIENER|WIESEL|WIRBEL|WITWE|WOHNUNG|WOLF|WOLKE|WURZEL|ZAR|ZEBRA|ZECHE|ZEITUNG|ZEPPELIN|ZIMMERMANN|ZONE|ZOPF|ZUCKER|ZWEIG'.split('|');
+    const BASE = { main: MAIN, std: WORDS, orig: ORIG, duett: DUETT };
+    const uniq = a => [...new Set(a.map(norm).filter(x => x))];
+    // alle Wörter der ausgewählten Listen zusammen, jedes nur einmal
+    const poolOf = keys => uniq([].concat(...keys.map(k => k === 'own' ? cnOwnList() : BASE[k])));
     const CATS = {}; 'TIER:ADLER,ALLIGATOR,BÄR,BLAUWAL,BOCK,BÜFFEL,BULLE,DINOSAURIER,DROSSEL,EIDECHSE,ELEFANT,ENTE,FISCH,FLEDERMAUS,FLIEGE,FROSCH,FUCHS,HAHN,HAI,HASE,HERING,HUHN,HUND,JAGUAR,KÄFER,KÄNGURU,KATER,KATZE,KOALA,KRÄHE,KREBS,KUH,LACHS,LÖWE,MAMMUT,MARIENKÄFER,MAUS,MOTTE,OKTOPUS,OTTER,PFERD,PINGUIN,RAUPE,SCHAF,SCHAFE,SCHIMMEL,SCHIMPANSE,SCHLANGE,SCHNABELTIER,SCHWEIN,SPINNE,STRAUSS,TAUBE,TIGER,VOGEL,WAL,WANZE,WELPE,WOLF,WURM,BETTWANZE,ALPHATIER,ZOO,TIER,HORN,AFFE,BIENE,ESEL,EULE,GANS,HIRSCH,IGEL,KAMEL,KRÖTE,RATTE,SCHWAN,WESPE,ZEBRA,MUSCHEL | VOGEL:ADLER,DROSSEL,ENTE,HAHN,HUHN,KRÄHE,PINGUIN,STRAUSS,TAUBE,VOGELNEST,NEST,FEDER,FLÜGEL,HORST,EULE,GANS,SCHWAN | INSEKT:FLIEGE,KÄFER,MARIENKÄFER,MOTTE,RAUPE,SPINNE,WANZE,BETTWANZE,STACHEL,BIENENSTICH,BIENE,WESPE | HAUSTIER:HUND,KATZE,KATER,WELPE,HASE,MAUS,HUNDEHÜTTE,FUTTER,PFERD | BAUERNHOF:BAUER,KUH,SCHAF,SCHAFE,SCHWEIN,HUHN,HAHN,PFERD,TRAKTOR,MISTGABEL,WEIDE,WEIZEN,KORN,ÄHRE,PFLÜGEN,HIRTE,BULLE,BOCK,HEU,MÜHLE,SICHEL,FELD,GANS,ENTE,STALL,MAIS,ESEL | MEER:BLAUWAL,WAL,HAI,HERING,LACHS,OKTOPUS,MUSCHEL,OZEAN,STRAND,WELLE,SEGEL,SCHIFF,SCHIFFBRUCH,ANKER,KAPITÄN,PIRAT,TAUCHER,BOOT,KREUZFAHRT,HAUSBOOT,FLOSS,RUDER,KIEL,BUG,HECK,ARMADA,ATLANTIS,SANDBURG,DELPHIN,SALZ,FISCH,INSEL,HAFEN,SAND,UFER | WASSER:BACH,FLUSS,MEER,OZEAN,QUELLE,REGEN,REGENWASSER,WELLE,TROPFEN,SCHWIMMEN,DUSCHE,WANNE,POOL,KANAL,SUMPF,EIS,TAU,NEBEL,SPÜLUNG,ABFLUSS,GIESSKANNE,SCHLAUCH,TAUCHER,SPRUDELN,BRUNNEN,SEE,UFER,SCHNEE,WOLKE | ESSEN:APFEL,AUFLAUF,AVOCADO,BAGUETTE,BANANE,BIRNE,BRATEN,BROKKOLI,BRÖTCHEN,BROTZEIT,BUTTERBROT,EI,FEIGE,FLEISCH,GEBÄCK,GELEE,HAMBURGER,HERING,HONIG,INGWER,KAROTTE,KARTOFFEL,KETCHUP,KIWI,KUCHEN,LACHS,LAKRITZE,LEBKUCHEN,LOLLI,MANDEL,MELONE,MITTAGESSEN,NUSS,ORANGE,PFEFFER,PILZ,REIS,ROSINE,SALZ,SANDWICH,SCHOKOLADE,SCHWEINSOHR,STOLLEN,STRUDEL,SUPPE,SUSHI,SÜSSIGKEITEN,TOAST,TORTE,TRAUBE,TÜTENSUPPE,WASSERMELONE,ZITRONE,ZUCKER,BIENENSTICH,DOMINOSTEINE,KAUGUMMI,KRUSTE,KRÜMEL,ESSEN,PICKNICK,LUNCHBOX,BOHNE,BROT,BUTTER,KÄSE,KAKAO,MAIS,MILCH,SAFT,WURST | OBST:APFEL,BANANE,BIRNE,FEIGE,KIWI,MELONE,ORANGE,ROSINE,TRAUBE,WASSERMELONE,ZITRONE,AVOCADO,MANDEL,NUSS | GEMÜSE:BROKKOLI,KAROTTE,KARTOFFEL,INGWER,PILZ,KRAUT,BOHNENSTANGE | SÜSS:SCHOKOLADE,LOLLI,LAKRITZE,SÜSSIGKEITEN,KUCHEN,TORTE,ZUCKER,HONIG,KAUGUMMI,LEBKUCHEN,DOMINOSTEINE,STRUDEL,GEBÄCK,BIENENSTICH,GELEE,BRAUSE | GETRÄNK:APFELSAFT,BIER,BRAUSE,COLA,EISTEE,HAFERMILCH,KAFFEE,SEKT,SOFTDRINK,ALKOHOL,WASSER,SCHLUCK,STROHHALM,TRINKEN,FLASCHE,TASSE,TEEKANNE,BAR,GLAS,KAKAO,MILCH,SAFT | KÜCHE:BACKOFEN,GABEL,MESSER,LÖFFEL,TEELÖFFEL,TELLER,TASSE,SCHALE,SIEB,TRICHTER,SCHNEEBESEN,KESSEL,TEEKANNE,HERD,OFEN,GESCHIRR,DOSE,DOSEN,KOCH,CHEFKOCH,KOCHEN,BRATEN,SCHÜRZE,UNTERSETZER,ÖFFNER,BECHER,GLAS,FLASCHE,TOPF | WERKZEUG:HAMMER,SCHRAUBE,NAGEL,ZANGE,SCHAUFEL,MISTGABEL,SICHEL,LEITER,ZOLLSTOCK,PINSEL,LEIM,SCHWEISSER,WERKZEUG,ZAHNRAD,SPULE,DIETRICH,SCHLÜSSEL,BOHRER,PFLOCK,SÄGE,SENSE,BESEN,KRAN,SEIL,NADEL,KOMPASS,WAAGE | KÖRPER:ARM,AUGE,AUGENBRAUE,BART,BEIN,BLUT,BRUST,DAUMEN,ELLENBOGEN,FINGER,FUSS,GEHIRN,GESICHT,GLATZE,GRÜBCHEN,HAARE,HAND,HERZ,KNIE,KNÖCHEL,KÖRPER,LIPPE,MUND,NAGELHAUT,NARBE,NASE,OHR,ORGAN,PO,RIPPE,RÜCKEN,RÜCKGRAT,SKELETT,STIRN,ZAHN,ZEHE,IRIS,ATEM,SPUCKE,LEBERFLECK,PICKEL,AKNE,KNOCHEN,EIZELLE,PENIS,VAGINA,HALS,HAUT,KOPF,KIEFER | GESUNDHEIT:ARZT,APOTHEKE,DOKTOR,GRIPPE,HUSTEN,KRANKENHAUS,KRANKHEIT,NIESEN,PFLASTER,PRELLUNG,PROTHESE,QUARANTÄNE,SEUCHE,VERBAND,VERLETZTUNG,ZAHNARZT,CORONA,HOMÖOPATHIE,PFLEGE,SONNENBRAND,NARBE,ROLLSTUHL | KLEIDUNG:BRAUTKLEID,GÜRTEL,HANDSCHUH,HEMD,HOSE,HOSEN,HUT,JEANS,KLEID,MANSCHETTE,PERÜCKE,PULLOVER,PYJAMAS,ROCK,SCHÄRPE,SCHLEIER,SCHLEIFE,SCHLIPS,SCHUH,SCHNÜRSENKEL,UMHANG,WESTE,ZYLINDER,FUSSBALLSCHUHE,LÄTZCHEN,FLANELL,STOFF,WOLLE,SAUM,FRANSEN,KLEIDERSTANGE,BRILLE,ARMBANDUHR,JACKE,MANTEL,SCHAL,SOCKE,STIEFEL,HELM,MASKE | HOCHZEIT:BRAUT,BRÄUTIGAM,BRAUTKLEID,RING,SCHLEIER,KIRCHE,LIEBE,SEKT,EINLADUNG,FEST,TORTE | FAMILIE:BRUDER,MUTTER,VATER,MAMA,PAPA,OPA,TANTE,NICHTE,KIND,JUNGE,MÄDCHEN,SCHWIEGERMUTTER,ZWILLING,BABYSITTER,ERBEN,HEIM | BERUF:AGENT,ANWALT,ARCHÄOLOGE,ARZT,ASTRONAUT,BAUER,BERATER,BERGSTEIGER,CHEF,CHEFKOCH,COACH,DIREKTOR,DOKTOR,DOZENT,FORSCHER,HIRTE,JÄGER,KAPITÄN,KLEMPNER,KOCH,LEHRER,MALER,PILOT,PRAKTIKANT,PRIESTER,PROFESSOR,PROKURIST,PSYCHOLOGIN,SEKRETÄR,SHERIFF,SOLDAT,SOLDATIN,SPION,TAUCHER,TUTOR,ZAHNARZT,SÄNGER,HERAUSGEBER,REDNER,SCHWEISSER,DICHTERIN,TAXI,BEDIENUNG,WACHE,POLIZEI,CLOWN,DIEB,PIRAT,ZAUBERER,RITTER | SCHULE:SCHULE,LEHRER,HEFT,BLEISTIFT,BUNTSTIFT,TAFEL,KREIDE,HAUSAUFGABEN,AUFGABE,KORREKTUR,NOTE,STUDENT,PROFESSOR,COLLEGE,DOZENT,TUTOR,LATEIN,PHYSIK,CHEMIE,KITA,PAUKEN,WÖRTERBUCH,ATLAS,BUCH,STIFT,TINTE,BLOCK,KARTE,KURS,LABOR,BRIEF | BÜRO:BÜRO,SCHREIBTISCH,DRUCKER,COMPUTER,MONITOR,BILDSCHIRM,KUGELSCHREIBER,STEMPEL,ORDNER,POSTFACH,PRÄSENTATION,PROTOKOLL,SEKRETÄR,PRAKTIKANT,PROKURIST,CHEF,BILANZ,STIFT,CLIP,UNTERSCHRIFT,AKTE,BLOCK,BRIEF,HEFT,KABEL,POST,TISCH,STUHL,CODE,CHIP | TECHNIK:COMPUTER,DATENBANK,DRUCKER,HANDY,INTERNET,LADEGERÄT,LAUTSPRECHER,MONITOR,BILDSCHIRM,PASSWORT,RADIO,ROBOTER,TELEFON,KOPFHÖRER,CD,CHIP,STREAM,GOOGLE,WIKIPEDIA,AMAZON,BATTERIE,MASCHINE,MACHINE,VENTILATOR,TROCKNER,RECHNER,SATELLIT,LASER,SCHALTER,TASTE | INTERNET:GOOGLE,WIKIPEDIA,AMAZON,STREAM,PASSWORT,DATENBANK,HANDY,COMPUTER,NETZ,LEVEL,CLIP | STROM:ELEKTRIZITÄT,ENERGIE,BATTERIE,LADEGERÄT,STROM,GLÜHBIRNE,SCHALTER,WATT,KABEL,LEUCHTE,BLITZ,MAGNETISMUS,NEUTRON,LAMPE,MOTOR,ANTENNE,CHIP,DRAHT,FUNKE | VERKEHR:AUTO,AUTOBAHN,BAHN,BUS,FAHRRAD,FLUGZEUG,FLUGZEUGE,HUBSCHRAUBER,JET,LASTWAGEN,LASTER,LIMOUSINE,MOTORRAD,MOTORHAUBE,TAXI,TRAKTOR,ZUG,KUTSCHE,LUFTSCHIFF,BOOT,SCHIFF,KREISVERKEHR,STRASSE,BREMSE,BREMSLICHT,BLINKER,HUPE,HUPEN,REIFEN,FELGE,BENZIN,MOTOR,ALLEE,TEMPO,SPEED,RAD,GAS,ÖL,AMPEL,FLUGHAFEN,BRÜCKE,PILOT,TANK,KRAN | FAHRZEUG:AUTO,BUS,FAHRRAD,FLUGZEUG,HUBSCHRAUBER,JET,LASTWAGEN,LIMOUSINE,MOTORRAD,TAXI,TRAKTOR,ZUG,KUTSCHE,LUFTSCHIFF,BOOT,SCHIFF,PANZER,RAKETE,RAD,KRAN | FLIEGEN:FLUGZEUG,FLUGZEUGE,HUBSCHRAUBER,JET,LUFTSCHIFF,PILOT,FALLSCHIRM,BALLON,DRACHEN,FLÜGEL,FEDER,VOGEL,ADLER,FLEDERMAUS,ASTRONAUT | SPORT:BALL,BASEBALL,BASKETBALL,BOXER,BOBFAHRT,CHAMPION,COACH,DART,FUSSBALL,GOLF,HOCKEY,JOGGEN,OLYMPIA,RENNEN,SKI,SPORTLER,STADION,TENNIS,TOR,TRAINIEREN,TURNIER,WETTBEWERB,HÜRDE,SPRUNG,LÄUFER,REITEN,SCHWIMMEN,CHEERLEADER,EISBAHN,ETAPPE,GALOPP,SPRINGER,FUSSBALLSCHUHE,SPORT,WURF,ZIEL,KEGEL,SCHACH,TANZ,FALLSCHIRM,RAD,KARTE,PASS | SPIEL:SCHACH,WÜRFEL,KARTE,PUPPE,MURMEL,KNETE,PONG,KASINO,ROULETTE,QUARTETT,DOMINOSTEINE,TRUMPF,LOS,DART,SPIEL,LEVEL,RÄTSEL,SPIELPLATZ,SANDKASTEN,SPRINGER,DAME,KÖNIG,RUNDE,KEGEL,BALL,JOKER | MUSIK:BAND,CHOR,FLÖTE,GEIGE,GITARRE,GLOCKENSPIEL,KLAVIER,KONZERT,LIED,LIEDTEXT,LIEDTEXTE,MUSIK,NOTE,OPER,PAUKEN,PUNK,ROCK,SÄNGER,STIMME,TAKT,TON,TROMPETE,TUBA,BEETHOVEN,QUARTETT,SAITE,LAUTSPRECHER,KOPFHÖRER,TANZ,CD,STREAM,REIM,GLOCKE,HORN,PFEIFE,PFEIFEN,PLATTE,BAR,HARFE,ORGEL,ECHO | KUNST:BILD,MALER,PINSEL,ZEICHNEN,GEDICHT,DICHTUNG,DICHTERIN,FIGUR,SKULPTUR,THEATER,OPER,FILM,FOTO,GRAFIK,SILHOUETTE,KUNST,ABSTRAKT,SHAKESPEARE,PARODIE,MARIONETTE,BUNTSTIFT,FARBE,TANZ,MUSIK,MASKE,PLATTE,TINTE,GITARRE | KINO:FILM,HOLLYWOOD,STAR,SUPERHELD,MONSTER,LICHTSCHWERT,WINNETOU,FERNSEHEN,STREAM,SERIE,SCHURKE,ALIEN | MÄRCHEN:DRACHE,EINHORN,ELF,ENGEL,FEE,GEIST,HEXE,KÖNIG,KÖNIGIN,PRINZESSIN,RIESE,RITTER,SCHLOSS,TROLL,ZWERG,ZENTAUR,PHÖNIX,MONSTER,BURG,SCHATZ,ZAUBER,KRONE,PALAST,PRINZ,ZAUBERER,KAISER,VAMPIR,MUMIE,KOBOLD | FANTASIE:DRACHE,EINHORN,PHÖNIX,ZENTAUR,TROLL,ELF,FEE,ALIEN,MONSTER,SUPERHELD,LICHTSCHWERT,ATLANTIS,NINJA,GEIST,HEXE,RIESE,ZWERG,OLYMP | GRUSEL:GEIST,HEXE,MONSTER,SKELETT,SARG,TOD,ALBTRAUM,ALPTRAUM,KILLER,SCHURKE,FLEDERMAUS,SPINNE,GIFT,FRIEDHOF,NACHT,INQUISITION,GRUBE,GRABEN,VAMPIR,MUMIE,KELLER,SCHATTEN,GRAB,MASKE | KÖNIG:KÖNIG,KÖNIGIN,KAISER,ZAR,PRINZESSIN,KRONE,PALAST,SCHLOSS,BURG,ARISTOKRAT,RITTER,FEUDALISMUS,DAME,HOF,SCHATZ,GOLD,PRINZ,THRON,DIAMANT | GELD:BANK,BÖRSE,GELD,GEHALT,MILLIONÄR,AKTIONÄR,BILANZ,PENNY,MARK,DOLLAR,KAUFEN,KUNDE,HANDEL,HANDELN,STEUER,ZOLL,WERT,SUMME,KASINO,SCHATZ,GOLD,BARREN,PORTFOLIO,PENSION,ERSTATTUNG,ALIMENTE,BETRUG,KAPITALISMUS,WIRTSCHAFT,MÜNZE,PASS,DIEB,TRESOR,KARTE,KREDIT | POLITIK:PARTEI,KANZLER,STAAT,NATION,GESETZ,RECHT,DEMO,OPPOSITION,SOZIALISMUS,KAPITALISMUS,FEUDALISMUS,MATRIARCHAT,GESELLSCHAFT,BEVÖLKERUNG,REBELL,GENOSSE,WAHL,VERHANDELN,BOTSCHAFT,ZAR,KAISER,KÖNIG,WASHINGTON | KRIEG:ARMADA,BOMBE,GESCHOSS,GEWEHR,GRANATE,KANONE,KATAPULT,KRIEG,PANZER,PISTOLE,SOLDAT,SOLDATIN,WAFFE,RÜCKZUG,VERGELTUNG,GRABEN,SCHILD,RITTER,FESTUNG,WIKINGER,NINJA,MINE,ARMEE,FRIEDEN,GEWALT,SCHWERT,HELM,BURG,WACHE,TANK,PFEIL,BOGEN,FACKEL | WAFFE:BOMBE,GESCHOSS,GEWEHR,GRANATE,KANONE,KATAPULT,PISTOLE,WAFFE,MESSER,BOGEN,PEITSCHE,LICHTSCHWERT,LASER,MINE,SCHWERT | VERBRECHEN:DIEB,EINBRUCH,BETRUG,KILLER,SCHURKE,GIFT,POLIZEI,SHERIFF,GERICHT,ANWALT,BEWEIS,GEFAHR,GEWALT,JOINT,KOKS,DIETRICH,TÄUSCHUNG,MANIPULATION,SPION,AGENT,FESSEL,PIRAT,BOMBE,MASKE,CODE,MINE,SCHATZ,KASINO | POLIZEI:POLIZEI,SHERIFF,BULLE,AGENT,SPION,BEWEIS,GERICHT,FESSEL,PISTOLE,EINBRUCH,DIEB,SIGNAL | RELIGION:BIBEL,ENGEL,GOTT,KIRCHE,KAPELLE,NONNE,PRIESTER,PROTESTANT,RELIGION,TALMUD,KREUZ,OSTERN,MÄRTYRER,INQUISITION,MARIA,JUNGFRAU,KRIPPE,OLYMP,ZEN,FASTENBRECHEN,HIMMEL | FEST:GEBURTSTAG,HOCHZEIT,OSTERN,PARTY,FEST,EINLADUNG,GESCHENK,SEKT,KUCHEN,TORTE,TANZ,MITTSOMMER,FASTENBRECHEN,KONZERT,APPLAUS | WEIHNACHTEN:KRIPPE,STOLLEN,LEBKUCHEN,DOMINOSTEINE,KERZE,ENGEL,SCHNEE,GESCHENK,STERN | WETTER:DONNER,DUNST,HITZE,NEBEL,REGEN,REGENBOGEN,SCHNEE,SONNE,STURM,TORNADO,WIND,WOLKE,TAU,EIS,FROST,GRAD,BLITZ,LUFT,HIMMEL,WELLE | JAHRESZEIT:FRÜHLING,WINTER,SOMMER,HERBST,MITTSOMMER,SAISON,SCHONZEIT,BLÜTEZEIT,OSTERN | ZEIT:UHR,ARMBANDUHR,UHRWERK,ZEIGER,ZEIT,JAHR,JAHRHUNDERT,MOMENT,MONTAG,TAG,NACHT,TAGESZEIT,SIESTA,SAISON,DUTZEND,VERZÖGERUNG,MORGENROT,MITTAGESSEN,KALENDER,SAND,SONNE,MOND,STUNDE,WECKER | NATUR:BACH,BAUM,BERG,BLATT,BLUME,BLÜTE,BUSCH,FLUSS,GIPFEL,GLETSCHER,GRAS,HÖHLE,HÜGEL,KLIPPE,MOOS,NATUR,QUELLE,SUMPF,WALD,WIESE,STEPPE,TAIGA,HEIDE,WURZEL,ZWEIG,STAMM,ERDE,STEIN,SCHLAMM,TREIBSAND,HOLZ,LUFT,FELD,INSEL,KLEE,ROSE,WÜSTE,VULKAN,OASE,SAND | PFLANZE:BAUM,BLUME,BLÜTE,BONSAI,BUSCH,EBENHOLZ,ERIKA,GRAS,HECKE,KIEFER,KRAUT,LÄRCHE,LÖWENZAHN,MOOS,PFLANZE,PILZ,ROSE,VEILCHEN,WEIDE,WEIZEN,WURZEL,ZWEIG,STAMM,ÄHRE,SPROSSE,HARZ,DORN,KLEE,MAIS,BOHNE,KAKTUS,BLATT | BERG:ALPEN,BERG,BERGSTEIGER,GIPFEL,GLETSCHER,HIMALAJA,HÖHE,HÜGEL,KLIPPE,GEBIRGSÜBERGANG,SKI,LAWINE,OLYMP | GARTEN:GARTEN,RASEN,RASENMÄHER,MÄHER,GIESSKANNE,HECKE,ZAUN,SCHAUFEL,BLUME,ROSE,LÖWENZAHN,SCHLAUCH,WURM,BEET,SANDKASTEN,SPIELPLATZ,GRAS,BAUM,IGEL,PILZ,BANK,TEICH | HAUS:BALKON,BETT,DACH,DECKE,DIELE,DUSCHE,FLUR,GELÄNDER,HAUS,HEIM,HERD,KAMIN,KISSEN,KÜCHE,MATRATZE,MAUER,REGAL,SOFA,STUHL,TISCH,TOILETTE,TREPPE,TÜR,VORHANG,WAND,WANNE,SCHRANK,KELLER,TEPPICH,ROLLTREPPE,AUFZUG,FENSTER,KLAPPE,GLAS,SPIEGEL,MATTE,LAMPE,OFEN,GARTEN,ZAUN,SCHLÜSSEL | GEBÄUDE:BURG,HAUS,HOTEL,KIRCHE,KAPELLE,PALAST,SCHLOSS,SCHULE,STADION,THEATER,TURM,WOLKENKRATZER,HÜTTE,KRANKENHAUS,APOTHEKE,STERNWARTE,MÜHLE,WINDMÜHLE,GASTHAUS,HERBERGE,PENSION,CAFÉ,CAFETERIA,WÄSCHEREI,SALON,BÜRO,PYRAMIDE,KINO,TEMPEL,FABRIK,LABOR,LAGER,STALL,ZELT | REISE:AUSWEIS,PASS,REISE,KOFFER,HOTEL,HERBERGE,CAMPINGPLATZ,RUCKSACK,SOUVENIR,BUCHUNG,KREUZFAHRT,FLUGZEUG,ZUG,TAXI,ZOLL,STRAND,URLAUB,KARTE,KOMPASS,ATLAS,ETAPPE,FLUGHAFEN,ZELT,INSEL,BUS | LAND:AFRIKA,ÄGYPTEN,AMERIKA,ANTARKTIS,AUSTRALIEN,BAYERN,CHINA,DEUTSCHLAND,ENGLAND,EUROPA,FRANKREICH,GRIECHENLAND,INDIEN,JAPAN,KANADA,LUXEMBURG,MEXIKO,SCHOTTEN,NATION,STAAT | STADT:BERLINER,LONDON,MOSKAU,PEKING,ROM,TOKIO,WASHINGTON,YORK,HOLLYWOOD,LUXEMBURG,STRASSE,PARK,ALLEE | GESCHICHTE:ÄGYPTEN,RÖMER,ROM,INKA,WIKINGER,RITTER,KAISER,ZAR,PHARAO,PYRAMIDE,ARCHÄOLOGE,FEUDALISMUS,INQUISITION,JAHRHUNDERT,ATLANTIS,MAMMUT,DINOSAURIER,INDIANER,SHAKESPEARE,BEETHOVEN | WELTRAUM:ASTRONAUT,ALIEN,MARS,MOND,PLUTO,SATURN,VENUS,STERN,STERNWARTE,TELESKOP,SATELLIT,UMLAUFBAHN,SCHWERKRAFT,UNENDLICHKEIT,RAUM,MORGENSTERN,SONNE,HIMMEL,ERDE,WELT,KOMET,PLANET,RAKETE,LASER,ATLAS | WISSENSCHAFT:CHEMIE,PHYSIK,NEUTRON,ELEMENT,MAGNETISMUS,SCHWERKRAFT,MIKROSKOP,TELESKOP,FORSCHER,PROFESSOR,ANALYSE,EUREKA,LASER,OPTIK,LINSE,GENIE,EIZELLE,ZELLE,GEWEBE,KILOGRAMM,GRAD,WATT,ENERGIE | ZAHL:NULL,DUTZEND,MINUS,SUMME,HALB,VIERTEL,QUADRAT,DREIECK,KREIS,ZYLINDER,RAUTE,GRAD,WINKEL,PUNKT,LINIE,ELF,KILOGRAMM,MASSSTAB,UNENDLICHKEIT | FORM:DREIECK,KREIS,QUADRAT,RAUTE,ZYLINDER,KREUZ,LINIE,PUNKT,ECKE,KANTE,WINKEL,FORM,FLÄCHE,SCHLEIFE,RING | FARBE:BLAU,WEISS,ORANGE,GOLD,ROST,ROSE,VEILCHEN,TÖNUNG,LACK,PINSEL,MALER,REGENBOGEN,BLEICHMITTEL,GRAPHIT,ELFENBEIN,EBENHOLZ,BUNTSTIFT,KREIDE,GRÜN,ROT,TINTE,FARBE,ZITRONE,SCHNEE | METALL:EISEN,GOLD,ROST,KETTE,NAGEL,SCHRAUBE,BARREN,ZAHNRAD,MAGNETISMUS,SCHWEISSER,RING,PENNY,STAHL,KUPFER,SILBER,ZINN,DRAHT | FEUER:BRAND,FACKEL,FEUER,FUNKEN,KAMIN,KERZE,STREICHHOLZ,ASCHE,KOHLE,HITZE,GRANATE,BOMBE,PHÖNIX,DRACHE,OFEN,SONNENBRAND,FUNKE,VULKAN,RAKETE,SONNE,BLITZ | LICHT:LICHT,LEUCHTE,GLÜHBIRNE,TASCHENLAMPE,KERZE,FACKEL,BLINKER,BREMSLICHT,LASER,SONNE,STERN,MOND,GLANZ,SILHOUETTE,KATZENAUGE,SIGNAL,LAMPE,BLITZ,SPIEGEL,LINSE,FEUER,FUNKE | SCHMUCK:RING,KETTE,EDELSTEIN,GOLD,KRONE,ELFENBEIN,PERLE,DIAMANT,SILBER | GEFÜHL:ANGST,APATHIE,BEDAUERN,DANKBARKEIT,FREUDE,GLÜCK,GLÜCKLICH,LIEBE,LUST,LEIDENSCHAFT,TRAUER,EHRE,LOYALITÄT,FREUNDSCHAFT,FREUNDLICHKEIT,CHARME,IRONIE,WUT,LACHEN,UMARMUNG,MÜDE | SCHLAF:SCHLAF,SCHLAFEN,SCHLUMMERN,TRAUM,TRÄUMEN,ALBTRAUM,ALPTRAUM,BETT,KISSEN,DECKE,MATRATZE,PYJAMAS,SIESTA,MÜDE,NACHT,KINDERBETT,LAKEN | SAUBER:BESEN,DUSCHE,SHAMPOO,SCHWAMM,WISCHMOPP,SPÜLUNG,WÄSCHEREI,BLEICHMITTEL,WANNE,ZAHNBÜRSTE,SCHEUERN,TROCKNER,KAMM,STAUB,SPIEGEL | ZIRKUS:CLOWN,ZIRKUS,LÖWE,TIGER,ELEFANT,ZELT,SEIL,JONGLEUR,MARIONETTE,APPLAUS,ZAUBERER,TANZ,BALL,JOKER | SCHREIBEN:BLEISTIFT,BUNTSTIFT,KUGELSCHREIBER,STIFT,HANDSCHRIFT,UNTERSCHRIFT,BRIEF,HEFT,PAPIER,TINTE,SATZ,ABSATZ,ÜBERSCHRIFT,KOMMENTAR,NACHTRAG,JOURNAL,ZEITUNG,GEDICHT,BUCH,SEITE,WÖRTERBUCH,BEGRIFF,AUSDRUCK,REIM | SPRACHE:LATEIN,WÖRTERBUCH,BEGRIFF,AUSDRUCK,SATZ,WITZ,IRONIE,DISKURS,KONVERSATION,REDNER,STIMME,HINWEIS,GEDICHT,REIM,BUCHSTABE | MEDIEN:ZEITUNG,RADIO,FERNSEHEN,WERBUNG,PLAKATWAND,JOURNAL,HERAUSGEBER,INTERNET,STREAM,FILM,FOTO,KOMMENTAR | GEFÄNGNIS:ZELLE,FESSEL,GITTER,RIEGEL,SCHLOSS,SCHLÜSSEL,QUARANTÄNE,DIEB | WINTER:SCHNEE,SCHNEEMANN,EIS,EISBAHN,SKI,BOBFAHRT,FROST,GLETSCHER,HANDSCHUH,SCHAL,KAMIN,HUSTEN,GRIPPE,AUFTAUEN,ANTARKTIS,PINGUIN | STRAND:STRAND,SAND,SANDBURG,MUSCHEL,SONNE,SONNENBRAND,MEER,WELLE,SCHIRM,LIEGE,SURFEN,BIKINI | BAU:BAU,ZEMENT,KALK,MAUER,STEIN,KRAN,BETRIEB,SCHAUFEL,LEITER,GERÜST,PFLASTER,ZOLLSTOCK,HAMMER,NAGEL,KLEMPNER,TREPPE | MENSCH:FRAU,MANN,TEENAGER,JUGEND,NACHBAR,FAULENZER,BESSERWISSER,NICHTSNUTZ,MACHO,EXFREUND,PHILOSOPH,COWBOY,DRAGQUEEN,AMERIKANER,PERSÖNLICHKEIT,KIND,JUNGE,MÄDCHEN,SCHLENDRIAN | LIEBE:LIEBE,SEX,KONDOM,DILDO,HOCHZEIT,EXFREUND,UMARMUNG,LUST,HERZ,BRAUT,BRÄUTIGAM,PORNODARSTELLER,BRUNFT,VERSPRECHEN,VAGINA,PENIS,ROSE | RICHTUNG:OSTEN,SÜDEN,POL,ORT,GEBIET,ZONE,DISTANZ,ZIEL,KOMPASS,KARTE,KARTOGRAPHIE,ATLAS | MÜLL:MÜLL,DEPONIE,RECYCLING,EIMER,FÄSSER,KARTON,BEUTEL,FOLIE,LUMPEN,KIPPE,STAUB,DOSE | BEHÄLTER:EIMER,BEUTEL,BOX,KARTON,KORB,TASCHE,FÄSSER,BECKEN,FLASCHE,DOSE,DOSEN,SCHALE,KISTE,TÜTENSUPPE,LUNCHBOX,RUCKSACK | KRAFT:KRAFT,STÄRKE,STARK,GEWALT,DRÜCKEN,GREIFEN,SCHWINGEN,ENERGIE,LAST,SCHWERKRAFT | ANGELN:ANGEL,ANGELN,RUTE,SCHNUR,FISCH,HAKEN,LACHS,HERING,BOOT | VERÄNDERUNG:WANDEL,TRANSFORMATION,ENTWICKLUNG,FORTSCHRITT,ERWEITERUNG,UMZUG,SCHRUMPFEN,REIFE,IMPLODIEREN,AUFTAUEN | DENKEN:GEDANKE,SINN,VISION,SICHTWEISE,GESINNUNG,MORAL,WILLE,WUNSCH,VORSATZ,PHILOSOPH,LÖSUNG,RÄTSEL,VERWIRRUNG,GEHIRN,GENIE,IDEE,TRAUM | FEHLER:FEHLER,AUSFALL,ABSTURZ,SCHADEN,BRUCH,NIETE,DELLE,FLECK,FLECKEN,FALTE,MANGEL,ABLEHNUNG,NOTLÜGE,BETRUG,SCHWINDEL,TÄUSCHUNG,FATAL | NÄHEN:NADEL,FINGERHUT,FADEN,SAUM,KNOPF,STOFF,SCHNUR,FRANSEN,WOLLE,FLANELL,MANSCHETTE | MONSTER:MONSTER,ALIEN,DRACHE,TROLL,RIESE,ZENTAUR,MAMMUT,DINOSAURIER,LOCH NESS | KIRCHE:GLOCKE | WÜSTE:KAMEL,OASE,SAND,PYRAMIDE,KAKTUS,SONNE,MUMIE | COMPUTER:CHIP,CODE,KABEL,MAUS,STROM,LASER,NETZ,SATELLIT,ANTENNE,BATTERIE,ROBOTER,PLATTE | ÄGYPTEN:PYRAMIDE,MUMIE,KAMEL,WÜSTE,OASE,SAND,TEMPEL | POST:BRIEF,POST,PAKET,STEMPEL,KARTE,BOTE'.split(' | ').forEach(l => { const i = l.indexOf(':'); CATS[l.slice(0, i)] = l.slice(i + 1).split(','); });
     const W2C = {}; Object.keys(CATS).forEach(c => CATS[c].forEach(w => { (W2C[w] = W2C[w] || []).push(c); }));
     const TN = { r: 'Rot', b: 'Blau' }, other = t => t === 'r' ? 'b' : 'r';
@@ -18102,10 +18363,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
     function endTurn(s) { s.turn = other(s.turn); s.phase = 'clue'; s.clue = null; s.req = null; s.reqNo = null; s.ts = Date.now(); s.marks = {}; s.left = 0; s.guessed = 0; }
     function deal(s, st) {
-      const own = cnOwnList(), mode = st.cnList || 'main', base = mode === 'std' ? WORDS : MAIN;
-      const pool = mode === 'own' && own.length >= 25 ? own.slice() : mode === 'own' || mode === 'mix' ? own.concat(base) : base.slice();
-      const seen = {}, start = rnd() < 0.5 ? 'r' : 'b';
-      s.words = xShuffle(pool).map(norm).filter(x => x && !seen[x] && (seen[x] = 1)).slice(0, 25);
+      const start = rnd() < 0.5 ? 'r' : 'b';
+      let ws = xShuffle(poolOf(cnKeys(st.cnList))).slice(0, 25);
+      if (ws.length < 25) ws = xShuffle(uniq(ws.concat(xShuffle(MAIN.slice()))).slice(0, 25));   // zu wenige: aus der Hauptliste auffüllen
+      s.words = ws;
       s.key = xShuffle([].concat(Array(start === 'r' ? 9 : 8).fill('r'), Array(start === 'b' ? 9 : 8).fill('b'), Array(7).fill('n'), ['x']));
       s.tot = { r: start === 'r' ? 9 : 8, b: start === 'b' ? 9 : 8 }; s.start = start; s.turn = start; s.open = {}; s.as = {}; s.asDone = false; s.cas = {};
     }
@@ -18284,12 +18545,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       name: '⁅cn⁆', text: 'Zwei Teams, ein Hinweiswort: Wer findet zuerst alle Wörter des eigenen Teams?', min: 2, max: 20, rec: '4 bis 20', pre: 'cn',
       cols: [['Rot', '#d4483b', ''], ['Blau', '#1f80c4', ''], ['Unbeteiligt', '#d8c29c', ''], ['Attentäter', '#2b2b2b', '']],
       cards: ['r', 'b', 'n', 'x'], sample: ['r', 'b', 'n', 'x'], colOf: id => ({ r: 0, b: 1, n: 2, x: 3 }[id] || 0), label: id => KN[id] || '', card: card,
-      def: { cnList: 'main', cnDict: 'ask', cnTime: true, cnSec: 120 }, togs: ['cnTime'], nums: ['cnSec'], vals: { cnList: ['main', 'std', 'mix', 'own'], cnDict: ['ask', 'warn', 'block', 'off'] },
-      lobby: (st, h) => { const host = h.host, n = host ? cnOwnList().length : 0;
-        return '<h3>Wörter</h3>' + h.choice('cnList', st.cnList || 'main', [['main', 'Hauptliste', MAIN.length + ' Wörter (MIT-Lizenz, © 2020 Christoph)'], ['std', 'Alternativ', WORDS.length + ' Wörter'], ['mix', 'Gemischt', 'eigene + Hauptliste'], ['own', 'Nur eigene', n >= 25 ? n + ' Wörter' : 'mind. 25 nötig']]) +
-          '<p class="fine">' + (!host ? 'Die Spielleitung kann eine eigene Wortliste hochladen.' : n ? 'Gewählte eigene Liste: <b>' + esc(cnSelName()) + '</b> (' + n + ' Wörter).' : 'Noch keine eigene Wortliste.') + (host ? ' Textdatei (.txt, .csv oder .json): ein Wort pro Zeile, durch Komma/Semikolon getrennt, oder mehrere Listen als JSON {"Name": [...]}. Die Listen bleiben auf diesem Gerät gespeichert; die markierte wird benutzt.' : '') + '</p>' +
-          (host ? '<p><label class="btn small">Wortliste hochladen …<input id="cn-file" type="file" accept=".txt,.csv,.json,text/plain,application/json" hidden></label> ' + '</p>' + (() => { const o = cnLists(), sel = cnSelName(); return Object.keys(o).length ? '<div class="cnlists">' + Object.keys(o).map(k => '<span class="cnli"><button class="btn small' + (k === sel ? ' primary' : '') + '" data-act="cnSel" data-n="' + esc(k) + '">' + esc(k) + ' · ' + o[k].length + '</button><button class="btn small ghost" data-act="cnDel" data-n="' + esc(k) + '" aria-label="Liste ' + esc(k) + ' entfernen">✕</button></span>').join('') + '</div>' : ''; })() : '') +
-          ((st.cnList === 'own') && n < 25 ? '<p class="fine">Mit weniger als 25 eigenen Wörtern wird aus der Hauptliste aufgefüllt.</p>' : '') +
+      def: { cnList: 'main', cnDict: 'ask', cnTime: true, cnSec: 120 }, togs: ['cnTime'], nums: ['cnSec'], vals: { cnDict: ['ask', 'warn', 'block', 'off'] },
+      lobby: (st, h) => { const host = h.host, keys = cnKeys(st.cnList), ownOn = keys.indexOf('own') >= 0, own = host ? cnLists() : {}, sel = host && ownOn ? cnSelNames() : [], n = poolOf(keys).length;
+        const tile = (k, t, x) => { const on = keys.indexOf(k) >= 0; return '<button class="opt' + (on ? ' on' : '') + '" role="checkbox" aria-checked="' + on + '" data-act="cnTog" data-v="' + k + '"' + h.hdis + '><b>' + (on ? '✓ ' : '') + t + '</b><span>' + x + '</span></button>'; };
+        return '<h3>Wörter</h3><p class="fine">Mehrere Listen möglich: antippen zum Aus- oder Abwählen.</p><div class="opts" role="group" aria-label="Wortlisten">' +
+          tile('main', 'Hauptliste', MAIN.length + ' Wörter (MIT-Lizenz, © 2020 Christoph)') + tile('std', 'Alternativ', WORDS.length + ' Wörter') + tile('orig', 'Original', ORIG.length + ' Wörter') + tile('duett', 'Duett', DUETT.length + ' Wörter') + '</div>' +
+          (host ? '<div class="cnlists">' + Object.keys(own).map(k => { const on = sel.indexOf(k) >= 0; return '<span class="cnli"><button class="btn small' + (on ? ' primary' : '') + '" role="checkbox" aria-checked="' + on + '" data-act="cnSel" data-n="' + esc(k) + '">' + (on ? '✓ ' : '') + esc(k) + ' · ' + own[k].length + '</button><button class="btn small ghost" data-act="cnDel" data-n="' + esc(k) + '" aria-label="Liste ' + esc(k) + ' entfernen">✕</button></span>'; }).join('') +
+            '<label class="btn small">Wortliste hochladen …<input id="cn-file" type="file" accept=".txt,.csv,.json,text/plain,application/json" hidden></label></div>' : '') +
+          '<p class="fine">' + (!host && ownOn ? (keys.length > 1 ? 'Ausgewählt: <b>' + n + '</b> verschiedene Wörter, dazu eigene Wörter der Spielleitung.' : 'Gespielt wird mit eigenen Wörtern der Spielleitung.') : 'Ausgewählt: <b>' + n + '</b> verschiedene Wörter.' + (n < 25 ? ' Mindestens 25 sind nötig, der Rest kommt aus der Hauptliste.' : '')) +
+          (host ? ' Eigene Listen: Textdatei (.txt, .csv oder .json), ein Wort pro Zeile, durch Komma/Semikolon getrennt, oder mehrere Listen als JSON {"Name": [...]}. Sie bleiben auf diesem Gerät gespeichert.' : ' Die Spielleitung kann auch eigene Wortlisten hochladen.') + '</p>' +
           '<h3>Zeitlimit</h3>' + h.toggle('Zeitlimit je Zug', st.cnTime !== false ? 'Ist die Zeit um, darf das andere Team den Zug beenden.' : 'Aus: Jeder hat so lange Zeit, wie er braucht.', 'cnTime', st.cnTime !== false) + (st.cnTime !== false ? h.stepper('Sekunden je Zug', 'cnSec', (+st.cnSec || 120) + ' s', 15, 30, 600) : '') +
           '<h3>Wörterbuch-Prüfung der Hinweise</h3>' + h.choice('cnDict', st.cnDict || 'ask', [['ask', 'Freigabe', 'unbekannt: anderes Wort oder Gegner fragen'], ['warn', 'Nur warnen', 'trotzdem möglich'], ['block', 'Blockieren', 'nur Wörterbuch-Wörter'], ['off', 'Aus', 'keine Prüfung']]) + '<p class="fine">Geprüft wird online im deutschen Wiktionary, ersatzweise bei OpenThesaurus. Ist beides nicht erreichbar, wird der Hinweis ohne Prüfung angenommen.</p>' +
           '<p class="fine">Ab 2 Personen: Eine Person kann in beiden Teams die Hinweise geben oder in beiden Teams raten. Computergegner spielen mit (Wortverbindungen aus Wiktionary, daher eher schwach). Die Teams lassen sich vor dem Start im Spiel noch ändern.</p>'; },
@@ -20472,7 +20736,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (last && Date.now() - (last.at || 0) > 12 * 3600 * 1000) last = null;
     const code = hm ? hm[1].toUpperCase() : last ? last.code : null;
     if (code) S.joinCode = code;
-    const hadName = !!S.name; if (!hadName) { const r = rndNameAv(); S.name = r.name; if (!S.av) S.av = r.av; }
+    const hadName = !!S.name; LS.del('wiz.turn');   // alte TURN-Zugangsdaten entfernen (Funktion gibt es nicht mehr)
     render();
     if (code && hadName && S.mode !== 'none' && (hm || last)) joinRoom(code, S.mode === 'peer' && !!last && last.code === code && !!last.host);
   }
