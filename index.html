@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0430 -->
+<!-- 230Rund3 v.0431 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="7e37aa9b">
+<meta name="rund3-version" content="489f833f">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-YOb0mubh2ZmnRnqbnXwX6hO1ZIhHsVdowfAyaisxD1Q=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-MWIoR39IcXrOvNhoPBDrdHVFcDtrNsk+CZxLTSsR/Ec=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -3102,7 +3102,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '7e37aa9b';
+var APP_V = '489f833f';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6914,8 +6914,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const vv = window.visualViewport; if (vv && vv.scale > 1.01 && LVP.w) return;
 
     const de = document.documentElement, tch = LVP.t !== undefined ? LVP.t : (LVP.t = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches));
+
+
+    const jetzt = performance.now(); if (tch && LVP.w && LVP.z && jetzt - LVP.z < 5000) return; LVP.z = jetzt;
     if (tch && de && de.clientWidth > 0 && de.clientHeight > 0) { LVP.w = de.clientWidth; LVP.h = de.clientHeight; return; }
     LVP.w = window.innerWidth; LVP.h = window.innerHeight; }
+
+  window.addEventListener('resize', () => { LVP.z = 0; }, true);
 
   function LW() { lvpUpd(); return LVP.w; }
 
@@ -7437,7 +7442,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   };
 
   const UI = { linger: {}, seen: {}, toastT: null, renderQ: false, botT: null, colT: null };
-  UI.lite = LS.get('wiz.lite') === '1'; try { document.body.classList.toggle('lite', UI.lite); } catch (e) { __kw(e); }
+
+  UI.lite = LS.get('wiz.lite') === '1' || (LS.get('wiz.lite') !== '0' && +navigator.deviceMemory > 0 && +navigator.deviceMemory <= 2); try { document.body.classList.toggle('lite', UI.lite); } catch (e) { __kw(e); }
 
   const ED = { id: 'default', pick: null };
 
@@ -13092,7 +13098,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (needLay) { alignTags(root, !geoChg); try { tipApply(); } catch (e) { } }
     const eb = $('#emobar');
     if (eb) { eb.hidden = !(S.code && emoMay()); if (eb.hidden) eb.classList.remove('open'); }
-    try { emoPlace(); } catch (e) { __kw(e); }
+
+    if (handyKlein() && eb && !eb.classList.contains('open')) {
+      if (!UI.emoSp) { UI.emoSp = true; requestAnimationFrame(() => setTimeout(() => { UI.emoSp = false; try { emoPlace(); } catch (e) { __kw(e); } }, 0)); }
+    } else try { emoPlace(); } catch (e) { __kw(e); }
 
     edgeSync();
     try { ptFlyCheck(); } catch (e) { __kw(e); }
@@ -15113,11 +15122,24 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const ownAnySpot = () => { const el = ownList.find(e => !usedOwn.has(e)); if (!el) return null; return ownSpot(cardKey(el)); };
 
     const spotNow = sp => { let el = sp.el && sp.el.isConnected && cardKey(sp.el) === sp.k ? sp.el : null; if (!el) { const l = gotFirst(ownCards().reverse().filter(e => cardKey(e) === sp.k)); el = l[sp.o]; } if (!el) return null; const r = el.getBoundingClientRect(); return r.width ? r : null; };
-    jobs.forEach((j, n) => {
-      const tr = target(j.p);
-      if (!tr) return;
 
-      const spot = j.p === S.pid ? (ownNew[j.k] !== undefined && ownSpot(ownNew[j.k])) || ownAnySpot() : null;
+    const ziele = {};
+    jobs.forEach(j => {
+      if (!(j.p in ziele)) ziele[j.p] = target(j.p);
+
+      j.platz = ziele[j.p] && j.p === S.pid ? (ownNew[j.k] !== undefined && ownSpot(ownNew[j.k])) || ownAnySpot() : null;
+    });
+    let stapelR = null, stapelT = 0;
+
+    const stapelJetzt = () => {
+      if (stapelR && handyKlein() && Date.now() - stapelT < 600) return stapelR;
+      const s2 = (main.querySelector('.center .dealdeck .card') || (pl.isConnected ? pl : null) || main.querySelector('.center .card.back'));
+      stapelT = Date.now(); return (stapelR = s2 && s2.getBoundingClientRect());
+    };
+    jobs.forEach((j, n) => {
+      const tr = ziele[j.p];
+      if (!tr) return;
+      const spot = j.platz;
       const tx = spot ? spot.left + spot.width / 2 : tr.mini ? tr.left + tr.width / 2 : tr.left + tr.width / 2 + (j.k % 5 - 2) * 6, ty = spot ? spot.top + spot.height / 2 : tr.mini ? tr.top + tr.height / 2 : tr.top + Math.min(tr.height / 2, 60);
       j.sc = spot ? (spot.el && fanOn() && spot.el.offsetWidth ? spot.el.offsetWidth * (typeof rectZ === 'function' ? rectZ() : 1) : spot.width) / bw : tr.mini ? tr.width / bw : null; j.spot = spot; j.mini = !!tr.mini; j.rot = spot && spot.el ? fanRot(spot.el) : 0;
       const box = document.createElement('div');
@@ -15144,8 +15166,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const an = box.animate(kf(tx, ty, sc0), { duration: per, delay: delay, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'both' });
 
       if (pl && an.effect && an.effect.setKeyframes) setTimeout(() => {
-        const s2 = (main.querySelector('.center .dealdeck .card') || (pl.isConnected ? pl : null) || main.querySelector('.center .card.back'));
-        const r2 = s2 && s2.getBoundingClientRect(); if (!r2 || !r2.width) return;
+        const r2 = stapelJetzt(); if (!r2 || !r2.width) return;
         const nx = r2.left + r2.width / 2, ny = r2.top + r2.height / 2; if (Math.abs(nx - o.x) < 1 && Math.abs(ny - o.y) < 1) return;
         box.style.left = (parseFloat(box.style.left) + nx - o.x) + 'px'; box.style.top = (parseFloat(box.style.top) + ny - o.y) + 'px'; o.x = nx; o.y = ny;
         an.effect.setKeyframes(kf(last[0], last[1], last[2]));
@@ -15474,7 +15495,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
       const T = 1.8, m0 = S.meta || {};
-      const fk = P + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()) + ':' + cwb + ':' + (m0.game || '') + ':' + (m0.g || '') + (handyTisch() ? ':' + Math.round(meTop) + ':' + Math.round(seatsR.reduce((a, r) => a + r.bottom, 0)) : ''), pf = UI.pileFit;
+      const fk = P + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()) + ':' + cwb + ':' + (m0.game || '') + ':' + (m0.g || '') + (handyTisch() ? ':' + Math.round(meTop) + ':' + Math.round(seatsR.reduce((a, r) => a + r.bottom, 0)) : ''), pm = UI.pileMerk = UI.pileMerk || new Map(), pf = UI.pileFit && UI.pileFit.k === fk ? UI.pileFit : pm.get(fk);
       let keep = null;
 
 
@@ -15483,10 +15504,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (!keep) for (const sx of coarse ? [1, 0.85, 0.7] : [1]) for (const v of [0]) { SX = sx;
         G = pileGeo(P, v);
         let vb = 0, vcy = (tb + meTop) / 2;
-        for (let k = 0; k <= 16; k++) {
+        for (let k = 0; k <= 16; k += handyTisch() ? 2 : 1) {
           const cy = tb + (meTop - tb) * (0.2 + 0.6 * k / 16);
           if (fits(T, cy)) { if (vb < T || Math.abs(cy - (tb + meTop) / 2) < Math.abs(vcy - (tb + meTop) / 2)) { vb = T; vcy = cy; } continue; }
-          let lo = 0, hi = T; for (let n = 0; n < 12; n++) { const m = (lo + hi) / 2; if (fits(m, cy)) lo = m; else hi = m; }
+          let lo = 0, hi = T; for (let n = 0, nn = handyTisch() ? 8 : 12; n < nn; n++) { const m = (lo + hi) / 2; if (fits(m, cy)) lo = m; else hi = m; }
           const mid = (tb + meTop) / 2;
           if (lo > vb + 0.03 * T || (lo > vb - 0.03 * T && Math.abs(cy - mid) < Math.abs(vcy - mid))) { if (lo >= vb - 0.03 * T) { vb = Math.max(vb, lo); vcy = cy; } }
         }
@@ -15499,6 +15520,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (keep) { best = keep.f; bcy = keep.cy; bG = pileGeo(P, keep.v); }
       if (!coarse) { UI.pileSX = 1; UI.pileSY = 1; }
       else UI.pileFit = { k: fk, v: [0, 1, 2].find(v => pileGeo(P, v) === bG) || 0, f: best, cy: bcy, sx: UI.pileSX, sy: UI.pileSY };
+      if (coarse && !keep) { if (pm.size > 60) pm.clear(); pm.set(fk, UI.pileFit); }
       G = bG;
       const auto = Math.round(best * 100), eff = Math.min(auto, midRule(auto));
       cw = Math.max(34, Math.floor(cwb * Math.max(eff / 100, 0.3) * (!coarse && S.meta && S.meta.game === 'hexstich' ? 1.05 : 1)));
@@ -15532,6 +15554,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const W = Math.ceil(G.w * cw + 12), H = Math.ceil(pileH(G, P, UI.pileSY || 1) * ch + 16);
     if (tr.style.width !== W + 'px') tr.style.width = W + 'px'; if (tr.style.height !== H + 'px') tr.style.height = H + 'px';
 
+
+    const lk = W + '|' + LW() + '|' + (tr.closest('.center') || tr).style.padding;
+    if (handyTisch() && tr.style.left && tr.__lage === lk) return;
+    tr.__lage = lk;
     { const L0 = parseFloat(tr.style.left) || 0, mr = main.getBoundingClientRect().zz, rb = tr.getBoundingClientRect().zz, l = Math.round(L0 + mr.left + mr.width / 2 - (rb.left + rb.width / 2)) + 'px'; if (tr.style.left !== l) tr.style.left = l; }
   }
 
