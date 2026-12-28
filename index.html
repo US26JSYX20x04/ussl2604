@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0421 -->
+<!-- 230Rund3 v.0426 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="48fb428d">
+<meta name="rund3-version" content="b4592e9f">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-jlMNdAFVVSFGyx6FtaUTrwOSPGa5lIHvEkIDHM7oLxY=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-GIotK9SrQSBURSFV+LLxUPV4fk8828prkTLHVXBkvQg=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -861,6 +861,8 @@ table.score thead th { position: sticky; top: 0; background: var(--velvet); text
   .summary .sumfoot .btn{white-space:nowrap}
 }
  
+.sheet.menusheet { align-self: start; }
+ 
 .menu { display: grid; gap: 8px; }
 .animctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; background: var(--flaeche); border-radius: var(--rund-m); }
 .animctl .steps { display: inline-flex; align-items: center; gap: 4px; }
@@ -1191,7 +1193,7 @@ body.compact main.game .seats .seat .ss{font-size:var(--s-klein);gap:2px 8px}
 body.compact main.game .seats .seat .tag{font-size:var(--s-mini);padding:0 5px}
 body.compact main.game .seats .seat .minis{transform:scale(.75);transform-origin:right center}
 body.compact main.game .seats .seat .pts,body.compact main.game .seats .seat .ss b{font-size:var(--s-klein)}
-body.compact main.game .seats{gap:5px}
+body.compact main.game .seats{gap:11px 5px}
  
 body.compact main.game .seats .seat > .st > .minis { transform: translateY(-50%) scale(.75); }
 body.compact main.game.gm-stapel .seats .seat > .st > .minis, body.compact main.game.gm-passt .seats .seat > .st > .minis { transform: scale(.75); }
@@ -1204,6 +1206,11 @@ body.compact main.game.gm-stapel .seats .seat > .st > .minis, body.compact main.
  
 .gebs{display:contents}
  
+main.game:not(.round) .seats{row-gap:12px}
+main.game:not(.round) .seats > .seat .gebs{display:flex;align-items:center;gap:4px;position:absolute;top:0;left:50%;transform:translate(-50%,-55%);z-index:2;max-width:calc(100% - 12px)}
+main.game:not(.round) .seats > .seat .gebs > .tag{background:#1f1a3a;box-shadow:0 0 0 2px #15122a;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main.game:not(.round) .seats > .seat .gebs > .ordn{background:#1f1a3a;box-shadow:0 0 0 2px #15122a}
+ 
 .game.round .seats > .seat .ss.hasmin > .ssin{display:grid;grid-template-columns:repeat(2,max-content);gap:2px 10px;flex:0 1 auto}
 .game.round .seats > .seat { position: absolute; z-index: 3; width: auto; max-width: 300px; min-width: 0; }
 .game.round .seats > .seat .ss.hasmin > .ssin > .pts{grid-column:1/-1}
@@ -1212,6 +1219,37 @@ body.compact main.game.gm-stapel .seats .seat > .st > .minis, body.compact main.
   .game.round .seats > .seat .gebs .tag{background:#1f1a3a;box-shadow:0 0 0 2px #15122a;margin:0}
 }
 .seat .ss,.mebar .ss{font-variant-numeric:tabular-nums}
+ 
+ 
+body.htisch main.game.round .seats > .seat { width: min(24vw, 118px); min-width: 0 !important; max-width: none; flex: none; padding: 9px 6px 5px !important; gap: 1px; box-sizing: border-box; align-items: center; text-align: center; background: color-mix(in srgb, var(--night) 72%, transparent); }
+body.htisch main.game.round .seats > .seat > .st { max-width: 100%; justify-content: center; flex-wrap: wrap; gap: 0 4px; }
+body.htisch main.game.round .seats > .seat > .st > .nm { min-width: 0; max-width: 100%; margin: 0; flex: 0 1 auto; }
+body.htisch main.game.round .seats > .seat .ss { justify-content: center; gap: 0 6px; font-size: var(--s-klein); }
+body.htisch main.game.round .seats > .seat .ss.hasmin { position: static; transform: none; flex-wrap: wrap; }
+body.htisch main.game.round .seats > .seat .ss.hasmin > .ssin { display: flex; justify-content: center; gap: 0 6px; flex: 0 1 auto; }
+body.htisch main.game.round .seats > .seat .ss.hasmin > .ssin:empty { display: none; }
+body.htisch main.game.round .seats > .seat .ss.hasmin > .minis { margin: 0; }
+ 
+body.htisch main.game.round .seats > .seat .gebs { display: flex; align-items: center; gap: 3px; position: absolute; top: 0; left: 50%; right: auto; transform: translate(-50%, -55%); z-index: 2; max-width: 100%; }
+body.htisch main.game.round .seats > .seat .gebs > .ordn { display: inline-flex; background: #1f1a3a; box-shadow: 0 0 0 2px #15122a; }
+body.htisch main.game.round .seats > .seat .gebs > .tag { background: #1f1a3a; box-shadow: 0 0 0 2px #15122a; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ 
+body.htisch main.game.round .seats > .seat > .st > .tag.wer { top: auto; bottom: -9px; left: 50%; right: auto; transform: translateX(-50%); }
+ 
+body.htisch main.game.round .seats > .seat .ss .tag { max-width: 100%; box-sizing: border-box; white-space: normal; line-height: 1.15; text-align: center; letter-spacing: 0; text-transform: none; }
+ 
+body.htisch main.game.round .seats > .seat.tgt { outline-offset: -2px; }
+ 
+body.htisch main.game.round .seats > .seat .seatcard { flex-basis: 100%; margin: 2px 0 0; padding: 0; display: flex; justify-content: center; }
+body.htisch main.game.round .seats > .seat .seatcard .card.seatc { --cw: 34px; }
+ 
+body.htisch main.game.round.hatsum .seats > .seat { visibility: hidden; }
+ 
+.minis.zahl { min-width: 0; padding: 0; }
+.minis.zahl > i { width: 10px; height: 15px; margin: 0; border-radius: 2px; background: color-mix(in srgb, var(--mist) 45%, transparent); }
+.minis.zahl > small { margin-left: 5px; }
+body.compact main.game .seats .seat > .st > .minis.zahl, body.compact main.game .seats .seat .minis.zahl { transform: none; }
+body.htisch main.game.round .seats > .seat > .st > .minis.zahl { position: static; margin: 0; }
  
 .mine { padding-bottom: 6px; }
 .mebar .ss { margin-left: auto; }
@@ -1223,7 +1261,7 @@ body.compact main.game.gm-stapel .seats .seat > .st > .minis, body.compact main.
  
 .hand { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 12px 10px; min-height: calc(var(--cw, 72px) * 1.56 + 28px); }
 .hrow { display: flex; justify-content: center; }
-.hc { all: unset; display: block; position: relative; cursor: default; border-radius: var(--rund-m); transition: transform .12s, filter .12s; }
+.hc { all: unset; display: block; position: relative; cursor: default; border-radius: var(--rund-m); transition: transform .12s; }
 .hc.ok { cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
    
@@ -1231,7 +1269,10 @@ body.compact main.game.gm-stapel .seats .seat > .st > .minis, body.compact main.
 }
 .hc.sel { transform: translateY(-16px) !important; }
 .hc.sel .card { outline: var(--wahl-rand); }
-.hc.no { filter: brightness(.5) saturate(.6); }
+ 
+ 
+.hc.no { isolation: isolate; }
+.hc.no::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: rgba(12, 9, 28, .55); pointer-events: none; }
 .hc:focus-visible .card { outline: 2px solid var(--brass-2); outline-offset: 2px; }
  
 .hc.arriving, .cbc.arriving { visibility: hidden; }
@@ -1278,13 +1319,14 @@ section.mine { position: relative; }
 .hc.jmp{outline:2px dashed #e0a400;outline-offset:2px}
  
 #handtools{position:fixed;z-index:12}
-#handtools[hidden],body:has(main.game .summary) #handtools{display:none}
+ 
+#handtools[hidden],body.ohnesort #handtools{display:none}
 #handtools button{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--knopf-klein);height:var(--knopf-klein);border-radius:50%;background:color-mix(in srgb, var(--night) 92%, transparent);border:1px solid var(--line);color:var(--parch)}
 #handtools button:focus-visible{outline:2px solid var(--brass-2)}
  
 .fanrow{padding:2px var(--fspan,0px) var(--fdrop,0px)}
 .fanrow > .hc{rotate:var(--fr,0deg);transform-origin:50% var(--fo,300%)}
-main.game section.mine .hand:has(.fanrow){padding-top:0;padding-bottom:4px}
+main.game section.mine .hand.hatfan{padding-top:0;padding-bottom:4px}
  
 .hc.kbf{outline:3px solid #7cc4ff;outline-offset:2px;border-radius:var(--rund-m)}
 @media (max-height: 500px) and (orientation: landscape) {
@@ -1292,7 +1334,7 @@ main.game section.mine .hand:has(.fanrow){padding-top:0;padding-bottom:4px}
   main.game section.mine { position: sticky; bottom: 0; z-index: 6; background: linear-gradient(to bottom, transparent, var(--night) 22px); padding-top: 18px; }
   main.game section.mine .mebar { margin-top: 0; padding-top: 2px; padding-bottom: 2px; }
   main.game section.mine .hand { padding: 12px 12px 4px; min-height: calc(var(--cw, 72px) * 1.56 + 16px); }
-  main.game:has(.summary) section.mine { position: static; }
+  main.game.hatsum section.mine { position: static; }
   main.game .center { position: relative; min-height: 0; padding-top: 6px; padding-bottom: 6px; }
   main.game .center > .maudir { position: absolute; left: 14px; top: 50% !important; transform: translateY(-50%); }
 }
@@ -1425,11 +1467,6 @@ body.dealing.deckon main.game .center > :not(.dealdeck), body.dealing.deckon mai
 #hscover .hsbox .av{transform:scale(2);margin:18px}
 #hscover h2{margin:0;font-size:var(--s-titel)}
  
-@media (prefers-reduced-motion: reduce) {
-   
-  body.myedge #turnedge::after { animation: none; opacity: 0; }
-}
- 
 #czoom { position: fixed; z-index: 9000; pointer-events: none; padding: 5px; border-radius: var(--rund-m); background: rgba(10, 8, 20, .55); box-shadow: 0 10px 30px rgba(0, 0, 0, .55); opacity: 0; transform: scale(.92); transition: opacity .12s, transform .12s; }
 #czoom.on, #czoom.dzT.on { opacity: 1; transform: none; }
 #czoom .card { box-shadow: none; }
@@ -1445,9 +1482,6 @@ body.dealing.deckon main.game .center > :not(.dealdeck), body.dealing.deckon mai
 #tipbox{position:fixed;z-index:60;transform:translateX(-50%);max-width:min(92vw,560px);padding:6px 14px;border-radius:var(--rund-m);background:rgba(20,60,40,.92);border:1px solid var(--tipp);color:#e9fff1;font-weight:600;font-size:var(--s-fein);pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
  
 body.myedge #turnedge { opacity: 1; animation: none; box-shadow: none !important; border: 3px solid color-mix(in srgb, var(--dran) 90%, transparent); }
-#turnedge::after { content: ""; position: absolute; opacity: 0; will-change: opacity; box-shadow: none !important; inset: -3px !important; border: 5px solid color-mix(in srgb, var(--dran) 100%, transparent); }
- 
-body.myedge #turnedge::after{animation:none !important;opacity:0 !important}
  
 main.game > .banner{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:60;width:max-content;max-width:min(92vw,760px);box-sizing:border-box;border:1px solid var(--bad);border-radius:var(--rund-m);background:#2a1b24;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 main.game > .banner.reqs{background:#2a2f45;border-color:var(--brass)}
@@ -2634,8 +2668,9 @@ button.cncard.can:hover{transform:translateY(-2px);box-shadow:0 5px 0 rgba(0,0,0
 .seat.wwpick:hover { box-shadow: 0 0 0 2px var(--brass-2), 0 0 16px color-mix(in srgb, var(--brass) 35%, transparent); }
 .seat.wwsel { background: color-mix(in srgb, var(--brass) 18%, transparent); }
  
-main.game.gm-werwolf .center:not(:has(.summary)) { justify-content: flex-start; }
-main.game.gm-werwolf .center:not(:has(.summary)) > * { top: 0; }
+ 
+main.game.gm-werwolf:not(.hatsum) .center { justify-content: flex-start; }
+main.game.gm-werwolf:not(.hatsum) .center > * { top: 0; }
 .gm-werwolf .center > .picks { margin-top: auto; }    
 .gm-werwolf .center > .status { order: -1; min-height: 6em; line-height: 1.5; max-width: 46ch; box-sizing: border-box; }
  
@@ -2654,7 +2689,7 @@ main.game.gm-werwolf .center:not(:has(.summary)) > * { top: 0; }
 .fwsheet tr.sub td,.fwsheet tr.sub th{border-top:1px solid var(--line);font-weight:700;color:var(--brass-2);background:color-mix(in srgb, var(--brass) 16%, transparent)}
 .fwsheet tr.sub:last-child td,.fwsheet tr.sub:last-child th{background:color-mix(in srgb, var(--brass) 32%, transparent)}
  
-body:has(main.game.gm-fuenf) #handtools{display:none}
+ 
  
 main.game.gm-fuenf .ss .pts{color:inherit;font-weight:400}
 main.game.gm-fuenf .ss .pts b{color:var(--brass-2);font-weight:700}
@@ -3056,7 +3091,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '48fb428d';
+var APP_V = 'b4592e9f';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5669,7 +5704,23 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     const unpack = msg => { DIAG.nIn = (DIAG.nIn || 0) + 1; if (DIAG.pfB) pfB('bIn', msg); if (msg && typeof msg.z === 'string') { try { return JSON.parse(dec(msg.z)); } catch (e) { return null; } } return msg; };
 
-    const sendTo = (c, msg) => { try { if (c.open) { DIAG.nOut = (DIAG.nOut || 0) + 1; if (DIAG.pfB) pfB('bOut', msg); c.send(pack(msg)); } } catch (e) { __kw(e); } };
+    const sendRoh = (c, msg) => { try { if (c.open) { DIAG.nOut = (DIAG.nOut || 0) + 1; if (DIAG.pfB) pfB('bOut', msg); c.send(pack(msg)); } } catch (e) { __kw(e); } };
+
+
+
+    const buendelbar = (c, m) => role === 'host' && c._v === APP_V && (m.t === 'actr' || ((m.t === 'x' || m.t === 'd') && String(m.p).indexOf('games/') === 0));
+
+    const ausLeeren = c => { const l = c._aus; if (!l || !l.length) return; c._aus = null; sendRoh(c, l.length === 1 && l[0].t === 'actr' ? l[0] : { t: 'm', j: JSON.stringify(l) }); };
+    let ausT = false;
+
+    const ausAlle = () => { try { if (typeof hooks.vorSenden === 'function') hooks.vorSenden(); } catch (e) { __kw(e); } ausT = false; conns.forEach(ausLeeren); };
+
+    const sendTo = (c, msg) => {
+      if (!buendelbar(c, msg)) { ausLeeren(c); sendRoh(c, msg); return; }
+      (c._aus = c._aus || []).push(msg);
+
+      if (!ausT) { ausT = true; if (document.hidden) Promise.resolve().then(ausAlle); else setTimeout(ausAlle, 0); }
+    };
     
 
 
@@ -6018,7 +6069,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           sendTo(c, { t: 'pi' }); sendTo(c, { t: 'clk', ts: Date.now(), v: APP_V, q: 1 });
           const np = String(msg.pid || ''), changed = c._pid !== np;
           if (np && typeof hooks.onPeerVer === 'function') hooks.onPeerVer(np, msg.v || '');
-          c._pid = np;
+          c._pid = np; c._v = msg.v || '';
 
           if (np && changed) {
             [...conns].forEach(o => { if (o !== c && o._pid === np && Date.now() - (o._rx || 0) > 7000) { if (o._drop) o._drop(); try { o.close(); } catch (e) { } } });
@@ -6265,7 +6316,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       };
       c._fail = fail;
       c.on('open', () => { dg('Direkte Verbindung offen'); });
-      c.on('data', raw => {
+
+      const eine = raw => {
         if (c !== conn && c !== cand) return;
         if (!gotReady) arm(first.pending ? 20000 : 12000);
         const msg = unpack(raw); if (!msg) return;
@@ -6333,6 +6385,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           if (c._fr) actP.forEach((f, id) => sendTo(c, { t: 'act', id, m: f.m, n: 1, k: f.k }));
           if (first.pending) { first.pending = false; first.res(); }
         }
+      };
+
+      c.on('data', raw => {
+        if (!raw || raw.t !== 'm') { eine(raw); return; }
+        let l = null; try { l = JSON.parse(raw.j); } catch (e) { __kw(e); }
+        if (Array.isArray(l)) l.forEach(eine);
       });
       c.on('close', () => fail(new Error('Die Verbindung zum Raum wurde getrennt.')));
       c.on('error', () => fail(new Error('Die Verbindung zum Raum ist fehlgeschlagen.')));
@@ -7076,6 +7134,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     onOffline(on) { S.offline = !!on; if (on) toast('Kein Internet: Der Raum läuft nur auf diesem Gerät – mit Bots und Mitspielern am Gerät.'); else toast('Wieder online: Andere können dem Raum jetzt beitreten.'); requestRender(); },
 
     onWackel(an) { if (!!S.hakt !== an) { S.hakt = an; requestRender(); } },
+
+    vorSenden() { if (UI.twT) hostNow(); },
 
     onLink(up) { S.connected = up; requestRender(); syncWake(); if (up) setTimeout(bindSelf, 300); if (up && S.code) setTimeout(() => { if (runsGame()) { botTick(); hostSched(); } }, 80); },
 
@@ -8257,7 +8317,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     rows.forEach(row => {
       const cs = [...row.children].filter(e => e.classList && e.classList.contains('hc'));
       const n = cs.length, on = fanOn() && n > 1;
-      row.classList.toggle('fanrow', on);
+      row.classList.toggle('fanrow', on); if (row.parentNode && row.parentNode.classList.contains('hand')) row.parentNode.classList.toggle('hatfan', on);
       if (!on) { cs.forEach(e => { if (e.style.getPropertyValue('--fr')) e.style.removeProperty('--fr'); if (e.style.getPropertyValue('--fo')) e.style.removeProperty('--fo'); }); return; }
       const w = cs[0].offsetWidth || 70, h = cs[0].offsetHeight || w * 1.5, R = Math.max(w * 5.2, h * 3.4);
 
@@ -9228,7 +9288,13 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   function hostSched() {
     if (!S.code || !S.meta || !runsGame()) return;
     clearTimeout(UI.twT);
-    UI.twT = setTimeout(() => { UI.twT = null; try { turnWatch(); } catch (e) { console.error(e); } try { lbCheck(); } catch (e) { console.error(e); } }, FAST ? 30 : 120);
+    UI.twT = setTimeout(hostNow, FAST ? 30 : 120);
+  }
+
+  function hostNow() {
+    clearTimeout(UI.twT); UI.twT = null;
+    try { turnWatch(); } catch (e) { console.error(e); }
+    try { lbCheck(); } catch (e) { console.error(e); }
   }
 
   function hcTrack(m) {
@@ -11100,7 +11166,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   const curGame = () => (S.meta && S.meta.status === 'playing' && S.meta.game) || 'stich';
   
 
-  const pileOn = () => !(isPhone() || (window.innerWidth / appZ()) <= 600);
+  const pileOn = () => handyTisch() || !(isPhone() || (window.innerWidth / appZ()) <= 600);
 
   const isPhone = () => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } };
 
@@ -12279,6 +12345,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const lm = root.querySelector && root.querySelector('main.game'), tm = frag.querySelector('main.game');
     if (!tm) return;
     if (lm && lm.classList.contains('round')) tm.classList.add('round');
+
+    if (tm.querySelector('.summary')) tm.classList.add('hatsum');
     const lt = lm && lm.querySelector('section.center .trick.pile:not(.lasttrick)'), tt = tm.querySelector('section.center .trick:not(.lasttrick)');
     if (lt && tt) { tt.classList.add('pile'); const tc = tm.querySelector('section.center'); if (tc) tc.classList.add('haspile'); }
     seatMinis(frag);
@@ -12361,7 +12429,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   const quiet = () => document.hidden || (UI.bgSave && bgSaveOn());
   window.addEventListener('blur', () => { UI.bgSave = true; });
 
-  try { new PerformanceObserver(l => { if (UI.lite || UI.liteHinted || document.hidden) return; const t = Date.now(); UI.janks = (UI.janks || []).filter(x => t - x < 120000); l.getEntries().forEach(e => { if (e.duration > 150) UI.janks.push(t); }); if (UI.janks.length >= 5) { UI.liteHinted = true; toast('Ruckelt es? Unter Menü → Hilfe hilft der Leistungsmodus.'); } }).observe({ entryTypes: ['longtask'] }); } catch (e) { }
+
+  try { new PerformanceObserver(l => { if (UI.lite || UI.liteHinted || document.hidden || LS.get('wiz.liteHint') === '1') return; const t = Date.now(); UI.janks = (UI.janks || []).filter(x => t - x < 120000); l.getEntries().forEach(e => { if (e.duration > 150) UI.janks.push(t); }); if (UI.janks.length >= 5) { UI.liteHinted = true; LS.set('wiz.liteHint', '1'); toast('Ruckelt es? Unter Menü → Hilfe hilft der Leistungsmodus.'); } }).observe({ entryTypes: ['longtask'] }); } catch (e) { }
   window.addEventListener('focus', () => { const was = UI.bgSave; UI.bgSave = false; if (was && UI.bgDirty) { UI.bgDirty = false; requestRender(); } });
   window.addEventListener('scroll', () => { UI.scrolled = true; }, { passive: true });
 
@@ -12538,8 +12607,11 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const tcSig = () => Array.from(root.querySelectorAll('main.game section.center .tc')).map(e => e.dataset.p || '-').join('|'); const preTc = tcSig();
     UI.mDirty = false; UI.mDirtyMine = false; UI.dirtyR = new Set();
 
-    document.body.classList.toggle('compact', !!(S.code && S.meta && S.meta.status === 'playing') && ((LW() / appZ()) <= 600 || isPhone()));
+    document.body.classList.toggle('compact', !!(S.code && S.meta && S.meta.status === 'playing') && handyKlein());
+    document.body.classList.toggle('htisch', handyTisch());
     morph(root, html);
+
+    document.body.classList.toggle('ohnesort', !!root.querySelector('main.game.hatsum, main.game.gm-fuenf'));
     deckSync();
     if (PFS) PFS.push(performance.now());
 
@@ -12781,7 +12853,67 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   const lanBox = more => '<div class="connbtns">' + (UI.lanOn ? '<span class="tag gold">WLAN-Hilfe an</span>' : '<button class="btn small" data-act="lanHelp">' + ico('funk') + 'WLAN-Hilfe einschalten</button>') + (more || '') + '</div>' +
     '<p class="fine">Klappt es im selben WLAN nicht? Wenn die WLAN-Hilfe eingeschaltet wird, fragt der Browser einmal nach dem Mikrofon. Das Mikrofon wird dabei nur kurz geöffnet und sofort wieder geschlossen – nichts wird aufgenommen. Durch die Freigabe nutzt der Browser beim Verbinden die echte WLAN-Adresse statt eines Decknamens, sodass sich Geräte im selben WLAN direkt finden.</p>';
 
+
+  const HW = { z: [['–', 'wird gelesen …']], at: 0, an: false };
+
+  function hwTempo() {
+    const N = 2e6; let best = 0, x = 1;
+    for (let l = 0; l < 4; l++) { const t = performance.now(); for (let i = 0; i < N; i++) x = (Math.imul(x, 31) + i) ^ (x >>> 3); const ms = performance.now() - t; if (l && ms > 0) best = Math.max(best, N / ms / 1000); }
+    HW.x = x;
+    return Math.round(best);
+  }
+
+  function hwGrafik() {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl'); if (!gl) return '';
+      const e = gl.getExtension('WEBGL_debug_renderer_info'), n = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+      const l = gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext();
+      return n;
+    } catch (e) { return ''; }
+  }
+
+  const hwBilder = () => new Promise(ok => {
+    const a = []; let l = 0; const end = setTimeout(() => ok(0), 3000);
+
+    const f = t => { if (l) a.push(t - l); l = t; if (a.length < 40) { requestAnimationFrame(f); return; } clearTimeout(end); a.sort((x, y) => x - y); ok(Math.round(1000 / a[20])); };
+    requestAnimationFrame(f);
+  });
+
+  const hwLast = () => new Promise(ok => {
+    if (typeof PressureObserver !== 'function') { ok(''); return; }
+    const T = { nominal: 'niedrig', fair: 'mittel', serious: 'hoch', critical: 'am Anschlag' }; let o = null;
+
+    const fertig = t => { try { if (o) o.disconnect(); } catch (e) { } ok(t); }; setTimeout(() => fertig(''), 2500);
+    try { o = new PressureObserver(l => fertig(T[l[l.length - 1].state] || '')); Promise.resolve(o.observe('cpu', { sampleInterval: 1000 })).catch(() => fertig('')); } catch (e) { fertig(''); }
+  });
+
+  async function hwLesen() {
+    if (HW.an || (HW.at && Date.now() - HW.at < 300000)) return;
+    HW.an = true;
+    const nav = navigator, nix = 'zeigt dieser Browser nicht'; let ua = {}, ak = null;
+    try { if (nav.userAgentData && nav.userAgentData.getHighEntropyValues) ua = await nav.userAgentData.getHighEntropyValues(['model', 'platformVersion', 'architecture', 'bitness']); } catch (e) { }
+    try { if (nav.getBattery) ak = await nav.getBattery(); } catch (e) { }
+    const last = await hwLast(), hz = await hwBilder(), tempo = hwTempo(), best = Math.max(tempo, +LS.get('wiz.hwBest') || 0), pz = Math.round(tempo / best * 100), c = nav.connection;
+    LS.set('wiz.hwBest', String(best));
+    HW.z = [
+      ['Gerätemodell', ua.model || nix],
+      ['Systemversion', ua.platformVersion ? (ua.platform || '') + ' ' + ua.platformVersion : nix],
+      ['Prozessor', (nav.hardwareConcurrency ? nav.hardwareConcurrency + ' Kerne' : 'Kerne unbekannt') + (ua.architecture ? ' · ' + ua.architecture + (ua.bitness ? ' ' + ua.bitness + ' Bit' : '') : '')],
+      ['Rechentempo', tempo + ' Mio. Schritte/s (mehr ist besser) · ' + pz + ' % vom besten Wert dieses Geräts (' + best + ')' + (pz < 70 ? ' – gerade gebremst, z. B. durch Wärme, Stromsparen oder andere Apps' : '')],
+      ['Auslastung gerade', last || nix],
+      ['Arbeitsspeicher des Geräts', nav.deviceMemory ? 'ca. ' + String(nav.deviceMemory).replace('.', ',') + ' GB (gerundet, der Browser nennt oft höchstens 8)' : nix],
+      ['Grafikchip', hwGrafik() || nix],
+      ['Bildschirm zeigt', hz ? hz + ' Bilder/s' : 'nicht messbar'],
+      ['Akku', ak ? Math.round(ak.level * 100) + ' % · ' + (ak.charging ? 'lädt' : 'lädt nicht') : nix],
+      ['Netz', c ? [c.type, c.effectiveType && 'Tempo wie ' + c.effectiveType, c.saveData && 'Datensparen an'].filter(Boolean).join(' · ') || nix : nix],
+      ['Gelesen um', new Date().toLocaleTimeString('de-DE')]
+    ];
+    HW.at = Date.now(); HW.an = false;
+    if (S.modal === 'perf' || S.modal === 'fehler') renderModal(true);
+  }
+
   function errReport() {
+    if (S.modal === 'perf' || S.modal === 'fehler') hwLesen().catch(e => { HW.an = false; HW.at = Date.now(); __kw(e); });
     const ua = navigator.userAgent, br = (ua.match(/(Edg|OPR|Firefox|Chrome|CriOS|FxiOS|Version)\/([\d.]+)/g) || []).join(' ');
     const os = /Windows NT 10/.test(ua) ? 'Windows 10/11' : /Windows/.test(ua) ? 'Windows' : /iPhone|iPad/.test(ua) ? 'iOS/iPadOS' : /Mac OS X/.test(ua) ? (navigator.maxTouchPoints > 1 ? 'iPadOS (Desktop-Modus)' : 'macOS') : /Android/.test(ua) ? 'Android' : /Linux/.test(ua) ? 'Linux' : '?';
     const m = S.meta, st = m ? settings() : {}, vv = window.visualViewport, app = document.getElementById('app');
@@ -12797,7 +12929,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     return [
       ['Seite', [['Version', APP_V], ['Adresse', location.protocol + '//' + location.host + location.pathname], ['Geöffnet als', pm('(display-mode: standalone)') ? 'App (Home-Bildschirm)' : 'Browser-Tab'], ['Zeit', new Date().toLocaleString('de-DE')]]],
       ['Gerät und Browser', [['Browser', br || ua], ['System', os], ['Sprache', navigator.language], ['Bildschirm', ((sw, sh) => ((window.innerWidth > window.innerHeight) !== (sw > sh) ? sh + ' × ' + sw : sw + ' × ' + sh))(screen.width, screen.height) + ' (Pixeldichte ' + window.devicePixelRatio + (/Windows/.test(os) ? ', Windows-Skalierung ca. ' + Math.round(window.devicePixelRatio * 100) + ' %' : '') + ')'], ['Fenster', window.innerWidth + ' × ' + window.innerHeight + (vv ? ' · Browser-Zoom/Pinch ' + Math.round(vv.scale * 100) + ' %' : '')], ['Bedienung', (pm('(pointer: coarse)') ? 'Touch' : 'Maus') + (navigator.maxTouchPoints ? ' · ' + navigator.maxTouchPoints + ' Touchpunkte' : '')], ['Wenig Bewegung gewünscht', pm('(prefers-reduced-motion: reduce)') ? 'ja' : 'nein'], ['Speicher (Seite)', mem], ['Browser-Speicher belegt', lsBytes >= 0 ? Math.round(lsBytes / 1024) + ' KB' : 'nicht verfügbar']]],
-      ['Darstellung', [['Zoom gesamt', sz('zoom')], ['gemessener Zoom-Faktor', (typeof rectZ === 'function' ? rectZ() : 1).toFixed(3) + ' (eingestellt ' + appZ().toFixed(2) + ')'], ['Handkarten', sz('hscale')], ['Karten in der Mitte', sz('cscale')], ['Tischgröße', sz('tscale')], ['Ansicht', viewRound() ? 'um den Tisch' : 'alle oben'], ['Gespielte Karten', pileOn() ? 'im Kreis' : 'nebeneinander'], ['Leistungsmodus', UI.lite ? 'an' : 'aus'], ['Vollbild', document.fullscreenElement ? 'an' : 'aus'], ['Spielbereich', appR ? Math.round(appR.width) + ' × ' + Math.round(appR.height) : '–']]],
+      ['Prozessor und Grafik', HW.z],
+      ['Darstellung', [['Zoom gesamt', sz('zoom')], ['gemessener Zoom-Faktor', (typeof rectZ === 'function' ? rectZ() : 1).toFixed(3) + ' (eingestellt ' + appZ().toFixed(2) + ')'], ['Handkarten', sz('hscale')], ['Karten in der Mitte', sz('cscale')], ['Tischgröße', sz('tscale')], ['Ansicht', (handyKlein() ? handyTisch() : viewRound()) ? 'um den Tisch' : 'alle oben'], ['Gespielte Karten', pileOn() ? 'im Kreis' : 'nebeneinander'], ['Leistungsmodus', UI.lite ? 'an' : 'aus'], ['Vollbild', document.fullscreenElement ? 'an' : 'aus'], ['Spielbereich', appR ? Math.round(appR.width) + ' × ' + Math.round(appR.height) : '–']]],
       ['Raum und Spiel', [['Raum', S.code || '–'], ['Rolle', !S.code ? '–' : isHost() ? 'Spielleitung' : S.joined ? 'Mitspieler' : 'Zuschauer'], ['Verbindungsart', S.mode || '–'], ['Online', navigator.onLine ? 'ja' : 'nein'], ['Spiel', m ? (GAMES[m.status === 'playing' ? m.game : st.game] || {}).name || m.game || '–' : '–'], ['Status', m ? m.status : '–'], ['Personen', players.length + (bots ? ' (davon ' + bots + ' Computer)' : '')], ['Zuschauer', m && m.watchers ? Object.keys(m.watchers).length : 0], ['Computer spielt für mich', m && m.players && m.players[S.pid] && m.players[S.pid].auto ? 'ja' : 'nein'], ['Versionen der anderen', vers || '–'], ['Übungsmodus', st.tips ? 'an' : 'aus'], ['Originalnamen', brandOn() ? 'an' : 'aus']]],
       ['Letzte Spielaktionen', (() => { let l = []; try { l = histLines(); } catch (e) { l = []; } l = l.map(t => typeof t === 'string' ? t : t && (t.t || t.s) || '').map(t => logTxt(t).replace(/<[^>]+>/g, '')).filter(t => t && t[0] !== '\u0002' && t[0] !== '\u0003').slice(-10); return l.length ? l.map((t, i) => [String(i + 1), t]) : [['–', 'noch keine']]; })()],
       ['Letzte Fehler', __errs.length ? __errs.slice(-10).map((e, i) => [String(i + 1), e]) : [['–', 'keine Fehler aufgezeichnet']]],
@@ -13356,7 +13489,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (PF_ON) pfSave();
     const d = PF || (() => { try { return JSON.parse(LS.get(PERF_D) || 'null'); } catch (e) { return null; } })();
     if (!d) return null;
-    return errReport().filter(g => g[0] === 'Seite' || g[0] === 'Gerät und Browser').concat(pfRows(d, PF_ON));
+    return errReport().filter(g => ['Seite', 'Gerät und Browser', 'Prozessor und Grafik', 'Darstellung'].indexOf(g[0]) >= 0).concat(pfRows(d, PF_ON));
   }
 
   const devName = dv => (dv.self ? (dv.name || '?') + ' (Spielleitung, dieses Gerät)' : dv.name || '?') + (dv.names && dv.names.length > 1 ? ' – auch als ' + dv.names.filter(n => n !== dv.name).join(', ') : '');
@@ -13769,9 +13902,11 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (d.blind && d.phase !== 'done' && c.seated && left.length) cards = '<span class="seatcard">' + cardHTML(left[0], X, { cls: 'seatc' }) + '</span>';
     else cards = minisHTML(left.length);
     const showWon = d.phase === 'play' || d.phase === 'done';
+
+    const werte = handyTisch() ? (showWon ? '<span>Stiche: <b>' + wonShow(c, p) + ' / ' + bv.text + '</b></span>' : '<span>Tipp: <b>' + bv.text + '</b></span>') + '<span class="pts"><b>' + (c.table.total[p] || 0) + ' P</b></span>' : '';
     return '<div class="seat' + (turn ? ' turn' : '') + (offline(p) ? ' off' : '') + '" data-p="' + esc(p) + '">' +
       '<div class="st">' + ordNum(p) + avatar(p) + suitDot(d, p) + '<span class="nm">' + esc(pname(p)) + '</span>' + dealTags(d, p) + (S.meta.players[p] && S.meta.players[p].auto ? '<span class="tag dim wer">PC spielt</span>' : offline(p) ? '<span class="tag dim wer">offline</span>' : '') + cards + '</div>' +
-      '<div class="ss"><span>Stiche: <b>' + (showWon ? wonShow(c, p) : '–') + '</b></span>' + '<span>Angesagt: <b>' + bv.text + '</b></span>' + '<span class="pts">Gesamt: <b>' + (c.table.total[p] || 0) + ' P</b></span></div></div>';
+      '<div class="ss">' + (werte || '<span>Stiche: <b>' + (showWon ? wonShow(c, p) : '–') + '</b></span>' + '<span>Angesagt: <b>' + bv.text + '</b></span>' + '<span class="pts">Gesamt: <b>' + (c.table.total[p] || 0) + ' P</b></span>') + '</div></div>';
   }
 
   const cardScale = () => { const v = +LS.get('wiz.cscale'); return v >= 50 && v <= 200 ? v : 100; };
@@ -14037,7 +14172,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   const seatTags = p => dzTags(p) + (S.meta.players[p] && S.meta.players[p].auto ? '<span class="tag dim wer">PC spielt</span>' : offline(p) ? '<span class="tag dim wer">offline</span>' : '');
   
 
+  const GLEICH_VIELE = { stich: 1, hexstich: 1, druiden: 1, piraten: 1, farbduell: 1, ochsen: 1 };
+
   function minisHTML(n) {
+
+
+    if (handyKlein()) return GLEICH_VIELE[S.meta && S.meta.game] ? '' : '<span class="minis zahl' + (n ? '' : ' mempty') + '" aria-label="' + n + ' Karten"><i></i><small>' + n + '</small></span>';
 
     const X = designX((S.meta && S.meta.designId) || 'default'), g = settings().game || 'stich', b = '<i>' + backHTML(X, g, { cls: 'mback gm-' + g }) + '</i>';
     if (!n) return '<span class="minis mempty" aria-hidden="true">' + b + '<small>0</small></span>';
@@ -14676,6 +14816,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     root.querySelectorAll('.seats > .seat').forEach(seat => {
       const seen = new Set(); seat.querySelectorAll('.tag.geb').forEach(t => { const k = t.textContent; if (seen.has(k)) { t.remove(); return; } seen.add(k); if (!t.closest('.gebs')) { const g = document.createElement('span'); g.className = 'gebs'; t.replaceWith(g); g.appendChild(t); } });
+
+      const nr = seat.querySelector(':scope > .st > .ordn'); if (nr) { let g = seat.querySelector('.gebs'); if (!g) { g = document.createElement('span'); g.className = 'gebs'; nr.replaceWith(g); } g.prepend(nr); }
     });
     root.querySelectorAll('main.game:not(.gm-stapel) .seat > .st > .minis, main.game:not(.gm-stapel) .seat > .ss > .minis').forEach(mi => {
       const seat = mi.parentNode.parentNode, ss = seat.querySelector(':scope > .ss');
@@ -14904,7 +15046,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
       const T = 1.8, m0 = S.meta || {};
-      const fk = P + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()) + ':' + cwb + ':' + (m0.game || '') + ':' + (m0.g || ''), pf = UI.pileFit;
+      const fk = P + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()) + ':' + cwb + ':' + (m0.game || '') + ':' + (m0.g || '') + (handyTisch() ? ':' + Math.round(meTop) + ':' + Math.round(seatsR.reduce((a, r) => a + r.bottom, 0)) : ''), pf = UI.pileFit;
       let keep = null;
 
 
@@ -15105,11 +15247,34 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     seats.forEach(el => { if (el.style.minWidth !== m[0] + 'px') el.style.minWidth = m[0] + 'px'; if (el.style.minHeight !== hh + 'px') el.style.minHeight = hh + 'px'; });
   }
 
+
+  const HANDY_TISCH = { stich: 1, hexstich: 1, piraten: 1, farbduell: 1, mission: 1, mau: 1, gnadenlos: 1, alljoker: 1, herrscher: 1, arschloch: 1, brief: 1, maexchen: 1 };
+
+  const handyKlein = () => (LW() / appZ()) <= 600 || isPhone();
+
+  const handyTischOk = game => { const w = LW() / appZ(), h = LH() / appZ(); return !!HANDY_TISCH[game] && w >= 330 && w <= 600 && h >= 560 && h > w * 1.3; };
+
+  const handyTisch = () => !!(S.code && S.meta && S.meta.status === 'playing') && viewRound() && handyTischOk(S.meta.game);
+
+
+
+  function handyPlaetze(n, W, w, h, y0, y1) {
+    const oben = n === 2 ? 0 : n % 2 ? 1 : 2, seite = (n - oben) / 2, rand = 4, xr = W - w - rand, out = [];
+
+    const start = seite > 1 ? y0 : y0 + (oben ? h * 0.9 : h * 0.5), schritt = seite > 1 ? Math.max(h + 12, Math.min(Math.max(140, h * 2.1), (y1 - start) / (seite - 1))) : 0;
+    const y = k => start + k * schritt;
+    for (let i = seite - 1; i >= 0; i--) out.push([rand, y(i)]);
+    if (oben === 1) out.push([(W - w) / 2, y0]);
+    if (oben === 2) { const m = (W - 2 * rand - 4 * w) / 3; out.push([rand + w + m, y0], [rand + 2 * w + 2 * m, y0]); }
+    for (let i = 0; i < seite; i++) out.push([xr, y(i)]);
+    return out;
+  }
+
   function layoutRound() {
     const main = $('main.game');
     if (!main) return;
     const seats = Array.from(main.querySelectorAll('.seats > .seat'));
-    const on = viewRound() && seats.length && (LW() / appZ()) >= 720 && (LH() / appZ()) >= 520;
+    const hand = handyTisch(), on = viewRound() && seats.length && (hand || ((LW() / appZ()) >= 720 && (LH() / appZ()) >= 520));
     main.classList.toggle('round', !!on);
     fixSizes(main, seats, on);
 
@@ -15167,11 +15332,15 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (!seatsOk) { UI.lrOld = {}; if (sameWin) seats.forEach((el, i) => { if (el.style.left) UI.lrOld[el.dataset.p || i] = [parseFloat(el.style.left), parseFloat(el.style.top)]; }); seats.forEach(el => { el.style.left = el.style.top = ''; }); dm = seats.map((el, i) => { const k = el.dataset.p || i, m = UI.lrMax[k], d = [Math.max(el.offsetWidth, m ? m[0] : 0), Math.max(el.offsetHeight, m ? m[1] : 0)]; UI.lrMax[k] = d; return d; }); UI.lrDims = dm; UI.lrSeen = null; }
 
     const top = tb0 ? tb0.getBoundingClientRect().zz.top + UI.lrTbH : main.getBoundingClientRect().zz.top, bot = mine0 ? Math.min(mine0.getBoundingClientRect().zz.top, LH() / appZ() - UI.lrMeH) : (LH() / appZ()), mr = main.getBoundingClientRect().zz;
-    const sw = Math.max(200, Math.max.apply(null, dm.map(d => d[0])) || 200), sh = Math.max.apply(null, dm.map(d => d[1])) || 70;
+    const sw = Math.max(hand ? 0 : 200, Math.max.apply(null, dm.map(d => d[0])) || 200), sh = Math.max.apply(null, dm.map(d => d[1])) || 70;
     const cx = mr.width / 2, cy = (top - mr.top) + (bot - top) / 2, rx = Math.max(60, mr.width / 2 - sw / 2 - 10), ry = Math.max(40, (bot - top) / 2 - sh / 2 - 6), n = seats.length;
     let bs;
     if (seatsOk) bs = seats.map((el, i) => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top), h: dm[i][1], w: dm[i][0] }));
-    else {
+    else if (hand) {
+
+      const y0 = top - mr.top + 14, hp = handyPlaetze(n, mr.width, sw, sh, y0, Math.max(y0, bot - mr.top - sh - 54));
+      bs = seats.map((el, i) => { const b = { el, x: Math.round(hp[i][0]), y: Math.round(hp[i][1]), h: dm[i][1], w: dm[i][0] }; el.style.left = b.x + 'px'; el.style.top = b.y + 'px'; return b; });
+    } else {
 
       bs = seats.map((el, i) => { const tt = Math.PI * 2 * (i + 1) / (n + 1); return { el, x: cx - rx * Math.sin(tt) - dm[i][0] / 2, y: cy + ry * Math.cos(tt) - dm[i][1] / 2, h: dm[i][1], w: dm[i][0] }; });
       for (let it = 0; it < 6; it++) {
@@ -15194,7 +15363,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     }
     const ce = ce00;
     if (!ce) return;
-    const ct = ct00, cl = sw + 20, sum = ce.querySelector(':scope > .pktable') ? null : ce.querySelector('.summary');
+    const ct = ct00, cl = hand ? 8 : sw + 20, sum = ce.querySelector(':scope > .pktable') ? null : ce.querySelector('.summary');
 
     const pad = (l, r, tp, bt) => { const st = ce.style; if (st.paddingLeft !== l) st.paddingLeft = l; if (st.paddingRight !== r) st.paddingRight = r; if (st.paddingTop !== tp) st.paddingTop = tp; if (st.paddingBottom !== bt) st.paddingBottom = bt; };
     let need = 0;
@@ -15217,14 +15386,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const side = Math.max(0, ...bs.filter(b => b.y + b.h > ct && (b.x + b.w < mr.width * 0.3 || b.x > mr.width * 0.7)).map(b => b.x + b.w < mr.width / 2 ? b.x + b.w : mr.width - b.x)) + 10;
       const pd = mr.width - 2 * side >= 380 ? side : 12;
 
-      const tp = Math.max(0, ...bs.filter(b => b.x + b.w > pd && b.x < mr.width - pd && b.y + b.h / 2 < cy).map(b => b.y + b.h - ct + 8));
+      const tp = hand ? 0 : Math.max(0, ...bs.filter(b => b.x + b.w > pd && b.x < mr.width - pd && b.y + b.h / 2 < cy).map(b => b.y + b.h - ct + 8));
       const tpu = tp > 0 && mr.height - ct - tp >= 260 ? tp : 0;
       pad(pd + 'px', pd + 'px', tpu ? tpu + 'px' : '', '');
 
       { const av = Math.floor(bot - mr.top - ct - tpu - (parseFloat(getComputedStyle(ce).paddingBottom) || 0) - 2); sSet(ce, '--sumh', (av >= 200 ? av : 200) + 'px'); }
 
       { const c0 = parseFloat(ce.style.getPropertyValue('--cdy')) || 0, sr = sum.getBoundingClientRect().zz, sT = sr.top - c0, sB = sr.bottom - c0;
-        const upB = Math.max(top, ...bs.filter(b => b.y + b.h / 2 < cy && b.x + b.w > pd && b.x < mr.width - pd).map(b => b.el.getBoundingClientRect().zz.bottom));
+        const upB = hand ? top : Math.max(top, ...bs.filter(b => b.y + b.h / 2 < cy && b.x + b.w > pd && b.x < mr.width - pd).map(b => b.el.getBoundingClientRect().zz.bottom));
         let dy = (upB + bot) / 2 - (sT + sB) / 2;
         dy = Math.max(upB + 8 - sT, Math.min(bot - 8 - sB, dy));
         sSet(ce, '--cdy', (sB - sT > bot - upB - 16 ? 0 : Math.round(dy)) + 'px'); }
@@ -15883,7 +16052,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       (game === 'hexstich' ? sw('Sonderkarten neben dem Namen', witSpOn(), { act: 'witSpTog' }) : '') +
       (!noCards && pkHand ? wahl('Handkarten', [['Reihe', !fanOn(), { act: 'fanTog', v: '0' }], ['Fächer', fanOn(), { act: 'fanTog', v: '1' }]]) : '') +
       (tblG ? wahl('Ansicht', [['normal', !tblNow, { act: 'tblView', v: 'classic' }], ['Tisch', tblNow, { act: 'tblView', v: 'table' }]]) : '') +
-      ((LW() / appZ()) >= 720 && (LH() / appZ()) >= 520 && !tblNow0 ? wahl('Mitspieler', [['um den Tisch', viewRound(), { act: 'viewTog', v: 'round' }], ['oben (wie am Handy)', !viewRound(), { act: 'viewTog', v: 'row' }]]) : '') +
+      ((handyTischOk(game) || ((LW() / appZ()) >= 720 && (LH() / appZ()) >= 520)) && !tblNow0 ? wahl('Mitspieler', [['um den Tisch', viewRound(), { act: 'viewTog', v: 'round' }], ['oben', !viewRound(), { act: 'viewTog', v: 'row' }]]) : '') +
       (playing && !S.joined && st.spec === true ? wahl('Handkarten der Spieler', [['beim Spieler', specAtSeat(), { act: 'specView', v: 'seat' }], ['unten', !specAtSeat(), { act: 'specView', v: 'bottom' }]]) : '') +
       loc('Größe von allem', 'zoom', zoomLvl()) + (noCards || !pkHand ? '' : loc('Größe der Handkarten', 'hscale', handScale())) +
       (noCards ? '' : game === 'poker' ? loc(MT, 'pkbscale', pkBoardScale()) : pileOn() && !noTrick ? midLoc(MT) : loc(MT, 'cscale', cardScale())) +
@@ -20213,7 +20382,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       html(X, s, me) {
         const U = UI.x, seated = s.order.indexOf(me) >= 0, cur = s.order[s.turn], bidding = !s.over && !allBid(s), bids = s.bids || {}, myTurn = seated && !s.over && !bidding && cur === me, cw = cardW(), P = s.order.length;
         const bidTxt = p => bidding ? (typeof bids[p] === 'number' ? '✓' : '…') : bids[p];
-        const seats = aroundMe(s.order).map(p => xSeat(p, bidding ? typeof bids[p] !== 'number' : cur === p && !s.over, minisHTML((s.hands[p] || []).length) + '<span>Ansage: <b>' + bidTxt(p) + '</b></span><span>Stiche: <b>' + s.won[p] + '</b></span><span class="pts">Gesamt: <b>' + s.scores[p] + ' P</b></span>')).join('');
+        const seats = aroundMe(s.order).map(p => xSeat(p, bidding ? typeof bids[p] !== 'number' : cur === p && !s.over, handyTisch() ? (bidding ? '<span>Tipp: <b>' + bidTxt(p) + '</b></span>' : '<span>Stiche: <b>' + s.won[p] + ' / ' + bidTxt(p) + '</b></span>') + '<span class="pts"><b>' + s.scores[p] + ' P</b></span>' :
+          minisHTML((s.hands[p] || []).length) + '<span>Ansage: <b>' + bidTxt(p) + '</b></span><span>Stiche: <b>' + s.won[p] + '</b></span><span class="pts">Gesamt: <b>' + s.scores[p] + ' P</b></span>')).join('');
         let center, status = '';
         if (s.over && !sumWait(s)) center = xSum(s, s.winner ? xWin(s, me) : 'Durchgang ' + s.round + ' ist gespielt', xTable(['', 'Ansage / Stiche', 'Durchgang', 'Gesamt'], s.order.slice().sort((a, b) => s.scores[b] - s.scores[a]).map(p => ({ p: p, win: xGew(s, p), cells: [esc(pname(p)), s.over.bids[p] + ' / ' + s.over.won[p], (s.over.pts[p] > 0 ? '+' : '') + s.over.pts[p], '<b>' + s.scores[p] + '</b>'] }))), 'Durchgang ' + (s.round + 1) + ' austeilen');
         else if (bidding) {
