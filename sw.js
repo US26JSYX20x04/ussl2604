@@ -2,8 +2,8 @@
 // Mit Internet: immer zuerst die aktuelle Version vom Server holen und merken.
 // Ohne Internet: die zuletzt gemerkte Version zeigen.
 // Diese Datei muss bei neuen Spielversionen NICHT geändert werden.
-// v3: wieder genau die bewährte Abrufart von v1 (v2 wurde zurückgenommen)
-const CACHE = 'rund3-v3';
+// v4: Versionsprüfung wird nicht mehr gespeichert; der neue Name räumt die alten Kopien einmalig weg (Abrufart sonst wie v3)
+const CACHE = 'rund3-v4';
 const PEER = /^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net)\/(npm\/)?peerjs@/;
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -22,6 +22,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== self.location.origin) return;
+  // Versionsprüfung (verCheck, Adresse mit ?v=Uhrzeit): direkt ans Netz, nie merken – sonst bliebe je Prüfung eine Kopie der ganzen Seite liegen
+  if (req.cache === 'no-store') return;
 
   // Seite selbst: alle Aufrufe (mit Raum-Link, mit ?…) teilen sich einen Eintrag
   const page = req.mode === 'navigate';
