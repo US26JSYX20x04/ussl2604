@@ -1,37 +1,50 @@
 // 230Rund3 – Offline-Speicher
-// Mit Internet: immer zuerst die aktuelle Version vom Server holen und merken.
-// Ohne Internet: die zuletzt gemerkte Version zeigen.
+// v5: Die gespeicherte Seite startet sofort, auch bei schlechtem Netz. Ob es eine neue Version gibt, fragt die Seite danach selbst (neuGibt/neuHolen).
+// Sofort gestartet wird nur mit dem Merker __sofort. Ihn setzt die Seite, wenn sie richtig gestartet ist. Fehlt er (ältere Seite, neue oder defekte
+// Version), gilt: zuerst Internet, nach 5 s ohne Antwort die gespeicherte Seite. So kann niemand auf einer kaputten Version hängen bleiben.
 // Diese Datei muss bei neuen Spielversionen NICHT geändert werden.
-// v4: Versionsprüfung wird nicht mehr gespeichert; der neue Name räumt die alten Kopien einmalig weg (Abrufart sonst wie v3)
-const CACHE = 'rund3-v4';
+const CACHE = 'rund3-v5';
 const PEER = /^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net)\/(npm\/)?peerjs@/;
+const adr = p => new URL(p, self.registration.scope).href;
 
-self.addEventListener('install', () => self.skipWaiting());
+// Einrichten: Seite und PeerJS speichern. Klappt das Laden nicht, die Kopien des vorigen Speichers übernehmen.
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    for (const k of await caches.keys()) if (k !== CACHE && /^rund3/.test(k)) { const a = await caches.open(k); for (const q of await a.keys()) { const r = await a.match(q); if (r) await c.put(q, r); } }
+    await Promise.all([['./', './index.html'], ['peerjs.min.js', 'peerjs.min.js'], ['manifest.webmanifest', 'manifest.webmanifest'], ['icon-192.png', 'icon-192.png']].map(([von, als]) => fetch(adr(von), { cache: 'no-cache' }).then(r => r.ok ? c.put(adr(als), r) : 0).catch(() => {})));
+  })());
+});
 self.addEventListener('activate', e => e.waitUntil(
-  caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+  caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && /^rund3/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())
 ));
+
+// Aus dem Netz holen und speichern.
+const holen = async (req, key) => { const r = await fetch(req); if (r.ok) { const k = r.clone(); caches.open(CACHE).then(c => c.put(key, k)).catch(() => {}); } return r; };
+
+// Seite öffnen.
+async function seite(e) {
+  const key = adr('./index.html'), c = await caches.open(CACHE), hit = await c.match(key);
+  if (hit && await c.match(adr('./__sofort'))) return hit;
+  const netz = holen(e.request, key);
+  if (!hit) return netz.catch(() => new Response('<!doctype html><meta charset="utf-8"><p style="font:16px sans-serif;padding:20px">Ohne Internet und noch nicht gespeichert. Bitte einmal mit Internet öffnen.</p>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+  e.waitUntil(netz.catch(() => {}));
+  return Promise.race([netz.catch(() => hit), new Promise(f => setTimeout(() => f(hit), 5000))]);
+}
 
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-
-  // Verbindungsbibliothek (feste Version): einmal speichern, danach aus dem Speicher
-  if (PEER.test(req.url)) {
-    e.respondWith(caches.open(CACHE).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }))));
+  if (req.mode === 'navigate' && url.origin === self.location.origin) {
+    // Nur die Spielseite selbst; andere Dateien (z. B. lizenzen.txt) normal öffnen
+    if (url.href.split(/[?#]/)[0] === adr('./') || url.pathname.endsWith('/index.html')) e.respondWith(seite(e));
     return;
   }
-  if (url.origin !== self.location.origin) return;
-  // Versionsprüfung (verCheck, Adresse mit ?v=Uhrzeit): direkt ans Netz, nie merken – sonst bliebe je Prüfung eine Kopie der ganzen Seite liegen
-  if (req.cache === 'no-store') return;
-
-  // Seite selbst: alle Aufrufe (mit Raum-Link, mit ?…) teilen sich einen Eintrag
-  const page = req.mode === 'navigate';
-  const key = page ? new URL('./index.html', self.registration.scope).href : req.url;
-  e.respondWith(
-    fetch(req).then(r => {
-      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
-      return r;
-    }).catch(() => caches.open(CACHE).then(c => c.match(key)).then(hit => hit || (page ? new Response('<!doctype html><meta charset="utf-8"><p style="font:16px sans-serif;padding:20px">Ohne Internet und noch nicht gespeichert. Bitte einmal mit Internet öffnen.</p>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } }) : Response.error())))
-  );
+  if (!PEER.test(req.url) && url.origin !== self.location.origin) return;
+  // Versionsprüfung und Laden einer neuen Version: direkt ans Netz
+  if (req.cache === 'no-store' || req.headers.get('x-frisch')) return;
+  // Schriften, PeerJS, Symbole: aus dem Speicher, sonst holen und merken
+  e.respondWith(caches.open(CACHE).then(c => c.match(req.url)).then(hit => hit || holen(req, req.url)));
 });
