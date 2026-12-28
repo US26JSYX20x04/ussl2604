@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0426 -->
+<!-- 230Rund3 v.0428 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="b4592e9f">
+<meta name="rund3-version" content="14a66818">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-GIotK9SrQSBURSFV+LLxUPV4fk8828prkTLHVXBkvQg=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-72Yjup8VJO0LZpKlWvOyOD607M1Ju4/XTVpzPfvmchw=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -1230,6 +1230,11 @@ body.htisch main.game.round .seats > .seat .ss.hasmin > .ssin { display: flex; j
 body.htisch main.game.round .seats > .seat .ss.hasmin > .ssin:empty { display: none; }
 body.htisch main.game.round .seats > .seat .ss.hasmin > .minis { margin: 0; }
  
+body.htisch main.game.round .seats > .seat .ss:not(.hasmin) { flex-direction: column; align-items: center; gap: 0; }
+body.htisch main.game.round .seats > .seat .ss .pts { display: none; }
+ 
+body.htisch main.game.round .mebar { padding-right: 48px; min-height: 48px; }
+ 
 body.htisch main.game.round .seats > .seat .gebs { display: flex; align-items: center; gap: 3px; position: absolute; top: 0; left: 50%; right: auto; transform: translate(-50%, -55%); z-index: 2; max-width: 100%; }
 body.htisch main.game.round .seats > .seat .gebs > .ordn { display: inline-flex; background: #1f1a3a; box-shadow: 0 0 0 2px #15122a; }
 body.htisch main.game.round .seats > .seat .gebs > .tag { background: #1f1a3a; box-shadow: 0 0 0 2px #15122a; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1286,6 +1291,11 @@ body.htisch main.game.round .seats > .seat > .st > .minis.zahl { position: stati
   .mebar .trm + .ss { margin-left: auto; }
 }
 .mebar > .tag.geb { font-size: var(--s-klein); padding: 1px 6px; }
+ 
+.metg { position: absolute; top: 0; right: 12px; transform: translateY(-55%); z-index: 2; display: flex; gap: 4px; }
+.mebar > .metg > .tag { font-size: var(--s-klein); padding: 1px 6px; background: #1f1a3a; box-shadow: 0 0 0 2px #15122a; white-space: nowrap; }
+body.compact .metg { right: auto; left: 50%; transform: translate(-50%, -55%); }
+body.compact .mebar > .metg > .tag { font-size: var(--s-mini); padding: 0 5px; }
  
 .hc.got .card { outline: 3px dashed var(--good); outline-offset: 1px; outline-color: var(--brass); }
 .hc.got::after {
@@ -2083,10 +2093,6 @@ main.game.gm-phasen section.mine .mebar { min-height: 0 !important; }
 .p10bt + .ss { margin-left: 0; }
 main.game.gm-phasen .mebar .blindnote { order: 10; }
 @media (max-width: 600px) { .p10bt { order: 8; flex: 1 1 100%; } .p10bt + .ss { margin-left: auto; } .p10id { max-width: calc(100% - 100px); } }
- 
-.metg { position: absolute; top: 0; right: 12px; transform: translateY(-55%); z-index: 2; display: flex; gap: 4px; }
-@media (max-width: 600px) { .metg { right: 60px; } }    
-.metg .tag { font-size: var(--s-klein); padding: 1px 6px; background: #1f1a3a; box-shadow: 0 0 0 2px #15122a; }
 .p10seat { max-width: 330px; flex-basis: 220px; }
  
 .p10seat .p10tx { min-width: 0; white-space: normal; }
@@ -3091,7 +3097,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = 'b4592e9f';
+var APP_V = '14a66818';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -7259,7 +7265,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const w = p => Promise.resolve(p).catch(() => {});
   
-  const dealTags = (d, p) => { const t = (d.order && d.order[0] === p ? '<span class="tag gold geb" title="Beginnt diese Runde"><span class="tgl">Startspieler</span><span class="tgs">StartSp.</span></span>' : '') + (d.dealer === p ? '<span class="tag geb" title="Gibt in dieser Runde">Geber</span>' : ''); return t ? '<span class="gebs">' + t + '</span>' : ''; };
+  const dealTags = (d, p) => { const t = (d.order && d.order[0] === p ? '<span class="tag geb" title="Beginnt diese Runde"><span class="tgl">Startspieler</span><span class="tgs">StartSp.</span></span>' : '') + (d.dealer === p ? '<span class="tag geb" title="Gibt in dieser Runde">Geber</span>' : ''); return t ? '<span class="gebs">' + t + '</span>' : ''; };
   
 
   const ordNum = p => { const i = (UI.ordX || (S.meta && S.meta.order) || []).indexOf(p); return i < 0 ? '' : '<span class="ordn" title="Platz ' + (i + 1) + '">' + (i + 1) + '</span>'; };
@@ -8254,7 +8260,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (r && bb) { const q = bb.getBoundingClientRect(); if (q.height && q.bottom <= r.top + 4) r = { left: Math.min(r.left, q.left), right: Math.max(r.right, q.right), top: q.top, height: r.bottom - q.top, bottom: r.bottom }; }
     const top = r ? r.top : window.innerHeight - 10;
     const sideB = r && window.innerWidth - r.right >= 50 && r.left >= 50;
-    const e = b.querySelector('.emos'); if (e) e.style.bottom = (pos !== 'c' ? 8 : Math.max(8, window.innerHeight - top + (sideB ? 8 : 44))) + 'px';
+    const e = b.querySelector('.emos'); if (e) e.style.bottom = (pos !== 'c' ? 8 : Math.max(8, window.innerHeight - top + (sideB || handyTisch() ? 8 : 44))) + 'px';
 
 
     if (e) {
@@ -8303,10 +8309,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (r) { b.classList.add('atme'); b.style.right = (side ? Math.max(6, window.innerWidth - r.right - 46) : Math.max(6, window.innerWidth - r.right)) + 'px'; b.style.bottom = (side ? mid : Math.max(6, window.innerHeight - r.top + 6)) + 'px'; b.style.top = 'auto'; }
     else { b.classList.remove('atme'); b.style.right = ''; b.style.bottom = ''; b.style.top = ''; }
     const ht = $('#handtools');
-    if (ht) { if (r && S.joined) { ht.hidden = false; const hr = b.classList.contains('open') && pos === 'l'; ht.style.left = (hr ? (side ? Math.min(window.innerWidth - 44, r.right + 6) : Math.max(6, r.right - 40)) : side ? Math.max(4, r.left - 46) : Math.max(6, r.left)) + 'px'; ht.style.bottom = (side ? mid : Math.max(6, window.innerHeight - r.top + 6)) + 'px'; ht.querySelector('button').title = 'Kartenreihenfolge: ' + HAND_MODES[handMode()] + ' (antippen zum Wechseln)'; } else ht.hidden = true; }
+
+    if (ht) { if (r && S.joined && !handyKlein()) { ht.hidden = false; const hr = b.classList.contains('open') && pos === 'l'; ht.style.left = (hr ? (side ? Math.min(window.innerWidth - 44, r.right + 6) : Math.max(6, r.right - 40)) : side ? Math.max(4, r.left - 46) : Math.max(6, r.left)) + 'px'; ht.style.bottom = (side ? mid : Math.max(6, window.innerHeight - r.top + 6)) + 'px'; ht.querySelector('button').title = 'Kartenreihenfolge: ' + HAND_MODES[handMode()] + ' (antippen zum Wechseln)'; } else ht.hidden = true; }
+
+    if (me && handyTisch()) { const m = me.getBoundingClientRect(), u = Math.round(window.innerHeight - (m.top + m.height / 2) - 17) + 'px'; b.style.right = Math.round(window.innerWidth - m.right + 6) + 'px'; b.style.bottom = u; }
   }
 
-  const edgeOn = () => LS.get('wiz.edge') !== '0';
+  const edgeOn = () => LS.get('wiz.edge') === '1';
 
   const fanOn = () => LS.get('wiz.fan') === '1';
 
@@ -10332,7 +10341,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     liteTog() { UI.lite = !UI.lite; LS.set('wiz.lite', UI.lite ? '1' : '0'); document.body.classList.toggle('lite', UI.lite); toast(UI.lite ? 'Leistungsmodus an: weniger Effekte, kürzere Animationen.' : 'Leistungsmodus aus.'); renderModal(true); },
 
-    tbTog() { LS.set('wiz.tbc', LS.get('wiz.tbc') !== '0' ? '0' : '1'); render(); },
+    tbTog() { LS.set('wiz.tbc', LS.get('wiz.tbc') !== '0' ? '0' : '1'); UI.fixK = UI.lrHK = UI.needK = ''; UI.geoSig = null; render(); },
 
     gCompact() { LS.set('wiz.gcompact', LS.get('wiz.gcompact') !== '0' ? '0' : '1'); render(); },
     midStep(el) { const d = +el.dataset.d, au = UI.pileAuto; if (!d) LS.del('wiz.mrel'); else if (!au) { const r = String(LS.get('wiz.mrel') || ''), x = r[0] === 'd' ? parseFloat(r.slice(2)) || 0 : 0; LS.set('wiz.mrel', 'd:' + Math.max(-130, Math.min(0, x + d))); } else { const v = Math.max(50, Math.min(au, midEff() + d)); midSet(v, au); UI.pileEff = v; } layoutRound(); layoutPile(); layoutRound(); renderModal(true); },
@@ -10741,6 +10750,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     emoMuteSet(el) { const v = el.dataset.v; LS.set('wiz.emomute', v === 'qm' || v === 'all' ? v : ''); renderModal(true); },
 
     fsTog() { fsToggle(); },
+
+    hsortSet(el) { if (HAND_MODES[el.dataset.v]) LS.set('wiz.hsort', el.dataset.v); renderModal(true); render(); },
+
+    pkUnderSet(el) { LS.set('wiz.pkUnder', ['1', '2'].indexOf(el.dataset.v) >= 0 ? el.dataset.v : '0'); renderModal(true); render(); },
 
     fanTog(el) { LS.set('wiz.fan', el.dataset.v === '1' ? '1' : '0'); renderModal(true); requestRender(); },
 
@@ -13903,7 +13916,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     else cards = minisHTML(left.length);
     const showWon = d.phase === 'play' || d.phase === 'done';
 
-    const werte = handyTisch() ? (showWon ? '<span>Stiche: <b>' + wonShow(c, p) + ' / ' + bv.text + '</b></span>' : '<span>Tipp: <b>' + bv.text + '</b></span>') + '<span class="pts"><b>' + (c.table.total[p] || 0) + ' P</b></span>' : '';
+    const werte = handyTisch() ? '<span>Stiche: <b>' + (showWon ? wonShow(c, p) : '–') + '</b></span><span>Angesagt: <b>' + bv.text + '</b></span>' : '';
     return '<div class="seat' + (turn ? ' turn' : '') + (offline(p) ? ' off' : '') + '" data-p="' + esc(p) + '">' +
       '<div class="st">' + ordNum(p) + avatar(p) + suitDot(d, p) + '<span class="nm">' + esc(pname(p)) + '</span>' + dealTags(d, p) + (S.meta.players[p] && S.meta.players[p].auto ? '<span class="tag dim wer">PC spielt</span>' : offline(p) ? '<span class="tag dim wer">offline</span>' : '') + cards + '</div>' +
       '<div class="ss">' + (werte || '<span>Stiche: <b>' + (showWon ? wonShow(c, p) : '–') + '</b></span>' + '<span>Angesagt: <b>' + bv.text + '</b></span>' + '<span class="pts">Gesamt: <b>' + (c.table.total[p] || 0) + ' P</b></span>') + '</div></div>';
@@ -14167,7 +14180,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const aroundMe = order => { const mi = order.indexOf(S.pid); return mi >= 0 ? order.slice(mi + 1).concat(order.slice(0, mi)) : order.slice(); };
 
-  const dzTags = p => { const z = UI.dz; return !z ? '' : (z.st === p ? '<span class="tag' + (z.ng ? '' : ' gold') + ' geb" title="Beginnt diese Runde"><span class="tgl">' + (z.cmd === p ? '🚀 ' : '') + 'Startspieler</span><span class="tgs">' + (z.cmd === p ? '🚀 ' : '') + 'StartSp.</span></span>' : '') + (z.d === p ? '<span class="tag geb" title="Gibt in dieser Runde">Geber</span>' : ''); };
+  const dzTags = p => { const z = UI.dz; return !z ? '' : (z.st === p ? '<span class="tag geb" title="Beginnt diese Runde"><span class="tgl">' + (z.cmd === p ? '🚀 ' : '') + 'Startspieler</span><span class="tgs">' + (z.cmd === p ? '🚀 ' : '') + 'StartSp.</span></span>' : '') + (z.d === p ? '<span class="tag geb" title="Gibt in dieser Runde">Geber</span>' : ''); };
 
   const seatTags = p => dzTags(p) + (S.meta.players[p] && S.meta.players[p].auto ? '<span class="tag dim wer">PC spielt</span>' : offline(p) ? '<span class="tag dim wer">offline</span>' : '');
   
@@ -14177,7 +14190,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   function minisHTML(n) {
 
 
-    if (handyKlein()) return GLEICH_VIELE[S.meta && S.meta.game] ? '' : '<span class="minis zahl' + (n ? '' : ' mempty') + '" aria-label="' + n + ' Karten"><i></i><small>' + n + '</small></span>';
+    if (handyTisch()) return GLEICH_VIELE[S.meta && S.meta.game] ? '' : '<span class="minis zahl' + (n ? '' : ' mempty') + '" aria-label="' + n + ' Karten"><i></i><small>' + n + '</small></span>';
 
     const X = designX((S.meta && S.meta.designId) || 'default'), g = settings().game || 'stich', b = '<i>' + backHTML(X, g, { cls: 'mback gm-' + g }) + '</i>';
     if (!n) return '<span class="minis mempty" aria-hidden="true">' + b + '<small>0</small></span>';
@@ -14819,6 +14832,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
       const nr = seat.querySelector(':scope > .st > .ordn'); if (nr) { let g = seat.querySelector('.gebs'); if (!g) { g = document.createElement('span'); g.className = 'gebs'; nr.replaceWith(g); } g.prepend(nr); }
     });
+
+    root.querySelectorAll('section.mine .mebar').forEach(m => {
+      const l = m.querySelectorAll(':scope > .tag.geb, :scope > .gebs > .tag.geb'); if (!l.length) return;
+      let g = m.querySelector(':scope > .metg'); if (!g) { g = document.createElement('span'); g.className = 'metg'; m.prepend(g); }
+      l.forEach(t => g.appendChild(t)); m.querySelectorAll(':scope > .gebs').forEach(x => { if (!x.firstChild) x.remove(); });
+    });
     root.querySelectorAll('main.game:not(.gm-stapel) .seat > .st > .minis, main.game:not(.gm-stapel) .seat > .ss > .minis').forEach(mi => {
       const seat = mi.parentNode.parentNode, ss = seat.querySelector(':scope > .ss');
       if (ss && ss.classList.contains('hasmin') && mi.parentNode === ss && ss.querySelector(':scope > .ssin')) return;
@@ -15259,10 +15278,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
   function handyPlaetze(n, W, w, h, y0, y1) {
-    const oben = n === 2 ? 0 : n % 2 ? 1 : 2, seite = (n - oben) / 2, rand = 4, xr = W - w - rand, out = [];
+    const oben = n % 2 ? 1 : n <= 4 ? 0 : 2, seite = (n - oben) / 2, rand = 4, xr = W - w - rand, out = [];
 
-    const start = seite > 1 ? y0 : y0 + (oben ? h * 0.9 : h * 0.5), schritt = seite > 1 ? Math.max(h + 12, Math.min(Math.max(140, h * 2.1), (y1 - start) / (seite - 1))) : 0;
-    const y = k => start + k * schritt;
+    const schritt = seite > 1 ? Math.max(h + 12, (y1 - y0) / (seite - 1)) : 0;
+    const y = k => y0 + k * schritt;
     for (let i = seite - 1; i >= 0; i--) out.push([rand, y(i)]);
     if (oben === 1) out.push([(W - w) / 2, y0]);
     if (oben === 2) { const m = (W - 2 * rand - 4 * w) / 3; out.push([rand + w + m, y0], [rand + 2 * w + 2 * m, y0]); }
@@ -15294,13 +15313,16 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const ce00 = main.querySelector('.center'), mine0 = main.querySelector('section.mine'), tb0 = main.querySelector('.topbar');
     const dims = seats.map(el => [el.offsetWidth, el.offsetHeight]);
 
-    { const hk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()); if (UI.lrHK !== hk) { UI.lrHK = hk; UI.hmK = ''; UI.lrTbH = 0; UI.lrMeH = 0; minhClr(); } }
+    { const hk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()); if (UI.lrHK !== hk) { UI.lrHK = hk; UI.hmK = ''; UI.lrTbH = 0; UI.lrMeH = 0; UI.lrBid = 0; minhClr(); } }
     UI.lrTbH = Math.max(UI.lrTbH || 0, tb0 ? tb0.offsetHeight : 0); UI.lrMeH = Math.max(UI.lrMeH || 0, mine0 ? mine0.offsetHeight : 0);
 
     { let st = document.getElementById('meminh'); if (!st) { st = document.createElement('style'); st.id = 'meminh'; document.head.appendChild(st); }
       const cs = mine0 ? getComputedStyle(mine0) : null, pad = cs && cs.boxSizing !== 'border-box' ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0) : 0;
       const t = mine0 && UI.lrMeH > 0 ? 'main.game section.mine{min-height:' + Math.max(0, Math.floor(UI.lrMeH - pad)) + 'px}' : ''; if (st.textContent !== t) st.textContent = t; }
-    const seatSig = [(LW() / appZ()), (LH() / appZ()), window.scrollY, seats.length, main.offsetWidth, UI.lrTbH, UI.lrMeH].join('|');
+
+
+    { const bb = hand && main.querySelector('section.mine > .bidbar'); UI.lrBid = Math.max(UI.lrBid || 0, bb ? bb.offsetHeight + 16 : 0, hand && S.meta.game === 'stich' ? 62 : 0); }
+    const seatSig = [UI.lrBid, (LW() / appZ()), (LH() / appZ()), window.scrollY, seats.length, main.offsetWidth, UI.lrTbH, UI.lrMeH].join('|');
 
 
     { const mk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()); if (UI.lrMaxK !== mk) { UI.lrMaxK = mk; UI.lrMax = {}; UI.lrSeen = null; } }
@@ -15338,7 +15360,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (seatsOk) bs = seats.map((el, i) => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top), h: dm[i][1], w: dm[i][0] }));
     else if (hand) {
 
-      const y0 = top - mr.top + 14, hp = handyPlaetze(n, mr.width, sw, sh, y0, Math.max(y0, bot - mr.top - sh - 54));
+      const y0 = top - mr.top + 14, hp = handyPlaetze(n, mr.width, sw, sh, y0, Math.max(y0, bot - mr.top - sh - 14 - UI.lrBid));
       bs = seats.map((el, i) => { const b = { el, x: Math.round(hp[i][0]), y: Math.round(hp[i][1]), h: dm[i][1], w: dm[i][0] }; el.style.left = b.x + 'px'; el.style.top = b.y + 'px'; return b; });
     } else {
 
@@ -16047,10 +16069,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     const tblNow0 = tblG && tblNow;
 
+    const sortSpiel = ['stich', 'hexstich', 'druiden', 'piraten', 'mau', 'gnadenlos', 'alljoker', 'phasen', 'passt'].indexOf(game) >= 0;
+    const sortH = !handyKlein() ? '' : sortSpiel ? wahl('Handkarten sortieren', Object.keys(HAND_MODES).map(k => [HAND_MODES[k], handMode() === k, { act: 'hsortSet', v: k }]), 2) :
+      game === 'poker' && LS.get('wiz.pkView') !== 'classic' ? wahl('Deine Karten', [['auf dem Tisch', '0'], ['unten', '1'], ['beides', '2']].map(x => [x[0], (LS.get('wiz.pkUnder') || '0') === x[1], { act: 'pkUnderSet', v: x[1] }]), 3) : '';
+
     const a = (noPlay ? '' : sw('Kartenbestätigung', confOn(), { act: 'confTog' })) +
       (fsOk() ? sw('Vollbild', !!fsEl(), { act: 'fsTog' }) : '') +
       (game === 'hexstich' ? sw('Sonderkarten neben dem Namen', witSpOn(), { act: 'witSpTog' }) : '') +
-      (!noCards && pkHand ? wahl('Handkarten', [['Reihe', !fanOn(), { act: 'fanTog', v: '0' }], ['Fächer', fanOn(), { act: 'fanTog', v: '1' }]]) : '') +
+      (!noCards && pkHand ? wahl('Handkarten', [['Reihe', !fanOn(), { act: 'fanTog', v: '0' }], ['Fächer', fanOn(), { act: 'fanTog', v: '1' }]]) : '') + sortH +
       (tblG ? wahl('Ansicht', [['normal', !tblNow, { act: 'tblView', v: 'classic' }], ['Tisch', tblNow, { act: 'tblView', v: 'table' }]]) : '') +
       ((handyTischOk(game) || ((LW() / appZ()) >= 720 && (LH() / appZ()) >= 520)) && !tblNow0 ? wahl('Mitspieler', [['um den Tisch', viewRound(), { act: 'viewTog', v: 'round' }], ['oben', !viewRound(), { act: 'viewTog', v: 'row' }]]) : '') +
       (playing && !S.joined && st.spec === true ? wahl('Handkarten der Spieler', [['beim Spieler', specAtSeat(), { act: 'specView', v: 'seat' }], ['unten', !specAtSeat(), { act: 'specView', v: 'bottom' }]]) : '') +
@@ -20382,7 +20408,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       html(X, s, me) {
         const U = UI.x, seated = s.order.indexOf(me) >= 0, cur = s.order[s.turn], bidding = !s.over && !allBid(s), bids = s.bids || {}, myTurn = seated && !s.over && !bidding && cur === me, cw = cardW(), P = s.order.length;
         const bidTxt = p => bidding ? (typeof bids[p] === 'number' ? '✓' : '…') : bids[p];
-        const seats = aroundMe(s.order).map(p => xSeat(p, bidding ? typeof bids[p] !== 'number' : cur === p && !s.over, handyTisch() ? (bidding ? '<span>Tipp: <b>' + bidTxt(p) + '</b></span>' : '<span>Stiche: <b>' + s.won[p] + ' / ' + bidTxt(p) + '</b></span>') + '<span class="pts"><b>' + s.scores[p] + ' P</b></span>' :
+        const seats = aroundMe(s.order).map(p => xSeat(p, bidding ? typeof bids[p] !== 'number' : cur === p && !s.over, handyTisch() ? '<span>Stiche: <b>' + (bidding ? '–' : s.won[p]) + '</b></span><span>Angesagt: <b>' + bidTxt(p) + '</b></span>' :
           minisHTML((s.hands[p] || []).length) + '<span>Ansage: <b>' + bidTxt(p) + '</b></span><span>Stiche: <b>' + s.won[p] + '</b></span><span class="pts">Gesamt: <b>' + s.scores[p] + ' P</b></span>')).join('');
         let center, status = '';
         if (s.over && !sumWait(s)) center = xSum(s, s.winner ? xWin(s, me) : 'Durchgang ' + s.round + ' ist gespielt', xTable(['', 'Ansage / Stiche', 'Durchgang', 'Gesamt'], s.order.slice().sort((a, b) => s.scores[b] - s.scores[a]).map(p => ({ p: p, win: xGew(s, p), cells: [esc(pname(p)), s.over.bids[p] + ' / ' + s.over.won[p], (s.over.pts[p] > 0 ? '+' : '') + s.over.pts[p], '<b>' + s.scores[p] + '</b>'] }))), 'Durchgang ' + (s.round + 1) + ' austeilen');
