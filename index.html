@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0431 -->
+<!-- 230Rund3 v.0432 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="489f833f">
+<meta name="rund3-version" content="c784c990">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-MWIoR39IcXrOvNhoPBDrdHVFcDtrNsk+CZxLTSsR/Ec=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-xN7hY3u/qrOkt1oi8x6nbfkLyspnTTmtS4nxCYUF5vY=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -1168,7 +1168,7 @@ main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
 .game.round .ordn { display: none; }
 .ss .tag.geb:not(.gold) { color: var(--parch); border-color: var(--line); background: var(--flaeche); }
 .ss b, .pts b { font-variant-numeric: lining-nums tabular-nums; }
-.st .tag.geb { font-size: var(--s-mini); padding: 1px 5px; flex: none; }
+.st .tag.geb { font-size: var(--s-mini); padding: 2px 5px 0; flex: none; }
 .tag.geb:not(.gold) { color: var(--parch); border-color: var(--line); background: var(--flaeche); }
  
 .seat.minss { padding-right: 10px; max-width: none; }
@@ -1212,15 +1212,18 @@ body.compact main.game.gm-stapel .seats .seat > .st > .minis, body.compact main.
 .gebs{display:contents}
  
 main.game:not(.round) .seats{row-gap:12px}
-main.game:not(.round) .seats > .seat .gebs{display:flex;align-items:center;gap:4px;position:absolute;top:0;left:50%;transform:translate(-50%,-55%);z-index:2;max-width:calc(100% - 12px)}
+main.game:not(.round) .seats > .seat .gebs{display:flex;align-items:center;gap:4px;position:absolute;top:-.5px;left:50%;transform:translate(-50%,-50%);z-index:2;max-width:calc(100% - 12px)}
 main.game:not(.round) .seats > .seat .gebs > .tag{background:#1f1a3a;box-shadow:0 0 0 2px #15122a;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ 
+body.compact main.game .seats .seat .gebs > .tag{padding:2px 5px 0}
+body.compact main.game .seats .seat .gebs > .ordn{box-sizing:border-box;padding-top:2px}
 main.game:not(.round) .seats > .seat .gebs > .ordn{background:#1f1a3a;box-shadow:0 0 0 2px #15122a}
  
 .game.round .seats > .seat .ss.hasmin > .ssin{display:grid;grid-template-columns:repeat(2,max-content);gap:2px 10px;flex:0 1 auto}
 .game.round .seats > .seat { position: absolute; z-index: 3; width: auto; max-width: 300px; min-width: 0; }
 .game.round .seats > .seat .ss.hasmin > .ssin > .pts{grid-column:1/-1}
 @media (min-width:700px) {
-  .game.round .seats > .seat .gebs{display:flex;gap:4px;position:absolute;top:0;right:12px;transform:translateY(-55%);z-index:2}
+  .game.round .seats > .seat .gebs{display:flex;gap:4px;position:absolute;top:-.5px;right:12px;transform:translateY(-50%);z-index:2}
   .game.round .seats > .seat .gebs .tag{background:#1f1a3a;box-shadow:0 0 0 2px #15122a;margin:0}
 }
 .seat .ss,.mebar .ss{font-variant-numeric:tabular-nums}
@@ -1240,7 +1243,7 @@ body.htisch main.game.round .seats > .seat .ss .pts { display: none; }
  
 body.htisch main.game.round .mebar { padding-right: 48px; min-height: 48px; }
  
-body.htisch main.game.round .seats > .seat .gebs { display: flex; align-items: center; gap: 3px; position: absolute; top: 0; left: 50%; right: auto; transform: translate(-50%, -55%); z-index: 2; max-width: 100%; }
+body.htisch main.game.round .seats > .seat .gebs { display: flex; align-items: center; gap: 3px; position: absolute; top: -.5px; left: 50%; right: auto; transform: translate(-50%, -50%); z-index: 2; max-width: 100%; }
 body.htisch main.game.round .seats > .seat .gebs > .ordn { display: inline-flex; background: #1f1a3a; box-shadow: 0 0 0 2px #15122a; }
 body.htisch main.game.round .seats > .seat .gebs > .tag { background: #1f1a3a; box-shadow: 0 0 0 2px #15122a; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
  
@@ -1297,10 +1300,10 @@ body.htisch main.game.round .seats > .seat > .st > .minis.zahl { position: stati
 }
 .mebar > .tag.geb { font-size: var(--s-klein); padding: 1px 6px; }
  
-.metg { position: absolute; top: 0; right: 12px; transform: translateY(-55%); z-index: 2; display: flex; gap: 4px; }
-.mebar > .metg > .tag { font-size: var(--s-klein); padding: 1px 6px; background: #1f1a3a; box-shadow: 0 0 0 2px #15122a; white-space: nowrap; }
-body.compact .metg { right: auto; left: 50%; transform: translate(-50%, -55%); }
-body.compact .mebar > .metg > .tag { font-size: var(--s-mini); padding: 0 5px; }
+.metg { position: absolute; top: -.5px; right: 12px; transform: translateY(-50%); z-index: 2; display: flex; gap: 4px; }
+.mebar > .metg > .tag { font-size: var(--s-klein); padding: 2px 6px 0; background: #1f1a3a; box-shadow: 0 0 0 2px #15122a; white-space: nowrap; }
+body.compact .metg { right: auto; left: 50%; transform: translate(-50%, -50%); }
+body.compact .mebar > .metg > .tag { font-size: var(--s-mini); padding: 2px 5px 0; }
  
 .hc.got .card { outline: 3px dashed var(--good); outline-offset: 1px; outline-color: var(--brass); }
 .hc.got::after {
@@ -2005,8 +2008,8 @@ body.lite #bg { display: none !important; }
   main.game.stichtisch.round .seats .seat > .ss.hasmin > .ssin b{font-size:var(--s-klein)!important}
    
   main.game.stichtisch.round .seats > .seat > .st{position:relative;z-index:3}
-  main.game.stichtisch.round .seats > .seat .gebs{left:50%!important;right:auto!important;top:-4px!important;transform:translate(-50%,-55%)!important}
-  main.game.stichtisch.round .seats > .seat > .st .gebs .tag.geb{translate:0 0}
+  main.game.stichtisch.round .seats > .seat .gebs{left:50%!important;right:auto!important;top:-4px!important;transform:translate(-50%,-50%)!important}
+  main.game.stichtisch.round .seats > .seat > .st .gebs .tag.geb{translate:0 1px}
    
   main.game.stichtisch.round .seats > .seat.minss .minis > small{order:-1;margin:0 6px 0 0!important}
    
@@ -2017,7 +2020,7 @@ body.lite #bg { display: none !important; }
   main.game.stichtisch.round .seats > .seat.minss > .ss.hasmin > .minis{translate:-1px 39px!important}
   main.game.stichtisch.round .seats > .seat.minss > .st{translate:0 1px!important}
   main.game.stichtisch.round .seats > .seat.minss > .st .nm,main.game.stichtisch.round .seats > .seat.minss > .st .av{translate:-1px 0!important}
-  main.game.stichtisch.round .seats > .seat.minss > .st .gebs .tag.geb{translate:0 -4px!important}
+  main.game.stichtisch.round .seats > .seat.minss > .st .gebs .tag.geb{translate:0 -7px!important}
 }
  
  
@@ -3102,7 +3105,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '489f833f';
+var APP_V = 'c784c990';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -10540,7 +10543,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       }
       if (spDa()) {
         try { navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => { }); } catch (e) { __kw(e); }
-        if (await neuHolen()) location.reload(); else toast('Das Laden hat nicht geklappt. Die gespeicherte Version bleibt.');
+        const da = await neuHolen();
+        if (da === true) location.reload();
+        else toast(da === 'alt' ? 'GitHub liefert noch die alte Version. Nach dem Hochladen dauert das bis zu 10 Minuten – bitte gleich noch einmal versuchen.' : 'Das Laden hat nicht geklappt. Die gespeicherte Version bleibt.');
         return;
       }
       const go = () => { const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -12826,20 +12831,41 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const spKenn = r => [(r.headers.get('etag') || '').replace(/^W\//, '').replace(/-gzip"$/, '"'), r.headers.get('last-modified') || ''];
 
+  const spAelter = (r, alt) => { const a = Date.parse(spKenn(alt)[1]), n = Date.parse(spKenn(r)[1]); return a > 0 && n > 0 && n < a; };
+
+
   async function neuGibt() {
     if (!spDa()) return null;
     try {
       const alt = await (await caches.open(SPEICHER)).match(SP_SEITE()); if (!alt) return null;
       const ab = new AbortController(), t = setTimeout(() => ab.abort(), 8000), r = await fetch(SP_SEITE() + '?v=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: ab.signal }).finally(() => clearTimeout(t)); if (!r.ok) return null;
       const a = spKenn(alt), n = spKenn(r), i = a[0] && n[0] ? 0 : a[1] && n[1] ? 1 : -1; if (i < 0) return null;
-      if (a[i] !== n[i]) return true;
+      if (a[i] !== n[i]) {
+        if (spAelter(r, alt)) return false;
+
+        const g = await fetch(SP_SEITE() + '?v=' + Date.now(), { cache: 'no-store', headers: { Range: 'bytes=0-4095' } }), code = await verLesen(g); if (!code) return null;
+        if (code !== APP_V) return true;
+
+        if (!spAelter(g, alt) && (await verLesen(alt.clone())) === APP_V) {
+          const kopf = new Headers(alt.headers); ['etag', 'last-modified'].forEach(k => { const w = g.headers.get(k); if (w) kopf.set(k, w); else kopf.delete(k); });
+          await (await caches.open(SPEICHER)).put(SP_SEITE(), new Response(await alt.clone().blob(), { headers: kopf }));
+        }
+      }
       const c = await verLesen(alt); return !!c && c !== APP_V;
     } catch (e) { return null; }
   }
 
+
+
   async function neuHolen() {
     try {
-      const r = await fetch(SP_SEITE() + '?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return false;
+      const alt = await (await caches.open(SPEICHER)).match(SP_SEITE()), altJetzt = !!alt && (await verLesen(alt.clone())) === APP_V; let r;
+      for (let i = 0; ; i++) {
+        const ab = new AbortController(); r = await fetch(SP_SEITE() + '?v=' + Date.now(), { cache: 'no-store', signal: ab.signal }); if (!r.ok) return false;
+        const k = spKenn(r)[0]; if (!alt || !(spAelter(r, alt) || (UI.neuDa && altJetzt && k && k === spKenn(alt)[0]))) break;
+        ab.abort(); if (i >= 3) return 'alt';
+        await new Promise(f => setTimeout(f, 4000));
+      }
       const inhalt = await r.blob(); if (!(await verLesen(new Response(inhalt)))) return false;
       const c = await caches.open(SPEICHER); await c.delete(SP_SOFORT());
       await c.put(SP_SEITE(), new Response(inhalt, { headers: r.headers }));
@@ -12850,6 +12876,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     } catch (e) { return false; }
   }
 
+
   function spStart() {
     setTimeout(async () => {
       if (!spDa()) return;
@@ -12857,8 +12884,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         const c = await caches.open(SPEICHER), s = await c.match(SP_SEITE()); if (s && (await verLesen(s)) === APP_V) await c.put(SP_SOFORT(), new Response(APP_V));
         for (const e of performance.getEntriesByType('resource')) { const u = e.name; if (u.indexOf(location.origin + '/') === 0 && /\.(woff2|png|js|webmanifest)$/.test(u) && !(await c.match(u))) await fetch(u).catch(() => { }); }
       } catch (e) { __kw(e); }
-      if (await neuGibt()) { UI.neuDa = true; requestRender(); }
+      neuPruef(); setInterval(neuPruef, 300000); document.addEventListener('visibilitychange', neuPruef);
     }, 4000);
+  }
+
+  async function neuPruef() {
+    if (UI.neuDa || document.hidden || (S.meta && S.meta.status === 'playing') || Date.now() - (UI.neuAt || 0) < 60000) return;
+    UI.neuAt = Date.now();
+    if (await neuGibt()) { UI.neuDa = true; requestRender(); }
   }
 
 
@@ -12875,7 +12908,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const hostPlaying = S.meta && S.meta.status === 'playing' && isHost();
       if (hostPlaying) { toast('Es gibt eine neuere Version. Nach dem Spiel bitte neu laden.'); requestRender(); return; }
       try { sessionStorage.setItem('wiz.autoreload', UI.verNew); } catch (e) { }
-      toast('Neuere Version gefunden – lade neu …'); setTimeout(async () => { if (spDa()) await neuHolen(); location.reload(); }, 1200);
+      toast('Neuere Version gefunden – lade neu …'); setTimeout(async () => {
+        UI.neuDa = true;
+
+        if (spDa() && (await neuHolen()) === 'alt') { requestRender(); return; }
+        location.reload();
+      }, 1200);
     }).catch(() => { }).finally(() => { UI.verBusy = false; });
   }
 
@@ -14218,7 +14256,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       (host && p.id !== S.pid ? '<button class="x" data-act="kick" data-id="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' entfernen">×</button>' : '') + '</span></li>').join('').replace(/<span class="acts"><\/span>/g, '');
     const cap = seatCap();
 
-    for (let i = ps.length; i < Math.min(cap, ps.length + 4); i++) list += '<li class="free">' + (host ? '<span class="ord platzh" aria-hidden="true"><button disabled tabindex="-1">' + ico('zu') + '</button><button disabled tabindex="-1">' + ico('auf') + '</button></span>' : '') + '<span class="av none"></span><span class="nm">frei</span>' + (host ? '<span class="acts platzh" aria-hidden="true"><span class="btn small">&nbsp;</span></span>' : '') + '</li>';
+
+    for (let i = ps.length; i < cap; i++) list += '<li class="free">' + (host ? '<span class="ord platzh" aria-hidden="true"><button disabled tabindex="-1">' + ico('zu') + '</button><button disabled tabindex="-1">' + ico('auf') + '</button></span>' : '') + '<span class="av none"></span><span class="nm">frei</span>' + (host ? '<span class="acts platzh" aria-hidden="true"><span class="btn small">&nbsp;</span></span>' : '') + '</li>';
     const vars = Object.keys(VARIANTS).map(k => '<button class="opt' + (st.variant === k ? ' on' : '') + '" role="radio" aria-checked="' + (st.variant === k) + '" data-act="variant" data-v="' + k + '"' + (host ? '' : ' disabled') + '><b>' + VARIANTS[k].name + '</b><span>' + VARIANTS[k].text + '</span></button>').join('');
     const game = GAMES[st.game] ? st.game : 'stich', sb = game !== 'stich', GI = GAMES[game], P2 = Math.max(2, ps.length), sbStock = sbStockFor(P2, st);
     const hdis = host ? '' : ' disabled';
