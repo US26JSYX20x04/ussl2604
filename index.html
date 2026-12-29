@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0438 -->
+<!-- 230Rund3 v.0440 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="f53182b4">
+<meta name="rund3-version" content="71cd89fd">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-m9M6vkjdH9z2yCkmrIAcqIolmPnItfGY0WvCyYv5q7M=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-ysBWifkHZfnIxOl1+6J6a112R4sEpQxQzEFPoMZz9hg=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -3129,7 +3129,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = 'f53182b4';
+var APP_V = '71cd89fd';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6045,7 +6045,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0438' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0440' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -9169,7 +9169,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (k === 'Enter' && typeof UI.kbI === 'number' && hand[UI.kbI]) { fire(hand[UI.kbI]); setTimeout(() => kbMark([...document.querySelectorAll('main.game section.mine .hc')]), 60); }
   }
 
-  const isApp = () => { try { return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } };
+  const inHuelle = () => typeof window.Rund3App !== 'undefined';
+
+  const huelleMoeglich = () => /Android/.test(navigator.userAgent) && !inHuelle() && /^https?:$/.test(location.protocol);
+
+  const huelleHTML = () => '<p><b>Spielleitung für Spiele ohne Internet im mobilen Hotspot.</b> Die App zeigt dasselbe Spiel und lässt es auch bei gesperrtem Handy weiterlaufen. So bleibt die Leitung erreichbar, und wer sein Handy gesperrt hatte, verbindet sich von selbst wieder.</p>' +
+    '<p class="hinw">Nur die Spielleitung braucht sie. Alle anderen spielen im Browser, auch am iPhone und iPad.</p>' +
+    '<button class="btn primary big" data-act="huelleLaden">App laden (1 MB)</button>' +
+    '<h3>Einrichten (einmal, mit Internet)</h3><ol class="inststeps"><li>Die geladene Datei <b>230Rund3-Leitung.apk</b> öffnen und erlauben, dass der Browser Apps installiert</li><li>App starten und die Frage zum <b>Akku</b> erlauben. Auf Xiaomi-Handys dazu in den App-Infos <b>Autostart</b> einschalten und den Energiesparmodus auf <b>Keine Beschränkungen</b> stellen</li><li>Name und Bild eintragen: Die App hat ihren eigenen Speicher</li></ol>' +
+    '<h3>Spieleabend ohne Internet</h3><ol class="inststeps"><li>Hotspot einschalten, alle verbinden sich damit</li><li>In der App einen Raum erstellen</li><li>Mitspieler dazuholen: im Menü unter „Hilfe“ <b>Per QR-Code verbinden</b>. Haben alle kurz Internet, geht auch der Raumcode</li><li>Spielen. Handys dürfen gesperrt werden, auch das der Spielleitung</li><li>Zum Schluss in der Meldung „230Rund3 läuft“ auf <b>Beenden</b> tippen</li></ol>' +
+    '<p class="hinw">Die Mitspieler müssen das Spiel vorher einmal mit Internet geöffnet haben, dann startet es auch ohne.</p>';
+
+  const isApp = () => { try { return inHuelle() || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } };
 
   const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -11020,6 +11031,13 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     neuNein() { neuAntwort(false); },
 
     neuDoch() { neuDoch(); },
+
+    async huelleLaden() {
+      const u = new URL('./230Rund3-Leitung.apk', location.href.split(/[?#]/)[0]).href; let r = null;
+      try { r = await fetch(u, { method: 'HEAD', cache: 'no-store' }); } catch (e) { r = null; }
+      if (!r) { toast('Kein Internet: Die App lässt sich gerade nicht laden.'); return; } if (!r.ok) { toast('Die App liegt noch nicht auf der Webseite.'); return; }
+      const a = document.createElement('a'); a.href = u; a.download = '230Rund3-Leitung.apk'; document.body.appendChild(a); a.click(); a.remove(); toast('Die App wird geladen. Danach die Datei öffnen.');
+    },
 
     iceTest() { if (!backend || !backend.iceTest) { toast('Der Test geht nur im Online-Modus.'); return; } S.modal = 'diag'; UI.iceBusy = true; render(); backend.iceTest().then(() => { UI.iceBusy = false; render(); }); },
 
@@ -14042,7 +14060,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     const rund = viewRound() && (!handyKlein() || handyTischOk(m && m.status === 'playing' ? m.game : st.game || 'stich'));
     return [
-      ['Seite', [['Version', APP_V], ['Adresse', location.protocol + '//' + location.host + location.pathname], ['Geöffnet als', pm('(display-mode: standalone)') ? 'App (Home-Bildschirm)' : 'Browser-Tab'], ['Zeit', new Date().toLocaleString('de-DE')]]],
+      ['Seite', [['Version', APP_V], ['Adresse', location.protocol + '//' + location.host + location.pathname], ['Geöffnet als', inHuelle() ? 'Android-App für die Spielleitung' : pm('(display-mode: standalone)') ? 'App (Home-Bildschirm)' : 'Browser-Tab'], ['Zeit', new Date().toLocaleString('de-DE')]]],
       ['Gerät und Browser', [['Browser', br || ua], ['System', os], ['Sprache', navigator.language], ['Bildschirm', ((sw, sh) => ((window.innerWidth > window.innerHeight) !== (sw > sh) ? sh + ' × ' + sw : sw + ' × ' + sh))(screen.width, screen.height) + ' (Pixeldichte ' + window.devicePixelRatio + (/Windows/.test(os) ? ', Windows-Skalierung ca. ' + Math.round(window.devicePixelRatio * 100) + ' %' : '') + ')'], ['Fenster', window.innerWidth + ' × ' + window.innerHeight + (vv ? ' · Browser-Zoom/Pinch ' + Math.round(vv.scale * 100) + ' %' : '')], ['Bedienung', (pm('(pointer: coarse)') ? 'Touch' : 'Maus') + (navigator.maxTouchPoints ? ' · ' + navigator.maxTouchPoints + ' Touchpunkte' : '')], ['Wenig Bewegung gewünscht', pm('(prefers-reduced-motion: reduce)') ? 'ja' : 'nein'], ['Speicher (Seite)', mem], ['Browser-Speicher belegt', lsBytes >= 0 ? Math.round(lsBytes / 1024) + ' KB' : 'nicht verfügbar']]],
       ['Prozessor und Grafik', HW.z],
       ['Darstellung', [['Zoom gesamt', sz('zoom')], ['gemessener Zoom-Faktor', (typeof rectZ === 'function' ? rectZ() : 1).toFixed(3) + ' (eingestellt ' + appZ().toFixed(2) + ')'], ['Handkarten', sz('hscale')], ['Karten in der Mitte', sz('cscale')], ['Tischgröße', sz('tscale')], ['Ansicht', rund ? 'um den Tisch' : 'alle oben'], ['Gespielte Karten', (handyKlein() ? rund : pileOn()) ? 'im Kreis' : 'nebeneinander'], ['Leistungsmodus', UI.lite ? 'an' : 'aus'], ['Vollbild', document.fullscreenElement ? 'an' : 'aus'], ['Spielbereich', appR ? Math.round(appR.width) + ' × ' + Math.round(appR.height) : '–']]],
@@ -14866,6 +14884,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       '<div class="joinbox"><label class="vh" for="in-code">Raumcode</label><input id="in-code"' + (ok ? ' class="codefull"' : '') + ' type="text" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Raumcode" value="' + esc(S.joinCode) + '"><button class="btn' + (ok ? ' primary' : ' wait6') + '" data-act="join"' + (ok ? '' : ' aria-disabled="true"') + dis + '>Beitreten</button></div></div></div>' +
       '<div class="msgbox"><div class="msgnow">' + msg + '</div>' + MSG_GHOST + '</div></section>' +
       '<section class="how">' + '' +
+      (peer && huelleMoeglich() ? '<p class="instlink"><button class="btn small" data-act="modal" data-m="huelle">' + ico('telefon') + 'App: Spielleitung im Hotspot</button></p>' : '') +
       (peer && !isApp() ? '<p class="instlink"><button class="btn small" data-act="modal" data-m="install">' + ico('telefon') + 'Als App auf den Home-Bildschirm</button></p>' : '') + connBox(peer) + '</section></main>';
   }
 
@@ -17243,7 +17262,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     h += grp('nachr', 'Nachrichten', wahl('Von anderen zeigen', [['', 'Alles'], ['qm', 'Nur Emojis'], ['all', 'Nichts']].map(x => [x[1], emoMute() === x[0], { act: 'emoMuteSet', v: x[0] }]), 3) + sw('Schimpfwörter ausblenden', censorOn(), { act: 'censorTog' }));
 
-    h += grp('hilfe', 'Hilfe', btn('Seite neu laden (neueste Version)', { act: 'hardReload' }) + (isApp() ? '' : btn('Zum Home-Bildschirm hinzufügen', win('install'))) + (S.mode === 'peer' ? btn('Verbindung testen', win('diag')) + btn('Per QR-Code verbinden (ohne Internet)', { act: 'qrNeu' }) : '') + (WKZ.fehlerHTML ? btn('Fehleranalyse', win('fehler')) : '') +
+    h += grp('hilfe', 'Hilfe', btn('Seite neu laden (neueste Version)', { act: 'hardReload' }) + (isApp() ? '' : btn('Zum Home-Bildschirm hinzufügen', win('install'))) + (huelleMoeglich() ? btn('App: Spielleitung im Hotspot (Android)', win('huelle')) : '') + (S.mode === 'peer' ? btn('Verbindung testen', win('diag')) + btn('Per QR-Code verbinden (ohne Internet)', { act: 'qrNeu' }) : '') + (WKZ.fehlerHTML ? btn('Fehleranalyse', win('fehler')) : '') +
       sw('Leistungsmodus', UI.lite, { act: 'liteTog' }) + sw('Sparen, wenn das Fenster nicht aktiv ist', bgSaveOn(), { act: 'bgSaveTog' }));
 
     if (host && room) h += '<p class="mlead">Spielleitung</p>' + leadHTML();
@@ -19275,6 +19294,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     else if (S.modal === 'fehler') { title = 'Fehleranalyse'; body = wkz('fehlerHTML') || ''; cls += ' mid'; }
     else if (S.modal === 'perf') { title = 'Leistung messen'; body = wkz('perfHTML') || ''; cls += ' mid'; }
     else if (S.modal === 'testmode') { title = 'Testmodus'; body = wkz('testHTML') || ''; cls += ' mid'; }
+    else if (S.modal === 'huelle') { title = 'Spielleitung im Hotspot'; body = huelleHTML(); cls += ' narrow'; }
     else if (S.modal === 'install') { title = 'Als App auf den Home-Bildschirm'; body = installHTML(); cls += ' narrow'; }
     else if (S.modal === 'avatar') { title = 'Dein Bild'; body = avatarModalHTML(); cls += ' mid'; }
     else if (S.modal === 'avbg') { title = 'Hintergrundfarbe'; body = avBgModalHTML(); cls += ' mid'; }
@@ -27238,4 +27258,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:iCG5WfI156D52B9B+N+6c9DygypnD+ymKHX/DHjuvMs2V4JGtuCAMtaBISd3udKzYRyXsoJ6R4N6LPe/OKlg/w== -->
+<!-- unterschrift:18NnDjsS65DwUpjnEK+xEgsjB5upwwoYcDvPHBnHjQEjFTNUiXv8wz3qjfpC2dgwvepsVmZ8sdXZblsqQqmGJg== -->
