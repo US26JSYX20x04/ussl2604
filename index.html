@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0456 -->
+<!-- 230Rund3 v.0457 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="671c12c5">
+<meta name="rund3-version" content="62893ccd">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-KUm0vTm27GLtQ4I9dL8qG640J4ajcAmBFPMnPRo+IEs=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-ti4ujKsuJtJGBaL56uAuOKsQGiwAZwfcYS+wsKMd16c=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -2195,10 +2195,15 @@ main.game.gm-phasen .mebar .blindnote { order: 10; }
 .seat .st .lltok { margin-left: auto; white-space: nowrap; font-size: var(--s-fein); }
  
 .gm-brief .sbcenter > .bp { width: calc(var(--cw, 60px) + 28px); }
-body .gm-brief .xhelp { min-height: 3.9em; line-height: 1.3; }
+body .gm-brief .xhelp { min-height: 3.9em; line-height: 1.3; font-size: 1.1rem; }
+@media (min-height: 800px) { body .gm-brief .xhelp { font-size: var(--s-gross); } }
 @media (min-height: 760px) { body.compact .gm-brief .xhelp { min-height: 7.8em; } }
  
-@media (max-height: 700px) { body.compact .llinfo { min-height: 2.8em; margin-top: 2px; } }
+@media (max-height: 700px) { body.compact .gm-brief .xhelp { font-size: var(--s-text); } body.compact .llinfo { min-height: 2.8em; margin-top: 2px; } }
+ 
+.card.gm-brief .ci.br { display: none; }
+ 
+.llvon { position: absolute; left: 50%; top: 50%; width: 26px; height: 1px; margin-left: -13px; pointer-events: none; }
  
  
 .card .cm.msym { font-weight: 900; -webkit-text-stroke: .05em currentColor; font-size: calc(var(--cw, 72px) * .5 * var(--cmid, 1)); line-height: 1; }
@@ -2398,6 +2403,15 @@ button.pnst { cursor: pointer; }
   .gm-schocken.sctv .center { padding-left: 12px!important; padding-right: 12px!important; justify-content: flex-start!important; position: relative; flex: 0 0 auto!important; min-height: 0!important; }
 }
 .scspot.dc1 .sdie.hid .dq{transform:rotate(calc(-1 * var(--rot,0deg)))}
+ 
+.scw{white-space:nowrap;color:var(--parch)}
+ 
+.scliste{counter-reset:sc}
+.scliste li{counter-increment:sc;align-items:center;gap:10px}
+.scliste li::before{content:counter(sc) ".";flex:none;width:1.6em;text-align:right;font-weight:700;color:var(--brass-2)}
+.scliste .sdice{flex:none}
+.scliste .sdie.sm{width:28px;height:28px;padding:4px}
+.scliste small{margin-left:8px}
  
  
 .pkmini{display:inline-flex;gap:2px}
@@ -3164,7 +3178,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '671c12c5';
+var APP_V = '62893ccd';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6103,7 +6117,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0456' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0457' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -15858,6 +15872,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const snapCards = list => list.map(x => { const r = x.el.getBoundingClientRect(), tc = x.el.closest && x.el.closest('.trick.pile > .tc'), rot = tc ? parseFloat(tc.style.getPropertyValue('--pr')) || 0 : 0, w0 = tc && x.el.offsetWidth ? x.el.offsetWidth : r.width, h0 = tc && x.el.offsetHeight ? x.el.offsetHeight : r.height, mx = r.left + r.width / 2, my = r.top + r.height / 2, ag = tc ? null : arcGeo(x.el); return { k: x.k, html: x.el.outerHTML, rot, ag, r: ag ? ag.r : { left: mx - w0 / 2, top: my - h0 / 2, width: w0, height: h0 } }; });
 
+
   function flyMk(list, old, now, k, st) {
     const layer = flyLayer();
     const per = Math.max(80, Math.min(2000, st.animMs || 350)) * (UI.lite ? 0.6 : 1) * 1.4, X = tableX();
@@ -15869,7 +15884,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       box.innerHTML = e.v == null ? backHTML(X, k) : XG[k].card(String(e.v), X);
       const cl = box.firstChild; if (cl && cl.style) { cl.style.setProperty('--cw', w + 'px'); cl.style.margin = '0'; }
       layer.appendChild(box);
-      const delay = i * per * 0.3, land = Date.now() + delay + per, sc = (a.w || w) / w;
+      const warte = (q, n) => (q.d === undefined ? n * 0.3 : q.d) * per, delay = warte(e, i), sc = (a.w || w) / w;
+      const ende = list.slice(0, 6).reduce((x, q, n) => q.t === e.t ? Math.max(x, warte(q, n)) : x, delay) + per, land = Date.now() + ende;
       
       const ob = old[e.t];
       if (ob && ob.html && e.t === 'pile') {
@@ -15886,7 +15902,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         flyNudge(box.firstChild, r.left + r.width / 2 - b.x, r.top + r.height / 2 - b.y, delay + per - (Date.now() - t0f)); };
       setTimeout(refit, delay + per * 0.6);
 
-      flyLand(box, delay + per);
+      flyLand(box, ende);
     });
     applyHide();
   }
@@ -18452,7 +18468,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     koenig(X) { const B = rgBrief(X, 'b7', 'b9'); B.karte('d', '1', { x: 66, y: 78, o: 1 }); B.tu(1300, {}, 'Du wählst eine Person'); B.tu(2300, { d: { x: 50, y: 22, offen: 0 }, g: { x: 66, y: 78, offen: 1, glanz: 1 } }, 'Ihr tauscht eure Handkarten'); return B.fertig(); },
 
-    kanzler(X) { const B = rgBau(X, 'brief'); B.karte('st', null, { x: 50, y: 22, o: 1, z: 5 }); ['2', 'b8', '1'].forEach((c, i) => B.karte('h' + i, c, { x: i ? 50 : 34, y: i ? 22 : 76, o: i ? 0 : 1, offen: i ? 0 : 1 })); B.tu(1500, { h1: { o: 1, offen: 1, x: 50, y: 76 }, h2: { o: 1, offen: 1, x: 66, y: 76 } }, 'Du ziehst zwei Karten dazu'); B.tu(1500, { h1: { glanz: 1 } }, 'Eine von dreien behältst du'); B.tu(2100, { h0: { x: 50, y: 24, offen: 0, z: 1 }, h2: { x: 50, y: 24, offen: 0, z: 1 } }, 'Die anderen kommen unter den Stapel'); return B.fertig(1); },
+    kanzler(X) { const B = rgBau(X, 'brief'); B.karte('st', null, { x: 50, y: 22, o: 1, z: 5 }); ['2', 'b8', '1'].forEach((c, i) => B.karte('h' + i, c, { x: i ? 50 : 34, y: i ? 22 : 76, o: i ? 0 : 1, offen: i ? 0 : 1 })); B.tu(1500, { h1: { o: 1, offen: 1, x: 50, y: 76 }, h2: { o: 1, offen: 1, x: 66, y: 76 } }, 'Du ziehst zwei Karten dazu'); B.tu(1500, { h1: { glanz: 1 } }, 'Eine von dreien behältst du'); B.tu(2100, { h0: { x: 50, y: 24, offen: 0, z: 1 }, h2: { x: 50, y: 24, offen: 0, z: 1 } }, 'Die anderen kommen unter den Stapel, Reihenfolge nach Wahl'); return B.fertig(1); },
 
     prinzessin(X) { const B = rgBrief(X, 'b9', '1'); B.tu(1500, { k: { x: 50, y: 50, glanz: 1 }, g: { o: 0 } }, 'Prinzessin gespielt oder abgelegt?'); B.tu(2200, { k: { matt: 1, glanz: 0, s: .8 } }, 'Dann bist du sofort draußen'); return B.fertig(); },
 
@@ -19629,7 +19645,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     else if (S.modal === 'theme') { title = 'Farben anpassen'; body = themeHTML(); }
     else if (S.modal === 'lasttrick') { title = 'Letzter Stich'; body = lastTrickHTML(); cls += ' mid'; }
     else if (S.modal === 'pkhands') { title = 'Poker-Blätter (stärkstes oben)'; body = XG.poker && XG.poker.hands ? XG.poker.hands(designX((S.meta && S.meta.designId) || 'default'), S.pid) : ''; cls += ' mid'; }
-    else if (S.modal === 'karten') { const g = S.meta && S.meta.status === 'playing' && XG[S.meta.game], X = tableX(); title = 'Alle Karten'; body = g && g.kartenHTML ? '<div class="dzT' + scopeCls(X.D) + ' gm-' + S.meta.game + '">' + g.kartenHTML(X) + '</div>' : ''; cls += ' mid'; }
+    else if (S.modal === 'karten') { const g = S.meta && S.meta.status === 'playing' && XG[S.meta.game], X = tableX(); title = (g && g.kartenTitel) || 'Alle Karten'; body = g && g.kartenHTML ? '<div class="dzT' + scopeCls(X.D) + ' gm-' + S.meta.game + '">' + g.kartenHTML(X) + '</div>' : ''; cls += ' mid'; }
     else if (S.modal === 'hist') { title = 'Spielverlauf'; body = histHTML(); cls += ' mid'; }
     else if (S.modal === 'lb') { title = 'Rangliste der Sitzung'; body = lbHTML(true); cls += ' mid'; }
     else if (S.modal === 'lbset') { title = 'Punkte der Rangliste'; body = lbSetHTML(); cls += ' narrow'; }
@@ -19929,7 +19945,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const LLE = { '9': 'bischof', '8': 'eprinzessin', '7': 'egraefin', '7w': 'witwe', '6': 'ekoenig', '6m': 'marschall', '5': 'prinz', '5g': 'graf', '4': 'zofe', '4s': 'schmeichler', '3': 'baron', '3b': 'baroness', '2': 'priester', '2k': 'kardinal', '1': 'waechterin', '0n': 'hofnarr', '0a': 'assassine' };
     const LLZ = { '5': '<h4 data-sz="prinzprinzessin">Der Prinz trifft die Prinzessin</h4><p>Sie wird abgelegt, und die Person scheidet aus.</p>', '3': '<h4 data-sz="barongleich">Baron bei Gleichstand</h4><p>Haben beide denselben Wert, scheidet niemand aus.</p>', '1': '<h4 data-sz="falschgeraten">Falsch geraten</h4><p>Dann passiert nichts.</p>' };
     const TXT = { '1': 'Wähle eine andere Person und nenne eine Karte (nicht die Wächterin). Hat sie diese Karte, scheidet sie aus.', '2': 'Sieh dir die Handkarte einer anderen Person an.', '3': 'Vergleiche Handkarten mit einer anderen Person. Der niedrigere Wert scheidet aus, bei Gleichstand niemand.', '4': 'Bis zu deinem nächsten Zug kannst du nicht als Ziel gewählt werden.', '5': 'Eine beliebige Person (auch du) legt ihre Handkarte ab und zieht eine neue.', '6': 'Wähle eine andere Person und tauscht eure Handkarten.', '7': 'Kein Effekt. Muss gespielt werden, wenn deine andere Karte König oder Prinz ist.', '8': 'Wer sie spielt oder ablegt, scheidet sofort aus.',
-      b0: 'Kein Effekt. Hast du am Rundenende als Einziger eine Spionin gespielt oder abgelegt und bist nicht ausgeschieden, bekommst du einen Gunststein extra.', b6: 'Ziehe 2 Karten, behalte eine der drei und lege die anderen beiden unter den Nachziehstapel.',
+      b0: 'Kein Effekt. Hast du am Rundenende als Einziger eine Spionin gespielt oder abgelegt und bist nicht ausgeschieden, bekommst du einen Gunststein extra.', b6: 'Ziehe 2 Karten, behalte eine der drei und lege die anderen beiden unter den Nachziehstapel. Die Reihenfolge bestimmst du.',
       '9': 'Rate den Wert einer Handkarte (nicht 1). Stimmt es, bekommst du ein Herz; die Person zieht neu. Am Rundenende schlägt die Prinzessin den Bischof.', '7w': 'Vergleiche Handkarten mit einer Person. Der höhere Wert scheidet aus.', '6m': 'Liegt er in deiner Ablage, wenn du ausscheidest, bekommst du ein Herz.', '5g': 'Liegt er am Rundenende in deiner Ablage, zählt deine Handkarte 1 mehr.', '4s': 'Wähle eine Person. Die nächste Karte mit Ziel muss sie treffen.', '3b': 'Sieh dir die Handkarten von einer oder zwei Personen an.', '2k': 'Zwei Personen tauschen ihre Handkarten. Du siehst die Karte der zuerst gewählten Person.', '0n': 'Wähle eine Person. Gewinnt sie die Runde, bekommst du ein Herz.', '0a': 'Wählt dich jemand mit einer Wächterin, scheidet er selbst aus (auch wenn er richtig 0 tippt). Du legst den Assassinen ab und ziehst eine neue Karte.' };
 
     const tx = c => TXT[c] || TXT[kind(c)];
@@ -19960,14 +19976,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     function deal(s, first) {
       const d = xShuffle(s.ext ? EXT : BASE);
       s.reserve = d.pop(); s.open = s.order.length === 2 ? d.splice(0, 3) : [];
-      s.hand = {}; s.disc = {}; s.out = {}; s.prot = {}; s.seen = {}; s.heap = []; s.info = ''; s.jester = null; s.force = null; s.chan = null; s.over = null;
+      s.hand = {}; s.disc = {}; s.out = {}; s.prot = {}; s.seen = {}; s.heap = []; s.info = ''; s.jester = null; s.force = null; s.chan = null; s.over = null; if (s.ab) s.ab.l = [];
       s.order.forEach(p => { s.hand[p] = [d.pop()]; s.disc[p] = []; s.out[p] = false; s.prot[p] = false; });
       s.deck = d; s.turn = first; s.hand[s.order[first]].push(s.deck.pop());
     }
 
     const draw = s => { if (s.deck.length) return s.deck.pop(); const r = s.reserve; s.reserve = null; return r; };
 
-    const put = (s, p, c) => { s.disc[p].push(c); (s.heap = s.heap || []).push(c); };
+    const put = (s, p, c, i) => { s.disc[p].push(c); (s.heap = s.heap || []).push(c); if (s.ab) s.ab.l.push({ p: p, c: c, i: i }); };
 
     function kick(s, p) {
       s.out[p] = true; s.hand[p].forEach(c => put(s, p, c)); s.hand[p] = [];
@@ -20011,7 +20027,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (c === undefined || mustCountess(s0.hand[p], i)) return null;
       const s = xClone(s0), nm = pname(p), k = kind(c);
 
-      s.hand[p].splice(i, 1); put(s, p, c);
+      s.ab = { id: ((s0.ab && s0.ab.id) || 0) + 1, l: [] };
+      s.hand[p].splice(i, 1); put(s, p, c, i);
 
       const el = targets(s, p, c), forced = s.force;
       s.force = null; s.seen[p] = null;
@@ -20063,10 +20080,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     }
     
 
-    function chanKeep(s0, p, i) {
+
+    function chanKeep(s0, p, i, u) {
       if (s0.chan !== p || (s0.hand[p] || [])[i] === undefined) return null;
-      const s = xClone(s0), h = s.hand[p], kept = h.splice(i, 1)[0];
-      s.deck = xShuffle(h).concat(s.deck); s.hand[p] = [kept]; s.chan = null; s.seq = (s.seq || 0) + 1;
+      const s = xClone(s0), h = s.hand[p], kept = h[i], rest = h.map((c, n) => n).filter(n => n !== i);
+      const folge = rest.indexOf(u) >= 0 ? [u].concat(rest.filter(n => n !== u)) : xShuffle(rest);
+      s.deck = folge.map(n => h[n]).concat(s.deck); s.hand[p] = [kept]; s.chan = null; s.seq = (s.seq || 0) + 1;
       finish(s);
       return s;
     }
@@ -20174,7 +20193,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       act(a, d, s, me) {
         const U = UI.x;
         if (a === 'next') { if (!canDeal('x' + s.round) || !s.over || s.winner) return; const n = xClone(s); n.round++; deal(n, Math.max(0, n.order.indexOf(s.over.win[Math.floor(rnd() * s.over.win.length)]))); n.seq++; return n; }
-        if (a === 'keep') { UI.x = {}; return chanKeep(s, me, +d.i); }
+
+        if (s.chan === me && a === 'x') { UI.x = {}; return; }
+        if (a === 'keep') { const i = +d.i, r = (s.hand[me] || []).filter((c, n) => n !== i); if (s.chan === me && r.length === 2 && r[0] !== r[1]) { UI.x = { kp: i }; return; } UI.x = {}; return chanKeep(s, me, i); }
+        if (a === 'unten') { const i = U.kp; if (i === undefined || +d.i === i) return; UI.x = {}; return chanKeep(s, me, i, +d.i); }
         if (s.over || s.chan || s.order[s.turn] !== me) return;
         const hand = s.hand[me];
         if (a === 'x') { UI.x = {}; return; }
@@ -20199,6 +20221,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         UI.x = {};
         return n;
       },
+      ownAnim: true,
+
+      mv: s => ({ id: s.ab ? s.ab.id : 0, l: ((s.ab && s.ab.l) || []).map((x, n) => ({ f: x.p === S.pid ? 'hand-' + (x.i === undefined ? 0 : x.i) : 'von-' + x.p, t: 'pile', v: x.c, d: n * 1.3 })) }),
 
       bot(s, isB, lvl) { if (s.over || s.winner) return null; const p = s.chan || s.order[s.turn]; return isB(p) ? botMove(s, p, lvl(p)) : null; },
       score: s => '<p class="fine">Wer zuerst ' + s.goal + (s.ext ? ' Herzen' : ' Gunststeine') + ' hat, gewinnt.</p>' + xTable(['Platz', s.ext ? 'Herzen' : 'Steine', 'In dieser Runde gespielt'], s.order.slice().sort((a, b) => s.tokens[b] - s.tokens[a]).map((p, i) => ({ p: p, win: s.winner && (s.winners || [s.winner]).indexOf(p) >= 0, cells: [(i + 1) + '. ' + esc(pname(p)), '<b>' + s.tokens[p] + '</b>', s.disc[p].map(nv).join(', ') || '–'] }))),
@@ -20209,7 +20234,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
         const tags = p => (s.out[p] ? '<span class="tag dim geb">ausgeschieden</span>' : s.prot[p] ? '<span class="tag gold geb">geschützt</span>' : '');
         
-        const seats = aroundMe(s.order).map(p => xSeat(p, cur === p && !s.over, tags(p)).replace('</div><div class="ss">', '<span class="lltok">' + tok + ' <b>' + s.tokens[p] + '</b></span></div><div class="ss">')).join('');
+        const seats = aroundMe(s.order).map(p => xSeat(p, cur === p && !s.over, tags(p), '<i class="llvon" data-mk="von-' + esc(p) + '"></i>').replace('</div><div class="ss">', '<span class="lltok">' + tok + ' <b>' + s.tokens[p] + '</b></span></div><div class="ss">')).join('');
         const ws = s.winners || (s.winner ? [s.winner] : []);
         let center;
         if (s.over && !sumWait(s)) center = xSum(s, s.winner ? (ws.length > 1 ? 'Es gewinnen ' + ws.map(xNm).join(' und ') : xWin(s, me)) : 'Runde ' + s.round + ': ' + s.over.win.map(xNm).join(' und ') + (s.over.win.length > 1 || s.over.win[0] === me ? ' gewinnen' : ' gewinnt'), xTable(['', 'Handkarte', s.ext ? 'Herzen' : 'Steine'], s.order.map(p => ({ p: p, win: s.over.win.indexOf(p) >= 0, cells: [esc(pname(p)), s.out[p] ? 'ausgeschieden' : esc(nv(s.hand[p][0])), '<b>' + s.tokens[p] + '</b>' + (s.over.spy === p ? ' (Spionin +1)' : '')] }))), 'Nächste Runde');
@@ -20221,16 +20246,21 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
             else ask = xPick(NAMES[c] + ': Welche Karte hat ' + esc(pname(U.tg[0])) + '?', allVals.map(v => xBtn('g', s.ext ? String(v) : v + ' ' + BVAL[v], ' data-v="' + v + '"')).join('') + cancel);
           }
 
+          if (seated && s.chan === me) {
+            const h = s.hand[me], kp = U.kp !== undefined && h[U.kp] !== undefined ? U.kp : -1;
+            ask = kp < 0 ? xPick('Kanzler: Tippe auf die Karte, die du behältst.', '') : xPick('Du behältst: <b>' + nv(h[kp]) + '</b>. Welche Karte kommt ganz nach unten?<br><small>Die andere liegt direkt darüber und wird vorher gezogen.</small>', h.map((c, i) => i === kp ? '' : xBtn('unten', nv(c), ' data-i="' + i + '"')).join('') + xBtn('x', 'Zurück', '', 'ghost'));
+          }
+
           const seen = seated && s.seen[me] ? s.seen[me].map(k => esc(pname(k.p)) + ' hält ' + esc(nv(k.c)) + '.').join(' ') : '';
           const info = '<p class="llinfo' + (ask ? ' weg' : '') + '" aria-live="polite">' + esc(s.info || '') + (seen ? '<small>Nur für dich: ' + seen + '</small>' : '') + '</p>';
           const heap = s.heap || [], top = heap[heap.length - 1];
-          center = '<div class="sbcenter" style="--cw:' + Math.round(cw * .8) + 'px"><div class="bp drawp">' + backHTML(X, K) + '<span class="who">Stapel · ' + s.deck.length + '</span></div><div class="bp drawp">' + (top !== undefined ? card(top, X) : '<span class="card slot"></span>') + '<span class="who">Ablage · ' + heap.length + '</span></div>' + (s.open.length ? '<div class="bp drawp"><span class="pgc">' + s.open.map(tiny).join('') + '</span><span class="who">nicht im Spiel</span></div>' : '') + '</div>' + info + ask;
+          center = '<div class="sbcenter" style="--cw:' + Math.round(cw * .8) + 'px"><div class="bp drawp">' + backHTML(X, K) + '<span class="who">Stapel · ' + s.deck.length + '</span></div><div class="bp drawp">' + '<span data-mk="pile">' + (top !== undefined ? card(top, X) : '<span class="card slot"></span>') + '</span>' + '<span class="who">Ablage · ' + heap.length + '</span></div>' + (s.open.length ? '<div class="bp drawp"><span class="pgc">' + s.open.map(tiny).join('') + '</span><span class="who">nicht im Spiel</span></div>' : '') + '</div>' + info + ask;
         }
         let mine;
         if (seated) {
           const hand = s.hand[me] || [], pickKeep = s.chan === me;
           mine = xMe(me, myTurn || pickKeep, '<span>' + tok + ' <b>' + s.tokens[me] + '</b> von ' + s.goal + '</span>', tags(me)) +
-            xFan(hand.length, cw, k => ({ c: (pickKeep || (myTurn && !mustCountess(hand, k)) ? 'ok' : myTurn ? 'no' : '') + (U.ci === k ? ' sel' : ''), a: 'data-a="' + (pickKeep ? 'keep' : 'c') + '" data-i="' + k + '"', h: card(hand[k], X) })) +
+            xFan(hand.length, cw, k => ({ c: (pickKeep || (myTurn && !mustCountess(hand, k)) ? 'ok' : myTurn ? 'no' : '') + (U.ci === k || pickKeep && U.kp === k ? ' sel' : ''), a: 'data-a="' + (!pickKeep ? 'c' : U.kp === undefined ? 'keep' : U.kp === k ? 'x' : 'unten') + '" data-i="' + k + '" data-mk="hand-' + k + '"', h: card(hand[k], X) })) +
             '<p class="xhelp">' + hand.map(c => '<b>' + nv(c) + '</b>: ' + tx(c)).join('<br>') + '</p>';
         } else mine = specBar(s.order);
         return xMain(K, { chips: '<span class="chip">Runde ' + s.round + '</span><span class="chip">' + s.goal + (s.ext ? ' Herzen' : ' Steine') + '</span>' + (s.ext ? '<span class="chip">erweitert</span>' : ''), seats: seats, center: center, mine: mine });
@@ -20243,7 +20273,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
       stapel: erw => (erw ? EXT : BASE).slice(),
 
-      rules: () => { const st = settings() || {}, an = extOn(st, Object.keys((S.meta && S.meta.players) || {}).length) ? ' data-an="1"' : ''; return '<h3>Ziel</h3><p>Wer am Ende einer Runde die höchste Karte hält oder als Letzter übrig ist, bekommt einen Gunststein. Wer zuerst genug Steine hat, gewinnt.</p><h3 data-sz="karten">Die Karten</h3><p>Jede Karte zeigt eine Person mit einem Wert und einem Effekt. Es gibt 21 Karten, in der erweiterten Version 32. Neben jeder Karte steht unten, wie oft es sie gibt.</p><h3 data-sz="ablauf">Ablauf</h3><p>Jeder hat eine Handkarte. Wer am Zug ist, bekommt eine zweite und spielt eine der beiden aus; ihr Effekt gilt sofort. In der Mitte liegt die Ablage; unter „Stand“ siehst du, wer in dieser Runde was gespielt hat.</p><h4 data-sz="zuzweit">Verdeckte Karte</h4><p>Eine Karte liegt verdeckt zur Seite, zu zweit zusätzlich drei offen.</p><h4 data-sz="allegeschuetzt">Alle anderen sind geschützt</h4><p>Dann verfällt der Effekt (der Prinz trifft dich selbst).</p><h3>Rundenende</h3><p>Wer die Runde gewinnt, bekommt einen Gunststein.</p><h4 data-sz="letzter">Nur eine Person ist übrig</h4><p>Sind alle anderen ausgeschieden, gewinnt sie.</p><h4 data-sz="stapelleer">Der Stapel ist leer</h4><p>Die höchste Handkarte gewinnt.</p><h4 data-sz="gleich">Gleichstand</h4><p>Haben mehrere dieselbe höchste Karte, gewinnen alle Beteiligten.</p><h3>Karten im Basisspiel</h3>' + ['b9', 'b8', 'b7', 'b6', '5', '4', '3', '2', '1', 'b0'].map(c => '<h4 data-sz="' + { b9: 'prinzessin', b8: 'graefin', b7: 'koenig', b6: 'kanzler', 5: 'prinz', 4: 'zofe', 3: 'baron', 2: 'priester', 1: 'waechterin', b0: 'spionin' }[c] + '" data-n="' + oft(BASE, c) + '">' + nv(c) + '</h4><p>' + tx(c) + '</p>' + (LLZ[c] || '')).join('') + '<h4 data-sz="ziel">Spielende</h4><p>Gunststeine zum Sieg: zu zweit 6, zu dritt 5, zu viert 4, zu fünft oder sechst 3. Der Stein für die Spionin zählt nicht als Rundensieg.</p><h3 data-sz="ekarten">Erweiterte Version</h3><p>32 Personenkarten mit eigener Nummerierung, bis zu 8 Personen. Ab 7 Personen wird immer so gespielt, sonst mit dem Schalter in der Lobby.</p><h4 data-sz="eziel"' + an + '>Herzen statt Gunststeine</h4><p>Zum Sieg brauchst du zu zweit 7 Herzen, zu dritt 5, ab vier Personen 4.</p><h4 data-sz="esofort">Das letzte Herz mitten in der Runde</h4><p>Bringt ein Bischof oder Marschall das letzte nötige Herz, endet das Spiel sofort.</p><h4 data-sz="eletzte">Gleiche Handkarte am Rundenende</h4><p>Es entscheidet die höhere Summe der abgelegten Karten.</p><h4 data-sz="egleichauf">Gleich viele Herzen</h4><p>Haben am Rundenende mehrere genug und gleich viele Herzen, wird weitergespielt, bis eine Person vorne liegt.</p>' + ['9', '8', '7', '7w', '6', '6m', '5', '5g', '4', '4s', '3', '3b', '2', '2k', '1', '0n', '0a'].map(c => '<h4 data-sz="' + LLE[c] + '" data-n="' + oft(EXT, c) + '">' + nv(c) + '</h4><p>' + tx(c) + '</p>').join('') + '<h3>So ist es hier umgesetzt</h3><p>Sind alle anderen geschützt, verfällt der Effekt (der Prinz trifft dann dich selbst). Der Assassine wird automatisch aufgedeckt. Beim Bischof zieht die erratene Person automatisch neu, außer sie hält die Prinzessin. Beim Kardinal siehst du die Karte der zuerst gewählten Person. Beim Kanzler kommen die beiden abgelegten Karten in zufälliger Reihenfolge unter den Stapel.</p>'; }
+      rules: () => { const st = settings() || {}, an = extOn(st, Object.keys((S.meta && S.meta.players) || {}).length) ? ' data-an="1"' : ''; return '<h3>Ziel</h3><p>Wer am Ende einer Runde die höchste Karte hält oder als Letzter übrig ist, bekommt einen Gunststein. Wer zuerst genug Steine hat, gewinnt.</p><h3 data-sz="karten">Die Karten</h3><p>Jede Karte zeigt eine Person mit einem Wert und einem Effekt. Es gibt 21 Karten, in der erweiterten Version 32. Neben jeder Karte steht unten, wie oft es sie gibt.</p><h3 data-sz="ablauf">Ablauf</h3><p>Jeder hat eine Handkarte. Wer am Zug ist, bekommt eine zweite und spielt eine der beiden aus; ihr Effekt gilt sofort. In der Mitte liegt die Ablage; unter „Stand“ siehst du, wer in dieser Runde was gespielt hat.</p><h4 data-sz="zuzweit">Verdeckte Karte</h4><p>Eine Karte liegt verdeckt zur Seite, zu zweit zusätzlich drei offen.</p><h4 data-sz="allegeschuetzt">Alle anderen sind geschützt</h4><p>Dann verfällt der Effekt (der Prinz trifft dich selbst).</p><h3>Rundenende</h3><p>Wer die Runde gewinnt, bekommt einen Gunststein.</p><h4 data-sz="letzter">Nur eine Person ist übrig</h4><p>Sind alle anderen ausgeschieden, gewinnt sie.</p><h4 data-sz="stapelleer">Der Stapel ist leer</h4><p>Die höchste Handkarte gewinnt.</p><h4 data-sz="gleich">Gleichstand</h4><p>Haben mehrere dieselbe höchste Karte, gewinnen alle Beteiligten.</p><h3>Karten im Basisspiel</h3>' + ['b9', 'b8', 'b7', 'b6', '5', '4', '3', '2', '1', 'b0'].map(c => '<h4 data-sz="' + { b9: 'prinzessin', b8: 'graefin', b7: 'koenig', b6: 'kanzler', 5: 'prinz', 4: 'zofe', 3: 'baron', 2: 'priester', 1: 'waechterin', b0: 'spionin' }[c] + '" data-n="' + oft(BASE, c) + '">' + nv(c) + '</h4><p>' + tx(c) + '</p>' + (LLZ[c] || '')).join('') + '<h4 data-sz="ziel">Spielende</h4><p>Gunststeine zum Sieg: zu zweit 6, zu dritt 5, zu viert 4, zu fünft oder sechst 3. Der Stein für die Spionin zählt nicht als Rundensieg.</p><h3 data-sz="ekarten">Erweiterte Version</h3><p>32 Personenkarten mit eigener Nummerierung, bis zu 8 Personen. Ab 7 Personen wird immer so gespielt, sonst mit dem Schalter in der Lobby.</p><h4 data-sz="eziel"' + an + '>Herzen statt Gunststeine</h4><p>Zum Sieg brauchst du zu zweit 7 Herzen, zu dritt 5, ab vier Personen 4.</p><h4 data-sz="esofort">Das letzte Herz mitten in der Runde</h4><p>Bringt ein Bischof oder Marschall das letzte nötige Herz, endet das Spiel sofort.</p><h4 data-sz="eletzte">Gleiche Handkarte am Rundenende</h4><p>Es entscheidet die höhere Summe der abgelegten Karten.</p><h4 data-sz="egleichauf">Gleich viele Herzen</h4><p>Haben am Rundenende mehrere genug und gleich viele Herzen, wird weitergespielt, bis eine Person vorne liegt.</p>' + ['9', '8', '7', '7w', '6', '6m', '5', '5g', '4', '4s', '3', '3b', '2', '2k', '1', '0n', '0a'].map(c => '<h4 data-sz="' + LLE[c] + '" data-n="' + oft(EXT, c) + '">' + nv(c) + '</h4><p>' + tx(c) + '</p>').join('') + '<h3>So ist es hier umgesetzt</h3><p>Sind alle anderen geschützt, verfällt der Effekt (der Prinz trifft dann dich selbst). Der Assassine wird automatisch aufgedeckt. Beim Bischof zieht die erratene Person automatisch neu, außer sie hält die Prinzessin. Beim Kardinal siehst du die Karte der zuerst gewählten Person. Beim Kanzler bestimmst du, in welcher Reihenfolge die beiden anderen Karten unter den Stapel kommen.</p>'; }
     });
   })();
 
@@ -22877,7 +22907,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         let slotsOnly = false;
         const diceSlots = p => { slotsOnly = true; try { const r = diceOf(p); return Array.isArray(r) ? r : null; } finally { slotsOnly = false; } };
         const sideTxt = () => '';
-        const chipTxt = p => '<span class="pts">Deckel: <b>' + (CH[p] || 0) + '</b></span>' + (halbzeit(p) ? '<i class="schzm" title="Halbzeit: hat die 1. Hälfte verloren"></i>' : '') + sideTxt(p);
+
+        const wurf = p => s.phase !== 'play' || s.winner ? '' : p === cp ? '<span class="scw">Wurf <b>' + c.n + '</b> von <b>' + maxN(s) + '</b></span>' : p === me && !s.res[p] && s.rq.indexOf(p) >= 0 ? '<span class="scw">höchstens <b>' + maxN(s) + '</b> ' + (maxN(s) === 1 ? 'Wurf' : 'Würfe') + '</span>' : '';
+        const chipTxt = p => wurf(p) + '<span class="pts">Deckel: <b>' + (CH[p] || 0) + '</b></span>' + (halbzeit(p) ? '<i class="schzm" title="Halbzeit: hat die 1. Hälfte verloren"></i>' : '') + sideTxt(p);
         const side = p => '<div class="scx">' + stack(CH[p] || 0, halbzeit(p), '', p) + diceOf(p) + '</div>';
 
         const tvS = typeof LS !== 'undefined' && LS.get('wiz.scView') === 'table', onT = tvS && typeof innerWidth === 'number' && (innerWidth / appZ()) >= 700;
@@ -22968,7 +23000,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
           let btns = '';
           if (myTurn && s.phase === 'play') {
             if ((blindOn || flyOn) && c.n === 0) btns += '<button class="btn primary" disabled>' + ico('wuerfel') + 'Würfeln</button>';
-            else if (canRoll(s) && (c.n === 0 || c.n < maxN(s))) btns += xBtn('roll', c.n + 1 >= maxN(s) && (s.max || c.n === 2) ? '🎲 Letzter Wurf (verdeckt)' : c.n === 0 ? ico('wuerfel') + 'Würfeln' : '🎲 Weiterwürfeln', '', 'primary');
+            else if (canRoll(s) && (c.n === 0 || c.n < maxN(s))) btns += xBtn('roll', c.n + 1 >= maxN(s) && (s.max || c.n === 2) ? '🎲 Letzter Wurf (verdeckt)' : c.n === 0 ? ico('wuerfel') + 'Würfeln' : '🎲 Weiterwürfeln (noch ' + (maxN(s) - c.n) + ')', '', 'primary');
             if (canSix(s)) btns += xBtn('six', 'Sechsen drehen');
             if (c.n >= 1 && !c.must) btns += xBtn('stop', 'Fertig');
           }
@@ -22979,6 +23011,16 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         const outN = s.order.filter(p => inGame(s, p) && pl.indexOf(p) < 0).length;
         if (onT) { const m0 = center; center = tableOf(sumOn ? '<div class="scpot">' + stack(POT, false, 'big') + '</div>' : m0 + (status ? '<p class="scstat">' + status + '</p>' : '') + (tvBtns ? '<div class="scbtns tvb">' + tvBtns + '</div>' : '')) + (sumOn ? '<div class="scsumov">' + m0 + '</div>' : ''); if (!sumOn) status = ''; }
         return xMain(K, { cls: (onT ? 'sctv' : s.felt === true ? 'felt' : ''), chips: xBtn('view', tvS ? ico('ansicht') + 'Normale Ansicht' : ico('tisch') + 'Tischansicht', '', 'small ghost') + '<span class="chip">' + phase + '</span><span class="chip">Mitte: ' + POT + '</span>' + (s.phase === 'play' && !s.winner ? '<span class="chip">Wurf ' + c.n + '/' + maxN(s) + '</span>' : '') + (outN && s.phase === 'play' ? '<span class="chip">' + outN + ' raus</span>' : '') + ((s.dh || []).length > 2 ? '<button class="btn small" data-act="modal" data-m="score">' + ico('verlauf') + 'Deckel</button>' : ''), seats: seats, center: center, status: status, mine: mine });
+      },
+      kartenTitel: 'Was ist besser?',
+
+      kartenHTML() {
+        const w = d => '<span class="sdice sm">' + d.map(v => die(v, 'sm')).join('') + '</span>', z = (d, nm, dk, t) => '<li>' + w(d) + '<div><b>' + nm + '</b><small>' + dk + ' Deckel</small>' + (t ? '<p>' + t + '</p>' : '') + '</div></li>';
+        return '<p class="fine">Oben steht der beste Wurf. Der beste Wurf der Runde bestimmt, wie viele Deckel der schlechteste bekommt.</p><ol class="kliste scliste">' +
+          z([1, 1, 1], 'Schock aus', 'alle ' + TOT, 'Die Hälfte ist sofort vorbei.') + [6, 5, 4, 3].map(v => z([v, 1, 1], 'Schock ' + v, v)).join('') +
+          z([6, 6, 6], 'Jennie', 3, 'Drei gleiche, von 6-6-6 bis 2-2-2. Nur in einem einzigen Wurf.') + z([2, 1, 1], 'Schock doof', 2) +
+          z([6, 5, 4], 'Straße', 2, 'Von 6-5-4 bis 3-2-1. Nur in einem einzigen Wurf.') + z([6, 6, 5], 'Einfacher Wurf', 1, 'Alles andere: Die höchste Zahl zählt zuerst, dann die zweite, dann die dritte.') +
+          '</ol><p class="fine">Bei gleichem Wurf gewinnt, wer weniger Würfe brauchte, dann wer früher dran war.</p>';
       },
       rules: '<h3>Ziel</h3><p>Nicht verlieren: Wer am Ende einer Hälfte alle 13 Deckel hat, verliert sie. Verliert jemand beide Hälften, hat er das Spiel verloren; sonst spielen die beiden Hälften-Verlierer ein Finale.</p><h3 data-sz="runde">Eine Runde</h3><p>Reihum hat jeder bis zu drei Würfe mit drei Würfeln. Nach jedem Wurf kannst du Würfel herauslegen (antippen) und mit den übrigen weiterwürfeln. Herausgelegte Würfel bleiben liegen.</p><h4 data-sz="vorgabe">Wer beginnt, gibt vor</h4><p>Wer die Runde beginnt, legt mit seiner Anzahl Würfe fest, wie oft die anderen höchstens werfen dürfen.</p><h4 data-sz="verdeckt">Der letzte Wurf</h4><p>Der letzte erlaubte Wurf bleibt verdeckt – auch für dich – und wird erst aufgedeckt, wenn alle gewürfelt haben.</p><h3>Sechsen drehen</h3><p>Das geht nicht beim letzten erlaubten Wurf.</p><h4 data-sz="sechsen">Zwei Sechsen</h4><p>Fallen sie in einem Wurf, darfst du sie zu einer Eins drehen und würfelst den Rest neu.</p><h4 data-sz="dreisechsen">Drei Sechsen</h4><p>Sie werden zu zwei Einsen.</p><h3 data-sz="wertung">Wertung</h3><p>Von hoch nach niedrig: <b>Schock aus</b> (1-1-1, alle Deckel, die Hälfte endet), <b>Schock 6 bis Schock 3</b> (1-1-6 … 1-1-3, so viele Deckel wie die dritte Zahl), <b>Jennie</b> (drei gleiche, 3 Deckel), <b>Schock doof</b> (1-1-2, 2 Deckel), <b>Straße</b> (z. B. 4-5-6, 2 Deckel), dann einfache Würfe absteigend gelesen (z. B. 6-5-3, 1 Deckel).</p><h4 data-sz="einwurf">Jennie und Straße</h4><p>Sie zählen nur, wenn alle drei Würfel in einem Wurf fielen. Ein Schock darf über mehrere Würfe gesammelt werden.</p><h4 data-sz="gleichstand">Gleichstand</h4><p>Es gewinnt, wer weniger Würfe brauchte, dann wer früher dran war.</p><h3 data-sz="deckel">Deckel</h3><p>Wer den schlechtesten Wurf hat, bekommt so viele Deckel, wie der beste Wurf wert ist – zuerst aus der Mitte. Der Verlierer einer Runde beginnt die nächste.</p><h4 data-sz="mitteleer">Die Mitte ist leer</h4><p>Dann gibt der Beste seine Deckel an den Schlechtesten ab, und nur noch wer Deckel hat, spielt mit.</p><h4 data-sz="haelfte">Alle 13 Deckel</h4><p>Wer sie hat, verliert die Hälfte. Wer beide Hälften verliert, hat das Spiel verloren.</p><h4 data-sz="finale">Finale</h4><p>Haben zwei verschiedene Personen je eine Hälfte verloren, spielen sie ein Finale.</p>'
     });
@@ -27693,4 +27735,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:hFOaZALf84rTEzdZHOdjYh4zzQL1zIGhoWKTq6JloNkoDt53IC3IWhmahxmcAu3YKZI3T1jAu36qEX2m1lo0gA== -->
+<!-- unterschrift:C41i2T7ztzFOV5/i6W6gi7GRLLfVXjWyDJ/7Y0blT2HHzTOx75wRpaVMcBvEm6iRws7BzrnQC8BTJFFVvt6qwQ== -->
