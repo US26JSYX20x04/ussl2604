@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0440 -->
+<!-- 230Rund3 v.0442 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="71cd89fd">
+<meta name="rund3-version" content="f448177e">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-ysBWifkHZfnIxOl1+6J6a112R4sEpQxQzEFPoMZz9hg=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-iy1/TOT9ks6FG2YX0QY4F0DDE+SPTdJASnLyx9zoVTU=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -422,10 +422,12 @@ main.game section.center > .fwgrid{top:0!important;transform:none!important;marg
 .hstart .joinbox input.codefull { outline: none; }
 .btn.wait6 { opacity: .45; }
  
-.msgbox { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
+.msgbox { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 4px; min-height: 42px; }
 .msgbox > * { grid-area: 1 / 1; min-width: 0; }
 .msgbox p { margin: 0; line-height: 1.3; font-size: var(--s-fein); }
 .msgnow { width: 0; min-width: 100% !important; }
+.zurab { margin-top: 8px; }
+.msgnow .qrdirekt { margin-top: 0; } .msgnow p + .qrdirekt { margin-top: 8px; }
 .msgghost { visibility: hidden; pointer-events: none; }
  
 .connbox { margin-top: 12px; }
@@ -462,6 +464,14 @@ main.game section.center > .fwgrid{top:0!important;transform:none!important;marg
 .code svg { color: var(--mist); }
 .code:hover svg { color: var(--brass-2); }
 .headbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+ 
+.qrdirekt { width: 100%; justify-content: center; }
+.lobhead .qrdirekt { flex: 1 1 100%; order: 4; }
+ 
+@media (max-width: 600px) {
+  .lobhead .headbtns { display: contents; }
+  .lobhead [data-act=start] { flex: 1 1 100%; order: 3; justify-content: center; }
+}
 .lobgrid { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .lobgrid > .panel { min-width: 0; }
  
@@ -3129,7 +3139,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '71cd89fd';
+var APP_V = 'f448177e';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5417,7 +5427,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     function gastFragt(c) {
       const id = c._dev || c._pid, now = Date.now(); if (!an() || !id || now - (c._rqT || 0) < 4000) return;
-      c._rqT = now; raeumen(id);
+      c._rqT = now; const alte = vorrat.get(id) || []; vorrat.delete(id); setTimeout(() => alte.forEach(e => { try { e.pc.close(); } catch (x) { } }), 20000);
       let n = 0; vorrat.forEach(l => { n += l.length; }); if (n + JE_GAST > MAX_ALLE) return;
       const liste = []; vorrat.set(id, liste);
       for (let i = 0; i < JE_GAST; i++) anbieten(c, id, liste).catch(() => {});
@@ -5481,7 +5491,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
       wach() { if (!sucht) suchen(); else { naechste(); takt(); } },
 
-      verbunden() { halt(); alt = true; frageAt = Date.now() - 9000; },
+      verbunden() { halt(); alt = true; frageAt = 0; },
 
       veraltet() { alt = true; },
 
@@ -5596,6 +5606,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
   const KARTEN = 2, HALTBAR = 12 * 3600e3, SUCHE_A = 15 * 60e3, VERM = 2, WARTE_V = 10 * 60e3, DB_L = 'wk.leitung', DB_G = 'wk.gast';
+
+  const verdeckt = () => !!(root.document && root.document.hidden);
+
+  const wennSichtbar = f => { const s = () => { if (verdeckt()) return; root.document.removeEventListener('visibilitychange', s); f(); }; root.document.addEventListener('visibilitychange', s); };
+
+  const sichtUhr = (ms, f) => {
+    if (ms < 60000) { const t = setTimeout(f, ms); return () => clearTimeout(t); }
+    let n = 0; const t = setInterval(() => { if (!verdeckt() && (n += 5000) >= ms) { clearInterval(t); f(); } }, 5000); return () => clearInterval(t);
+  };
 
   const zufall = n => [...root.crypto.getRandomValues(new Uint8Array(n))].map(x => 'abcdefghijklmnopqrstuvwxyz234567'[x & 31]).join('');
   const U = /^[A-Za-z0-9+/]{4,64}$/, P = /^[A-Za-z0-9+/]{22,64}$/, F = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
@@ -5736,6 +5755,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
       const klopfen = x => {
         if (x !== pc || fertig) return; if (!noch()) { try { x.close(); } catch (e) { } return; }
+        if (verdeckt()) { wennSichtbar(() => klopfen(x)); return; }
         wege.forEach((w, i) => x.addIceCandidate({ candidate: 'candidate:' + (1000 + n * 10 + i) + ' 1 udp ' + Math.max(1, 2122260223 - n - i * 256) + ' ' + w[0] + ' ' + w[1] + ' typ host', sdpMid: '0', sdpMLineIndex: 0 }).catch(() => {}));
         n++; if (zaehl) zaehl(); setTimeout(() => klopfen(x), Date.now() - t0 < 60000 ? 2000 : 5000);
       };
@@ -5778,14 +5798,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!s || s.code !== code || Date.now() - s.at > HALTBAR || !(s.l.length || (s.v || []).some(x => x.t))) return null;
       h.dg('Melde mich mit den gemerkten Daten bei der Spielleitung (ohne Vermittlungsdienst)'); stat.art = 'gast'; stat.t = Date.now(); stat.alter = stat.t - s.at; stat.gaeste = { l: { name: 'Spielleitung', n: 0, da: 0, w: s.l.length ? wegeAus(s.l[0].o) : [] } };
       return new Promise(r => {
-        let aus = false, uhr = 0; const noch = () => !aus && nr === lauf;
+        let aus = false, uhrAus = () => {}; const noch = () => !aus && nr === lauf;
 
-        const ende = l => { if (aus) { if (l) l.close(); return; } aus = true; clearTimeout(uhr); if (l) stat.gaeste.l.da = Date.now(); r(l); }; schluss = () => ende(null); uhr = setTimeout(() => ende(null), ms);
+        const ende = l => { if (aus) { if (l) l.close(); return; } aus = true; uhrAus(); if (l) stat.gaeste.l.da = Date.now(); r(l); }; schluss = () => ende(null); uhrAus = sichtUhr(ms, () => ende(null));
         (s.v || []).filter(x => x.t).forEach((x, i) => setTimeout(() => anrufen(s.z, x.u, x.p, bauSdp({ art: 'A', ufrag: x.t.u, pwd: x.t.p, fp: x.t.f }), x.t.w, noch,
-          l => { if (!noch() || stat.verm) { l.close(); return; } clearTimeout(uhr); uhr = setTimeout(() => ende(null), WARTE_V); vermFragen(l, noch, ende); }), 500 + i * 3000));
+          l => { if (!noch() || stat.verm) { l.close(); return; } uhrAus(); uhrAus = sichtUhr(Math.max(ms, WARTE_V), () => ende(null)); vermFragen(l, noch, ende); }), 500 + i * 3000));
         s.l.forEach((k, i) => setTimeout(() => {
           const wege = (k.o.match(/^a=candidate:.* udp .*$/gmi) || []).map(x => { const p = x.trim().split(' '); return [p[4], p[5]]; });
-          anrufen(s.z, k.u, k.p, k.o.replace(/^a=(candidate|end-of-candidates).*\r?\n/gm, ''), wege, noch, ende, () => { stat.gaeste.l.n++; });
+          anrufen(s.z, k.u, k.p, k.o.replace(/^a=(candidate|end-of-candidates).*\r?\n/gm, ''), wege, noch,
+            l => { s.l = s.l.filter(x => x !== k); speichern(DB_G, s); ende(l); }, () => { stat.gaeste.l.n++; });
         }, i * 5000));
       });
     }
@@ -6045,7 +6066,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0440' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0442' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -6890,14 +6911,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (role === 'host' && !closed) { netzLeitung(); WK.verteilen(); }
       if (role === 'host' && pause && !closed) { dienstNeu(); broadcast({ t: 'rn' }); }
 
-      if (role === 'client' && !closed && conn && linkUp && conn._fr && !conn._still) ERS.auffuellen(conn);
+      vorratJetzt();
 
       if (role === 'host') [...conns].forEach(c => pruef(c, () => { if (now - dienstAt > 30000 && !closed) dienstNeu(); dg((c._dn ? gLab(c) : 'Gast: ') + 'antwortet nicht mehr – Verbindung geschlossen'); if (c._drop) c._drop(); try { c.close(); } catch (e) { } }));
       else if (role === 'client' && conn && linkUp) { const c = conn; pruef(c, () => { dg('Spielleitung antwortet nicht mehr'); c._fail(new Error('Die Verbindung zum Raum wurde getrennt.')); try { c.close(); } catch (e) { } }); }
     }, PI_MS);
 
     const standSum = (ps, nr) => { let n = 0; for (const p of ps) if (p.indexOf('games/') === 0) n += nr.get(p) || 0; return n; };
-    setInterval(() => { if (role === 'host') { conns.forEach(c => { if (c._last && c._pi) sendTo(c, { t: 'vs', n: standSum(c._last.keys(), c._ver) }); }); nrMelden(); } }, 10000);
+    setInterval(() => { if (role === 'host') { conns.forEach(c => { if (c._last && c._pi) sendTo(c, { t: 'vs', n: standSum(c._last.keys(), c._ver), oi: ohneInternet() ? 1 : 0 }); }); nrMelden(); } }, 10000);
+
+
+    function vorratJetzt() { if (role === 'client' && !closed && conn && linkUp && conn._fr && !conn._still) ERS.auffuellen(conn); }
     let offMode = false;
 
     function goOffline() {
@@ -7004,11 +7028,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     let tickAt = 0, ohneN = 0;
 
+
+    let leitOhne = false, leitOhneAb = 0; const LEIT_WARTE = 600000;
+
     function takeTick() {
       if (closed || role !== 'client' || !lostAt || taking || Date.now() - piT > PI_MS * 2) return;
 
       const jetzt = Date.now(), seit = jetzt - Math.max(tickAt, lostAt); tickAt = jetzt;
       if (!(peer && peer.open && !peer.disconnected)) { ohneN++; if (ohneN === 2) buch('dienst-', 'Kein Internet: Vermittlungsdienst nicht erreichbar'); lostAt = Math.min(jetzt, lostAt + seit); return; }
+      if (leitOhne) {
+        if (!leitOhneAb) { leitOhneAb = jetzt; dg('Spielleitung fehlt und hatte kein Internet: 10 min keine Übernahme'); }
+        if (jetzt - leitOhneAb < LEIT_WARTE) { ohneN = 2; lostAt = Math.min(jetzt, lostAt + seit); return; }
+      }
       ohneN = 0;
       const spare = !!(bkBlob && bkMine && !bkMine.h);
       const rank = spare ? 0 : hooks.takeoverRank ? hooks.takeoverRank() : -1;
@@ -7042,7 +7073,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       let gotReady = false, seen = null;
       let to = null;
       const arm = ms => { clearTimeout(to); to = setTimeout(() => { if (!gotReady) { try { c.close(); } catch (e) { __kw(e); } fail(new Error('Der Raum antwortet nicht. Ist der Ersteller noch online? Im selben WLAN hilft oft die „WLAN-Hilfe“ (unter „Verbindungsprobleme“, am besten beim Host einschalten).')); } }, ms); };
-      arm(first.pending ? 25000 : 8000);
+      arm(first.lang ? SUCHE_GAST : first.pending ? 25000 : 8000);
       const fail = err => {
         if (cand === c) {
           cand = null; clearTimeout(to); try { c.close(); } catch (e) { __kw(e); }
@@ -7096,7 +7127,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         }
         else if (msg.t === 'hg') { if (typeof hooks.onLeitungWeg === 'function') hooks.onLeitungWeg(msg.h === 1); }
         else if (msg.t === 'pres') { hooks.onPresence(msg.l, msg.hg); if (typeof msg.ts === 'number' && typeof hooks.onClock === 'function') hooks.onClock(msg.ts - Date.now()); }
-        else if (msg.t === 'clk') { if (typeof msg.ts === 'number' && typeof hooks.onClock === 'function') hooks.onClock(msg.ts - Date.now()); if (typeof hooks.onRaumNr === 'function') { hooks.onRaumNr(nrVon(msg.nr), true); hooks.onRaumNr(nrVon(msg.rn), false); } if (typeof hooks.onHostVer === 'function') hooks.onHostVer(typeof msg.v === 'string' ? msg.v : ''); c._fr = msg.q === 1; }
+        else if (msg.t === 'clk') { if (typeof msg.ts === 'number' && typeof hooks.onClock === 'function') hooks.onClock(msg.ts - Date.now()); if (typeof hooks.onRaumNr === 'function') { hooks.onRaumNr(nrVon(msg.nr), true); hooks.onRaumNr(nrVon(msg.rn), false); } if (typeof hooks.onHostVer === 'function') hooks.onHostVer(typeof msg.v === 'string' ? msg.v : ''); c._fr = msg.q === 1; setTimeout(vorratJetzt, 150); }
         else if (msg.t === 'nv') { if (typeof hooks.onRaumNr === 'function') hooks.onRaumNr(nrVon(msg.nr), false); }
         else if (msg.t === 'sv' || msg.t === 'sv0' || msg.t === 'svn') svPaket(c, msg);
         else if (msg.t === 'rv') ERS.angebot(c, msg);
@@ -7113,7 +7144,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (msg.t === 'bks' && msg.kid && Array.isArray(msg.s)) { bkMine = { kid: msg.kid, s: msg.s.slice(0, 2).map(String), h: !!msg.h }; bkBlob = null; }
         else if (msg.t === 'bk' && msg.kid && typeof msg.iv === 'string' && typeof msg.ct === 'string') { if (bkMine && !bkMine.h && bkMine.kid === msg.kid) bkBlob = { kid: msg.kid, iv: msg.iv, ct: msg.ct }; }
         else if (msg.t === 'bkx') { bkMine = null; bkBlob = null; }
-        else if (msg.t === 'vs') { if (!gotReady || msg.n === standSum(mem.docs.keys(), cver)) c._vsN = 0; else if ((c._vsN = (c._vsN || 0) + 1) <= 3) { dg('Spielstand unvollständig – wird neu geholt'); sendTo(c, { t: 'alles' }); } }
+        else if (msg.t === 'vs') { leitOhne = msg.oi === 1; leitOhneAb = 0; if (!gotReady || msg.n === standSum(mem.docs.keys(), cver)) c._vsN = 0; else if ((c._vsN = (c._vsN || 0) + 1) <= 3) { dg('Spielstand unvollständig – wird neu geholt'); sendTo(c, { t: 'alles' }); } }
         else if (msg.t === 'bkq') { if (bkMine && bkMine.h && bkMine.kid === msg.kid) sendTo(c, { t: 'bkr', kid: msg.kid, s: bkMine.s[0] }); }
         else if (msg.t === 'actr') { if (typeof hooks.onActT === 'function') hooks.onActT(1); const f = actP.get(msg.id); if (f) { actP.delete(msg.id); f(msg.r || {}); } }
         else if (msg.t === 'ho') {
@@ -7137,7 +7168,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           if (c === cand) { const alt = conn; cand = null; conn = c; try { if (alt) alt.close(); } catch (e) { __kw(e); } }
           wackel(false);
           ERS.verbunden(); dienstRuhe(); if (typeof hooks.onLeitungWeg === 'function') hooks.onLeitungWeg(false);
-          gotReady = true; clearTimeout(to); linkUp = true; lostAt = null; clearInterval(takeT); takeT = null; hooks.onLink(true); if (first.pending) dg('Fertig verbunden'); else buch('leit+', 'Wieder mit der Spielleitung verbunden');
+          gotReady = true; clearTimeout(to); linkUp = true; setTimeout(vorratJetzt, 150); lostAt = null; clearInterval(takeT); takeT = null; hooks.onLink(true); if (first.pending) dg('Fertig verbunden'); else buch('leit+', 'Wieder mit der Spielleitung verbunden');
           const q = queue; queue = [];
           q.forEach(op => { mem.apply(op); sendTo(c, { t: 'op', op }); });
           if (lastWant) sendTo(c, { t: 'want', l: lastWant });
@@ -7156,7 +7187,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
 
 
-    function join(roomCode) {
+    const SUCHE_GAST = 2 * 3600e3; let wartLang = false;
+
+    function join(roomCode, zurueck) {
       code = roomCode; role = 'client'; closed = false; mem.docs.clear(); pv.clear(); queue = []; desOwn = false; cold.clear(); loading.clear();
       dgStart(); dg('Beitritt zu Raum ' + roomCode);
       if (qrVor) {
@@ -7167,12 +7200,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       }
 
 
-      let normal = null, steht = false;
-      const direkt = WK.melden(15000).then(l => {
+
+
+      let normal = null, steht = false, hatte = false; wartLang = !!zurueck;
+      const melden = () => WK.melden(zurueck ? SUCHE_GAST : 15000).then(l => {
         if (!l) return false; if (closed || role !== 'client' || code !== roomCode || linkUp) { l.close(); return false; }
-        steht = true; if (normal) normal.pending = false; dg('Spielleitung nach dem Neuladen direkt erreicht (ohne Vermittlungsdienst)');
-        return new Promise((res, rej) => { clientConnect({ pending: true, res, rej }, false, l); }).then(() => { if (!closed && role === 'client' && (!peer || peer.destroyed)) clientReopen(); return true; });
+        steht = hatte = true; if (normal) normal.pending = false; dg('Spielleitung nach dem Neuladen direkt erreicht (ohne Vermittlungsdienst)');
+        return new Promise((res, rej) => { clientConnect({ pending: true, res, rej, lang: !!zurueck }, false, l); }).then(() => { wartLang = false; if (!closed && role === 'client' && (!peer || peer.destroyed)) clientReopen(); return true; }, e => {
+          if (!wartLang || closed || role !== 'client' || code !== roomCode) throw e;
+          return new Promise(r => setTimeout(r, 1000)).then(melden);
+        });
       });
+      const direkt = melden();
       const ueblich = loadPeerLib().then(() => new Promise((res, rej) => {
         if (steht) return;
         const first = normal = { pending: true, res, rej };
@@ -7198,7 +7237,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         });
       }));
 
-      return new Promise((res, rej) => { ueblich.then(res, e => direkt.then(ok => ok ? res() : rej(e), rej)); direkt.then(ok => { if (ok) res(); }, () => {}); });
+      return new Promise((res, rej) => { ueblich.then(res, e => { if (zurueck && e && /nicht gefunden/.test(e.message)) setTimeout(() => { if (!linkUp && code === roomCode) WK.abbruch(); }, 30000); direkt.then(ok => ok ? res() : rej(e), rej); }); direkt.then(ok => { if (ok) res(); else if (hatte) rej(new Error('Die Spielleitung antwortet nicht.')); }, e => { if (hatte) rej(e); }); });
     }
 
 
@@ -7273,7 +7312,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
       qrVor(l) { qrVor = l; },
 
-      nichtWarten() { WK.abbruch(); },
+
+      nichtWarten() { const w = wartLang; wartLang = false; WK.abbruch(); if (w && role === 'client' && conn && !linkUp && conn._fail) conn._fail(new Error('Abgebrochen.')); },
 
       retryOnline() { tryOnline(); },
 
@@ -8887,11 +8927,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     S.busy = false; render();
   }
 
-  async function joinRoom(code, resumeHost) {
+
+  async function joinRoom(code, resumeHost, zurueck) {
     if (S.busy || needName()) return;
     code = String(code || '').trim().toUpperCase();
     if (!/^[A-Z0-9]{6}$/.test(code)) { S.err = ERR_CODE; render(); return; }
-    S.busy = true; S.err = ''; render();
+    S.busy = true; S.err = ''; S.zurueck = zurueck && !resumeHost ? code : null; UI.zurNeu = UI.zurAus = false; if (S.zurueck && !UI.zurT) UI.zurT = Date.now(); render();
     try {
       if (S.mode === 'peer') {
         if (resumeHost) {
@@ -8907,7 +8948,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
               await new Promise(r => setTimeout(r, 1500));
             }
           }
-        } else await backend.join(code);
+        } else await backend.join(code, !!zurueck);
       }
       const meta = await backend.get('games/' + code);
       if (!meta) { if (backend.leave) backend.leave(); throw new Error('Raum nicht gefunden. Stimmt der Code, und hat der Ersteller die Seite noch offen?'); }
@@ -8917,22 +8958,36 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (S.mode === 'peer' && backend.isHost() && !knownIn(meta, S.pid) && meta.host) S.pid = meta.host;
       enterRoom(code, S.mode === 'peer' ? backend.isHost() : !!resumeHost);
     } catch (e) {
+      const gebannt = !!UI.banMsg;
       S.err = UI.banMsg || ((e && e.message && !e.code) ? e.message : 'Beitreten fehlgeschlagen.'); UI.banMsg = '';
-      if (!resumeHost) LS.del('wiz.last');
+
+      if (S.zurueck && !gebannt) S.err = 'Die Spielleitung von Raum ' + code + ' ist gerade nicht erreichbar. Dein Platz und deine Karten bleiben. Hat sie die Seite noch offen, kommst du per QR-Code zurück oder von selbst, sobald ihr Internet habt.';
+      else { if (UI.zurAus) S.err = ''; S.zurueck = null; if (!resumeHost) LS.del('wiz.last'); }
     }
     S.busy = false; render();
+    if (UI.zurNeu && S.zurueck && !S.code) joinRoom(S.zurueck, false, true);
+
+    else if (S.zurueck && Date.now() - UI.zurT < 7200e3) {
+      const nochmal = () => { if (S.zurueck !== code || S.code || S.busy) return; if (document.hidden || S.modal === 'qr') { setTimeout(nochmal, 5000); return; } joinRoom(code, false, true); };
+      setTimeout(nochmal, Date.now() - UI.zurT < 300e3 ? 20000 : 60000);
+    }
   }
 
   function enterRoom(code, hostsNet) {
     
     S.watch = false; UI.wAdd = {}; UI.reqAt = {};
-    S.code = code; S.joined = false; S.meta = null; S.rounds = []; S.sel = null; S.modal = null; S.connected = true;
+    S.zurueck = null; UI.zurT = 0; S.code = code; S.joined = false; S.meta = null; S.rounds = []; S.sel = null; S.modal = null; S.connected = true;
     LS.set('wiz.last', JSON.stringify({ code, host: !!hostsNet, at: Date.now() }));
     try { history.replaceState(null, '', '#raum-' + code); } catch (e) { try { location.hash = 'raum-' + code; } catch (e2) {} }
     unsubs.push(backend.watchDoc(gamePath(), onMeta));
     unsubs.push(backend.watchCol(gamePath() + '/rounds', list => { S.rounds = list; onState(); }));
     unsubs.push(backend.watchCol('designs', list => { S.designs = list; onState(); }));
     backend.enter(code, S.pid);
+  }
+
+  function zurueckAus() {
+    S.zurueck = null; S.err = ''; UI.zurNeu = false; UI.zurAus = true; LS.del('wiz.last'); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { __kw(e); }
+    if (backend && backend.nichtWarten) backend.nichtWarten(); render();
   }
 
   function exitRoom(msg) {
@@ -9173,11 +9228,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const huelleMoeglich = () => /Android/.test(navigator.userAgent) && !inHuelle() && /^https?:$/.test(location.protocol);
 
+  const huelleKnopf = () => huelleMoeglich() ? '<button class="btn small" data-act="modal" data-m="huelle">' + ico('telefon') + 'App für die Spielleitung im Hotspot</button>' : '';
+
   const huelleHTML = () => '<p><b>Spielleitung für Spiele ohne Internet im mobilen Hotspot.</b> Die App zeigt dasselbe Spiel und lässt es auch bei gesperrtem Handy weiterlaufen. So bleibt die Leitung erreichbar, und wer sein Handy gesperrt hatte, verbindet sich von selbst wieder.</p>' +
     '<p class="hinw">Nur die Spielleitung braucht sie. Alle anderen spielen im Browser, auch am iPhone und iPad.</p>' +
     '<button class="btn primary big" data-act="huelleLaden">App laden (1 MB)</button>' +
     '<h3>Einrichten (einmal, mit Internet)</h3><ol class="inststeps"><li>Die geladene Datei <b>230Rund3-Leitung.apk</b> öffnen und erlauben, dass der Browser Apps installiert</li><li>App starten und die Frage zum <b>Akku</b> erlauben. Auf Xiaomi-Handys dazu in den App-Infos <b>Autostart</b> einschalten und den Energiesparmodus auf <b>Keine Beschränkungen</b> stellen</li><li>Name und Bild eintragen: Die App hat ihren eigenen Speicher</li></ol>' +
-    '<h3>Spieleabend ohne Internet</h3><ol class="inststeps"><li>Hotspot einschalten, alle verbinden sich damit</li><li>In der App einen Raum erstellen</li><li>Mitspieler dazuholen: im Menü unter „Hilfe“ <b>Per QR-Code verbinden</b>. Haben alle kurz Internet, geht auch der Raumcode</li><li>Spielen. Handys dürfen gesperrt werden, auch das der Spielleitung</li><li>Zum Schluss in der Meldung „230Rund3 läuft“ auf <b>Beenden</b> tippen</li></ol>' +
+    '<h3>Spieleabend ohne Internet</h3><ol class="inststeps"><li>Hotspot einschalten, alle verbinden sich damit</li><li>In der App einen Raum erstellen</li><li>Mitspieler dazuholen: im Menü unter „Hilfe“ <b>Per QR-Code verbinden</b>. Haben alle kurz Internet, geht auch der Raumcode</li><li>Spielen. Handys dürfen gesperrt werden, auch das der Spielleitung. Wach gehalten wird es nur, solange andere Geräte im Raum sind</li><li>Zum Schluss in der Meldung „230Rund3 läuft“ auf <b>Beenden</b> tippen</li></ol>' +
     '<p class="hinw">Die Mitspieler müssen das Spiel vorher einmal mit Internet geöffnet haben, dann startet es auch ohne.</p>';
 
   const isApp = () => { try { return inHuelle() || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } };
@@ -10299,6 +10356,25 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     } else if (!want && UI.wl) { const l = UI.wl; UI.wl = null; l.release().catch(() => {}); }
   }
 
+
+
+  function raumStufe() {
+    const m = S.meta; if (!S.code || !m || S.mode !== 'peer') return 0;
+    const ich = UI.hsBase || S.pid, fremd = id => id !== ich && !isRealBot(id) && !isLocal(id);
+    return (m.host && m.host !== ich) || Object.keys(m.players || {}).some(fremd) || Object.keys(m.watchers || {}).some(id => id !== ich) ? 2 : 1;
+  }
+
+
+  const HUE = { ist: -1, seit: 0 };
+
+  function huelleMelden() {
+    const n = raumStufe();
+    if (n === HUE.ist) { HUE.seit = 0; return; }
+    if (n < HUE.ist || HUE.ist < 0 && !n) { if (!HUE.seit) HUE.seit = Date.now(); if (Date.now() - HUE.seit < 30000) return; }
+    HUE.ist = n; HUE.seit = 0; try { window.Rund3App.raum(n); } catch (e) { __kw(e); }
+  }
+  if (window.Rund3App && window.Rund3App.raum) setInterval(huelleMelden, 2000);
+
   function gameResult(part) {
     const m = S.meta; if (!m || m.status !== 'playing') return null;
     const g = m.game || 'stich', ord = (m.order || []).slice();
@@ -11031,6 +11107,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     neuNein() { neuAntwort(false); },
 
     neuDoch() { neuDoch(); },
+
+    zurueckAus() { zurueckAus(); },
 
     async huelleLaden() {
       const u = new URL('./230Rund3-Leitung.apk', location.href.split(/[?#]/)[0]).href; let r = null;
@@ -13894,7 +13972,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   function banner(lobby) {
     let fly = '', b = wkz('hinweis') || '';
-    if (S.code && S.offline && backend && backend.isOffline && backend.isOffline() && !(S.meta && S.meta.status === 'playing')) b += '<div class="banner warn offl"><b>Ohne Internet:</b> Dieser Raum läuft nur auf diesem Gerät. Spielen geht mit Computergegnern und „Mitspieler an diesem Gerät“. Andere Geräte im selben Hotspot oder WLAN kannst du per QR-Code verbinden. <button class="btn small" data-act="qrNeu">Per QR-Code verbinden</button> <button class="btn small" data-act="offRetry">Erneut verbinden</button></div>';
+    if (S.code && S.offline && backend && backend.isOffline && backend.isOffline() && !(S.meta && S.meta.status === 'playing')) b += '<div class="banner warn offl"><b>Ohne Internet:</b> Dieser Raum läuft nur auf diesem Gerät. Spielen geht mit Computergegnern und „Mitspieler an diesem Gerät“. Andere Geräte im selben Hotspot oder WLAN kannst du per QR-Code verbinden. <button class="btn small" data-act="offRetry">Erneut verbinden</button></div>';
 
     if (UI.neuFrage) b += '<div class="banner"><b>' + esc(S.meta ? pname(S.meta.host) : 'Die Spielleitung') + '</b> schickt dir eine neue Version des Spiels. <b>Code geprüft:</b> Er ist echt und unverändert. Platz und Karten bleiben. <button class="btn small primary" data-act="neuJa">Übernehmen</button> <button class="btn small" data-act="neuNein">Nicht jetzt</button></div>';
 
@@ -13933,8 +14011,38 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
   
 
+
+  const NETZ = { aus: navigator.onLine === false, n: 0, at: 0, laeuft: false };
+
+  function netzStand(aus) {
+    if (NETZ.aus === aus) return; NETZ.aus = aus; requestRender();
+
+    if (!aus && S.zurueck && !S.code) { if (S.busy) { UI.zurNeu = true; backend.nichtWarten(); } else joinRoom(S.zurueck, false, true); }
+  }
+
+
+  function netzTakt() {
+    if (document.hidden || S.mode !== 'peer' || (S.code && S.meta && S.meta.status === 'playing')) return;
+    if (navigator.onLine === false) { NETZ.n = 2; netzStand(true); return; }
+    if (NETZ.laeuft || Date.now() - NETZ.at < (NETZ.n === 1 ? 2000 : NETZ.n ? 9000 : 60000)) return;
+    NETZ.laeuft = true; NETZ.at = Date.now();
+    const ab = new AbortController(), t = setTimeout(() => ab.abort(), 5000);
+    fetch('https://0.peerjs.com/peerjs/id?ts=' + Date.now(), { cache: 'no-store', signal: ab.signal }).then(r => r.ok, () => false).then(ok => {
+      clearTimeout(t); NETZ.laeuft = false; NETZ.n = ok ? 0 : NETZ.n + 1; if (NETZ.n !== 1) netzStand(!ok);
+    });
+  }
+  setInterval(netzTakt, 3000); setTimeout(netzTakt, 800);
+  addEventListener('online', () => { NETZ.at = 0; setTimeout(netzTakt, 1500); }); addEventListener('offline', netzTakt);
+
+  function qrDirekt() {
+    if (S.mode !== 'peer') return '';
+    const raum = !!S.code, aus = NETZ.aus || !!(raum && backend && backend.isOffline && backend.isOffline());
+    if (!S.zurueck && !aus || (raum ? !isHost() : !matchMedia('(pointer: coarse)').matches)) return '';
+    return '<button class="btn qrdirekt" data-act="qrNeu">' + (raum ? 'Mitspieler per QR-Code verbinden' : S.zurueck ? 'Per QR-Code wieder verbinden' : 'Ohne Internet: per QR-Code beitreten') + '</button>';
+  }
+
   function connBox(peer) {
-    const more = (peer ? '<button class="btn small" data-act="qrNeu">Per QR-Code beitreten (ohne Internet)</button><button class="btn small" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>' + ico('funk') + '' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button>' : '') + '<button class="btn small" data-act="hardReload">' + ico('neuladen') + 'Neu laden (neueste Version)</button>';
+    const more = (peer ? '<button class="btn small" data-act="qrNeu">Per QR-Code beitreten (ohne Internet)</button><button class="btn small" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>' + ico('funk') + '' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button>' : '') + '<button class="btn small" data-act="hardReload">' + ico('neuladen') + 'Neu laden (neueste Version)</button>' + (peer ? huelleKnopf() : '');
     return '<details class="connbox"' + (UI.connOpen ? ' open' : '') + '><summary>Verbindungsprobleme?</summary>' + (peer ? lanBox(more) : '<div class="connbtns">' + more + '</div>') + '</details>';
   }
 
@@ -14875,16 +14983,15 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   function homeHTML(X) {
     const fan = ['a10', 'a11', 'a12', 'a13', 'a14'].map((c, i) => '<span class="fc" style="--i:' + (i - 2) + '">' + (XG.poker ? XG.poker.card(c, X) : cardHTML(c, X)) + '</span>').join('');
     const dis = S.busy ? ' disabled' : '', peer = S.mode === 'peer', ok = codeOk();
-    const msg = S.busy ? (DIAG.st ? '<p class="fine dgline">' + esc(DIAG.st) + ' (' + Math.round((Date.now() - DIAG.t0) / 1000) + ' s)</p>' : '')
+    const msg = S.busy && S.zurueck ? '<p class="zurw">Verbinde wieder mit Raum <b>' + esc(S.zurueck) + '</b> … Dein Platz und deine Karten bleiben. Liegt das Handy der Spielleitung gesperrt da, geht es weiter, sobald sie es entsperrt.</p>' : S.busy ? (DIAG.st ? '<p class="fine dgline">' + esc(DIAG.st) + ' (' + Math.round((Date.now() - DIAG.t0) / 1000) + ' s)</p>' : '')
       : S.err ? '<p class="err" role="alert">' + esc(S.err) + '</p>' : '';
     return '<main class="home hstart">' + banner() +
       '<header class="brand"><div class="fan" aria-hidden="true">' + fan + '</div><h1>Kartenrunde</h1></header>' +
       '<section class="panel start"><div class="startfelder"><div class="namerow"><button class="avbtn" data-act="modal" data-m="avatar" aria-label="Dein Bild wählen">' + avHTML(S.av, S.name, 'me', 'me', ' big') + '</button><span class="namefld"><input id="in-name" type="text" maxlength="16" autocomplete="off" placeholder="Dein Name" aria-label="Dein Name" value="' + esc(S.name) + '"><button class="dicebtn" data-act="rndName" title="Zufälliger Name" aria-label="Zufälliger Name">' + DICE_SVG + '</button></span></div>' +
       '<div class="startrow"><button class="btn newroom' + (ok ? '' : ' primary') + '" data-act="create"' + dis + '>' + (S.busy ? 'Einen Moment …' : 'Neuen Raum erstellen') + '</button>' +
       '<div class="joinbox"><label class="vh" for="in-code">Raumcode</label><input id="in-code"' + (ok ? ' class="codefull"' : '') + ' type="text" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Raumcode" value="' + esc(S.joinCode) + '"><button class="btn' + (ok ? ' primary' : ' wait6') + '" data-act="join"' + (ok ? '' : ' aria-disabled="true"') + dis + '>Beitreten</button></div></div></div>' +
-      '<div class="msgbox"><div class="msgnow">' + msg + '</div>' + MSG_GHOST + '</div></section>' +
+      '<div class="msgbox"><div class="msgnow">' + msg + (S.busy && !S.zurueck ? '' : qrDirekt()) + (S.zurueck ? '<button class="btn small ghost zurab" data-act="zurueckAus">Nicht mehr verbinden</button>' : '') + '</div>' + MSG_GHOST + '</div></section>' +
       '<section class="how">' + '' +
-      (peer && huelleMoeglich() ? '<p class="instlink"><button class="btn small" data-act="modal" data-m="huelle">' + ico('telefon') + 'App: Spielleitung im Hotspot</button></p>' : '') +
       (peer && !isApp() ? '<p class="instlink"><button class="btn small" data-act="modal" data-m="install">' + ico('telefon') + 'Als App auf den Home-Bildschirm</button></p>' : '') + connBox(peer) + '</section></main>';
   }
 
@@ -14984,7 +15091,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     return '<main class="lobby">' + banner(true) +
       '<header class="lobhead"><div class="codebox"><span class="eyebrow">Raumcode</span><button class="code" data-act="copy" title="' + (S.mode === 'peer' && /^https?:/.test(location.protocol) ? 'Einladungslink kopieren' : 'Code kopieren') + '">' + esc(S.code) + COPY_SVG + '</button></div>' +
-      '<div class="headbtns">' + (host ? '<button class="btn primary" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten</button>' : '') + '<button class="btn ghost" data-act="modal" data-m="menu">' + ico('menue') + 'Menü</button></div></header>' +
+      '<div class="headbtns">' + (host ? '<button class="btn primary" data-act="start"' + (!canStart ? ' disabled' : '') + '>' + GI.name + ' starten</button>' : '') + '<button class="btn ghost" data-act="modal" data-m="menu">' + ico('menue') + 'Menü</button></div>' + qrDirekt() + '</header>' +
       '<div class="lobgrid"><section class="panel">' +
       '<h2 class="tishead">Am Tisch <small class="tcount">' + ps.length + ' von ' + cap + '</small></h2>' +
       '<ul class="plist">' + list + '</ul>' +
@@ -17262,7 +17369,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     h += grp('nachr', 'Nachrichten', wahl('Von anderen zeigen', [['', 'Alles'], ['qm', 'Nur Emojis'], ['all', 'Nichts']].map(x => [x[1], emoMute() === x[0], { act: 'emoMuteSet', v: x[0] }]), 3) + sw('Schimpfwörter ausblenden', censorOn(), { act: 'censorTog' }));
 
-    h += grp('hilfe', 'Hilfe', btn('Seite neu laden (neueste Version)', { act: 'hardReload' }) + (isApp() ? '' : btn('Zum Home-Bildschirm hinzufügen', win('install'))) + (huelleMoeglich() ? btn('App: Spielleitung im Hotspot (Android)', win('huelle')) : '') + (S.mode === 'peer' ? btn('Verbindung testen', win('diag')) + btn('Per QR-Code verbinden (ohne Internet)', { act: 'qrNeu' }) : '') + (WKZ.fehlerHTML ? btn('Fehleranalyse', win('fehler')) : '') +
+    h += grp('hilfe', 'Hilfe', btn('Seite neu laden (neueste Version)', { act: 'hardReload' }) + (isApp() ? '' : btn('Zum Home-Bildschirm hinzufügen', win('install'))) + (S.mode === 'peer' ? btn('Verbindung testen', win('diag')) + btn('Per QR-Code verbinden (ohne Internet)', { act: 'qrNeu' }) : '') + (WKZ.fehlerHTML ? btn('Fehleranalyse', win('fehler')) : '') +
       sw('Leistungsmodus', UI.lite, { act: 'liteTog' }) + sw('Sparen, wenn das Fenster nicht aktiv ist', bgSaveOn(), { act: 'bgSaveTog' }));
 
     if (host && room) h += '<p class="mlead">Spielleitung</p>' + leadHTML();
@@ -19244,7 +19351,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const lines = DIAG.log.length ? DIAG.log.map(l => esc(l)).join('\n') : 'Noch nichts aufgezeichnet. Tritt einem Raum bei oder starte den Test.';
     return '<p class="fine">Zeigt, was beim Verbinden passiert. „WLAN“ = Geräte direkt im selben Netz, „Internet“ = über die öffentliche Adresse.</p>' +
       '<pre class="diaglog">' + lines + '</pre>' +
-      '<p><button class="btn small primary" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button> ' + (S.code ? '<button class="btn small" data-act="diagLive">Laufende Verbindungen prüfen</button> ' : '') + '<button class="btn small" data-act="diagCopy">Protokoll kopieren</button></p>' + lanBox() +
+      '<p><button class="btn small primary" data-act="iceTest"' + (UI.iceBusy ? ' disabled' : '') + '>' + (UI.iceBusy ? 'Test läuft …' : 'Verbindung testen') + '</button> ' + (S.code ? '<button class="btn small" data-act="diagLive">Laufende Verbindungen prüfen</button> ' : '') + '<button class="btn small" data-act="diagCopy">Protokoll kopieren</button></p>' + lanBox(huelleKnopf()) +
       '<p class="fine">Version ' + esc(APP_V) + '</p>';
   }
 
@@ -27250,7 +27357,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (code) S.joinCode = code;
     const hadName = !!S.name; LS.del('wiz.turn');
     render();
-    if (code && hadName && (hm || last)) joinRoom(code, S.mode === 'peer' && !!last && last.code === code && !!last.host);
+    if (code && hadName && (hm || last)) joinRoom(code, S.mode === 'peer' && !!last && last.code === code && !!last.host, !!last && last.code === code && !last.host);
   }
   boot();
 })();
@@ -27258,4 +27365,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:18NnDjsS65DwUpjnEK+xEgsjB5upwwoYcDvPHBnHjQEjFTNUiXv8wz3qjfpC2dgwvepsVmZ8sdXZblsqQqmGJg== -->
+<!-- unterschrift:ukLttWnAJOJ1PuvUfVNkqLyqXsI/C8XqntAUbGs40uJK2Y82czWx9lIM/WQNYrCp0hENMBjZYMyWPNTrpJOSYA== -->
