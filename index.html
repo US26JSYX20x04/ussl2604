@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0467 -->
+<!-- 230Rund3 v.0471 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="6040547b">
+<meta name="rund3-version" content="94f7bb1a">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-QSWbyu2Q8GBmYdx8xuGb4n7QQaOZ5wcgzZ/I2ThYH70=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-LvVc9M8ZNIynJ5wLxil4+YZKQTNDcVZg8ZaP7L3H2Eo=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -2867,16 +2867,30 @@ body:not(.compact) .gm-mission .seats .seat .ss,body:not(.compact) .gm-mission .
 body:not(.compact) .gm-mission .seats .msts,body:not(.compact) .gm-mission .seats .mssig{flex:none}
 body.compact .gm-mission .seats .viele .mstask{--cw:25px}
 body.compact .gm-mission .seats .viele{gap:2px}
-body.compact .mssig.gr{--cw:68px}
+body.compact .mssig.gr{--cw:var(--ms,68px)}
 body.compact .mssig.gr small{font-size:var(--s-mini)}
  
 @media (hover:hover){.mspick{transition:transform .12s}.mspick:hover{transform:scale(1.7);z-index:5}}
-.mscmd{font-size:var(--s-fein);font-weight:700;color:var(--brass-2);white-space:nowrap}
+ 
+.gm-mission .tag.mskom{white-space:nowrap;flex:none;overflow:visible}
+.gm-mission .mine .mskom .tgl{display:inline}
+.gm-mission .mine .mskom .tgs{display:none}
+ 
+.gm-mission .hc.raus .card{outline:4px solid #ff4d4d;outline-offset:1px;box-shadow:0 0 16px rgba(255,77,77,.7)}
+.gm-mission .hc.raus{z-index:4}
+.gm-mission .hc.raus::after,.gm-mission .hc.got::after{content:attr(data-z);position:absolute;top:-13px;left:50%;transform:translateX(-50%);padding:2px 7px;border-radius:8px;font-size:var(--s-klein);font-weight:800;line-height:1.2;white-space:nowrap;z-index:6;color:#17102b;background:var(--brass)}
+.gm-mission .hc.raus::after{background:#ff4d4d;color:#fff}
+ 
+body.compact .gm-mission .seats .mstw{position:absolute;top:11px;margin:0}
+body.compact .gm-mission .seats .mstw{right:3px;padding:0 3px;min-width:14px}
+ 
+body.compact .mseng .msdesc:not(.drin),body.compact .mseng .mstasks{max-width:calc(100% - 208px);margin-left:auto;margin-right:auto}
+.gm-mission .seats .msplus{font-size:var(--s-mini);padding:1px 5px;white-space:nowrap}
  
 .mspick,.mstask{position:relative;display:inline-block}
  
 .gm-mission .mstask .card.tiny{--cw:inherit}
-.mstok{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;min-width:calc(var(--cw,60px)*.62);height:calc(var(--cw,60px)*.62);padding:0 calc(var(--cw,60px)*.1);border-radius:calc(var(--cw,60px)*.31);display:grid;place-items:center;background:#ffd34d;color:#17102b!important;font-size:calc(var(--cw,60px)*.46)!important;font-weight:900;line-height:1;text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 0 0 2px #17102b,0 2px 6px rgba(0,0,0,.6)}
+.mstok{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;min-width:calc(var(--cw,60px)*.62);height:calc(var(--cw,60px)*.62);padding:0 calc(var(--cw,60px)*.1);border-radius:calc(var(--cw,60px)*.31);display:grid;place-items:center;background:#dccfff;color:#17102b!important;font-size:calc(var(--cw,60px)*.46)!important;font-weight:900;line-height:1;text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 0 0 2px #17102b,0 2px 6px rgba(0,0,0,.6)}
 #czoom .mstok{top:calc(5px + var(--cw)*.78)}
 .mspick.sel .card{outline:3px solid #7fd1ff}
 .msdesc{margin:0 auto 8px;max-width:560px;text-align:center;font-size:var(--s-fein);line-height:1.35;opacity:.9}
@@ -3235,7 +3249,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '6040547b';
+var APP_V = '94f7bb1a';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6218,7 +6232,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0467' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0471' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -10244,7 +10258,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (UI.ptK !== k) { UI.ptK = k; UI.ptN = n; return; }
     if (n <= (UI.ptN || 0)) { UI.ptN = n; return; }
     UI.ptN = n;
-    if (UI.lite) return;
+    if (UI.lite || S.meta.game === 'mission') return;
     const cur = R0.rows[n - 1].tot || {}, prev = n > 1 ? R0.rows[n - 2].tot || {} : {};
 
     setTimeout(() => R0.o.forEach(p => {
@@ -14136,6 +14150,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     let seatOnly = false;
     { const now = root.querySelectorAll(RGN), nm = new Map(); now.forEach(el => nm.set(el, szOf(el))); if (!geoNeed) { if (now.length !== pre.size) { geoNeed = true; why = 'Zahl der Bereiche'; } else { let other = false, fitsOld = true; for (const el of now) { if (pre.get(el) === nm.get(el)) continue; if (!geoNeed) why = 'Größe: ' + rgnName(el) + ' ' + pre.get(el) + '→' + nm.get(el); geoNeed = true; if (el.matches('section.center')) { if (!(!el.querySelector('.summary') && (pre.get(el) || '').split('x')[0] === nm.get(el).split('x')[0])) other = true; } else if (!el.classList.contains('seat')) other = true; else { const o = (UI.pileSeatSz || {})[el.dataset.p || ''], n = nm.get(el).split('x'); if (!o || +n[0] > o[0] + 6 || +n[1] > o[1] + 6) fitsOld = false; } } seatOnly = geoNeed && !other && fitsOld; } } UI.rgnSz = nm; }
+
+    { const wahl = !!root.querySelector('main.gm-mission .mstasks'); if (wahl !== !!UI.msWahl) { UI.msWahl = wahl; seatOnly = false; if (!geoNeed) { geoNeed = true; why = 'Auftragswahl'; } } }
     if (tcSig() !== preTc) { seatOnly = false; if (!geoNeed) { geoNeed = true; why = 'gelegte Karten'; } }
 
     if (root.querySelector('main.game section.center .trick.pile:not([style*="height"]), main.game section.center .trick.pile > .tc[data-p]:not([style*="--px"])')) { seatOnly = false; if (!geoNeed) { geoNeed = true; why = 'Kreis-Lage verloren'; } }
@@ -15798,7 +15814,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       else if (k === 'hexstich') { const c = wctx(); if (c) hands = c.d.left; }
       else { const c = ctx(); if (c && c.rd) hands = (c.d && c.d.left) || c.rd.hands; }
       let fx = null;
-      if (XG[k]) { const s = xState(k); fx = s && s.fx; }
+      if (XG[k]) { const s = xState(k); fx = s && (XG[k].fx ? XG[k].fx(s) : s.fx); }
       else if (k === 'hexstich') { const c = wctx(); if (c && c.d.allPassed && !c.d.tricks.length) fx = { id: 'wp' + c.rd.g + '-' + c.rd.n, moves: c.d.order.map(p => [p, HX.target(c.rd, p), c.rd.passN]) }; }
       let won = null, tot = null;
       if (XG[k]) { const s = xState(k); if (s && s.won && typeof s.won === 'object') won = s.won; else if (s && typeof s.done === 'number' && Array.isArray(s.trick)) { won = {}; if (s.last && s.last.win !== undefined) won[s.last.win] = s.done; } }
@@ -16947,7 +16963,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (!on) return;
 
 
-    const ck = seats.some(el => el.querySelector('.card')) ? 'c' : 'n';
+
+    const ck = seats.some(el => el.querySelector('.mssig')) ? 's' : seats.some(el => el.querySelector('.card')) ? 'c' : 'n';
     if (UI.fixSeat.ck !== ck) { UI.fixSeat.ck = ck; seats.forEach(el => { if (el.style.minHeight) el.style.minHeight = ''; }); }
     const m = UI.fixSeat.all || (UI.fixSeat.all = [0, 0]), mh = UI.fixSeat['h' + ck] || 0; let hh = mh;
     seats.forEach(el => { const w = el.offsetWidth, h = el.offsetHeight; if (w > m[0]) m[0] = w; if (h > hh) hh = h; }); UI.fixSeat['h' + ck] = hh;
@@ -26465,7 +26482,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       s.tok = {}; (m.k || []).forEach((k, i) => { if (s.open[i]) s.tok[s.open[i]] = k; });
       s.trick = []; s.last = null; s.won = {}; s.tw = {}; s.order.forEach(p => { s.won[p] = []; s.tw[p] = 0; });
       s.tn = 0; s.wl = []; s.dn = 0; s.rk = []; s.ones = 0;
-      s.sig = {}; s.voids = {}; s.over = null; s.sosD = false; s.sosP = null; s.sosG = null; s.lead = s.turn; s.mute = null; s.sp = null; s.sp2 = null; s.p9 = null; s.ask = null; s.given = false; s.mod = false; s.nt = Math.floor(d.length / P);
+      s.sig = {}; s.voids = {}; s.over = null; s.sosD = false; s.sosP = null; s.tau = null; s.fx = null; s.lead = s.turn; s.mute = null; s.sp = null; s.sp2 = null; s.p9 = null; s.ask = null; s.given = false; s.mod = false; s.nt = Math.floor(d.length / P);
       if (d.length % P) xLog(s, pname(s.order[ab]) + ' hat eine Karte mehr. Nach dem letzten Stich bleibt sie übrig.');
       s.dis = m.dis || 0;
       if (m.x === 'pink') { s.p9 = s.order.find(p => s.hands[p].indexOf('a9') >= 0); s.sp = s.order[(s.order.indexOf(s.p9) + 1) % P]; xLog(s, xc(pname(s.p9) + ' hat Rosa 9 – ' + pname(s.sp) + ' muss alle rosa Karten gewinnen.', ['a9'])); }
@@ -26478,7 +26495,11 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (s.phase === 'play') s.turn = s.order.indexOf(s.cmd);
     }
 
-    function sortHands(s) { const so = c => (c[0] === 'r' ? 400 : SU.indexOf(c[0]) * 100) + rv(c); s.order.forEach(p => s.hands[p].sort((a, b) => so(a) - so(b))); }
+    const sortW = c => (c[0] === 'r' ? 400 : SU.indexOf(c[0]) * 100) + rv(c);
+
+    const sortK = l => l.sort((a, b) => sortW(a) - sortW(b));
+
+    function sortHands(s) { s.order.forEach(p => sortK(s.hands[p])); }
 
     const taskOf = (s, c) => s.tasks.find(t => t.c === c);
 
@@ -26555,13 +26576,34 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       xLog(s, pname(p) + ' sendet das Notsignal: Jeder gibt eine Karte nach ' + (dir === 'l' ? 'links' : 'rechts') + '.'); s.seq++; return s;
     }
 
+
+    function tausch(s, l) {
+      const T = { id: (s.total || 0) + '.' + s.tn + '.' + s.seq, tn: s.tn, w: {}, z: {}, g: {}, v: {}, n: {} };
+      l.forEach(x => { s.hands[x.v].splice(s.hands[x.v].indexOf(x.c), 1); T.w[x.v] = x.c; T.z[x.v] = x.z; T.g[x.z] = x.c; T.v[x.z] = x.v; });
+      l.forEach(x => s.hands[x.z].push(x.c)); sortHands(s); s.order.forEach(p => { T.n[p] = s.hands[p].length; });
+      s.tau = T; s.fx = { id: 'tau' + T.id, moves: l.map(x => [x.v, x.z, 1]) };
+    }
+
+    const TAU_WART = 1500, TAU_ROT = 3000;
+
+
+    function tauStufe(s) {
+      const T = s.tau, tisch = S.code + ':' + ((S.meta && S.meta.g) || 0), key = T ? T.id : '', now = Date.now(); let u = UI.msT;
+      if (!u || u.tisch !== tisch) u = UI.msT = { tisch: tisch, key: key, ab: 0, bis: 0 };
+      else if (u.key !== key) u = UI.msT = { tisch: tisch, key: key, ab: T ? now + (T.tn ? TAU_WART : 0) : 0, bis: T ? now + (T.tn ? TAU_WART : 0) + TAU_ROT : 0 };
+      if (FAST || now >= u.bis) return 2;
+      clearTimeout(UI.msTt); UI.msTt = setTimeout(() => requestRender(), (now < u.ab ? u.ab : u.bis) - now + 20);
+      return now < u.ab ? 0 : 1;
+    }
+
+    function tauRest(s) { const T = s.tau, u = UI.msT; if (!T || FAST) return 0; return u && u.key === T.id ? Math.max(0, u.bis - Date.now()) : (T.tn ? TAU_WART : 0) + TAU_ROT; }
+
     function sosGive(s0, p, c) {
       if (s0.phase !== 'sos' || s0.order.indexOf(p) < 0 || (s0.sosP || {})[p] || (s0.hands[p] || []).indexOf(c) < 0 || su(c) === 'r') return null;
       const s = xClone(s0), P = s.order.length; s.sosP[p] = c;
       if (s.order.every(q => s.sosP[q])) {
-        s.sosG = {};
-        s.order.forEach((q, i) => { const to = s.order[(i + (s.sosDir === 'l' ? 1 : P - 1)) % P], x = s.sosP[q]; s.hands[q].splice(s.hands[q].indexOf(x), 1); s.hands[to].push(x); s.sosG[to] = x; });
-        s.sosP = null; sortHands(s); s.phase = 'play'; s.turn = s.order.indexOf(s.cmd); xLog(s, 'Alle haben eine Karte weitergegeben.');
+        tausch(s, s.order.map((q, i) => ({ v: q, z: s.order[(i + (s.sosDir === 'l' ? 1 : P - 1)) % P], c: s.sosP[q] })));
+        s.sosP = null; s.phase = 'play'; s.turn = s.order.indexOf(s.cmd); xLog(s, 'Alle haben eine Karte weitergegeben.');
       }
       s.seq++; return s;
     }
@@ -26641,8 +26683,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         s.turn = s.order.indexOf(w.p);
         if (m.steal && s.tn === 1) {
           const pick = s.order.map((q, i) => { const r = s.order[(i - 1 + P) % P], h = s.hands[r]; return h.length ? h[Math.floor(rnd() * h.length)] : null; });
-          s.order.forEach((q, i) => { const r = s.order[(i - 1 + P) % P], c2 = pick[i]; if (c2) { s.hands[r].splice(s.hands[r].indexOf(c2), 1); s.hands[q].push(c2); } });
-          sortHands(s); xLog(s, 'Jeder zieht eine Karte vom rechten Nachbarn.');
+          tausch(s, s.order.map((q, i) => ({ v: s.order[(i - 1 + P) % P], z: q, c: pick[i] })).filter(x => x.c)); xLog(s, 'Jeder zieht eine Karte vom rechten Nachbarn.');
         }
       }
       s.seq++; return s;
@@ -26814,7 +26855,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (winNoT.length) return low(winNoT);
       return low(notOthersT(lg.filter(c => mineT.indexOf(c) < 0).length ? lg.filter(c => mineT.indexOf(c) < 0) : lg));
     }
-    if (typeof VIEWS !== 'undefined') VIEWS[K] = (s, me) => { const v = handsGame('hands')(s, me); ['sosP', 'sosG'].forEach(k => { if (s && s[k]) { v[k] = {}; Object.keys(s[k]).forEach(p => { v[k][p] = p === me ? s[k][p] : '?'; }); } }); return v; };
+    if (typeof VIEWS !== 'undefined') VIEWS[K] = (s, me) => { const v = handsGame('hands')(s, me); const nur = m => { const o = {}; Object.keys(m || {}).forEach(p => { o[p] = p === me ? m[p] : '?'; }); return o; }; if (s && s.sosP) v.sosP = nur(s.sosP); if (s && s.tau) v.tau = Object.assign({}, s.tau, { w: nur(s.tau.w), g: nur(s.tau.g) }); return v; };
 
     const goalOf = st => Math.max(1, Math.min(MAXM, +(st && st.msGoal) || MAXM));
 
@@ -26825,7 +26866,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       cols: [['Rosa', '#c0567f'], ['Blau', '#3c6fb0'], ['Grün', '#3f8f5a'], ['Gelb', '#c49a24'], ['Rakete', '#2b2b38', '🚀']],
       cards: DECK.slice(), sample: ['a9', 'b3', 'c7', 'r4', 'd1'], colOf: colOf, label: cname, card: card,
       def: { msGoal: MAXM, msStart: 1 }, nums: ['msGoal', 'msStart'],
-      delay: s => s.trick && !s.trick.length && s.last ? 2200 : isBot(s.cmd) && sosOk(s) ? 4000 : 900,
+      delay: s => Math.max(tauRest(s) + (tauRest(s) ? 1200 : 0), s.trick && !s.trick.length && s.last ? 2200 : isBot(s.cmd) && sosOk(s) ? 4000 : 900),
+
+      fx: s => tauStufe(s) === 2 ? s.fx : null,
+
       lobby: (st, h) => '<h3>Missionen</h3>' + h.stepper('Start bei Mission', 'msStart', startOf(st), 1, 1, MAXM) + h.stepper('Bis Mission', 'msGoal', goalOf(st), 1, 1, MAXM) + '<p class="fine">50 Missionen wie im Logbuch: mehr Aufträge, Reihenfolge-Marker, Funkloch, Kommandanten-Entscheidungen und Sonderaufgaben. Gescheiterte Missionen werden wiederholt. Ihr gewinnt gemeinsam.</p>',
 
       create(seats, st) { const st0 = startOf(st), s = { order: seats.slice(), level: st0, goal: Math.max(st0, goalOf(st)), winner: null, log: [], seq: 0, round: 1, tries: 0, total: 0, hist: [] }; deal(s); return s; },
@@ -26874,7 +26918,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       score: s => '<p class="fine">Mission ' + s.level + ' von ' + s.goal + '. Bisher ' + (s.hist || []).length + ' Versuche, davon ' + (s.hist || []).filter(h => h.ok).length + ' geschafft.</p>',
 
       html(X, s, me) {
-        if (UI.dz) UI.dz.cmd = s.cmd;
+        UI.dz = null;
         const m = mis(s), seated = s.order.indexOf(me) >= 0, cw = cardW(), P = s.order.length;
         const cur = s.phase === 'tasks' ? s.order[s.pickT] : s.phase === 'play' ? s.order[s.turn] : s.phase === 'ask' || s.phase === 'sos' ? null : s.cmd;
         const myTurn = seated && !s.over && (cur === me || (s.phase === 'ask' && me !== s.cmd && !(s.ask && s.ask.a[me])) || (s.phase === 'sos' && !(s.sosP || {})[me]));
@@ -26887,7 +26931,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
         const frei = bh - 206 - hw * hs * 1.56, sigW = Math.max(66, Math.min(145, P > 4 ? (frei / 2 - 62) / 1.56 : (frei * (P === 4 ? .42 : .62) - 35) / 1.56));
 
-        const offenW = n => { let b = 40; for (let r = 1; r <= 3; r++) b = Math.max(b, Math.min(handy ? 104 : 170, bw * (handy ? .88 : .46) / Math.ceil(n / r) - 10, bh * (handy ? .24 : .3) / r / 1.56 - 8)); return Math.floor(b); };
+        const sigH = Math.max(38, Math.min(68, ((bh - 175 - (hN > 10 ? 190 : 100)) / (P > 4 ? 2 : P === 4 ? 1.3 : 1) - 140) / 1.56));
+
+        const offenW = n => { let b = 40; for (let r = 1; r <= 3; r++) b = Math.max(b, Math.min(handy ? 104 : 170, (handy ? (P > 4 ? bw - 216 : bw * .88) : bw * .46) / Math.ceil(n / r) - 10, bh * (handy ? .24 : .3) / r / 1.56 - 8)); return Math.floor(b); };
 
         const px = (k, w) => ' style="--' + k + ':' + Math.round(w) + 'px"';
 
@@ -26895,9 +26941,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         const tasksOf = p => s.tasks.filter(t => t.p === p).map(t => '<span class="mstask' + (t.done ? ' done' : '') + zg(t.c, (t.done ? 'erfüllt' : 'Auftrag') + (t.k ? ' ' + tokTxt(t.k) : '')) + '" title="Auftrag ' + cname(t.c) + (t.k ? ' – ' + TOKN[t.k] : '') + (t.done ? ' (erfüllt)' : '') + '">' + card(t.c, X, { cls: 'tiny' }) + (t.k ? '<b class="mstok">' + tokTxt(t.k) + '</b>' : '') + '</span>').join('');
 
         const HOW = { 'höchste': '▲ höchste', 'niedrigste': '▼ niedrigste', 'einzige': '● einzige', '?': '? Funkloch' };
-        const sigOf = (p, gr) => s.sig[p] && !s.sig[p].used ? '<span class="mssig' + (gr ? ' gr' : '') + zg(s.sig[p].c, HOW[s.sig[p].how] || s.sig[p].how) + '"' + px('ms', sigW) + ' title="gezeigt' + (s.sig[p].how === '?' ? ' (Funkloch)' : ': ' + s.sig[p].how + ' ' + SN[su(s.sig[p].c)]) + '">' + card(s.sig[p].c, X, gr ? {} : { cls: 'tiny' }) + '<small>' + (HOW[s.sig[p].how] || s.sig[p].how) + '</small></span>' : '';
+        const sigOf = (p, gr) => s.sig[p] && !s.sig[p].used ? '<span class="mssig' + (gr ? ' gr' : '') + zg(s.sig[p].c, HOW[s.sig[p].how] || s.sig[p].how) + '"' + px('ms', handy ? sigH : sigW) + ' title="gezeigt' + (s.sig[p].how === '?' ? ' (Funkloch)' : ': ' + s.sig[p].how + ' ' + SN[su(s.sig[p].c)]) + '">' + card(s.sig[p].c, X, gr ? {} : { cls: 'tiny' }) + '<small>' + (HOW[s.sig[p].how] || s.sig[p].how) + '</small></span>' : '';
+
+        const kn = p => (s.hands[p] || []).length + (s.trick.some(t => t.p === p) ? 1 : 0), mehr = P === 3 && !s.over ? s.order.find(p => s.order.every(q => q === p || kn(q) < kn(p))) : null;
+        const plus = p => p === mehr && handy && p !== me ? '<span class="tag gold msplus">+1 Karte</span>' : p === mehr ? '<span class="tag gold geb" title="Hat eine Karte mehr als die anderen, sie bleibt am Ende übrig"><span class="tgl">+1 Karte</span><span class="tgs">+1</span></span>' : '';
+
+        const cmdT = p => p === s.cmd ? '<span class="tag geb mskom" title="Kommandant: hat die Rakete 4 und fängt an"><span class="tgl">🚀 Kommandant</span><span class="tgs">🚀 Komm.</span></span>' : '';
         const tags = p => (p === s.mute ? '<span class="mstag" title="Funkstille">🔇</span>' : '') + (s.sp === p && m.x ? '<span class="mstag" title="Sonderaufgabe">⭐</span>' : '') + (s.sp2 === p ? '<span class="mstag" title="Sonderaufgabe">🌙</span>' : '') + (s.ask && s.ask.a[p] && s.phase !== 'play' ? '<span class="mstag">' + (s.ask.q === 'gut' ? (s.ask.a[p] === 1 ? 'gut' : 'schlecht') : (s.ask.a[p] === 1 ? 'ja' : 'nein')) + '</span>' : '');
-        const seats = aroundMe(s.order).map(p => xSeat(p, !s.over && (s.phase === 'ask' ? p !== s.cmd && !s.ask.a[p] : s.phase === 'sos' ? !(s.sosP || {})[p] : cur === p), (p === s.cmd && !(UI.dz && UI.dz.st === p) ? '<span class="mscmd" title="Kommandant">🚀</span>' : '') + tags(p) + '<span class="msts' + (s.tasks.filter(t => t.p === p).length > 2 ? ' viele' : '') + '"' + px('mt', sigW * (s.tasks.filter(t => t.p === p).length > 2 ? .47 : .66)) + '>' + tasksOf(p) + '</span>' + (s.tw && s.phase === 'play' && m.x ? '<span class="mstw" title="gewonnene Stiche">' + (s.tw[p] || 0) + '</span>' : ''), sigOf(p, true))).join('');
+        const seats = aroundMe(s.order).map(p => xSeat(p, !s.over && (s.phase === 'ask' ? p !== s.cmd && !s.ask.a[p] : s.phase === 'sos' ? !(s.sosP || {})[p] : cur === p), cmdT(p) + plus(p) + tags(p) + '<span class="msts' + (s.tasks.filter(t => t.p === p).length > 2 ? ' viele' : '') + '"' + px('mt', sigW * (s.tasks.filter(t => t.p === p).length > 2 ? .47 : .66)) + '>' + tasksOf(p) + '</span>' + (s.tw && s.phase === 'play' && m.x ? '<span class="mstw" title="gewonnene Stiche">' + (s.tw[p] || 0) + '</span>' : ''), sigOf(p, true))).join('');
         const desc = '<p class="msdesc">' + esc(mDesc(s)) + '</p>';
         const openT = (s.phase === 'ask' || s.phase === 'choose') && s.open.length ? '<div class="mstasks"' + px('cw', offenW(s.open.length)) + '>' + s.open.map(c => '<span class="mspick">' + card(c, X) + tokB(c) + '</span>').join('') + '</div>' : '';
         const others = s.order.filter(q => q !== me);
@@ -26927,12 +26978,15 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         }
         let mine;
         if (seated) {
-          const hand = s.hands[me] || [], lg = myTurn && s.phase === 'play' ? legal(s, me) : [], sigOk = sigAllowed(s, me), gOk = giveOk(s) && s.tasks.some(t => t.p === me && !t.done);
-          mine = xMe(me, myTurn, (me === s.cmd && !(UI.dz && UI.dz.st === me) ? '<span class="mscmd" title="Kommandant">🚀 Kommandant</span>' : '') + tags(me) + '<span class="msts' + (s.tasks.filter(t => t.p === me).length > 2 ? ' viele' : '') + '">' + tasksOf(me) + '</span>' + (sigOk ? xBtn('sigm', UI.x.sig ? 'Zeigen abbrechen' : 'Karte zeigen', '', 'small ghost') : '') + (sosMay(s, me) ? (UI.x.sos ? xBtn('sos', 'Alle nach links', ' data-v="l"', 'small primary') + xBtn('sos', 'Alle nach rechts', ' data-v="r"', 'small primary') + xBtn('sosm', 'Abbrechen', '', 'small ghost') : xBtn('sosm', 'Notsignal', ' title="Jeder gibt eine Karte weiter. Kostet je Mission einmal einen Versuch."', 'small ghost')) : '') + (gOk ? xBtn('givem', UI.x.give ? 'Weitergeben abbrechen' : 'Auftrag weitergeben', '', 'small ghost') : ''), sigOf(me)) +
-            xFan(hand.length, hw * cardScale() / 100, k => ({ c: UI.x.sig ? 'ok' : myTurn && s.phase === 'play' ? (lg.indexOf(hand[k]) >= 0 ? 'ok' : 'no') + (s.tn === 0 && (s.sosG || {})[me] === hand[k] ? ' got' : '') : myTurn && s.phase === 'sos' ? (su(hand[k]) === 'r' ? 'no' : 'ok') + (UI.x.so === hand[k] ? ' sel' : '') : '', a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) }), 0, handy ? 0 : 1300);
+
+          const T = s.tau, bek = T && T.w[me] && T.w[me] !== '?' && T.g[me] && T.g[me] !== '?', st = bek ? tauStufe(s) : 2, alt = bek && st < 2;
+          const hand = alt ? sortK((s.hands[me] || []).filter(c => c !== T.g[me]).concat(T.w[me])) : s.hands[me] || [], neu = bek && !alt && hand.length === T.n[me] ? T.g[me] : null;
+          const lg = myTurn && s.phase === 'play' ? legal(s, me) : [], sigOk = sigAllowed(s, me), gOk = giveOk(s) && s.tasks.some(t => t.p === me && !t.done);
+          mine = xMe(me, myTurn, tags(me) + '<span class="msts' + (s.tasks.filter(t => t.p === me).length > 2 ? ' viele' : '') + '">' + tasksOf(me) + '</span>' + (sigOk ? xBtn('sigm', UI.x.sig ? 'Zeigen abbrechen' : 'Karte zeigen', '', 'small ghost') : '') + (sosMay(s, me) ? (UI.x.sos ? xBtn('sos', 'Alle nach links', ' data-v="l"', 'small primary') + xBtn('sos', 'Alle nach rechts', ' data-v="r"', 'small primary') + xBtn('sosm', 'Abbrechen', '', 'small ghost') : xBtn('sosm', 'Notsignal', ' title="Jeder gibt eine Karte weiter. Kostet je Mission einmal einen Versuch."', 'small ghost')) : '') + (gOk ? xBtn('givem', UI.x.give ? 'Weitergeben abbrechen' : 'Auftrag weitergeben', '', 'small ghost') : ''), cmdT(me) + plus(me) + sigOf(me)) +
+            xFan(hand.length, hw * cardScale() / 100, k => ({ c: alt ? (st === 1 && hand[k] === T.w[me] ? 'raus' : '') : (hand[k] === neu ? 'got ' : '') + (UI.x.sig ? 'ok' : myTurn && s.phase === 'play' ? (lg.indexOf(hand[k]) >= 0 ? 'ok' : 'no') : myTurn && s.phase === 'sos' ? (su(hand[k]) === 'r' ? 'no' : 'ok') + (UI.x.so === hand[k] ? ' sel' : '') : ''), a: 'data-a="' + (alt ? 'warte' : 'c') + '" data-i="' + k + '"' + (st === 1 && hand[k] === T.w[me] ? ' data-z="an ' + esc(pname(T.z[me])) + '"' : hand[k] === neu ? ' data-z="von ' + esc(pname(T.v[me])) + '"' : ''), h: card(hand[k], X) }), 0, handy ? 0 : 1300);
         } else mine = specBar(s.order);
         const nT = s.tasks.length + s.open.length;
-        return xMain(K, { chips: '<span class="chip">Mission ' + s.level + '/' + s.goal + '</span>' + (nT ? '<span class="chip">' + s.tasks.filter(t => t.done).length + '/' + nT + ' Aufträge</span>' : '') + (m.dz ? '<span class="chip" title="Funkloch: beim Zeigen keine Angabe">📡 Funkloch</span>' : '') + (s.dis && s.tn + 1 < s.dis ? '<span class="chip" title="Zeigen erst ab Stich ' + s.dis + '">📵 bis Stich ' + s.dis + '</span>' : ''), seats: seats, center: center, status: status, mine: mine });
+        return xMain(K, { cls: P > 4 ? 'mseng' : '', chips: '<span class="chip">Mission ' + s.level + '/' + s.goal + '</span>' + (nT ? '<span class="chip">' + s.tasks.filter(t => t.done).length + '/' + nT + ' Aufträge</span>' : '') + (m.dz ? '<span class="chip" title="Funkloch: beim Zeigen keine Angabe">📡 Funkloch</span>' : '') + (s.dis && s.tn + 1 < s.dis ? '<span class="chip" title="Zeigen erst ab Stich ' + s.dis + '">📵 bis Stich ' + s.dis + '</span>' : ''), seats: seats, center: center, status: status, mine: mine });
       },
       rules: '<h3>Ziel</h3><p>Gemeinsam spielen: 50 Missionen wie im Logbuch, jede mit eigener Aufgabe. Gescheiterte Missionen werden wiederholt. In der Lobby lässt sich die Start-Mission wählen.</p><h3 data-sz="karten">Die Karten</h3><p>40 Karten, jede nur einmal: vier Farben mit 1 bis 9 und vier Raketen (1 bis 4). Raketen sind Trumpf. Wer die Rakete 4 hat, ist Kommandant und spielt den ersten Stich an.</p><h4 data-sz="dritt">Zu dritt</h4><p>Eine Person hat eine Karte mehr. Sie bleibt nach dem letzten Stich übrig. Ist es eine Auftragskarte, ist die Mission gescheitert.</p><h3 data-sz="auftraege">Aufträge</h3><p>Auftragskarten werden aufgedeckt; reihum ab dem Kommandanten nimmt sich jeder einen. Wer einen Auftrag hat, muss den Stich gewinnen, in dem diese Karte liegt.</p><h4 data-sz="gescheitert">Auftrag verfehlt</h4><p>Gewinnt jemand anderes diesen Stich, ist die Mission gescheitert.</p><h3>Marker</h3><p>Manche Aufträge müssen in einer bestimmten Reihenfolge erfüllt werden.</p><h4 data-sz="marker">1, 2, 3 …</h4><p>Dieser Auftrag muss als Erstes, Zweites … von allen erfüllt werden.</p><h4 data-sz="pfeile">› ›› ›››</h4><p>In dieser Reihenfolge untereinander, andere Aufträge dürfen dazwischen.</p><h4 data-sz="omega">Ω</h4><p>Als Letztes von allen.</p><h3>Sonderregeln</h3><p>In manchen Missionen gelten besondere Regeln. Sonderaufgaben ohne Aufträge stehen jeweils oben in der Mitte.</p></p><h4 data-sz="funkloch">Funkloch</h4><p>Beim Zeigen wird nicht gesagt, ob die Karte die höchste, niedrigste oder einzige ist.</p><h4 data-sz="funkstoerung">Funkstörung</h4><p>Zeigen erst ab dem genannten Stich.</p><h4 data-sz="entscheidung">Kommandanten-Entscheidung</h4><p>Alle antworten Ja oder Nein, dann gibt der Kommandant alle Aufträge einer anderen Person.</p><h4 data-sz="verteilung">Kommandanten-Verteilung</h4><p>Der Kommandant verteilt die Aufträge einzeln, niemand darf am Ende 2 mehr haben als jemand anderes.</p><h4 data-sz="fuenfer">Fünferregel</h4><p>Zu fünft darf in manchen Missionen vor dem ersten Stich ein Auftrag einmal weitergegeben werden.</p><h3 data-sz="notsignal">Notsignal</h3><p>Vor dem ersten Stich, bevor jemand eine Karte gezeigt hat, kann der Kommandant das Notsignal senden (ist er ein Computer, jeder am Tisch). Dann gibt jeder verdeckt eine Karte, aber keine Rakete, in dieselbe Richtung weiter. Das zählt einmal als zusätzlicher Versuch und gilt dann auch für alle weiteren Versuche dieser Mission.</p><h3>Der Stich</h3><p>Die angespielte Farbe muss bedient werden; sonst darf man beliebig spielen.</p><h4 data-sz="farbe">Ohne Rakete</h4><p>Den Stich gewinnt die höchste Karte der angespielten Farbe.</p><h4 data-sz="stich">Eine Rakete liegt im Stich</h4><p>Raketen schlagen alle Farben.</p><h4 data-sz="zweiraketen">Mehrere Raketen</h4><p>Die höchste gewinnt.</p><h3 data-sz="absprache">Absprache</h3><p>Reden über die Karten ist nicht erlaubt. Einmal pro Mission darf jeder vor einem Stich eine Karte zeigen und dabei angeben, ob sie seine höchste, niedrigste oder einzige dieser Farbe ist (keine Rakete). Das erledigt der Knopf „Karte zeigen“.</p>'
     });
@@ -27993,4 +28047,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:WVd9ONSa7LUqahpGcIC6uvvVA7g5Qy6M2jA0iD4CBzQDWBNBMpXg7ydDzhhF8xG/bvjbXC0mepFCzKuclvEtEw== -->
+<!-- unterschrift:IXGK76HwobTdRfuJ/jYB3qAl2HyAxJaOD3RenjxbdAVXxekx0BjjPP7AEB88MAIJNDM2kDaxOI0Q3fFx+cK/fg== -->
