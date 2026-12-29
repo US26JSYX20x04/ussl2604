@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0460 -->
+<!-- 230Rund3 v.0461 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="02eff482">
+<meta name="rund3-version" content="37078c3c">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-BPkN721v4KRe3uzNCoA1M+IaS0ew/PyJjz2ezuOoWAE=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-ZcSamjq6kMvTInK1rBDo8RnpjKm9OC9Iyb4D3LBYg+c=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -1091,6 +1091,7 @@ body.compact .kinfo { width: 24px; height: 24px; font-size: var(--s-fein); }
 .kliste li > div > small { margin-left: 8px; }
 .kltab td, .kltab th { padding: 3px 18px; text-align: right; }
 .kliste small { color: var(--mist); }
+.kliste .klich { color: var(--brass-2); }
 .kliste p { margin: 2px 0 0; font-size: var(--s-fein); }
  
  
@@ -2214,7 +2215,14 @@ body .gm-brief .xhelp { min-height: 3.9em; line-height: 1.3; font-size: 1.1rem; 
  
 .card.gm-brief .ci.br { display: none; }
  
+.card.gm-brief.img.tiny:not(.o0) .ci.tl { display: block; }
+ 
 .llvon { position: absolute; left: 50%; top: 50%; width: 26px; height: 1px; margin-left: -13px; pointer-events: none; }
+ 
+.spechands.gm-brief { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 14px; }
+.spechands.gm-brief > b { flex-basis: 100%; }
+.spechands.gm-brief .shrow { flex-direction: column; align-items: flex-start; gap: 3px; }
+.spechands.gm-brief .shrow .nm { min-width: 0; }
  
  
 .card .cm.msym { font-weight: 900; -webkit-text-stroke: .05em currentColor; font-size: calc(var(--cw, 72px) * .5 * var(--cmid, 1)); line-height: 1; }
@@ -3182,7 +3190,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '02eff482';
+var APP_V = '37078c3c';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -4540,7 +4548,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     m8: { t: '1 Viererfolge einer Farbe + 1 Drilling', c: [['cr', 4], ['set', 3]] },
     m10: { t: '1 Fünfling + 1 Dreierfolge einer Farbe', c: [['set', 5], ['cr', 3]] },
     n1: { t: '6 gerade Zahlen einer Farbe + 1 Zwilling', c: [['evc', 6], ['set', 2]] },
-    n2: { t: '2 × 4 Karten in 2 Farben', c: [['col', 4], ['col', 4]], x: 'dcol' },
+    n2: { t: '2 × 4 Karten in einer Farbe', c: [['col', 4], ['col', 4]], x: 'dcol' },
     n3: { t: '3er-Einmaleins (3, 6, 9, 12) + 2 Zwillinge', c: [['fix', 4], ['set', 2], ['set', 2]] },
     n4: { t: 'Dreierfolge in unterschiedlichen Farben + 1 Fünfling', c: [['set', 5], ['rdc', 3]] },
     n5: { t: '3 Drillinge', c: [['set', 3], ['set', 3], ['set', 3]] },
@@ -4725,7 +4733,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     st.drawn = false; st.over = null; st.got = null; st.first = null; st.laidNow = null; st.skC = {};
     st.turn = seatAt(st, st.dealer, 1);
 
-    if (st.pile[0] === 'S') { const q = st.order[st.turn]; st.pile = []; st.skC[q] = true; st.skCd[q] = true; st.turn = seatAt(st, st.dealer, 2); st.log = { p: st.order[st.dealer], a: 'discard', c: 'S', t: q }; }
+    if (st.pile[0] === 'S') { const q = st.order[st.turn]; st.skCd[q] = true; st.turn = seatAt(st, st.dealer, 2); st.log = { p: st.order[st.dealer], a: 'discard', c: 'S', t: q }; }
   }
   
 
@@ -4779,7 +4787,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let nx = seatAt(st, st.turn, 1);
     for (let k = 0; k < st.order.length * 2; k++) {
       const q = st.order[nx];
-      if (st.skipped[q]) { st.skipped[q] = false; (st.skCd = st.skCd || {})[q] = true; nx = seatAt(st, nx, 1); continue; }
+
+      if (st.skipped[q]) { st.skipped[q] = false; (st.skCd = st.skCd || {})[q] = true; if (st.skC && st.skC[q]) { st.skC[q] = false; st.pile.push('S'); } nx = seatAt(st, nx, 1); continue; }
       if (st.nopts && !(st.hands[q] || []).length) { nx = seatAt(st, nx, 1); continue; }
       break;
     }
@@ -6121,7 +6130,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0460' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0461' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -7691,7 +7700,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const XG = {}, XPRE = {}, XDEF = {}, VAL_KEYS = { animMode: ['seq', 'all'], wzXm: ['aus', 'tausch', 'acht'] };
 
-  const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, wzMax: 1, wzXs: 1, wzXe: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, specEq: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, lbAbort: 1, tfOn: 1, flipOff: 1, p10HitLate: 1, mauStack: 1, mauSkipEnd: 1, witNoNeg: 1 };
+  const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, wzMax: 1, wzXs: 1, wzXe: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, specEq: 1, outSee: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, lbAbort: 1, tfOn: 1, flipOff: 1, p10HitLate: 1, mauStack: 1, mauSkipEnd: 1, witNoNeg: 1 };
 
   const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'kreuz', 'schlau', 'maexchen', 'poker', 'werwolf', 'wortspion'];
 
@@ -8269,7 +8278,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   let SET_C = null, SET_M, SET_S;
 
 
-  const settings0 = () => Object.assign({ emoCd: 6, emjCd: 6, qmCd: 6, thrCd: 6, thrOp: 80, specEmo: true, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbAbort: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, wzMax: false, wzXm: 'aus', wzXs: false, wzXe: false, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, mauStack: true, mauSkipEnd: false, p10HitLate: true, witNoNeg: false, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {}, (() => { const g = S.meta && S.meta.settings && S.meta.settings.game; return g && OLDG_MAP[g] ? { game: OLDG_MAP[g] } : null; })());
+  const settings0 = () => Object.assign({ emoCd: 6, emjCd: 6, qmCd: 6, thrCd: 6, thrOp: 80, specEmo: true, outSee: false, seats: 6, nameMax: 14, botMs: 300, tfOn: false, tlOn: false, tlSec: 60, backup: true, lbOwn: false, lbAbort: false, lbP1: 3, lbP2: 2, lbP3: 1, lbP4: 0, lbP5: 0, lbP6: 0, p10Hand: 10, p10Free: false, spec: false, overlap: 50, anim: true, animMode: 'seq', animMs: 350, animMax: 6 }, XDEF, { game: 'stich', sbStock: 0, sbTeam: false, mauCall: true, mauPlaces: true, mauPVote: true, mauJump: false, mauChal: false, wzSp: false, wzB: true, wzD: true, wzF: true, wzG: true, wzJ: true, wzW: true, wzV: true, wzA: true, wzH: true, wzMax: false, wzXm: 'aus', wzXs: false, wzXe: false, mauHand: 7, mauD2: 8, mauD4: 4, mauS: 2, mauR: 2, mauW: 4, mauTill: false, mauDbl: true, mauStay: true, mauStack: true, mauSkipEnd: false, p10HitLate: true, witNoNeg: false, sbHand: 5, p10List: null, p10NoPts: false, witGoal: 70, variant: 'standard', blind: false, rounds: 0, start: 1, mono: false }, (S.meta && S.meta.settings) || {}, (() => { const g = S.meta && S.meta.settings && S.meta.settings.game; return g && OLDG_MAP[g] ? { game: OLDG_MAP[g] } : null; })());
 
   const settings = () => { const m = S.meta, s = m && m.settings; if (SET_C && SET_M === m && SET_S === s) return SET_C; SET_C = settings0(); SET_M = m; SET_S = s; return SET_C; };
   
@@ -8651,6 +8660,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const handsGame = key => (s, me) => { const v = hideDeck(s); if (!ended(s)) v[key] = maskOthers(s[key], me); return v; };
 
+  const RAUS_SPIELE = { brief: 1, gnadenlos: 1 };
+
+  const rausSieht = (s, me, st) => !!(st && st.outSee === true && s && s.out && s.out[me] && !ended(s));
+
   const maskTaxQ = (s, me) => {
     if (!s.taxQ || typeof s.taxQ !== 'object') return s.taxQ;
     const o = {};
@@ -8663,10 +8676,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const VIEWS = {
 
-    poker(s, me) {
+
+    poker(s, me, seated, st) {
       if (!s || !s.h) return s;
+      const raus = !!(seated && st && st.spec === true && s.h.seat.indexOf(me) < 0);
       const v = Object.assign({}, s), h = s.h, hv = Object.assign({}, h); v.h = hv; v.deck = (s.deck || []).map(() => '?'); if (h.muck) hv.muck = h.muck.map(() => '?'); hv.hole = {};
-      Object.keys(h.hole || {}).forEach(p => { hv.hole[p] = p === me || h.shown[p] ? h.hole[p] : h.hole[p].map((c, i) => h.up[p] && h.up[p][i] ? c : '?'); });
+      Object.keys(h.hole || {}).forEach(p => { hv.hole[p] = raus || p === me || h.shown[p] ? h.hole[p] : h.hole[p].map((c, i) => h.up[p] && h.up[p][i] ? c : '?'); });
       return v;
     },
 
@@ -8706,7 +8721,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     },
     mau: handsGame('hands'),
 
-    phasen(s, me) { const v = handsGame('hands')(s, me); if (!ended(s) && s.got && s.got.from !== 'pile' && s.got.p !== me) v.got = Object.assign({}, s.got, { c: '?' }); return v; }, farbduell: handsGame('hands'), gnadenlos: handsGame('hands'), alljoker: handsGame('hands'), passt: handsGame('hands'), druiden: handsGame('hands'),
+    phasen(s, me) { const v = handsGame('hands')(s, me); if (!ended(s) && s.got && s.got.from !== 'pile' && s.got.p !== me) v.got = Object.assign({}, s.got, { c: '?' }); return v; }, farbduell: handsGame('hands'), gnadenlos(s, me, seated, st) { const v = handsGame('hands')(s, me); if (rausSieht(s, me, st)) v.hands = s.hands; return v; }, alljoker: handsGame('hands'), passt: handsGame('hands'), druiden: handsGame('hands'),
 
     stapel(s, me) {
       const v = hideDeck(s);
@@ -8716,10 +8731,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       return v;
     },
 
-    brief(s, me) {
+    brief(s, me, seated, st) {
       const v = hideDeck(s);
       if (ended(s)) return v;
-      v.hand = maskOthers(s.hand, me);
+      if (!rausSieht(s, me, st)) v.hand = maskOthers(s.hand, me);
       if (s.reserve != null) v.reserve = PH(s.reserve);
       v.seen = onlyMine(s.seen, me, null);
       return v;
@@ -14045,19 +14060,20 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const lr1 = layoutRound();
     pfU(3);
 
-    if (lr1 === 'same' && seatOnly) { RSK.geoLite = (RSK.geoLite || 0) + 1; if (PFU) PFU[12] = 1; pinCenter(); }
+    if (lr1 === 'same' && seatOnly) { RSK.geoLite = (RSK.geoLite || 0) + 1; if (PFU) PFU[12] = 1; stapelGross(); pinCenter(); }
     else {
     layoutPile();
     { const sz = {}; root.querySelectorAll('main.game > section.seats > .seat').forEach(el => { sz[el.dataset.p || ''] = [el.offsetWidth, el.offsetHeight]; }); UI.pileSeatSz = sz; }
     pfU(4);
     layoutRound();
     pfU(3);
+    stapelGross();
     pinCenter();
-    specSeatCards();
     pfU(5);
     }
     } else { RSK.geoSkip = (RSK.geoSkip || 0) + 1; pinCenter(); }
     if (geoNeed) wkz('ausgerichtet', why);
+    specSeatCards();
     }
     pfU(6);
     if (needLay) try { fanLayout(root); if (typeof UI.kbI === 'number') kbMark([...root.querySelectorAll('main.game section.mine .hc')]); } catch (e) { __kw(e); }
@@ -15348,7 +15364,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       (!host && S.joined && st.tlOn ? '<p class="fine">Zugzeit: ' + tlSec() + ' Sekunden, danach spielt der Computer den Zug.</p>' : '') +
       (host ? grp('platz', 'Plätze und Mitspieler', '<div class="step2"><button class="btn small addbot" data-act="addBot"' + (ps.length >= cap ? ' disabled' : '') + '>Computergegner hinzufügen</button><button class="btn small addbot" data-act="addLocal"' + (ps.length >= cap ? ' disabled' : '') +  ' title="Spielt an diesem Gerät mit – das Gerät wird vor jedem Zug weitergegeben">Mitspieler an diesem Gerät</button></div><div class="step2">' + stepper('Plätze am Tisch', 'seats', cap, 1, 2, 18) +
         '<button class="btn small addbot" data-act="shuffleSeats"' + (ps.length < 2 ? ' disabled' : '') + '>Plätze mischen</button></div>') +
-      grp('raum', 'Raum und Zuschauer', toggle('Lobby öffentlich', st.pub ? 'Jeder mit Code oder Link kommt direkt herein.' : 'Privat: Du erlaubst jeden neuen Beitritt selbst.', 'pub', !!st.pub) + toggle('Zuschauer sehen alle Handkarten', st.spec === true ? 'An: Zuschauer sehen die Karten aller Personen am Tisch.' : 'Aus: Zuschauer sehen nur den Tisch.', 'spec', st.spec === true) + (st.spec === true ? toggle('Zuschauer sehen die Gewinnchancen (Poker)', 'Nur mit „Zuschauer sehen alle Handkarten“. Zeigt bei jedem Spieler die Gewinnchance in Prozent – auch für Ausgeschiedene.', 'specEq', st.specEq === true) : '') +
+      grp('raum', 'Raum und Zuschauer', toggle('Lobby öffentlich', st.pub ? 'Jeder mit Code oder Link kommt direkt herein.' : 'Privat: Du erlaubst jeden neuen Beitritt selbst.', 'pub', !!st.pub) + toggle('Zuschauer sehen alle Handkarten', st.spec === true ? 'An: Zuschauer sehen die Karten aller Personen am Tisch.' : 'Aus: Zuschauer sehen nur den Tisch.', 'spec', st.spec === true) + toggle('Ausgeschiedene sehen alle Handkarten', (st.outSee === true ? 'An: Wer ausgeschieden ist, sieht die Karten der anderen.' : 'Aus: Die Karten der anderen bleiben auch für Ausgeschiedene verdeckt.') + ' Gilt bei ' + Object.keys(RAUS_SPIELE).map(k => GAMES[k].name).join(' und ') + '.', 'outSee', st.outSee === true) + (st.spec === true ? toggle('Zuschauer sehen die Gewinnchancen (Poker)', 'Nur mit „Zuschauer sehen alle Handkarten“. Zeigt bei jedem Spieler die Gewinnchance in Prozent – auch für Ausgeschiedene.', 'specEq', st.specEq === true) : '') +
         toggle('Zugzeit begrenzen', st.tlOn ? 'Wer länger als ' + tlSec() + ' Sekunden braucht, bekommt einen Computerzug. Alle sehen die Restzeit.' : 'Aus: Jeder hat so viel Zeit, wie er braucht.', 'tlOn', !!st.tlOn) + (st.tlOn ? stepper('Zeit je Zug', 'tlSec', tlSec() + ' s', 15, 15, 300) : '') + stepper('Namen höchstens', 'nameMax', nameMax() + ' Zeichen', 1, 4, 16) +
         (S.mode === 'peer' ? toggle('Ersatz-Leitung', st.backup !== false ? 'An: Ein zweites Gerät hält den Spielstand verschlüsselt bereit. Fällt dein Gerät aus, wird dort nach etwa einer Minute gefragt, ob es übernehmen soll. Dann geht die Partie weiter.' : 'Aus: Fällt dein Gerät während einer Partie aus, ist die Partie verloren.', 'backup', st.backup !== false) : '')) : '') + '</section>' +
       '<div class="lobcol">' + lbHTML('lobby') + '<section class="panel gpanel"><h2 class="tishead foldhead" role="button" tabindex="0" aria-expanded="' + !gc + '" title="Beschreibungen ' + (gc ? 'ausklappen' : 'einklappen') + '" data-act="gCompact">Spiel<i class="infot">' + ico(gc ? 'auf' : 'zu') + '</i></h2>' + gameSel + countErr + (!sb && st.mono && !pl.ok ? '<p class="err">Einfarbig geht nur zu dritt oder zu viert. Am Tisch sind ' + ps.length + '.</p>' : '') +
@@ -16733,6 +16749,55 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     wkz('nachMitte');
   }
 
+  const STAPEL_SPIELE = { brief: 1, mau: 1, gnadenlos: 1, alljoker: 1, phasen: 1, tausch: 1, passt: 1 };
+
+
+  function stapelStil(g, z, w, info) {
+    let st = document.getElementById('stapelgr'); if (!st) { if (!w) return; st = document.createElement('style'); st.id = 'stapelgr'; document.head.appendChild(st); }
+    const b = 'main.game.gm-' + g + ' .center', t = w ? b + ' > .sbcenter{align-items:flex-end}' + b + ' > .sbcenter > .bp:nth-child(1){--cw:' + z + 'px}' + b + ' > .sbcenter > .bp:nth-child(2){--cw:' + w + 'px}' + b + ':has(> .sbcenter){padding-top:0!important;padding-bottom:0!important}' + (info ? b + ' > .llinfo{max-width:' + info + 'px;min-height:' + (info < 300 ? 4.2 : 2.8) + 'em;margin-top:0}' : '') : '';
+    if (st.textContent !== t) st.textContent = t;
+  }
+
+
+  function stapelGross() {
+    const main = $('main.game'), g = S.meta && S.meta.game, ce = main && main.querySelector('.center'), sb = ce && ce.querySelector(':scope > .sbcenter');
+    if (!sb || !STAPEL_SPIELE[g]) { if (!ce || !ce.querySelector('.summary')) stapelStil('', 0, 0); return; }
+    const bps = [...sb.querySelectorAll(':scope > .bp')], cs = bps.map(b => b.querySelector('.card')); if (bps.length < 2 || !cs[0] || !cs[1]) return;
+
+    const R = e => e.getBoundingClientRect().zz;
+    const vh = LH() / appZ(), mr = R(main), mine = main.querySelector('section.mine'), mi = mine ? R(mine) : null, handy = (LW() / appZ()) < 600;
+    const seats = [...main.querySelectorAll('.seats > .seat')].map(R).filter(q => q.width), tb = R(main.querySelector('.topbar') || main).bottom + 6, unten = Math.min(vh, mi ? Math.min(mi.top, vh - mi.height) : vh) - 14, cx = mr.left + mr.width / 2, ar = carH(g);
+    const base = parseFloat(sb.style.getPropertyValue('--cw')) || 56, max = handy ? Math.round(mr.width / 2) : base * 2, rund = main.classList.contains('round');
+    const key = [g, S.meta.g, seats.length, bps.length, Math.round(mr.width), Math.round(vh), base, rund].join('|'), neu = UI.stK !== key || !UI.stW;
+    if (neu) { UI.stK = key; UI.stW = 0; stapelStil('', 0, 0); }
+
+    let info = 0;
+    if (handy && ce.querySelector(':scope > .llinfo')) { const um = seats.filter(q => q.bottom > unten - 90); info = Math.floor(Math.min(420, mr.width - 24, ...um.map(q => 2 * Math.max(cx - q.right, q.left - cx) - 12))); if (info < 150) info = 0; }
+    if (neu && info) stapelStil(g, base, base, info);
+    let best = null;
+
+    for (let n = 0; n < (neu ? 3 : 1); n++) {
+      const kids = [...ce.children].filter(k => k.offsetHeight && !isFloatK(k)), fluss = kids.filter(k => getComputedStyle(k).position !== 'absolute'), at = fluss.indexOf(sb);
+      const cr = cs.map(R), rest = R(sb).width - cr[0].width - cr[1].width, text = Math.max.apply(null, bps.slice(0, 2).map((b, i) => R(b).height - cr[i].height));
+
+      const hoch = (a, b) => fluss.slice(a, b).reduce((x, k) => x + R(k).height + 12, 0);
+      const ueber = hoch(0, at), unter = info ? 0 : hoch(at + 1), ende = info ? unten - hoch(at + 1) + 6 : unten, frei = kids.filter(k => fluss.indexOf(k) < 0).map(R).concat(seats), knopf = g === 'tausch' ? 104 : 0;
+      best = null;
+      for (let w = max; w >= base && !best; w -= 2) {
+        const z = Math.max(base, Math.round(w / 2)), halb = (z + w + rest) / 2, h = ueber + w * ar + text + unter;
+        if (halb + 12 + knopf > mr.width / 2) continue;
+
+        const im = frei.filter(q => q.right > cx - halb - 8 && q.left < cx + halb + knopf + 8).map(q => [q.top - 12, q.bottom + 10]).sort((a, b) => a[0] - b[0]);
+        let y = tb; for (const q of im.concat([[ende, ende]])) { const e = Math.min(q[0], ende); if (e - y >= h && (!best || e - y > best.l)) best = { w, z, l: e - y, y: y + (e - y - h) / 2 + ueber + (w * ar + text) / 2 }; y = Math.max(y, q[1]); }
+      }
+      if (!neu && best && best.w >= UI.stW) return void (rund && UI.stY != null && (UI.pinY = UI.stY));
+      UI.stW = best ? best.w : 0; stapelStil(g, best ? best.z : 0, UI.stW, info);
+      if (!best) break;
+    }
+    UI.stY = best ? best.y : null;
+    if (best && rund) UI.pinY = best.y;
+  }
+
   function pinKeep(main) {
     const ce = main.querySelector('.center'); if (!ce || UI.pinY == null || ce.querySelector('.summary, :scope > .fwdice, :scope > .fwgrid')) return;
     const c0 = parseFloat(ce.style.getPropertyValue('--cdy')) || 0;
@@ -16986,7 +17051,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
 
 
-  const rzRun = () => { layoutRound(); layoutPile(); layoutRound(); pinCenter(); fitNames(document); alignTags(document); };
+  const rzRun = () => { layoutRound(); layoutPile(); layoutRound(); stapelGross(); pinCenter(); fitNames(document); alignTags(document); };
   window.addEventListener('resize', () => {
     const vv = window.visualViewport; if (vv && vv.scale > 1.01) return;
     clearTimeout(UI.rszT); clearTimeout(UI.rzT2);
@@ -17008,8 +17073,11 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
   
 
+  const rausSehe = () => { const m = S.meta; return !!(m && m.status === 'playing' && S.joined && RAUS_SPIELE[m.game] && rausSieht(xState(m.game), S.pid, settings())); };
+
   function specSeatCards() {
-    if (S.joined || !specAtSeat() || settings().spec !== true) return;
+    [...document.getElementsByClassName('seathand')].forEach(e => e.remove());
+    if (!specAtSeat() || !(S.joined ? rausSehe() : settings().spec === true)) return;
     let h = allHands();
     const main = $('main.game');
     
@@ -17020,7 +17088,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const fn = c => { try { return XG[k] ? XG[k].card(String(c && typeof c === 'object' ? c.v : c), X, o) : k === 'mau' ? mauCardHTML(c, X, o) : k === 'phasen' ? p10CardHTML(c, X, o) : k === 'stapel' ? sbCardHTML(c, X, o) : k === 'hexstich' ? witCardHTML(c, X, o) : cardHTML(c, X, o); } catch (e) { return ''; } };
     
     around.forEach((p, i) => {
-      const el = seatEls[i]; if (!el) return;
+      const el = seatEls[i]; if (!el || !(h.hands[p] || []).length) return;
       const mi = el.querySelector('.minis'); if (mi) mi.remove();
       const cards = specSort(k, h.hands[p]).map(fn), n = cards.length, Wd = Math.max(60, el.clientWidth - 22);
       let best = { r: 1, cw: 0 };
@@ -17039,7 +17107,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   function specHands() {
     const m = S.meta, k = (m && m.game) || 'stich', X = tableX(), o = k === 'poker' ? {} : { cls: 'tiny' };
-    if (settings().spec !== true) return '<p class="fine specoff">Die Spielleitung hat die Kartenansicht für Zuschauer ausgeschaltet.</p>';
+    if (settings().spec !== true && !rausSehe()) return '<p class="fine specoff">Die Spielleitung hat die Kartenansicht für Zuschauer ausgeschaltet.</p>';
     const sw = '<button class="btn small" data-act="specView">' + (specAtSeat() ? 'Handkarten unten anzeigen' : 'Handkarten beim Spieler anzeigen') + '</button>';
     if (specAtSeat()) return '<div class="spechands"><span class="fine">Die Handkarten stehen bei den Plätzen. ' + sw + '</span></div>';
     try {
@@ -17051,7 +17119,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       else if (k === 'hexstich') { const c = wctx(); if (c) { hands = c.d.left; fn = x => witCardHTML(x, X, o); } }
       else { const c = ctx(); if (c && c.rd) { hands = (c.d && c.d.left) || c.rd.hands; fn = x => cardHTML(x, X, o); } }
       if (!hands) return '';
-      return '<div class="spechands gm-' + k + '"><b>Alle Handkarten ' + sw + '</b>' + (m.order || []).filter(p => hands[p]).map(p => '<div class="shrow"><span class="nm">' + esc(pname(p)) + (k === 'poker' ? pkSpecEq(p) : '') + '</span><span class="pgc" data-hp="' + esc(p) + '">' + specSort(k, hands[p]).map(fn).join('') + '</span></div>').join('') + '</div>';
+      return '<div class="spechands gm-' + k + '"><b>Alle Handkarten ' + sw + '</b>' + (m.order || []).filter(p => hands[p] && (hands[p].length || !S.joined)).map(p => '<div class="shrow"><span class="nm">' + esc(pname(p)) + (k === 'poker' ? pkSpecEq(p) : '') + '</span><span class="pgc" data-hp="' + esc(p) + '">' + specSort(k, hands[p]).map(fn).join('') + '</span></div>').join('') + '</div>';
     } catch (e) { return ''; }
   }
 
@@ -17185,7 +17253,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   function p10HTML(X) {
     const s = xState('phasen');
     if (!s) return waitHTML();
-    UI.dz = typeof s.dealer === 'number' ? { d: s.order[s.dealer], st: s.order[(s.dealer + 1) % s.order.length], ng: s.round > 1 } : null;
+    UI.dz = null;
     const choosing = PT.choosing(s);
 
     const tk = S.code + ':' + s.g + ':' + s.round + ':' + s.turn; if (UI.p10TK !== tk) { UI.p10TK = tk; S.p10Sel = null; UI.p10Skip = false; UI.p10Man = null; UI.p10Side = null; }
@@ -17202,7 +17270,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const groups = p => (s.laid[p] || []).map((g, gi) => '<button class="pg' + (canHitNow && !PT.hitLate(s, me, p) && PT.canHit(g, hand0[sel]) ? ' ok' : '') + '" data-act="p10Hit" data-o="' + esc(p) + '" data-g="' + gi + '" aria-label="' + gLabel(g) + '"><span class="pgc">' + p10Disp(g).map(x => p10CardHTML(x.c, X, { cls: 'tiny', as: x.as })).join('') + '</span><span class="who">' + gLabel(g) + '</span></button>').join('');
 
     const skipC = p => s.skC && s.skC[p] ? '<span class="pg skc"><span class="pgc">' + p10CardHTML('S', X, { cls: 'tiny' }) + '</span><span class="who">Aussetzen</span></span>' : '';
-    const seats = aroundMe(s.order).map(p => { const n = (s.hands[p] || []).length; return '<div class="seat p10seat' + (!s.over && (choosing ? !s.phase[p] : cur === p) ? ' turn' : '') + (offline(p) ? ' off' : '') + '" data-p="' + esc(p) + '"><div class="st">' + ordNum(p) + avatar(p) + '<span class="nm">' + esc(pname(p)) + '</span>' + seatTags(p) + (s.laid[p] ? '<span class="tag gold">' + (n ? 'ausgelegt' : 'fertig') + '</span>' : '') + minisHTML(n) + '</div><div class="ss"><span class="p10tx" role="button" tabindex="0" data-act="p10Txt" data-p="' + esc(p) + '" aria-label="Phase ganz anzeigen">' + (s.free ? (s.done[p] || []).length + '/' + s.goal + ' · ' + (s.phase[p] ? 'Phase <b>' + s.phase[p] + '</b>: ' + esc(PT.text(s, s.phase[p])) : 'wählt …') : s.phase[p] > s.goal ? 'Phase: <b>✓</b>' : 'Phase <b>' + s.phase[p] + '</b>: ' + esc(PT.text(s, s.phase[p]))) + '</span>' + (s.nopts ? '' : '<span class="pts">Gesamt: <b>' + s.scores[p] + ' P</b></span>') + '</div><div class="pgs' + (s.laid[p] || skipC(p) ? '' : ' pgempty') + '">' + (s.laid[p] ? groups(p) : '') + skipC(p) + '</div></div>'; }).join('');
+
+    const legT = p => s.laid[p] ? '<span class="tag gold geb">' + ((s.hands[p] || []).length ? 'ausgelegt' : 'fertig') + '</span>' : '';
+    const seats = aroundMe(s.order).map(p => { const n = (s.hands[p] || []).length; return '<div class="seat p10seat' + (!s.over && (choosing ? !s.phase[p] : cur === p) ? ' turn' : '') + (offline(p) ? ' off' : '') + '" data-p="' + esc(p) + '"><div class="st">' + ordNum(p) + avatar(p) + '<span class="nm">' + esc(pname(p)) + '</span>' + legT(p) + seatTags(p) + '</div><div class="ss"><span class="p10tx" role="button" tabindex="0" data-act="p10Txt" data-p="' + esc(p) + '" aria-label="Phase ganz anzeigen">' + (s.free ? (s.done[p] || []).length + '/' + s.goal + ' · ' + (s.phase[p] ? 'Phase <b>' + s.phase[p] + '</b>: ' + esc(PT.text(s, s.phase[p])) : 'wählt …') : s.phase[p] > s.goal ? 'Phase: <b>✓</b>' : 'Phase <b>' + s.phase[p] + '</b>: ' + esc(PT.text(s, s.phase[p]))) + '</span>' + '<span class="pts">' + (s.nopts ? '' : 'Gesamt: <b>' + s.scores[p] + ' P</b> · ') + n + (n === 1 ? ' Karte' : ' Karten') + '</span>' + '</div><div class="pgs' + (s.laid[p] || skipC(p) ? '' : ' pgempty') + '">' + (s.laid[p] ? groups(p) : '') + skipC(p) + '</div></div>'; }).join('');
     const cw = cardW();
     
     const gotMine = s.got && s.got.p === me ? s.got : null, gotI = gotMine ? hand0.lastIndexOf(gotMine.c) : -1;
@@ -17236,7 +17306,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const ph = s.phase[me], canLay = myTurn && s.drawn && !s.laid[me] && ph >= 1 && !!PT.solve(hand0, PT.comps(s, ph));
 
       const pgW = (s.laid[me] || []).reduce((a, g) => a + 52 + (g.cards.length - 1) * 24, 0) + (skipC(me) ? 100 : 0) + (s.laid[me] ? 0 : 150);
-      mine = '<div class="mebar' + (myTurn ? ' turn' : '') + '">' + (dzTags(me) ? '<span class="metg">' + dzTags(me) + '</span>' : '') + '<span class="p10id"><span class="p10nm">' + ordNum(me) + avatar(me) + '<span class="nm">' + esc(pname(me)) + '</span></span><span class="p10ph">' + (s.free ? '<b>' + (s.done[me] || []).length + '/' + s.goal + '</b> geschafft' + (ph ? ' · Phase <b>' + ph + '</b>: ' + PT.text(s, ph) : '') : ph > s.goal ? 'Alle Phasen geschafft' : 'Phase <b>' + ph + '</b>: ' + PT.text(s, ph)) + '</span></span>' + (s.laid[me] || skipC(me) ? '<div class="pgs mineg' + (pgW > 260 ? ' breit' : '') + '">' + groups(me) + skipC(me) + '</div>' : '') + 
+      mine = '<div class="mebar' + (myTurn ? ' turn' : '') + '">' + (legT(me) ? '<span class="metg">' + legT(me) + '</span>' : '') + '<span class="p10id"><span class="p10nm">' + ordNum(me) + avatar(me) + '<span class="nm">' + esc(pname(me)) + '</span></span><span class="p10ph">' + (s.free ? '<b>' + (s.done[me] || []).length + '/' + s.goal + '</b> geschafft' + (ph ? ' · Phase <b>' + ph + '</b>: ' + PT.text(s, ph) : '') : ph > s.goal ? 'Alle Phasen geschafft' : 'Phase <b>' + ph + '</b>: ' + PT.text(s, ph)) + '</span></span>' + (s.laid[me] || skipC(me) ? '<div class="pgs mineg' + (pgW > 260 ? ' breit' : '') + '">' + groups(me) + skipC(me) + '</div>' : '') + 
         (!s.over && !s.laid[me] && ph >= 1 && ph <= s.goal ? '<span class="p10bt"><button class="btn small' + (canLay ? ' primary' : '') + '" data-act="p10Lay"' + (canLay ? '' : ' disabled') + '>Phase auslegen</button>' + (canLay ? '<button class="btn small" data-act="p10ManStart">Selbst auslegen</button>' : '') + '</span>' : '') +
         (s.nopts ? '' : '<span class="ss"><span class="pts">Gesamt: <b>' + s.scores[me] + ' P</b></span></span>') + autoNote(me) + '</div>' +
         (hand.length ? fanHTML(hand.length, cw, (k, ml) => { const h = hand[k]; const man = myTurn && !s.laid[me] && UI.p10Man, cur = man && man.indexOf(h.i) >= 0;
@@ -17615,7 +17685,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       (!noCards && pkHand ? wahl('Handkarten', [['Reihe', !fanOn(), { act: 'fanTog', v: '0' }], ['Fächer', fanOn(), { act: 'fanTog', v: '1' }]]) : '') + sortH +
       (tblG ? wahl('Ansicht', [['normal', !tblNow, { act: 'tblView', v: 'classic' }], ['Tisch', tblNow, { act: 'tblView', v: 'table' }]]) : '') +
       ((handyTischOk(game) || ((LW() / appZ()) >= 720 && (LH() / appZ()) >= 520)) && !tblNow0 ? wahl('Mitspieler', [['um den Tisch', viewRound(), { act: 'viewTog', v: 'round' }], ['oben', !viewRound(), { act: 'viewTog', v: 'row' }]]) : '') +
-      (playing && !S.joined && st.spec === true ? wahl('Handkarten der Spieler', [['beim Spieler', specAtSeat(), { act: 'specView', v: 'seat' }], ['unten', !specAtSeat(), { act: 'specView', v: 'bottom' }]]) : '') +
+      (playing && (S.joined ? rausSehe() : st.spec === true) ? wahl('Handkarten der Spieler', [['beim Spieler', specAtSeat(), { act: 'specView', v: 'seat' }], ['unten', !specAtSeat(), { act: 'specView', v: 'bottom' }]]) : '') +
       loc('Größe von allem', 'zoom', zoomLvl()) + (noCards || !pkHand ? '' : loc('Größe der Handkarten', 'hscale', handScale())) +
       (noCards ? '' : game === 'poker' ? loc(MT, 'pkbscale', pkBoardScale()) : pileOn() && !noTrick ? midLoc(MT) : loc(MT, 'cscale', cardScale())) +
       (tblG ? loc('Größe des Tisches', 'tscale', tableScale()) : '');
@@ -17647,7 +17717,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       p += Object.keys(S.meta.ban || {}).filter(d => S.meta.ban[d]).map(d => row('Gesperrt: ' + esc(S.meta.ban[d].name || 'Gerät'), '<button class="btn small" data-act="unban" data-id="' + esc(d) + '">Sperre aufheben</button>')).join('');
       p += sw('Alle dürfen den Computer spielen lassen', !st.selfBotOff, { act: 'selfBotTog' });
       const xa = game === 'arschloch' && typeof xState === 'function' ? xState('arschloch') : null, rest = xa && xa.rest ? xa.rest : st.arRest || 'ask';
-      const ab = (playing ? tog('Zugzeit', 'tlOn', st.tlOn) + (st.tlOn ? num('Zeit je Zug', 'tlSec', 15, 15, 300, tlSec() + ' s') : '') + tog('Zuschauer sehen alle Handkarten', 'spec', st.spec === true) + (game === 'poker' && st.spec === true ? tog('Zuschauer sehen die Gewinnchancen', 'specEq', st.specEq === true) : '') : '') +
+      const ab = (playing ? tog('Zugzeit', 'tlOn', st.tlOn) + (st.tlOn ? num('Zeit je Zug', 'tlSec', 15, 15, 300, tlSec() + ' s') : '') + tog('Zuschauer sehen alle Handkarten', 'spec', st.spec === true) + (game === 'poker' && st.spec === true ? tog('Zuschauer sehen die Gewinnchancen', 'specEq', st.specEq === true) : '') + (RAUS_SPIELE[game] ? tog('Ausgeschiedene sehen alle Handkarten', 'outSee', st.outSee === true) : '') : '') +
         (game === 'poker' ? tog('Eigene Gewinnchance anzeigen', 'pkOdds', st.pkOdds === true) : '') +
         (game === 'arschloch' ? wahl('Karten, die nicht aufgehen', [['joker', 'mit Jokern'], ['cut', 'heraus'], ['keep', 'so lassen']].map(x => [x[1], rest === x[0], { act: 'setv', k: 'arRest', v: x[0] }]), 3) : '') +
         tog('Tipps für alle (Übungsmodus)', 'tips', st.tips) + tog('Großer Hinweis „Du bist dran!“ für alle', 'tfOn', st.tfOn);
@@ -17912,7 +17982,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     '<h3 data-sz="karten">Die Karten</h3><p>108 Karten: In jeder der vier Farben gibt es jede Zahl von 1 bis 12 zweimal, also jede Zahl achtmal. Dazu 8 Joker und 4 Aussetzen-Karten.</p><p>Ein Drilling sind drei Karten mit derselben Zahl, eine Folge sind aufeinanderfolgende Zahlen. Die Farbe ist nur dort wichtig, wo sie genannt ist. Joker ersetzen jede Karte.</p><h3>Klassische Phasen</h3>' + rgPhasenText('k', PT.CLASSIC) + '<h3>Master-Phasen (mit den normalen Karten)</h3>' + rgPhasenText('m', PT.MASTER) + '<h3>Neue Phasen A</h3>' + rgPhasenText('a', PT.NEW_A) + '<h3>Neue Phasen B</h3>' + rgPhasenText('b', PT.NEW_B) + '<h3>15 Phasen zu zweit</h3>' + rgPhasenText('z', PT.DUO) + '<p>Beim Satz für zwei bekommt jeder 15 Karten; ein Zwilling einer Farbe sind zwei gleiche Zahlen in derselben Farbe. An die Zwölferfolge wird im Kreis angelegt: nach der 12 folgt die 1, vor der 1 die 12. Bei „drei folgenden Farben“ wechselt die Farbe nach je drei Karten.</p>' +
     '<h3 data-sz="freiwahl">Freie Reihenfolge</h3><p>Ist sie in der Lobby eingeschaltet, wählt jeder nach dem Austeilen, welche noch offene Phase er in dieser Runde versucht. Keine Phase zählt doppelt. Es gewinnt, wer zuerst alle Phasen geschafft hat.</p>' +
     '<h3 data-sz="zug">Dein Zug</h3><p>Ziehe eine Karte vom Stapel oder die oberste Karte der Ablage; die neue Karte ist in deiner Hand markiert. Hast du deine Phase vollständig auf der Hand, kannst du sie auslegen. Am Ende wirfst du eine Karte ab.</p><h4 data-sz="ablage">Von der Ablage nehmen</h4><p>Statt vom Stapel darfst du die oberste Karte der Ablage nehmen.</p><h4 data-sz="anlegen">Anlegen</h4><p>Liegt deine Phase aus, darfst du passende Karten an alle ausliegenden Gruppen anlegen, auch bei anderen (in der Lobby einstellbar: bei anderen erst ab dem nächsten Zug).</p>' +
-    '<h4 data-sz="aussetzen">Aussetzen-Karte</h4><p>Wirfst du eine Aussetzen-Karte ab, kommt sie zu einer Person deiner Wahl, und diese setzt aus. Die Karte bleibt dort liegen, bis die Person wieder am Zug ist; so lange kann sie nicht noch einmal getroffen werden. Die Ablage bleibt dabei unverändert, ihre oberste Karte darf weiter genommen werden.</p><h4 data-sz="startaus">Aussetzen-Karte zu Beginn</h4><p>Wird zu Beginn eine Aussetzen-Karte aufgedeckt, setzt die erste Person aus.</p>' +
+    '<h4 data-sz="aussetzen">Aussetzen-Karte</h4><p>Wirfst du eine Aussetzen-Karte ab, kommt sie zu einer Person deiner Wahl, und diese setzt aus. Die Karte liegt vor ihr, bis sie übersprungen wird, und kommt dann oben auf die Ablage. Wer danach dran ist, muss vom Stapel ziehen, denn Aussetzen-Karten darf man nicht aufnehmen. Bis zu ihrem nächsten Zug kann die Person nicht noch einmal getroffen werden.</p><h4 data-sz="startaus">Aussetzen-Karte zu Beginn</h4><p>Wird zu Beginn eine Aussetzen-Karte aufgedeckt, setzt die erste Person aus.</p>' +
     '<h3 data-sz="rundenende">Rundenende mit Punkten</h3><p>Die Runde endet, sobald jemand keine Karte mehr hat. Wer seine Phase ausgelegt hat, spielt in der nächsten Runde die nächste Phase.</p><h4 data-sz="punkte">Strafpunkte</h4><p>Handkarten zählen: 1 bis 9 je 5, 10 bis 12 je 10, Aussetzen 15, Joker 25. Schaffen mehrere gleichzeitig die letzte Phase, gewinnt, wer weniger Punkte hat; bei Gleichstand, wer die Runde beendet hat, sonst alle Gleichstehenden.</p>' +
     '<h3 data-sz="ohnepunkte">Ohne Punkte</h3><p>Es gibt keine Strafpunkte. Die Runde läuft, bis alle ihre Phase ausgelegt haben oder jemand keine Karten mehr hat. Wer seine Phase nicht geschafft hat, bleibt in ihr. Schaffen mehrere in derselben Runde die letzte Phase, gewinnt, wer zuerst ausgelegt hat.</p>' +
     '<h3>Bedienung</h3><p>„Phase auslegen“ sucht die beste Auslage selbst: Kannst du damit beenden, geht das vor, sonst bleiben möglichst wenige Karten übrig, die nirgends passen. Bei „Selbst auslegen“ ist dieser Vorschlag schon markiert; tippe Karten an, um sie zu tauschen. Zum Anlegen oder Abwerfen erst die Handkarte antippen, dann die Gruppe oder die Ablage.</p>';
@@ -19552,7 +19622,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   KLISTE.gnadenlos = X => ['Alle Karten', klSatz('Ziehkarten: Auf eine Ziehkarte darf nur eine mit gleichem oder höherem Wert, von +2 bis +10.') + klListe(X, 'gnadenlos', [[['W10'], 'Joker +10', '4×', 'Du wählst die Farbe, der Nächste zieht 10.'], [['W6'], 'Joker +6', '4×', 'Du wählst die Farbe, der Nächste zieht 6.'], [['WR'], 'Joker +4 mit Retour', '8×', 'Die Richtung dreht sich, dann zieht der Nächste 4.'], [['aE'], '+4 in einer Farbe', '8×', 'Der Nächste zieht 4.'], [['bD'], '+2', '12×', 'Der Nächste zieht 2.'], [['WC'], 'Farbroulette', '8×', 'Der Nächste nennt eine Farbe und zieht, bis er sie aufdeckt.'], [['cA'], 'Alle ablegen', '12×', 'Du legst alle Karten dieser Farbe mit ab.'], [['dX'], 'Alle aussetzen', '8×', 'Du bist sofort wieder dran.'], [['aS'], 'Aussetzen', '12×', 'Der Nächste wird übersprungen.'], [['bR'], 'Retour', '12×', 'Die Richtung dreht sich.'], [['c7'], 'Die 7', '8×', 'Du tauschst deine Hand mit einer Person deiner Wahl.'], [['d0'], 'Die 0', '8×', 'Alle geben ihre Hand in Spielrichtung weiter.'], [['a5'], 'Andere Zahlen', '64×', 'Ohne Wirkung.']])];
   KLISTE.alljoker = X => ['Alle Karten', klSatz('Jede Karte passt immer.') + klListe(X, 'alljoker', [[['D4'], '+4', '8×', 'Die nächste Person zieht 4.'], [['D2'], '+2', '14×', 'Die nächste Person zieht 2.'], [['T2'], 'Gezielte +2', '14×', 'Eine Person deiner Wahl zieht 2.'], [['X'], 'Zwangstausch', '8×', 'Du musst deine Hand mit jemandem tauschen.'], [['S2'], 'Zweimal aussetzen', '14×', 'Die nächsten beiden setzen aus.'], [['S'], 'Aussetzen', '14×', 'Die nächste Person setzt aus.'], [['R'], 'Retour', '14×', 'Die Richtung dreht sich.'], [['W'], 'Joker', '26×', 'Ohne Wirkung.']])];
   KLISTE.passt = X => ['Was zählen die Karten?', klSatz('In deiner Auslage zählt jede Karte plus, auf der Hand am Rundenende minus. Oben steht das Wertvollste.') + klListe(X, 'passt', [5, 4, 3, 2, 1, 0].map(v => [['a' + v], 'Die ' + v, v + (v === 1 ? ' Punkt' : ' Punkte') + ' · 10×']), true) + klKopf('Joker') + klListe(X, 'passt', [[['J'], 'Joker', '4×', 'Passt auf alles, du wünschst dir Farbe oder Zahl. Er darf nie in die Auslage und kostet auf der Hand 10 Punkte.']])];
-  KLISTE.phasen = X => ['Alle Karten', klSatz('Was am Rundenende auf der Hand bleibt, zählt als Strafpunkte. Oben steht das Teuerste.') + klListe(X, 'phasen', [[['W'], 'Joker', '25 Punkte · 8×', 'Ersetzt jede Karte.'], [['S'], 'Aussetzen', '15 Punkte · 4×', 'Eine Person setzt einmal aus.'], [['a12', 'b11', 'c10'], '10 bis 12', 'je 10 Punkte'], [['a9', 'b5', 'c1'], '1 bis 9', 'je 5 Punkte']], true)];
+
+  KLISTE.phasen = X => {
+    const s = xState('phasen'), n = s && s.plist ? s.plist.length : 0, phasen = [];
+    for (let i = 1; i <= n; i++) phasen.push('<li><div><b>' + esc(PT.text(s, i)) + '</b><small>' + (s.done && (s.done[S.pid] || []).indexOf(i) >= 0 ? '✓ ' : '') + s.order.filter(p => s.phase[p] === i).map(p => p === S.pid ? '<b class="klich">Du</b>' : esc(pname(p))).join(', ') + '</small></div></li>');
+    return ['Phasen und Karten', (n ? klKopf('Die Phasen') + '<ol class="kliste klrang">' + phasen.join('') + '</ol>' : '') + klKopf('Die Karten') + klSatz('Was am Rundenende auf der Hand bleibt, zählt als Strafpunkte. Oben steht das Teuerste.') + klListe(X, 'phasen', [[['W'], 'Joker', '25 Punkte · 8×', 'Ersetzt jede Karte.'], [['S'], 'Aussetzen', '15 Punkte · 4×', 'Eine Person setzt einmal aus.'], [['a12', 'b11', 'c10'], '10 bis 12', 'je 10 Punkte'], [['a9', 'b5', 'c1'], '1 bis 9', 'je 5 Punkte']], true)];
+  };
   KLISTE.tausch = X => ['Welche Karte ist wie gut?', klSatz('Jede Karte zählt ihren Wert, wenige Punkte sind gut. Oben steht das Beste.') + klListe(X, 'tausch', [[['0'], 'Die 0', '2×'], [['1', '2', '3'], '1 bis 3', 'je 4×', 'Behalten.'], [['4', '5', '6'], '4 bis 6', 'je 4×'], [['7', '8'], '7 und 8', 'je 4×', 'Frisch gezogen: eine eigene Karte ansehen.'], [['9', '10'], '9 und 10', 'je 4×', 'Frisch gezogen: eine fremde Karte ansehen.'], [['11', '12'], '11 und 12', 'je 4×', 'Frisch gezogen: eine eigene Karte ungesehen mit einer fremden tauschen.'], [['13'], 'Die 13', '2×', 'Die schlechteste Karte.']], true) + klKopf('Kamikaze') + klListe(X, 'tausch', [[['12', '12', '13', '13'], 'Genau zwei 12 und zwei 13', 'gewinnt', 'Alle anderen bekommen 50 Punkte, falls eingeschaltet.']])];
   KLISTE.stapel = X => ['Alle Karten', klSatz('Die Stapel in der Mitte wachsen von 1 bis 12.') + klListe(X, 'stapel', [[[0], 'Joker', '18×', 'Ersetzt jede Zahl.'], [[1], 'Die 1', '12×', 'Beginnt einen neuen Stapel in der Mitte.'], [[2, 7, 11], '2 bis 11', 'je 12×', 'Passt auf die Zahl davor.'], [[12], 'Die 12', '12×', 'Macht einen Stapel fertig, er wird abgeräumt.']])];
   KLISTE.herrscher = X => ['Rangfolge', klSatz('Je kleiner die Zahl, desto stärker. Von jedem Rang gibt es so viele Karten wie seine Zahl.') + klListe(X, 'herrscher', Array.from({ length: 12 }, (x, i) => [[String(i + 1)], esc(XG.herrscher.label(String(i + 1), X.D)), (i + 1) + '×']), true) + klKopf('Narr') + klListe(X, 'herrscher', [[['13'], 'Narr', '2×', 'Ersetzt zusammen mit anderen jeden Rang. Allein ist er mit Rang 13 am schwächsten.']])];
@@ -20336,8 +20411,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         if (seated) {
           const hand = s.hand[me] || [], pickKeep = s.chan === me;
           mine = xMe(me, myTurn || pickKeep, '<span>' + tok + ' <b>' + s.tokens[me] + '</b> von ' + s.goal + '</span>', tags(me)) +
-            xFan(hand.length, cw, k => ({ c: (pickKeep || (myTurn && !mustCountess(hand, k)) ? 'ok' : myTurn ? 'no' : '') + (U.ci === k || pickKeep && U.kp === k ? ' sel' : ''), a: 'data-a="' + (!pickKeep ? 'c' : U.kp === undefined ? 'keep' : U.kp === k ? 'x' : 'unten') + '" data-i="' + k + '" data-mk="hand-' + k + '"', h: card(hand[k], X) })) +
-            '<p class="xhelp">' + hand.map(c => '<b>' + nv(c) + '</b>: ' + tx(c)).join('<br>') + '</p>';
+            (rausSehe() ? specHands() : xFan(hand.length, cw, k => ({ c: (pickKeep || (myTurn && !mustCountess(hand, k)) ? 'ok' : myTurn ? 'no' : '') + (U.ci === k || pickKeep && U.kp === k ? ' sel' : ''), a: 'data-a="' + (!pickKeep ? 'c' : U.kp === undefined ? 'keep' : U.kp === k ? 'x' : 'unten') + '" data-i="' + k + '" data-mk="hand-' + k + '"', h: card(hand[k], X) })) +
+            '<p class="xhelp">' + hand.map(c => '<b>' + nv(c) + '</b>: ' + tx(c)).join('<br>') + '</p>');
         } else mine = specBar(s.order);
         return xMain(K, { chips: '<span class="chip">Runde ' + s.round + '</span><span class="chip">' + s.goal + (s.ext ? ' Herzen' : ' Steine') + '</span>' + (s.ext ? '<span class="chip">erweitert</span>' : ''), seats: seats, center: center, mine: mine });
       },
@@ -21455,7 +21530,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
           const hs = hand.map((c, i) => ({ c: c, i: i })), rank = c => isW(c) ? 900 : COL.indexOf(c[0]) * 30 + (isNaN(+kind(c)) ? 12 + 'SRDEAX'.indexOf(kind(c)) : +kind(c));
           handSort(hs, (a, b) => rank(a.c) - rank(b.c), c => isW(c) ? [1, 0, 0] : [0, COL.indexOf(c[0]), isNaN(+kind(c)) ? 12 + 'SRDEAX'.indexOf(kind(c)) : +kind(c)], x => x.c);
           mine = xMe(me, myTurn, '<span>Karten: <b>' + hand.length + '</b> · Grenze ' + s.rules.mercy + '</span>', (s.out[me] ? '<span class="tag dim">ausgeschieden</span>' : '') + (myTurn && s.drawn && !mustPlay(s, me) ? xBtn('pass', 'Weitergeben', '', 'small') : '') + xMmBtns(s, me, seated)) +
-            xFan(hs.length, cw, k => { const h = hs[k], ok = myTurn && can(s, h.c) && (!s.drawn || h.i === hand.length - 1 || s.rules.any) && !(hand.length === 1 && !s.rules.skipEnd && (kind(h.c) === 'S' || kind(h.c) === 'X')), jmp = !myTurn && jumpOk(s, me, h.i); return { c: (myTurn ? (ok ? 'ok' : 'no') : jmp ? 'ok jmp' : '') + (U.pick === h.i || U.ask === h.i ? ' sel' : '') + (gotN && h.i >= hand.length - gotN ? ' got' : ''), a: 'data-a="c" data-i="' + h.i + '"', h: card(h.c, X) }; });
+            (rausSehe() ? specHands() : xFan(hs.length, cw, k => { const h = hs[k], ok = myTurn && can(s, h.c) && (!s.drawn || h.i === hand.length - 1 || s.rules.any) && !(hand.length === 1 && !s.rules.skipEnd && (kind(h.c) === 'S' || kind(h.c) === 'X')), jmp = !myTurn && jumpOk(s, me, h.i); return { c: (myTurn ? (ok ? 'ok' : 'no') : jmp ? 'ok jmp' : '') + (U.pick === h.i || U.ask === h.i ? ' sel' : '') + (gotN && h.i >= hand.length - gotN ? ' got' : ''), a: 'data-a="c" data-i="' + h.i + '"', h: card(h.c, X) }; }));
         } else mine = specBar(s.order);
         return xMain(K, { chips: '<span class="chip">Gnade ab ' + s.rules.mercy + (s.rules.late ? ', spät' : '') + '</span>' + (s.rules.till ? '<span class="chip">Ziehen, bis es passt</span>' : '') + (s.rules.dbl ? '<span class="chip">Doppeln</span>' : '') + (s.rules.stay ? '<span class="chip">nach dem Ziehen weiterspielen</span>' : ''), flash: flash, seats: seatsP, center: center, status: status, mine: mine });
       },
@@ -27811,4 +27886,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:1zM6a+jh7WRzl6KkfYZZc5THIHF5n8vjVkkLInOlS+Q+KITTEeqB8EA7nUSUVz8NUdu4k+JyLk1k70G65A3Nng== -->
+<!-- unterschrift:idTHXIwUlAwLnxzbNCnHOX73JXDcwKw9W1GQIdM1bXV7T438Sfrtr87QXPT4GDm1tF/gUZLMBP6IhahtNrjeNQ== -->
