@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0472 -->
+<!-- 230Rund3 v.0473 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="8b2a681d">
+<meta name="rund3-version" content="11f85629">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-jynN+63D8Dodjuu8RAEVi1zJNK8RxQw92NhUJuLhB/4=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-cwTWb3GCEHNx6wx2Hjq74/d+RWNzKtyu3deiPoHVjgM=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -2825,6 +2825,11 @@ main.game.gm-fuenf .ss .pts b{color:var(--brass-2);font-weight:700}
  
  
 .mstasks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;--cw:64px}
+body:not(.compact) .mstasks{width:var(--reihe,auto);margin-left:calc((100% - var(--reihe))/2);margin-right:calc((100% - var(--reihe))/2)}
+ 
+body:not(.compact) .gm-mission .seats .msplus{position:absolute;left:10px;bottom:-9px;margin:0;background:#1f1a3a;box-shadow:0 0 0 2px #15122a;z-index:3}
+ 
+body:not(.compact) .gm-mission .seats > .seat{min-width:150px;padding-top:12px}
 .mspick{background:none;border:0;padding:0;cursor:pointer}
 button.mspick:hover .card{outline:var(--wahl-rand)}
 .msts{display:inline-flex;gap:3px;align-items:center;--cw:26px}
@@ -3249,7 +3254,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '8b2a681d';
+var APP_V = '11f85629';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6232,7 +6237,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0472' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0473' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -16452,7 +16457,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   function seatMinis(root) {
 
     root.querySelectorAll('.seats > .seat').forEach(seat => {
-      const seen = new Set(); seat.querySelectorAll('.tag.geb').forEach(t => { const k = t.textContent; if (seen.has(k)) { t.remove(); return; } seen.add(k); if (!t.closest('.gebs')) { const g = document.createElement('span'); g.className = 'gebs'; t.replaceWith(g); g.appendChild(t); } });
+      const seen = new Set(); seat.querySelectorAll('.tag.geb').forEach(t => { const k = t.textContent; if (seen.has(k)) { t.remove(); return; } seen.add(k); if (!t.closest('.gebs')) { const da = [...t.parentNode.children].find(x => x.className === 'gebs'); if (da) { da.appendChild(t); return; } const g = document.createElement('span'); g.className = 'gebs'; t.replaceWith(g); g.appendChild(t); } });
 
       const nr = seat.querySelector(':scope > .st > .ordn'); if (nr) { let g = seat.querySelector('.gebs'); if (!g) { g = document.createElement('span'); g.className = 'gebs'; nr.replaceWith(g); } g.prepend(nr); }
     });
@@ -16964,9 +16969,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
 
-    const ck = seats.some(el => el.querySelector('.mssig')) ? 's' : seats.some(el => el.querySelector('.card')) ? 'c' : 'n';
-    if (UI.fixSeat.ck !== ck) { UI.fixSeat.ck = ck; seats.forEach(el => { if (el.style.minHeight) el.style.minHeight = ''; }); }
-    const m = UI.fixSeat.all || (UI.fixSeat.all = [0, 0]), mh = UI.fixSeat['h' + ck] || 0; let hh = mh;
+
+    const wahl = !!main.querySelector('.mstasks'), ck = (wahl ? 'w' : '') + (seats.some(el => el.querySelector('.mssig')) ? 's' : seats.some(el => el.querySelector('.card')) ? 'c' : 'n');
+    if (UI.fixSeat.ck !== ck) { if (/^w/.test(ck) !== /^w/.test(UI.fixSeat.ck || '')) seats.forEach(el => { if (el.style.minWidth) el.style.minWidth = ''; }); UI.fixSeat.ck = ck; seats.forEach(el => { if (el.style.minHeight) el.style.minHeight = ''; }); }
+    const mk = wahl ? 'allw' : 'all', m = UI.fixSeat[mk] || (UI.fixSeat[mk] = [0, 0]), mh = UI.fixSeat['h' + ck] || 0; let hh = mh;
     seats.forEach(el => { const w = el.offsetWidth, h = el.offsetHeight; if (w > m[0]) m[0] = w; if (h > hh) hh = h; }); UI.fixSeat['h' + ck] = hh;
     seats.forEach(el => { if (el.style.minWidth !== m[0] + 'px') el.style.minWidth = m[0] + 'px'; if (el.style.minHeight !== hh + 'px') el.style.minHeight = hh + 'px'; });
   }
@@ -17028,10 +17034,11 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
     { const bb = hand && main.querySelector('section.mine > .bidbar'); UI.lrBid = Math.max(UI.lrBid || 0, bb ? bb.offsetHeight + 16 : 0, hand && S.meta.game === 'stich' ? 62 : 0); }
-    const seatSig = [UI.lrBid, (LW() / appZ()), (LH() / appZ()), window.scrollY, seats.length, main.offsetWidth, UI.lrTbH, UI.lrMeH].join('|');
+    const wahl = main.querySelector('.mstasks') ? 'w' : '';
+    const seatSig = [UI.lrBid, (LW() / appZ()), (LH() / appZ()), window.scrollY, seats.length, main.offsetWidth, UI.lrTbH, UI.lrMeH, wahl].join('|');
 
 
-    { const mk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()); if (UI.lrMaxK !== mk) { UI.lrMaxK = mk; UI.lrMax = {}; UI.lrSeen = null; } }
+    { const mk = ((S.meta && S.meta.game) || '') + ':' + seats.length + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()) + wahl; if (UI.lrMaxK !== mk) { UI.lrMaxK = mk; UI.lrMax = {}; UI.lrSeen = null; } }
 
     let grew = false;
     if (!UI.lrSeen) UI.lrSeen = {};
@@ -26935,9 +26942,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
         const sigH = Math.max(38, Math.min(68, ((bh - 175 - (hN > 10 ? 190 : 100)) / (P > 4 ? 2 : P === 4 ? 1.3 : 1) - 140) / 1.56));
 
-        const offenW = n => { let b = 40; for (let r = 1; r <= 3; r++) b = Math.max(b, Math.min(handy ? 104 : 170, (handy ? (P > 4 ? bw - 216 : bw * .88) : bw * .46) / Math.ceil(n / r) - 10, bh * (handy ? .24 : .3) / r / 1.56 - 8)); return Math.floor(b); };
-
         const px = (k, w) => ' style="--' + k + ':' + Math.round(w) + 'px"';
+
+
+        const offen = n => {
+          const hoch = handy ? bh * .24 : Math.max(90, Math.min(bh * .3, frei - 165)); let b = 40, je = Math.ceil(n / 3);
+          for (let r = 1; r <= 3; r++) { const w = Math.min(handy ? 104 : 170, (handy ? (P > 4 ? bw - 216 : bw * .88) : bw * .46) / Math.ceil(n / r) - 10, hoch / r / 1.56 - 8); if (w > b) { b = w; je = Math.ceil(n / r); } }
+          b = Math.floor(b); return px('cw', b).slice(0, -1) + (handy ? '' : ';--reihe:' + (je * (b + 8) + 2) + 'px') + '"';
+        };
 
         const zg = (c, t) => ' wsz" data-zc="' + c + '" data-zg="' + K + '" data-zt="' + esc(t || '');
         const tasksOf = p => s.tasks.filter(t => t.p === p).map(t => '<span class="mstask' + (t.done ? ' done' : '') + zg(t.c, (t.done ? 'erfüllt' : 'Auftrag') + (t.k ? ' ' + tokTxt(t.k) : '')) + '" title="Auftrag ' + cname(t.c) + (t.k ? ' – ' + TOKN[t.k] : '') + (t.done ? ' (erfüllt)' : '') + '">' + card(t.c, X, { cls: 'tiny' }) + (t.k ? '<b class="mstok">' + tokTxt(t.k) + '</b>' : '') + '</span>').join('');
@@ -26946,13 +26958,13 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         const sigOf = (p, gr) => s.sig[p] && !s.sig[p].used ? '<span class="mssig' + (gr ? ' gr' : '') + zg(s.sig[p].c, HOW[s.sig[p].how] || s.sig[p].how) + '"' + px('ms', handy ? sigH : sigW) + ' title="gezeigt' + (s.sig[p].how === '?' ? ' (Funkloch)' : ': ' + s.sig[p].how + ' ' + SN[su(s.sig[p].c)]) + '">' + card(s.sig[p].c, X, gr ? {} : { cls: 'tiny' }) + '<small>' + (HOW[s.sig[p].how] || s.sig[p].how) + '</small></span>' : '';
 
         const kn = p => (s.hands[p] || []).length + (s.trick.some(t => t.p === p) ? 1 : 0), mehr = P === 3 && !s.over ? s.order.find(p => s.order.every(q => q === p || kn(q) < kn(p))) : null;
-        const plus = p => p === mehr && handy && p !== me ? '<span class="tag gold msplus">+1 Karte</span>' : p === mehr ? '<span class="tag gold geb" title="Hat eine Karte mehr als die anderen, sie bleibt am Ende übrig"><span class="tgl">+1 Karte</span><span class="tgs">+1</span></span>' : '';
+        const plus = p => p === mehr && p !== me ? '<span class="tag gold msplus">+1 Karte</span>' : p === mehr ? '<span class="tag gold geb" title="Hat eine Karte mehr als die anderen, sie bleibt am Ende übrig"><span class="tgl">+1 Karte</span><span class="tgs">+1</span></span>' : '';
 
         const cmdT = p => p === s.cmd ? '<span class="tag geb mskom" title="Kommandant: hat die Rakete 4 und fängt an"><span class="tgl">🚀 Kommandant</span><span class="tgs">🚀 Komm.</span></span>' : '';
         const tags = p => (p === s.mute ? '<span class="mstag" title="Funkstille">🔇</span>' : '') + (s.sp === p && m.x ? '<span class="mstag" title="Sonderaufgabe">⭐</span>' : '') + (s.sp2 === p ? '<span class="mstag" title="Sonderaufgabe">🌙</span>' : '') + (s.ask && s.ask.a[p] && s.phase !== 'play' ? '<span class="mstag">' + (s.ask.q === 'gut' ? (s.ask.a[p] === 1 ? 'gut' : 'schlecht') : (s.ask.a[p] === 1 ? 'ja' : 'nein')) + '</span>' : '');
         const seats = aroundMe(s.order).map(p => xSeat(p, !s.over && (s.phase === 'ask' ? p !== s.cmd && !s.ask.a[p] : s.phase === 'sos' ? !(s.sosP || {})[p] : cur === p), cmdT(p) + plus(p) + tags(p) + '<span class="msts' + (s.tasks.filter(t => t.p === p).length > 2 ? ' viele' : '') + '"' + px('mt', sigW * (s.tasks.filter(t => t.p === p).length > 2 ? .47 : .66)) + '>' + tasksOf(p) + '</span>' + (s.tw && s.phase === 'play' && m.x ? '<span class="mstw" title="gewonnene Stiche">' + (s.tw[p] || 0) + '</span>' : ''), sigOf(p, true))).join('');
         const desc = '<p class="msdesc">' + esc(mDesc(s)) + '</p>';
-        const openT = (s.phase === 'ask' || s.phase === 'choose') && s.open.length ? '<div class="mstasks"' + px('cw', offenW(s.open.length)) + '>' + s.open.map(c => '<span class="mspick">' + card(c, X) + tokB(c) + '</span>').join('') + '</div>' : '';
+        const openT = (s.phase === 'ask' || s.phase === 'choose') && s.open.length ? '<div class="mstasks"' + offen(s.open.length) + '>' + s.open.map(c => '<span class="mspick">' + card(c, X) + tokB(c) + '</span>').join('') + '</div>' : '';
         const others = s.order.filter(q => q !== me);
         let center, status = '';
         if (s.over && !sumWait(s)) center = xSum(s, s.winner ? 'Alle Missionen geschafft! 🚀' : s.over.ok ? 'Mission ' + s.over.level + ' geschafft!' : 'Mission ' + s.over.level + ' gescheitert', '<p>' + esc(s.over.why || (s.over.ok ? 'Die Mission wurde erfüllt.' : '')) + '</p>' + (s.winner ? '' : '<p class="fine">' + (s.over.ok ? 'Als Nächstes: Mission ' + s.level + '.' : 'Ihr versucht Mission ' + s.level + ' noch einmal.') + '</p>'), s.over.ok ? 'Nächste Mission' : 'Nochmal versuchen');
@@ -26965,13 +26977,13 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
           center = desc + openT + (me === s.cmd && !s.over ? xPick('<b>' + what + '</b>', pool.map(q => xBtn('pick', q === me ? 'Ich' : esc(pname(q)), ' data-p="' + esc(q) + '"', 'primary')).join('')) : '');
         } else if (s.phase === 'dist') {
           const c = s.open[0], ok = s.order.filter(q => distOk(s, q));
-          center = desc + '<div class="mstasks"' + px('cw', offenW(1)) + '><span class="mspick">' + card(c, X) + tokB(c) + '</span></div>' + (me === s.cmd ? xPick('<b>Wer bekommt ' + cname(c) + '?</b> Noch ' + s.open.length + ' Aufträge.', ok.map(q => xBtn('dist', q === me ? 'Ich' : esc(pname(q)), ' data-p="' + esc(q) + '"', 'primary')).join('')) : '');
+          center = desc + '<div class="mstasks"' + offen(1) + '><span class="mspick">' + card(c, X) + tokB(c) + '</span></div>' + (me === s.cmd ? xPick('<b>Wer bekommt ' + cname(c) + '?</b> Noch ' + s.open.length + ' Aufträge.', ok.map(q => xBtn('dist', q === me ? 'Ich' : esc(pname(q)), ' data-p="' + esc(q) + '"', 'primary')).join('')) : '');
         } else if (s.phase === 'sos') {
           const dir = s.sosDir === 'l' ? 'links' : 'rechts';
           center = desc + (myTurn ? xPick('<b>Notsignal:</b> Wähle eine Karte (keine Rakete), die du nach ' + dir + ' weitergibst.', UI.x.so ? xBtn('sosok', cname(UI.x.so) + ' weitergeben', ' data-c="' + UI.x.so + '"', 'primary') : '') : '');
         } else if (s.phase === 'tasks') {
           const tkOk = me === s.cmd && (m.swap || m.move) && !s.mod && !s.tasks.length, tkMode = !!UI.x.tk;
-          center = desc + '<div class="mstasks"' + px('cw', offenW(s.open.length)) + '>' + s.open.map(c => (myTurn || (tkOk && tkMode)) ? '<button class="mspick' + (UI.x.tk === c ? ' sel' : '') + '" data-act="xg" data-a="task" data-c="' + c + '" title="' + (tkMode ? 'Marker' : 'Auftrag ' + cname(c) + ' übernehmen') + '">' + card(c, X) + tokB(c) + '</button>' : '<span class="mspick">' + card(c, X) + tokB(c) + '</span>').join('') + '</div>' + (tkOk ? '<div class="picks">' + xBtn('tkm', tkMode ? 'Abbrechen' : (m.swap ? 'Zwei Marker tauschen' : 'Einen Marker versetzen'), '', 'small ghost') + '</div>' : '');
+          center = desc + '<div class="mstasks"' + offen(s.open.length) + '>' + s.open.map(c => (myTurn || (tkOk && tkMode)) ? '<button class="mspick' + (UI.x.tk === c ? ' sel' : '') + '" data-act="xg" data-a="task" data-c="' + c + '" title="' + (tkMode ? 'Marker' : 'Auftrag ' + cname(c) + ' übernehmen') + '">' + card(c, X) + tokB(c) + '</button>' : '<span class="mspick">' + card(c, X) + tokB(c) + '</span>').join('') + '</div>' + (tkOk ? '<div class="picks">' + xBtn('tkm', tkMode ? 'Abbrechen' : (m.swap ? 'Zwei Marker tauschen' : 'Einen Marker versetzen'), '', 'small ghost') + '</div>' : '');
         } else {
 
           center = xTrick(s, c => card(c, X), P); if (!s.trick.length && !s.last) center = center.replace(/<\/div>$/, desc.replace('msdesc', 'msdesc drin') + '</div>');
@@ -28049,4 +28061,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:+1Rdh0itXZOLZh82ct/NRUdU7fLGL471vTc/5dHUAYd2s3ayKHmTkmhE/UdVmTLeKsaw82zQkSog3X98JLfPjQ== -->
+<!-- unterschrift:NHQ76qddoD5xLPyN9Upc1zsIoOt0QiGLlb4R819l5YZV4m3ovZZgyAbA2tDAL2BX3R2oxW859KeJXhoG43aTBQ== -->
