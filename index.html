@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0473 -->
+<!-- 230Rund3 v.0474 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="11f85629">
+<meta name="rund3-version" content="3fd5b439">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-cwTWb3GCEHNx6wx2Hjq74/d+RWNzKtyu3deiPoHVjgM=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-M9N8l6PYAEGEaQ2R963DfyjPVQrZkegi96u7OUk+n/E=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -3254,7 +3254,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '11f85629';
+var APP_V = '3fd5b439';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6237,7 +6237,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0473' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0474' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -26447,7 +26447,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const m = mis(s), P = s.order.length, nm = p => p ? pname(p) : '…', a = [];
       if (m.t && !m.dec) a.push(m.t + (m.t === 1 ? ' Auftrag' : ' Aufträge') + (m.k ? ' mit ' + m.k.map(tokTxt).join(', ') : ''));
       if (m.dec) a.push('Kommandant gibt alle ' + m.dec + ' Aufträge einer anderen Person');
-      if (m.dist) a.push('Kommandant verteilt die Aufträge einzeln (niemand 2 mehr als andere)');
+      if (m.dist) a.push('Kommandant verteilt die Aufträge einzeln (am Ende niemand 2 mehr als andere)');
       if (m.oL) a.push('Ω muss im letzten Stich erfüllt werden');
       if (m.swap) a.push('Kommandant darf vorher zwei Marker tauschen');
       if (m.move) a.push('Kommandant darf vorher einen Marker auf einen Auftrag ohne Marker setzen');
@@ -26547,7 +26547,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       s.seq++; return s;
     }
 
-    const distOk = (s, q) => { const cnt = p => s.tasks.filter(t => t.p === p).length, mn = Math.min.apply(null, s.order.map(cnt)); return cnt(q) === mn; };
+
+    const distOk = (s, q) => { const P = s.order.length, alle = s.tasks.length + s.open.length, voll = Math.ceil(alle / P), frei = alle % P || P, n = p => s.tasks.filter(t => t.p === p).length + (p === q ? 1 : 0); return n(q) <= voll && s.order.filter(p => n(p) === voll).length <= frei; };
 
     function distTo(s0, p, q) {
       if (s0.phase !== 'dist' || p !== s0.cmd || !s0.open.length || s0.order.indexOf(q) < 0 || !distOk(s0, q)) return null;
@@ -28061,4 +28062,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:NHQ76qddoD5xLPyN9Upc1zsIoOt0QiGLlb4R819l5YZV4m3ovZZgyAbA2tDAL2BX3R2oxW859KeJXhoG43aTBQ== -->
+<!-- unterschrift:wsDgw0puXtJohAF0Qb6fM5o8uLpyPFbXw9p7y57ji+nKf8ZD9M+N28jlt8VeZ7YX7xPAtWMvEFAIU2/5TutgTQ== -->
