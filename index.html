@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0461 -->
+<!-- 230Rund3 v.0464 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="37078c3c">
+<meta name="rund3-version" content="07507eeb">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-ZcSamjq6kMvTInK1rBDo8RnpjKm9OC9Iyb4D3LBYg+c=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-uiwVL9Jah1I4IXRLotqQXvPURRU3UZ2UNVPhBmT88Y4=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -3190,7 +3190,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '37078c3c';
+var APP_V = '07507eeb';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5235,6 +5235,30 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return (c[0] === H.FIRE ? 20 : c[0] === H.WATER && H.val(c) > 12 ? 25 : 0) + H.val(c);
   };
 
+  H.trickPts = function (cs) {
+    const air = cs.indexOf(H.AW) >= 0;
+    return cs.reduce((a, c) => a + (c === H.EW ? -5 : c === H.FW ? 2 : c[0] === H.FIRE ? 1 : !air && c === H.PQ ? 10 : !air && c === H.WW ? 5 : 0), 0);
+  };
+
+  H.good = c => c === H.EW || c === H.AW;
+
+  H.loses = function (c, trick) {
+    const ls = H.lead(trick); if (!ls) return false;
+    return c[0] !== ls || H.val(c) < Math.max.apply(null, trick.filter(x => x[0] === ls).map(H.val));
+  };
+
+
+
+
+  H.useful = function (hand, trick, P) {
+    const all = H.legal(hand, trick), ls = H.lead(trick); if (!ls) return all;
+    const keep = all.filter(c => !(H.good(c) && H.loses(c, trick))), legal = keep.length ? keep : all, nw = legal.filter(c => !H.isWiz(c));
+    if (!nw.length) return all;
+    if (nw.some(c => H.loses(c, trick))) return nw;
+    if (P && trick.length === P - 1 && nw.some(c => H.trickPts(trick.concat([c])) <= 0)) return nw;
+    return legal;
+  };
+
   H.botPass = function (hand, n, level, nv) {
     
 
@@ -5246,7 +5270,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let best = null;
     [H.EARTH, H.AIR].forEach(su => {
       const cs = hand.filter(c => c[0] === su);
-      if (!cs.length || cs.length > n - 1 || cs.length === hand.filter(c => !H.isWiz(c)).length) return;
+      if (!cs.length || cs.some(H.good) || cs.length > n - 1 || cs.length === hand.filter(c => !H.isWiz(c)).length) return;
       const lowDuck = cs.filter(c => H.val(c) <= 6).length; if (lowDuck) return;
       const rest = hand.filter(c => cs.indexOf(c) < 0).sort((x, y) => d(y) - d(x)).slice(0, n - cs.length);
       const keepDanger = base.filter(c => rest.indexOf(c) < 0 && cs.indexOf(c) < 0).reduce((a, c) => a + Math.max(0, H.danger(c)), 0);
@@ -5257,9 +5281,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   };
   
 
+  const WIZ_WERT = 0.3;
+
+  const GUT_WERT = 1;
+
   H.mcPlay = function (hand, trick, rnd, ctx) {
-    const legal = H.legal(hand, trick), d = ctx.d, me = ctx.p, rd = ctx.rd;
-    if (legal.length === 1 || !d || !rd) return null;
+    const d = ctx.d, me = ctx.p, rd = ctx.rd, legal = H.useful(hand, trick, d ? d.P : 0);
+    if (!d || !rd) return null;
+    if (legal.length === 1) return legal[0];
     const P = d.P, order = d.order;
 
     const played = [].concat.apply([], d.tricks.map(t => t.cards.map(x => x.c))).concat(trick);
@@ -5282,9 +5311,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!ls) return nw.slice().sort((x, y) => (y[0] === H.FIRE) - (x[0] === H.FIRE) || H.val(y) - H.val(x))[0];
       const fol = nw.filter(c => c[0] === ls); if (fol.length) return fol.sort((x, y) => H.val(y) - H.val(x))[0];
       return nw.filter(c => c[0] !== H.FIRE).sort((x, y) => H.val(x) - H.val(y))[0] || nw.sort((x, y) => H.val(x) - H.val(y))[0]; };
+    let runs = 0;
     const modes = spellOk ? [0, 1] : [0], scm = modes.map(() => legal.map(() => 0));
 
     for (let k = 0; k < K && (k < 2 || Date.now() <= (globalThis.__mcEnd || 1e15) + (k < 8 ? 120 : 0)); k++) {
+      runs++;
       const pool = shuffle(pool0, rnd), hands = {};
       const opp = order.filter(q => q !== me).sort((a, b) => Object.keys(voids[b]).length - Object.keys(voids[a]).length);
       hands[me] = hand.slice();
@@ -5302,7 +5333,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         for (let g = 0; g < 200; g++) {
           const q = order[turn];
           if (!hh[q].length) break;
-          const card = first !== undefined && q === me ? first : md && q === me ? chase(hh[q], cur.map(x => x.c)) : H.botPlay(hh[q], cur.map(x => x.c), 2, rnd);
+          const card = first !== undefined && q === me ? first : md && q === me ? chase(hh[q], cur.map(x => x.c)) : H.botPlay(hh[q], cur.map(x => x.c), 2, rnd, { P: P, chase: true });
           first = undefined;
           hh[q].splice(hh[q].indexOf(card), 1); cur.push({ p: q, c: card });
           if (cur.length < P) { turn = (turn + 1) % P; continue; }
@@ -5317,18 +5348,20 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
     const bestOf = md => Math.max.apply(null, scm[md]), useM = modes.length > 1 && bestOf(1) > bestOf(0) + 1.5 * K ? 1 : 0;
-    legal.forEach((c, i) => { sc[i] = scm[useM][i]; });
+
+    legal.forEach((c, i) => { sc[i] = scm[useM][i] - (H.isWiz(c) ? WIZ_WERT * runs : 0); });
 
 
     const out = c => played.indexOf(c) < 0 && hand.indexOf(c) < 0;
 
     const risky = c => (c[0] === H.WATER && H.val(c) >= 13 && (out(H.WW) || out(H.PQ))) || (c[0] === H.FIRE && H.val(c) >= 12 && out(H.FW));
+
+    const offenHoch = c => H.good(c) && [12, 13, 14].some(v => out(c[0] + v));
+    if (!trick.length && !useM) legal.forEach((c, i) => { if (offenHoch(c)) sc[i] -= GUT_WERT * runs; });
     if (!trick.length && !useM && legal.some(c => !risky(c))) legal.forEach((c, i) => { if (risky(c)) sc[i] = -1e9; });
 
     const allVoid = su => order.filter(q => q !== me).every(q => voids[q][su]);
     if (!trick.length && !useM && legal.some(c => !H.isWiz(c) && !allVoid(c[0]))) legal.forEach((c, i) => { if (!H.isWiz(c) && allVoid(c[0])) sc[i] = -1e9; });
-
-    if (trick.length && !useM) { const ls = H.lead(trick); if (ls) { const hi = Math.max.apply(null, trick.filter(c => c[0] === ls).map(H.val)); if (legal.some(c => c[0] === ls && H.val(c) < hi)) legal.forEach((c, i) => { if (H.isWiz(c)) sc[i] = -1e9; }); } }
     let bi = 0; sc.forEach((v, i) => { if (v > sc[bi]) bi = i; });
 
     if (trick.length && !useM) { const ls = H.lead(trick); if (ls === H.WATER || ls === H.FIRE) {
@@ -5352,7 +5385,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   };
 
   H.botPlay = function (hand, trick, level, rnd, ctx) {
-    const legal = H.legal(hand, trick);
+    const legal = H.useful(hand, trick, ctx && ctx.d ? ctx.d.P : ctx && ctx.P || 0);
     if (level >= 3 && ctx && ctx.rd) {
       const m = H.mcPlay(hand, trick, rnd, ctx);
 
@@ -5370,6 +5403,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const follow = legal.filter(c => c[0] === ls);
     if (follow.length) {
       const high = Math.max.apply(null, trick.filter(c => c[0] === ls).map(H.val));
+
+      if (level >= 2 && ctx && ctx.P && trick.length === ctx.P - 1 && follow.indexOf(H.EW) >= 0 && H.val(H.EW) > high && H.trickPts(trick.concat([H.EW])) < 0) return H.EW;
 
       if (level >= 2 && ctx && ctx.chase && (trick.indexOf(H.EW) >= 0 || trick.indexOf(H.AW) >= 0)) {
         const air = trick.indexOf(H.AW) >= 0, gain = (trick.indexOf(H.EW) >= 0 ? 5 : 0) + (air ? 3 : 0);
@@ -6130,7 +6165,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0461' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0464' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -24619,6 +24654,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       s.sel = {}; s.order.forEach(p => { s.sel[p] = null; });
       s.got = {}; s.order.forEach(p => { s.got[p] = []; });
       s.rev = null; s.pick = null; s.over = null; s.trickNo = 1;
+      s.lauf = null;
     }
 
     const target = (s, c) => { let bi = -1; s.rows.forEach((r, i) => { const e = r[r.length - 1]; if (e < c && (bi < 0 || e > s.rows[bi][s.rows[bi].length - 1])) bi = i; }); return bi; };
@@ -24690,7 +24726,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
       if (!u || u.tisch !== tisch) u = UI.oxL = { tisch: tisch, key: key, k: l.length, auf: 0, t: 0, flug: null };
       else if (u.key !== key) u = UI.oxL = { tisch: tisch, key: key, k: 0, auf: now + ZU, t: now + ZU + OFFEN, flug: null };
-      if (ohneLauf() || quiet() || UI.sumNow) { u.k = l.length; u.auf = u.t = 0; u.flug = null; }
+      if (!L || ohneLauf() || quiet() || UI.sumNow) { u.k = l.length; u.auf = u.t = 0; u.flug = null; }
       const vorher = u.k < l.length && now >= u.t;
       if (vorher) { u.t = now + l[u.k].t; u.k++; }
       const rows = L ? L.rows.map(r => r.slice()) : s.rows, offen = {}, noch = {}; let sechs = null;
@@ -27886,4 +27922,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:idTHXIwUlAwLnxzbNCnHOX73JXDcwKw9W1GQIdM1bXV7T438Sfrtr87QXPT4GDm1tF/gUZLMBP6IhahtNrjeNQ== -->
+<!-- unterschrift:gntQZ+ZEMnBWI79gg3HTkLoEK6xv6I5ksIoUcTwYszh1KGGX/pFLUbyjAYUPr2kv14YxtDQiZEo2f3yOAPDSmA== -->
