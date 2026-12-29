@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0443 -->
+<!-- 230Rund3 v.0444 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="4937c4ae">
+<meta name="rund3-version" content="ca54ff4f">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-++ORiJ2kwN5rTZYbxPhmLfnqQwi+NIsmvOdECuU7X6E=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-RercSfTgXFVxsYL7h39lLlP5bBYuMrhs3r1K6aGhxIs=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -3139,7 +3139,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '4937c4ae';
+var APP_V = 'ca54ff4f';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5811,6 +5811,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       });
     }
 
+    function gastWeg() { G = null; if (h.db.ok()) h.db.set(DB_G, null).catch(() => {}); }
+
+    async function warGast(c) {
+      if (!h.db.ok()) return false; const [g, l] = await Promise.all([DB_G, DB_L].map(k => h.db.get(k).catch(() => null)));
+      return !!(g && g.code === c && Date.now() - g.at < HALTBAR && !(l && l.code === c && l.at >= g.at));
+    }
+
     function leeren() { lauf++; zu(null); halte.forEach(pc => { try { pc.close(); } catch (e) { } }); halte.clear(); boten.forEach(l => l.close()); boten.clear(); offen.forEach(v => v.zu()); offen.clear(); L = null; G = null; }
 
     const eigeneAdr = pc => { if (pc.localDescription) h.adr('Dieses Gerät', wegeAus(pc.localDescription.sdp)); };
@@ -5818,7 +5825,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const abbruch = () => { if (schluss) schluss(); };
 
     const bericht = () => ({ stat, da: h.conns().filter(c => c.open).map(c => h.name(c._pid)), leitung: L ? Object.keys(L.l).map(id => [(L.n || {})[id] || h.name(id) || 'Gast', L.l[id].filter(k => k.g).length]) : [], gast: G ? { leitung: G.l.length, verm: (G.v || []).filter(x => x.t).length } : null, haelt: halte.size });
-    return { bitten, ausgeben, karte, karteDa, rufen, neuMerken, zert, merken, melden, leeren, vermBitten, vermFrage, verteilen, vermHalten, vermDa, vermMerken, vermZurueck, vermLeitung, bericht, abbruch, eigene: eigeneAdr };
+    return { bitten, ausgeben, karte, karteDa, rufen, neuMerken, zert, merken, melden, leeren, vermBitten, vermFrage, verteilen, vermHalten, vermDa, vermMerken, vermZurueck, vermLeitung, bericht, gastWeg, warGast, abbruch, eigene: eigeneAdr };
   }
   root.WizWK = { makeWiederkehr };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -6066,7 +6073,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0443' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0444' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -6857,7 +6864,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
     function host(roomCode, resume) {
-      code = roomCode; role = 'host'; closed = false; hoBusy = false;
+      code = roomCode; role = 'host'; closed = false; hoBusy = false; if (!resume) WK.gastWeg();
       buch('raum', (resume ? 'Raum ' + roomCode + ' wieder aufgenommen' : 'Raum ' + roomCode + ' eröffnet') + ' als Spielleitung');
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem(HOST_KEY) || 'null'); } catch (e) { __kw(e); }
@@ -6956,7 +6963,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     function demote() {
       try { if (peer) peer.destroy(); } catch (e) { __kw(e); }
-      ERS.leeren(); WK.leeren(); persistNow(); conns.clear(); role = 'client'; linkUp = false; hooks.onLink(false); desOwn = false; cold.clear();
+      ERS.leeren(); WK.leeren(); persistNow(); conns.clear(); role = 'client'; linkUp = false; if (hooks.onRolle) hooks.onRolle(false); hooks.onLink(false); desOwn = false; cold.clear();
       if (hooks.onNotice) hooks.onNotice('Ein anderes Gerät hat den Raum übernommen. Du wirst neu verbunden …');
       clientReopen();
     }
@@ -6987,7 +6994,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const to = setTimeout(giveUp, 12000);
       p2.on('open', () => {
         if (aus) return;
-        ok = true; takeAb = null; ERS.leeren(); WK.leeren(); clearTimeout(to); taking = false; peer = p2; role = 'host'; lostAt = null; clearInterval(takeT); takeT = null; linkUp = true;
+        ok = true; takeAb = null; ERS.leeren(); WK.leeren(); clearTimeout(to); taking = false; peer = p2; role = 'host'; WK.gastWeg(); if (hooks.onRolle) hooks.onRolle(true); lostAt = null; clearInterval(takeT); takeT = null; linkUp = true;
         pv.forEach((b, p) => mem.put(p, b)); pv.clear();
         queue.forEach(op => mem.apply(op)); queue = [];
         hooks.onLink(true); hooks.onPresence(presenceList()); persistNow();
@@ -7331,6 +7338,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       darfUebernehmen: () => role === 'client' && !closed && !taking && !!lostAt && leitOhne && !!leitOhneAb && Date.now() - leitOhneAb >= LEIT_WARTE && !!(peer && peer.open && !peer.disconnected),
 
       async uebernehmen() { if (!(await netzPruef()) || role !== 'client' || !lostAt || taking || closed) return false; leitOhne = false; promote(); return true; },
+
+      warGast: c => WK.warGast(c),
       isSpare: () => !!(bkBlob && bkMine && !bkMine.h),
 
       peek(p) { return mem.get(p); },
@@ -8044,6 +8053,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     takeoverRank() { return S.pid ? takeCand().indexOf(S.pid) : -1; },
 
     takeoverMs: () => FAST ? 4000 : S.meta && S.meta.status === 'playing' ? 180000 : 60000,
+
+
+    onRolle(leitung) { if (S.code) LS.set('wiz.last', JSON.stringify({ code: S.code, host: leitung, at: Date.now() })); },
 
     onPromote(ho) {
       if (!S.code) return;
@@ -8904,7 +8916,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     S.busy = true; S.err = ''; render();
     try {
       let code;
-      const want = String(S.joinCode || '').trim().toUpperCase();
+      const feld = String(S.joinCode || '').trim().toUpperCase(), want = feld === S.zurueck ? '' : feld;
       if (/^[A-Z0-9]{6}$/.test(want)) {
 
         code = want;
@@ -8937,6 +8949,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (S.busy || needName()) return;
     code = String(code || '').trim().toUpperCase();
     if (!/^[A-Z0-9]{6}$/.test(code)) { S.err = ERR_CODE; render(); return; }
+
+    if (resumeHost && S.mode === 'peer' && backend.warGast) {
+      S.busy = true; render(); const g = await backend.warGast(code).catch(() => false); S.busy = false;
+      if (g) { await joinRoom(code, false, false); if (S.code) return; }
+    }
     S.busy = true; S.err = ''; S.zurueck = zurueck && !resumeHost ? code : null; UI.zurNeu = UI.zurAus = false; if (S.zurueck && !UI.zurT) UI.zurT = Date.now(); render();
     try {
       if (S.mode === 'peer') {
@@ -8991,7 +9008,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
 
   function zurueckAus() {
-    S.zurueck = null; S.err = ''; UI.zurNeu = false; UI.zurAus = true; LS.del('wiz.last'); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { __kw(e); }
+    S.zurueck = null; S.err = ''; S.joinCode = ''; UI.zurNeu = false; UI.zurAus = true; LS.del('wiz.last'); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { __kw(e); }
     if (backend && backend.nichtWarten) backend.nichtWarten(); render();
   }
 
@@ -9231,11 +9248,22 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const inHuelle = () => typeof window.Rund3App !== 'undefined';
 
+  const HUELLE_NEU = '1.3';
+
+  const huelleVer = () => { const a = window.Rund3App; if (!a) return ''; try { return a.version ? String(a.version()) : a.raum ? '1.3' : '1.2'; } catch (e) { return '1.2'; } };
+
+  const huelleAlt = () => { const v = huelleVer(); if (!v) return false; const a = v.split('.').map(Number), b = HUELLE_NEU.split('.').map(Number); return a[0] !== b[0] ? a[0] < b[0] : (a[1] || 0) < (b[1] || 0); };
+
+  const huelleHinweis = () => huelleAlt() ? '<div class="banner">Es gibt eine neue Fassung der App: v.' + HUELLE_NEU + ' (du hast v.' + esc(huelleVer()) + '). <button class="btn small" data-act="modal" data-m="huelle">App aktualisieren</button></div>' : '';
+
   const huelleMoeglich = () => /Android/.test(navigator.userAgent) && !inHuelle() && /^https?:$/.test(location.protocol);
 
-  const huelleKnopf = () => huelleMoeglich() ? '<button class="btn small" data-act="modal" data-m="huelle">' + ico('telefon') + 'App für die Spielleitung im Hotspot</button>' : '';
+  const huelleKnopf = () => inHuelle() ? '<button class="btn small" data-act="modal" data-m="huelle">' + ico('telefon') + 'App-Fassung v.' + esc(huelleVer()) + '</button>' : huelleMoeglich() ? '<button class="btn small" data-act="modal" data-m="huelle">' + ico('telefon') + 'App für die Spielleitung im Hotspot</button>' : '';
 
-  const huelleHTML = () => '<p><b>Spielleitung für Spiele ohne Internet im mobilen Hotspot.</b> Die App zeigt dasselbe Spiel und lässt es auch bei gesperrtem Handy weiterlaufen. So bleibt die Leitung erreichbar, und wer sein Handy gesperrt hatte, verbindet sich von selbst wieder.</p>' +
+  const huelleHTML = () => inHuelle() ? '<p>Diese App: <b>v.' + esc(huelleVer()) + '</b> · neueste: <b>v.' + HUELLE_NEU + '</b></p>' + (huelleAlt() ? '' : '<p>Du hast die neueste Fassung.</p>') +
+    '<button class="btn' + (huelleAlt() ? ' primary' : '') + ' big" data-act="huelleLaden">' + (huelleAlt() ? 'Neue Fassung laden (1 MB)' : 'Noch einmal laden (1 MB)') + '</button>' +
+    '<ol class="inststeps"><li>Dein Browser öffnet sich und lädt <b>230Rund3-Leitung.apk</b></li><li>Die Datei öffnen und <b>Aktualisieren</b> tippen. Die App nicht vorher löschen: Dann bleiben Name, Bild und Kartensets</li></ol><p class="hinw">Das geht nur mit Internet, am besten nicht während einer Partie.</p>'
+    : '<p><b>Spielleitung für Spiele ohne Internet im mobilen Hotspot.</b> Die App zeigt dasselbe Spiel und lässt es auch bei gesperrtem Handy weiterlaufen. So bleibt die Leitung erreichbar, und wer sein Handy gesperrt hatte, verbindet sich von selbst wieder.</p>' +
     '<p class="hinw">Nur die Spielleitung braucht sie. Alle anderen spielen im Browser, auch am iPhone und iPad.</p>' +
     '<button class="btn primary big" data-act="huelleLaden">App laden (1 MB)</button>' +
     '<h3>Einrichten (einmal, mit Internet)</h3><ol class="inststeps"><li>Die geladene Datei <b>230Rund3-Leitung.apk</b> öffnen und erlauben, dass der Browser Apps installiert</li><li>App starten und die Frage zum <b>Akku</b> erlauben. Auf Xiaomi-Handys dazu in den App-Infos <b>Autostart</b> einschalten und den Energiesparmodus auf <b>Keine Beschränkungen</b> stellen</li><li>Name und Bild eintragen: Die App hat ihren eigenen Speicher</li></ol>' +
@@ -11123,6 +11151,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const u = new URL('./230Rund3-Leitung.apk', location.href.split(/[?#]/)[0]).href; let r = null;
       try { r = await fetch(u, { method: 'HEAD', cache: 'no-store' }); } catch (e) { r = null; }
       if (!r) { toast('Kein Internet: Die App lässt sich gerade nicht laden.'); return; } if (!r.ok) { toast('Die App liegt noch nicht auf der Webseite.'); return; }
+
+      if (inHuelle()) { location.href = u.replace(/^https:/, 'http:'); toast('Dein Browser lädt die neue App. Danach die Datei öffnen.'); return; }
       const a = document.createElement('a'); a.href = u; a.download = '230Rund3-Leitung.apk'; document.body.appendChild(a); a.click(); a.remove(); toast('Die App wird geladen. Danach die Datei öffnen.');
     },
 
@@ -13991,6 +14021,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (S.code && S.offline && backend && backend.isOffline && backend.isOffline() && !(S.meta && S.meta.status === 'playing')) b += '<div class="banner warn offl"><b>Ohne Internet:</b> Dieser Raum läuft nur auf diesem Gerät. Spielen geht mit Computergegnern und „Mitspieler an diesem Gerät“. Andere Geräte im selben Hotspot oder WLAN kannst du per QR-Code verbinden. <button class="btn small" data-act="offRetry">Erneut verbinden</button></div>';
 
     if (UI.neuFrage) b += '<div class="banner"><b>' + esc(S.meta ? pname(S.meta.host) : 'Die Spielleitung') + '</b> schickt dir eine neue Version des Spiels. <b>Code geprüft:</b> Er ist echt und unverändert. Platz und Karten bleiben. <button class="btn small primary" data-act="neuJa">Übernehmen</button> <button class="btn small" data-act="neuNein">Nicht jetzt</button></div>';
+
+    if (!NETZ.aus && !(S.meta && S.meta.status === 'playing')) b += huelleHinweis();
 
 
     if (UI.neuDa && !UI.neuFrage && !(S.meta && S.meta.status === 'playing') && UI.neuAus !== ((UI.neuInfo || {}).c || '?')) b += '<div class="banner">Es gibt eine neue Version. ' + (UI.neuFertig && UI.neuOhne && S.code ? 'Sie ist schon geladen. Ohne Internet musst du dich nach dem Neuladen eventuell per QR-Code neu verbinden. ' : '') + '<button class="btn small" data-act="hardReload">Neu laden</button> <button class="btn small" data-act="neuAus">Ausblenden</button></div>';
@@ -17385,7 +17417,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     h += grp('nachr', 'Nachrichten', wahl('Von anderen zeigen', [['', 'Alles'], ['qm', 'Nur Emojis'], ['all', 'Nichts']].map(x => [x[1], emoMute() === x[0], { act: 'emoMuteSet', v: x[0] }]), 3) + sw('Schimpfwörter ausblenden', censorOn(), { act: 'censorTog' }));
 
-    h += grp('hilfe', 'Hilfe', btn('Seite neu laden (neueste Version)', { act: 'hardReload' }) + (isApp() ? '' : btn('Zum Home-Bildschirm hinzufügen', win('install'))) + (S.mode === 'peer' ? btn('Verbindung testen', win('diag')) + btn('Per QR-Code verbinden (ohne Internet)', { act: 'qrNeu' }) : '') + (WKZ.fehlerHTML ? btn('Fehleranalyse', win('fehler')) : '') +
+    h += grp('hilfe', 'Hilfe', btn('Seite neu laden (neueste Version)', { act: 'hardReload' }) + (isApp() ? '' : btn('Zum Home-Bildschirm hinzufügen', win('install'))) + (inHuelle() ? btn(huelleAlt() ? 'App aktualisieren (neu: v.' + HUELLE_NEU + ')' : 'App-Fassung v.' + huelleVer() + ' (aktuell)', win('huelle')) : '') + (S.mode === 'peer' ? btn('Verbindung testen', win('diag')) + btn('Per QR-Code verbinden (ohne Internet)', { act: 'qrNeu' }) : '') + (WKZ.fehlerHTML ? btn('Fehleranalyse', win('fehler')) : '') +
       sw('Leistungsmodus', UI.lite, { act: 'liteTog' }) + sw('Sparen, wenn das Fenster nicht aktiv ist', bgSaveOn(), { act: 'bgSaveTog' }));
 
     if (host && room) h += '<p class="mlead">Spielleitung</p>' + leadHTML();
@@ -19417,7 +19449,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     else if (S.modal === 'fehler') { title = 'Fehleranalyse'; body = wkz('fehlerHTML') || ''; cls += ' mid'; }
     else if (S.modal === 'perf') { title = 'Leistung messen'; body = wkz('perfHTML') || ''; cls += ' mid'; }
     else if (S.modal === 'testmode') { title = 'Testmodus'; body = wkz('testHTML') || ''; cls += ' mid'; }
-    else if (S.modal === 'huelle') { title = 'Spielleitung im Hotspot'; body = huelleHTML(); cls += ' narrow'; }
+    else if (S.modal === 'huelle') { title = inHuelle() ? 'App-Fassung' : 'Spielleitung im Hotspot'; body = huelleHTML(); cls += ' narrow'; }
     else if (S.modal === 'install') { title = 'Als App auf den Home-Bildschirm'; body = installHTML(); cls += ' narrow'; }
     else if (S.modal === 'avatar') { title = 'Dein Bild'; body = avatarModalHTML(); cls += ' mid'; }
     else if (S.modal === 'avbg') { title = 'Hintergrundfarbe'; body = avBgModalHTML(); cls += ' mid'; }
@@ -27381,4 +27413,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:QiGd5l2aIYM7PhFmpLTx8E/lqqkOrc66pqHal1fE9/JGtvMPkxtUNaLOVkNlGLxffOlMWnliwCuq8/IM1/sawA== -->
+<!-- unterschrift:bLShOZnDNpJVZ319yVN0MQwZ54+p3uEpAnAhNZFRv7Y/GIhre900DSaa7DcX1iQ/ooqc9WBoI8B0RSetPBiIzA== -->
