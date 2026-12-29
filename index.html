@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0474 -->
+<!-- 230Rund3 v.0475 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="3fd5b439">
+<meta name="rund3-version" content="d634f1b1">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-M9N8l6PYAEGEaQ2R963DfyjPVQrZkegi96u7OUk+n/E=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-fYJR1+VdqY7F2Y+w5Gw3UpBfZvvNrClIyx6jRy4rs74=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -2902,6 +2902,7 @@ body.compact .mseng .msdesc:not(.drin),body.compact .mseng .mstasks{max-width:ca
 .msdesc.drin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:min(300px,46vw);margin:0;font-size:var(--s-text);opacity:1;pointer-events:none}
 .mstag{font-size:var(--s-klein);margin-left:4px;white-space:nowrap}
 .mstw{display:inline-block;margin-left:6px;min-width:18px;padding:0 5px;border-radius:var(--rund-m);background:rgba(255,255,255,.12);font-size:var(--s-klein);text-align:center}
+.gm-mission .mebar .mstw{margin:0 8px 0 0;min-width:24px;padding:2px 6px;font-size:var(--s-text);font-weight:700}
  
  
 .qxd.qx-w{background:#f6f2e8}
@@ -3254,7 +3255,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '3fd5b439';
+var APP_V = 'd634f1b1';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6237,7 +6238,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0474' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0475' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -26963,7 +26964,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
         const cmdT = p => p === s.cmd ? '<span class="tag geb mskom" title="Kommandant: hat die Rakete 4 und fängt an"><span class="tgl">🚀 Kommandant</span><span class="tgs">🚀 Komm.</span></span>' : '';
         const tags = p => (p === s.mute ? '<span class="mstag" title="Funkstille">🔇</span>' : '') + (s.sp === p && m.x ? '<span class="mstag" title="Sonderaufgabe">⭐</span>' : '') + (s.sp2 === p ? '<span class="mstag" title="Sonderaufgabe">🌙</span>' : '') + (s.ask && s.ask.a[p] && s.phase !== 'play' ? '<span class="mstag">' + (s.ask.q === 'gut' ? (s.ask.a[p] === 1 ? 'gut' : 'schlecht') : (s.ask.a[p] === 1 ? 'ja' : 'nein')) + '</span>' : '');
-        const seats = aroundMe(s.order).map(p => xSeat(p, !s.over && (s.phase === 'ask' ? p !== s.cmd && !s.ask.a[p] : s.phase === 'sos' ? !(s.sosP || {})[p] : cur === p), cmdT(p) + plus(p) + tags(p) + '<span class="msts' + (s.tasks.filter(t => t.p === p).length > 2 ? ' viele' : '') + '"' + px('mt', sigW * (s.tasks.filter(t => t.p === p).length > 2 ? .47 : .66)) + '>' + tasksOf(p) + '</span>' + (s.tw && s.phase === 'play' && m.x ? '<span class="mstw" title="gewonnene Stiche">' + (s.tw[p] || 0) + '</span>' : ''), sigOf(p, true))).join('');
+
+        const twBox = p => s.tw && s.phase === 'play' && m.x ? '<span class="mstw" title="gewonnene Stiche">' + (s.tw[p] || 0) + '</span>' : '';
+        const seats = aroundMe(s.order).map(p => xSeat(p, !s.over && (s.phase === 'ask' ? p !== s.cmd && !s.ask.a[p] : s.phase === 'sos' ? !(s.sosP || {})[p] : cur === p), cmdT(p) + plus(p) + tags(p) + '<span class="msts' + (s.tasks.filter(t => t.p === p).length > 2 ? ' viele' : '') + '"' + px('mt', sigW * (s.tasks.filter(t => t.p === p).length > 2 ? .47 : .66)) + '>' + tasksOf(p) + '</span>' + twBox(p), sigOf(p, true))).join('');
         const desc = '<p class="msdesc">' + esc(mDesc(s)) + '</p>';
         const openT = (s.phase === 'ask' || s.phase === 'choose') && s.open.length ? '<div class="mstasks"' + offen(s.open.length) + '>' + s.open.map(c => '<span class="mspick">' + card(c, X) + tokB(c) + '</span>').join('') + '</div>' : '';
         const others = s.order.filter(q => q !== me);
@@ -26997,7 +27000,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
           const T = s.tau, bek = T && T.w[me] && T.w[me] !== '?' && T.g[me] && T.g[me] !== '?', st = bek ? tauStufe(s) : 2, alt = bek && st < 2;
           const hand = alt ? sortK((s.hands[me] || []).filter(c => c !== T.g[me]).concat(T.w[me])) : s.hands[me] || [], neu = bek && !alt && hand.length === T.n[me] ? T.g[me] : null;
           const lg = myTurn && s.phase === 'play' ? legal(s, me) : [], sigOk = sigAllowed(s, me), gOk = giveOk(s) && s.tasks.some(t => t.p === me && !t.done);
-          mine = xMe(me, myTurn, tags(me) + '<span class="msts' + (s.tasks.filter(t => t.p === me).length > 2 ? ' viele' : '') + '">' + tasksOf(me) + '</span>' + (sigOk ? xBtn('sigm', UI.x.sig ? 'Zeigen abbrechen' : 'Karte zeigen', '', 'small ghost') : '') + (sosMay(s, me) ? (UI.x.sos ? xBtn('sos', 'Alle nach links', ' data-v="l"', 'small primary') + xBtn('sos', 'Alle nach rechts', ' data-v="r"', 'small primary') + xBtn('sosm', 'Abbrechen', '', 'small ghost') : xBtn('sosm', 'Notsignal', ' title="Jeder gibt eine Karte weiter. Kostet je Mission einmal einen Versuch."', 'small ghost')) : '') + (gOk ? xBtn('givem', UI.x.give ? 'Weitergeben abbrechen' : 'Auftrag weitergeben', '', 'small ghost') : ''), cmdT(me) + plus(me) + sigOf(me)) +
+          mine = xMe(me, myTurn, twBox(me) + tags(me) + '<span class="msts' + (s.tasks.filter(t => t.p === me).length > 2 ? ' viele' : '') + '">' + tasksOf(me) + '</span>' + (sigOk ? xBtn('sigm', UI.x.sig ? 'Zeigen abbrechen' : 'Karte zeigen', '', 'small ghost') : '') + (sosMay(s, me) ? (UI.x.sos ? xBtn('sos', 'Alle nach links', ' data-v="l"', 'small primary') + xBtn('sos', 'Alle nach rechts', ' data-v="r"', 'small primary') + xBtn('sosm', 'Abbrechen', '', 'small ghost') : xBtn('sosm', 'Notsignal', ' title="Jeder gibt eine Karte weiter. Kostet je Mission einmal einen Versuch."', 'small ghost')) : '') + (gOk ? xBtn('givem', UI.x.give ? 'Weitergeben abbrechen' : 'Auftrag weitergeben', '', 'small ghost') : ''), cmdT(me) + plus(me) + sigOf(me)) +
             xFan(hand.length, hw * cardScale() / 100, k => ({ c: alt ? (st === 1 && hand[k] === T.w[me] ? 'raus' : '') : (hand[k] === neu ? 'got ' : '') + (UI.x.sig ? 'ok' : myTurn && s.phase === 'play' ? (lg.indexOf(hand[k]) >= 0 ? 'ok' : 'no') : myTurn && s.phase === 'sos' ? (su(hand[k]) === 'r' ? 'no' : 'ok') + (UI.x.so === hand[k] ? ' sel' : '') : ''), a: 'data-a="' + (alt ? 'warte' : 'c') + '" data-i="' + k + '"' + (st === 1 && hand[k] === T.w[me] ? ' data-z="an ' + esc(pname(T.z[me])) + '"' : hand[k] === neu ? ' data-z="von ' + esc(pname(T.v[me])) + '"' : ''), h: card(hand[k], X) }), 0, handy ? 0 : 1300);
         } else mine = specBar(s.order);
         const nT = s.tasks.length + s.open.length;
@@ -28062,4 +28065,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:wsDgw0puXtJohAF0Qb6fM5o8uLpyPFbXw9p7y57ji+nKf8ZD9M+N28jlt8VeZ7YX7xPAtWMvEFAIU2/5TutgTQ== -->
+<!-- unterschrift:ELQuIATXFxtsUi97vreNrVIyVMkt/RSR/Ltq+PeEeVUe6caOiqS3aJ5J/MYlZmIf1EwSFM+aaBW8k+rEhVKV7Q== -->
