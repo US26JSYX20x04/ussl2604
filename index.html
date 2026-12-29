@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0446 -->
+<!-- 230Rund3 v.0451 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="b2020a62">
+<meta name="rund3-version" content="a9342678">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-J1xEfPKVydpN6oevbOtJyYJz5TfaZWlrozdciq2l7jM=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-sJ77l7vhu/IKN8ps/tfwXXmtsPmCtXSlELaUlDxbhYw=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -1857,6 +1857,7 @@ body.lite #bg { display: none !important; }
 .rngrow output { min-width: 5ch; text-align: right; font-variant-numeric: lining-nums tabular-nums; color: var(--parch); font-weight: 700; font-size: var(--s-fein); }
 .edbody .field.range, .edbody section > .field { margin-bottom: 8px; }
  
+.pp-card > .sdie, .bi-card > .sdie { width: var(--cw); height: var(--cw); }
 .backimg { display: flex; gap: 12px; align-items: center; --cw: 54px; }
 .bi-ctl { display: grid; gap: 6px; }
 .pp-flags { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; flex: 1 1 100%; order: 5; }
@@ -1890,7 +1891,9 @@ body.lite #bg { display: none !important; }
  
 .grid60 .gc { container-type: inline-size; }
 .grid60 .gc > .card { --cw: 100cqw; }
-.edparts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 14px 0 12px; border-bottom: 1px solid var(--line); }
+ 
+.grid60 .gc > .sdie { width: 100%; height: auto; aspect-ratio: 1; padding: 14%; }
+.edparts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 14px 0 12px; border-bottom: 1px solid var(--line); }
 .edpart { min-height: 42px; padding: 8px 4px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--mist); font: inherit; font-weight: 700; cursor: pointer; }
 .edpart.on { color: var(--brass-2); border-bottom-color: var(--brass); }
 @media (max-width: 700px) { .edtop .field { flex: 1 1 40%; min-width: 0; } .edtop select { width: 100%; } .edparts ~ .edbody { min-height: 82vh; } }
@@ -3139,7 +3142,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = 'b2020a62';
+var APP_V = 'a9342678';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6078,7 +6081,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0446' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0451' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -6930,7 +6933,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }, PI_MS);
 
     const standSum = (ps, nr) => { let n = 0; for (const p of ps) if (p.indexOf('games/') === 0) n += nr.get(p) || 0; return n; };
-    setInterval(() => { if (role === 'host') { conns.forEach(c => { if (c._last && c._pi) sendTo(c, { t: 'vs', n: standSum(c._last.keys(), c._ver), oi: ohneInternet() ? 1 : 0 }); }); nrMelden(); } }, 10000);
+    setInterval(() => { if (role === 'host') { conns.forEach(c => { if (c._last && c._pi) sendTo(c, { t: 'vs', n: standSum(c._last.keys(), c._ver), oi: hotspotSpiel() ? 1 : 0 }); }); nrMelden(); } }, 10000);
 
 
     function vorratJetzt() { if (role === 'client' && !closed && conn && linkUp && conn._fr && !conn._still) ERS.auffuellen(conn); }
@@ -6999,7 +7002,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const to = setTimeout(giveUp, 12000);
       p2.on('open', () => {
         if (aus) return;
-        ok = true; takeAb = null; ERS.leeren(); WK.leeren(); clearTimeout(to); taking = false; peer = p2; role = 'host'; WK.gastWeg(); if (hooks.onRolle) hooks.onRolle(true); lostAt = null; clearInterval(takeT); takeT = null; linkUp = true;
+        ok = true; takeAb = null; ERS.leeren(); WK.leeren(); clearTimeout(to); taking = false; frage = false; peer = p2; role = 'host'; WK.gastWeg(); if (hooks.onRolle) hooks.onRolle(true); lostAt = null; clearInterval(takeT); takeT = null; linkUp = true;
         pv.forEach((b, p) => mem.put(p, b)); pv.clear();
         queue.forEach(op => mem.apply(op)); queue = [];
         hooks.onLink(true); hooks.onPresence(presenceList()); persistNow();
@@ -7032,6 +7035,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       return vFehl >= 2;
     }
 
+
+    function hotspotSpiel() {
+      const jetzt = Date.now();
+      try { if (ohneInternet()) { root.localStorage.setItem('wiz.ohne', JSON.stringify({ c: code, at: jetzt })); return true; } const m = JSON.parse(root.localStorage.getItem('wiz.ohne') || 'null'); return !!(m && m.c === code && jetzt - m.at < 3 * 3600e3); } catch (e) { return ohneInternet(); }
+    }
+
     function netzLeitung() {
       if (!(hooks.netzWichtig && hooks.netzWichtig()) || Date.now() - netzAt < (netzFehl === 1 ? 4000 : 20000)) return;
       netzAt = Date.now();
@@ -7042,6 +7051,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
+
+    let frage = false;
+
+    function frageStand(an) { if (frage !== an) { frage = an; if (hooks.onFrage) hooks.onFrage(an); } }
     let leitOhne = false, leitOhneAb = 0; const LEIT_WARTE = root.__leitWarte || 600000;
 
     function takeTick() {
@@ -7049,22 +7062,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
       const jetzt = Date.now(), seit = jetzt - Math.max(tickAt, lostAt); tickAt = jetzt;
       if (!(peer && peer.open && !peer.disconnected)) { ohneN++; if (ohneN === 2) buch('dienst-', 'Kein Internet: Vermittlungsdienst nicht erreichbar'); lostAt = Math.min(jetzt, lostAt + seit); return; }
-      if (leitOhne) {
-        if (!leitOhneAb) { leitOhneAb = jetzt; dg('Spielleitung fehlt und hatte kein Internet: keine automatische Übernahme'); }
-        ohneN = 2; lostAt = Math.min(jetzt, lostAt + seit); return;
-      }
-      ohneN = 0;
+      const auto = !!root.__autoNehmen && !leitOhne;
+      if (leitOhne) { if (!leitOhneAb) { leitOhneAb = jetzt; dg('Spielleitung fehlt und hatte kein Internet'); } ohneN = 2; lostAt = Math.min(jetzt, lostAt + seit); } else ohneN = 0;
       const spare = !!(bkBlob && bkMine && !bkMine.h);
       const rank = spare ? 0 : hooks.takeoverRank ? hooks.takeoverRank() : -1;
-      if (rank < 0) return;
-      const base = typeof hooks.takeoverMs === 'function' ? hooks.takeoverMs() : TAKE_MS;
-      if (Date.now() - lostAt >= (spare ? Math.min(base, 40000) : base) + rank * 10000) {
+      if (rank < 0 || frage) return;
+      const base = typeof hooks.takeoverMs === 'function' ? hooks.takeoverMs() : TAKE_MS, weg = jetzt - (leitOhne ? leitOhneAb : lostAt);
+      if (weg >= (!auto && rank > 0 ? LEIT_WARTE : (spare ? Math.min(base, 40000) : base) + rank * 10000)) {
 
         const l0 = lostAt; if (takeTick.laeuft) return; takeTick.laeuft = true;
-        netzPruef().then(ok => { takeTick.laeuft = false; if (lostAt !== l0 || closed || role !== 'client' || taking) return; if (ok) promote(); else { ohneN = 2; lostAt = Math.min(Date.now(), lostAt + Date.now() - jetzt + 4000); } });
+        netzPruef().then(ok => { takeTick.laeuft = false; if ((!leitOhne && lostAt !== l0) || !lostAt || closed || role !== 'client' || taking) return; if (ok) { if (auto) promote(); else frageStand(true); } else { ohneN = 2; lostAt = Math.min(Date.now(), lostAt + Date.now() - jetzt + 4000); } });
       }
     }
-
 
     const isGame = p => typeof p === 'string' && p.indexOf('games/') === 0, isMeta = p => p === metaPath();
 
@@ -7181,7 +7190,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           if (c === cand) { const alt = conn; cand = null; conn = c; try { if (alt) alt.close(); } catch (e) { __kw(e); } }
           wackel(false);
           ERS.verbunden(); dienstRuhe(); if (typeof hooks.onLeitungWeg === 'function') hooks.onLeitungWeg(false);
-          gotReady = true; clearTimeout(to); linkUp = true; setTimeout(vorratJetzt, 150); lostAt = null; clearInterval(takeT); takeT = null; hooks.onLink(true); if (first.pending) dg('Fertig verbunden'); else buch('leit+', 'Wieder mit der Spielleitung verbunden');
+          gotReady = true; clearTimeout(to); linkUp = true; setTimeout(vorratJetzt, 150); lostAt = null; frageStand(false); clearInterval(takeT); takeT = null; hooks.onLink(true); if (first.pending) dg('Fertig verbunden'); else buch('leit+', 'Wieder mit der Spielleitung verbunden');
           const q = queue; queue = [];
           q.forEach(op => { mem.apply(op); sendTo(c, { t: 'op', op }); });
           if (lastWant) sendTo(c, { t: 'want', l: lastWant });
@@ -7340,9 +7349,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       bkRestore,
       restoring: () => RS.on,
 
-      darfUebernehmen: () => role === 'client' && !closed && !taking && !!lostAt && leitOhne && !!leitOhneAb && Date.now() - leitOhneAb >= LEIT_WARTE && !!(peer && peer.open && !peer.disconnected),
+      darfUebernehmen: () => role === 'client' && !closed && !taking && !!lostAt && frage && !!(peer && peer.open && !peer.disconnected),
 
-      async uebernehmen() { if (!(await netzPruef()) || role !== 'client' || !lostAt || taking || closed) return false; leitOhne = false; promote(); return true; },
+      leitWarOhne: () => leitOhne,
+
+      async uebernehmen() { if (!(await netzPruef()) || role !== 'client' || !lostAt || taking || closed) return false; leitOhne = false; frageStand(false); promote(); return true; },
 
       warGast: c => WK.warGast(c),
       isSpare: () => !!(bkBlob && bkMine && !bkMine.h),
@@ -7686,7 +7697,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   function arOk(v) { const m = /^(\d{2,3}):(\d{2,3})$/.exec(v || ''); return !!m && +m[1] / +m[2] >= 0.5 && +m[1] / +m[2] <= 0.85; }
 
-  const arOf = (D, g) => { if (g === 'werwolf' || g === 'schocken') return [1, 1]; const G = D && D.games && D.games[g]; const v = G && arOk(G.ar) ? G.ar : (AR_GDEF[g] || AR_DEF); return v.split(':').map(Number); };
+  const arOf = (D, g) => { if (g === 'werwolf' || WUERFELSPIEL[g]) return [1, 1]; const G = D && D.games && D.games[g]; const v = G && arOk(G.ar) ? G.ar : (AR_GDEF[g] || AR_DEF); return v.split(':').map(Number); };
   
 
   function keyGame(k) {
@@ -7740,6 +7751,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let css = '.' + scope + '{' + block('stich') + '}';
     GAME_KEYS.forEach(g => { css += '.' + scope + ' .gm-' + g + ',.' + scope + '.gm-' + g + '{' + block(g) + '}'; });
     for (const k in X.imgs) if (/^[A-Za-z0-9_]+$/.test(k) && DATA_RE.test(X.imgs[k] || '')) { css += '.' + scope + ' .k-' + k + '{background-image:url("' + blobUrl(X.imgs[k]) + '")}';
+
+      if (WUERFELSPIEL[keyGame(k)]) { const q = '.' + scope + ' .sdie.k-' + k + '.k-' + k; css += q + '{background-image:url("' + blobUrl(X.imgs[k]) + '")!important;background-color:transparent!important;background-size:cover;background-position:center;background-repeat:no-repeat}' + q + '>*{visibility:hidden}'; }
       
       if ((X.imgm || {})[k]) { const z = 'calc(' + ((1 + 2 * X.imgm[k]) * 100).toFixed(2) + '% + 2px)';         css += '.' + scope + ' .card.img.k-' + k + ',.' + scope + ' .k-' + k + '.k-' + k + '{background-size:' + z + ' ' + z + ' !important;background-position:center !important}';
  } }
@@ -7747,6 +7760,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
 
   function backHTML(X, game, o) {
+    if (WUERFELSPIEL[game]) return xDie(0, 'wback' + (o && o.cls ? ' ' + o.cls : ''), '<b class="dq">?</b>', game);
     const G = X.D.games[game] || X.D.games.stich, key = BACK_KEY[game] || 'back', cls = ['card', 'back', 'pt-' + G.back.pattern], im = !!X.imgs[key];
     if (o && o.cls) cls.push(o.cls);
     if (im) cls.push('img', 'k-' + key);
@@ -7882,7 +7896,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (o) o.textContent = v; if (r && +r.value !== v) r.value = v; if (b && UI.bidBtn) b.innerHTML = UI.bidBtn(v, v === UI.bidForb);
   }
 
-  const cardSort = (x, y) => { const r = c => c === 'XH' ? -3 : c === 'XF' ? -2 : c === 'XB' ? -1 : c === 'XD' ? 1000 : E.isSpec(c) ? 950 : E.isJes(c) ? 0 : E.isXmas(c) ? 910 : E.isWiz(c) ? 900 : (SUITS.indexOf(c[0]) + 1) * 20 + E.valOf(c); return r(x) - r(y); };
+
+
+
+  const cardSort = (x, y) => { const r = c => c === 'XD' ? 0 : c === 'XB' ? 900 : c === 'XF' ? 901 : c === 'XH' ? 902 : E.isSpec(c) ? 1 : E.isXmas(c) ? 2 : E.isWiz(c) ? 3 : E.isJes(c) ? 4 : (SUITS.indexOf(c[0]) + 1) * 20 + 13 - E.valOf(c); return r(x) - r(y); };
 
   
 
@@ -7962,7 +7979,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   UI.lite = LS.get('wiz.lite') === '1' || (LS.get('wiz.lite') !== '0' && +navigator.deviceMemory > 0 && +navigator.deviceMemory <= 2); try { document.body.classList.toggle('lite', UI.lite); } catch (e) { __kw(e); }
 
-  const ED = { id: 'default', pick: null };
+  const ED = { id: 'gemalt', pick: null };
 
   const CR = { on: false, drag: null };
 
@@ -8058,6 +8075,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     takeoverRank() { return S.pid ? takeCand().indexOf(S.pid) : -1; },
 
     takeoverMs: () => FAST ? 4000 : S.meta && S.meta.status === 'playing' ? 180000 : 60000,
+
+    onFrage(an) {
+      if (an && !S.modal) leitFrage();
+      else if (!an && S.modal === 'confirm' && UI.confirm && UI.confirm.leit) { S.modal = null; UI.confirm = null; renderModal(true); }
+      requestRender();
+    },
 
 
     onRolle(leitung) { if (S.code) LS.set('wiz.last', JSON.stringify({ code: S.code, host: leitung, at: Date.now() })); },
@@ -8259,9 +8282,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const STD_ALT = 'standard2', FEST_SETS = [['default', 'Standard'], [STD_ALT, 'Standard 2']];
 
-  const istFest = id => !id || FEST_SETS.some(x => x[0] === id);
+
+  const STD_ALT = 'standard2', FEST_SETS = [['gemalt', 'Gemalt'], ['default', 'Standard'], [STD_ALT, 'Standard 2']];
+
+  const SET_VORGABE = 'gemalt';
+
+  const istFest = id => !id || FEST_SETS.some(x => x[0] === id) || ORDNER_ID.test(id);
 
   const setOptionen = (sel, ohne) => FEST_SETS.concat(S.designs.map(d => [d.id, normDesign(d.data).name])).filter(x => x[0] !== ohne).map(x => '<option value="' + esc(x[0]) + '"' + (sel === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('');
 
@@ -8300,9 +8327,106 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
 
   function festX(id) {
+    if (ordnerVon(id)) return festDaten[id] || (festDaten[id] = ordnerX(id));
     const alt = id === STD_ALT, k = alt ? STD_ALT : 'default';
-    return festDaten[k] || (festDaten[k] = { id: k, D: normDesign(alt ? { name: FEST_SETS[1][1] } : { name: FEST_SETS[0][1], games: standardSpiele() }), imgs: NOIMG, imgm: NOIMG, imgf: NOIMG });
+    return festDaten[k] || (festDaten[k] = { id: k, D: normDesign(alt ? { name: 'Standard 2' } : { name: 'Standard', games: standardSpiele() }), imgs: NOIMG, imgm: NOIMG, imgf: NOIMG });
   }
+
+
+
+
+
+
+
+
+
+  const ORDNER_ID = /^set-[a-z0-9_]{1,30}$/, ordnerId = o => o === 'gemalt' ? o : 'set-' + o, ordnerVon = id => id === 'gemalt' ? id : ORDNER_ID.test(id || '') ? id.slice(4) : null;
+
+  const ordnerStand = {};
+
+  const ordnerNr = {};
+
+  let ordnerListeP = null, ordnerHinweis = false;
+
+
+  function ordnerListeSetzen(l) {
+    (Array.isArray(l) ? l : []).slice(0, 40).forEach(x => {
+      if (!x || !/^[a-z0-9_]{1,30}$/.test(x.ordner || '')) return;
+      const id = ordnerId(x.ordner), name = String(x.name || x.ordner).slice(0, 24), alt = FEST_SETS.find(q => q[0] === id);
+      ordnerNr[x.ordner] = +x.nr || 1;
+      if (alt) alt[1] = name; else FEST_SETS.splice(FEST_SETS.findIndex(q => q[0] === 'default'), 0, [id, name]);
+    });
+  }
+
+  function ordnerListe() {
+    if (ordnerListeP) return ordnerListeP;
+    try { ordnerListeSetzen(JSON.parse(LS.get('wiz.setliste') || '[]')); } catch (e) { __kw(e); }
+    const netz = fetch('kartensets/liste.json', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(l => { ordnerListeSetzen(l); LS.set('wiz.setliste', JSON.stringify(l)); requestRender(); if (S.modal === 'editor') renderModal(); }).catch(e => { console.warn('[Kartenrunde] Liste der Kartensets nicht geladen:', e && e.message); });
+    return ordnerListeP = Promise.race([netz, new Promise(f => setTimeout(f, 4000))]);
+  }
+
+  const ordnerDatei = (o, datei) => fetch('kartensets/' + o + '/' + datei + '.json?' + (ordnerNr[o] || 1)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+
+  const ordnerSpiele = id => { const q = ordnerStand[id]; return q && q.info ? Object.keys(q.info.spiele || {}).filter(g => GAMES[g]) : []; };
+
+
+  function ordnerX(id) {
+    const q = ordnerStand[id], games = standardSpiele(), imgs = {}, imgm = {}, per = {}, txt = {}, name = (FEST_SETS.find(x => x[0] === id) || ['', FEST_SETS[0][1]])[1];
+    let n = 0;
+    ordnerSpiele(id).forEach(g => {
+      const b = (q.spiele[g] || {}).imgs; if (!b) return;
+      games[g] = Object.assign({}, games[g], q.info.spiele[g]); n++;
+
+      Object.keys(b).forEach(k => { imgs[k] = b[k]; const i = q.info; if (i.rand && +i.rand[k] > 0) imgm[k] = Math.min(0.3, +i.rand[k]); if (i.per && i.per[k]) per[k] = i.per[k]; if (i.txt && i.txt[k] !== undefined) txt[k] = i.txt[k]; });
+    });
+    return { id, D: normDesign({ name, games, per, txt }), imgs: n ? imgs : NOIMG, imgm: Object.keys(imgm).length ? imgm : NOIMG, imgf: NOIMG };
+  }
+
+  function ordnerInfo(id) {
+    const q = ordnerStand[id] || (ordnerStand[id] = { spiele: {} });
+    if (q.info) return Promise.resolve(true);
+    if (q.p) return q.p;
+    if (q.zeit && Date.now() - q.zeit < 30000) return Promise.resolve(false);
+    q.p = ordnerListe().then(() => ordnerDatei(ordnerVon(id), 'set')).then(o => { if (!o || typeof o.spiele !== 'object') throw new Error('set.json ungültig'); q.info = o; q.p = null; return true; })
+      .catch(e => { q.p = null; q.zeit = Date.now(); ordnerFehlt(id, 'set', e); return false; });
+    return q.p;
+  }
+
+  function ordnerFehlt(id, was, e) {
+    console.warn('[Kartenrunde] Kartenset „' + id + '“ nicht geladen (' + was + '):', e && e.message);
+    if (!ordnerHinweis) { ordnerHinweis = true; toast('Die Bilder des Kartensets lassen sich gerade nicht laden. Bis dahin siehst du die Standardkarten.'); }
+  }
+
+
+  function ordnerLaden(id, g) {
+    return ordnerInfo(id).then(da => {
+      if (!da) return false;
+      const st = ordnerStand[id].spiele;
+      if (ordnerSpiele(id).indexOf(g) < 0) return true;
+      const q = st[g] || (st[g] = {});
+      if (q.imgs) return true;
+      if (q.p) return q.p;
+      if (q.zeit && Date.now() - q.zeit < 30000) return false;
+      return q.p = ordnerDatei(ordnerVon(id), g).then(o => {
+
+        const m = {}; Object.keys(o || {}).forEach(k => { if (IMG_KEY.test(k) && keyGame(k) === g && typeof o[k] === 'string' && DATA_RE.test(o[k])) m[k] = o[k]; });
+        if (!Object.keys(m).length) throw new Error('keine Bilder');
+        q.imgs = m; q.p = null; delete festDaten[id];
+        refreshDyn(); requestRender(); if (S.modal === 'editor') renderModal();
+        return true;
+      }).catch(e => { q.p = null; q.zeit = Date.now(); ordnerFehlt(id, g, e); return false; });
+    });
+  }
+
+  function ordnerNoetig(id) {
+    ordnerListe();
+    if (!ordnerVon(id)) return;
+    if (S.meta && S.meta.designId === id) ordnerLaden(id, imgGame());
+    if (S.modal === 'editor' && ED.id === id) ordnerLaden(id, edTab());
+  }
+
+  async function ordnerAlle(id) { if (!await ordnerInfo(id)) return false; let ok = true; for (const g of ordnerSpiele(id)) if (!await ordnerLaden(id, g)) ok = false; return ok; }
 
   function designX(id) {
     const doc = istFest(id) ? null : S.designs.find(d => d.id === id);
@@ -8722,6 +8846,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
 
   function ensureImgs(id) {
+    ordnerNoetig(id);
     if (istFest(id) || imgWatch[id] || !backend) return;
     imgWatch[id] = backend.watchCol('designs/' + id + '/img', list => {
       const m = {}, mm = {}, ff = {};
@@ -8869,7 +8994,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   
 
   function newMeta(code) {
-    return { code, host: S.pid, status: 'lobby', g: 0, at: Date.now(), rid: genId(), designId: 'default', settings: { variant: 'hidden', blind: true, rounds: 0, botMin: 15, brand: LS.get('wiz.brand') === '1' }, players: { [S.pid]: { name: S.name, av: S.av, at: Date.now() } } };
+    return { code, host: S.pid, status: 'lobby', g: 0, at: Date.now(), rid: genId(), designId: SET_VORGABE, settings: { variant: 'hidden', blind: true, rounds: 0, botMin: 15, brand: LS.get('wiz.brand') === '1' }, players: { [S.pid]: { name: S.name, av: S.av, at: Date.now() } } };
   }
 
   const RN_A = ['Flink', 'Schlau', 'Wild', 'Still', 'Kühn', 'Lustig', 'Listig', 'Tapfer', 'Fix', 'Cool', 'Gierig', 'Glücklich', 'Mutig', 'Frech', 'Weis', 'Rot', 'Blau', 'Golden', 'Müd', 'Hungrig', 'Verpeilt', 'Grummelig', 'Gemütlich', 'Flauschig', 'Wackelig', 'Schusselig', 'Pfiffig', 'Gerissen', 'Heimlich', 'Lässig', 'Pummelig', 'Zappelig', 'Verrückt', 'Schläfrig', 'Kichernd', 'Bluffend', 'Zockend', 'Glitzernd', 'Nervös', 'Stur'];
@@ -8945,7 +9070,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       enterRoom(code, S.mode === 'peer');
       
       if (window.WIZ_PRESET && typeof window.WIZ_PRESET === 'object') {
-        try { await importDesign(new File([JSON.stringify(window.WIZ_PRESET)], 'preset.json')); if (ED.id && ED.id !== 'default') await backend.update(gamePath(), { designId: ED.id }); } catch (e) { __kw(e); }
+        try { await importDesign(new File([JSON.stringify(window.WIZ_PRESET)], 'preset.json')); if (!istFest(ED.id)) await backend.update(gamePath(), { designId: ED.id }); } catch (e) { __kw(e); }
       }
     } catch (e) { S.err = (e && e.message && !e.code) ? e.message : 'Der Raum konnte nicht erstellt werden. Hast du Schreibrechte für diese Seite?'; }
     S.busy = false; render();
@@ -11793,11 +11918,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     },
 
 
-    leitNehmen() {
-      const sicher = backend.isSpare && backend.isSpare();
-      confirmBox('Nur übernehmen, wenn das Handy der Spielleitung nicht zurückkommt. Danach findet es nicht mehr in diese Runde, und Mitspieler ohne eigenes Internet auch nicht.' + (sicher || !(S.meta && S.meta.status === 'playing') ? '' : ' Auf diesem Gerät liegt keine Sicherung: Die laufende Partie kann verloren gehen.'),
-        'Übernehmen', () => backend.uebernehmen().then(ok => { if (!ok) toast('Übernehmen geht gerade nicht: kein Internet, oder die Spielleitung ist wieder da.'); }), null, 'Spielleitung übernehmen?');
-    },
+    leitNehmen() { leitFrage(); },
 
     takeHost() { confirmBox('Spielleitung übernehmen? Du teilst dann die Karten aus und änderst die Einstellungen.', 'Übernehmen', () => w(backend.update(gamePath(), { host: S.pid }))); },
 
@@ -11923,7 +12044,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       confirmBox(pname(a) + ' und ' + pname(b) + ' tauschen die Geräte: ' + pname(a) + ' spielt danach auf dem Gerät von ' + pname(b) + ' weiter und umgekehrt. Karten, Punkte und Namen bleiben bei der Person.' + (a === m.host || b === m.host ? ' Die Spielleitung bleibt bei diesem Gerät.' : ''), 'Tauschen', () => swapSeatData(a, b));
     },
 
-    modal(el) { if (el.dataset.m === 'editor' && S.meta && S.meta.status === 'playing') { toast('Kartensets kannst du in der Lobby bearbeiten. Im Spiel kann die Spielleitung im Menü das Set wechseln.'); return; } S.modal = el.dataset.m; if (S.modal === 'editor' && !el.dataset.keep) { ED.id = (S.meta && S.meta.designId) || 'default'; ED.pick = null; ED.part = 'karten'; ED.more = false; ED.info = false; ED.tab = settings().game; ensureImgs(ED.id); refreshDyn(); } renderModal(true); },
+    modal(el) { if (el.dataset.m === 'editor' && S.meta && S.meta.status === 'playing') { toast('Kartensets kannst du in der Lobby bearbeiten. Im Spiel kann die Spielleitung im Menü das Set wechseln.'); return; } S.modal = el.dataset.m; if (S.modal === 'editor' && !el.dataset.keep) { ED.id = (S.meta && S.meta.designId) || SET_VORGABE; ED.pick = null; ED.part = 'karten'; ED.more = false; ED.info = false; ED.tab = settings().game; ensureImgs(ED.id); refreshDyn(); } renderModal(true); },
 
     qrNeu() { S.modal = 'qr'; qrStart(); },
 
@@ -11953,12 +12074,19 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     edMore() { ED.more = !ED.more; ED.info = false; renderModal(true); },
 
-    edNew(el) {
+    async edNew(el) {
+
+      const von = ED.id;
+      if (el.dataset.v === 'kopie' && ordnerVon(von)) {
+        toast('Die Karten werden geladen …');
+        if (!await ordnerAlle(von)) { toast('Nicht alle Karten konnten geladen werden. Bitte mit Internet noch einmal versuchen.'); return; }
+        if (S.modal !== 'editor' || ED.id !== von) return;
+      }
 
       const X = designX(el.dataset.v === 'kopie' ? ED.id : 'default'), id = genId();
       const data = Object.assign(clone(X.D), { name: istFest(X.id) ? 'Mein Kartenset' : (X.D.name + ' Kopie').slice(0, 24), at: Date.now() });
       w(backend.set('designs/' + id, data));
-      Object.entries(X.imgs).forEach(e => { w(backend.set('designs/' + id + '/img/' + e[0], (X.imgm || {})[e[0]] ? { d: e[1], m: X.imgm[e[0]] } : { d: e[1] })); if (X.id !== 'default') Promise.resolve(backend.get('designs/' + X.id + '/src/' + e[0])).then(s => { if (s && s.d) w(backend.set('designs/' + id + '/src/' + e[0], s)); }, () => {}); });
+      Object.entries(X.imgs).forEach(e => { w(backend.set('designs/' + id + '/img/' + e[0], (X.imgm || {})[e[0]] ? { d: e[1], m: X.imgm[e[0]] } : { d: e[1] })); if (!istFest(X.id)) Promise.resolve(backend.get('designs/' + X.id + '/src/' + e[0])).then(s => { if (s && s.d) w(backend.set('designs/' + id + '/src/' + e[0], s)); }, () => {}); });
       ED.id = id; ED.pick = null; ensureImgs(id); refreshDyn(); renderModal(true);
     },
 
@@ -11966,10 +12094,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const id = ED.id; if (istFest(id)) return;
       if (S.meta && S.meta.designId === id && !isHost()) { toast('Dieses Kartenset liegt gerade auf dem Tisch. Nur die Spielleitung kann es löschen.'); return; }
       confirmBox('Kartenset „' + designX(id).D.name + '“ mit allen Bildern löschen?', 'Löschen', () => {
-        if (S.meta && S.meta.designId === id) w(backend.update(gamePath(), { designId: 'default' }));
+        if (S.meta && S.meta.designId === id) w(backend.update(gamePath(), { designId: SET_VORGABE }));
         Object.keys(S.imgs[id] || {}).forEach(k => { w(backend.del('designs/' + id + '/img/' + k)); w(backend.del('designs/' + id + '/src/' + k)); });
         w(backend.del('designs/' + id));
-        ED.id = 'default'; ED.pick = null; S.modal = 'editor'; refreshDyn(); renderModal(true);
+        ED.id = SET_VORGABE; ED.pick = null; S.modal = 'editor'; refreshDyn(); renderModal(true);
       }, 'editor');
     },
 
@@ -12150,6 +12278,15 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
 
   function confirmBox(text, yesLabel, yes, back, title) { UI.confirm = { text, yesLabel, yes, back: back || null, title }; S.modal = 'confirm'; renderModal(true); }
+
+  function leitFrage() {
+    const spielt = !!(S.meta && S.meta.status === 'playing'), sicher = backend.isSpare && backend.isSpare();
+    confirmBox('Die Spielleitung ist nicht erreichbar. Ist ihr Handy nur gesperrt, warte lieber: Nach dem Entsperren geht es von selbst weiter.' +
+      (backend.leitWarOhne && backend.leitWarOhne() ? ' Übernimmst du, findet sie nicht mehr in diese Runde, und Mitspieler ohne eigenes Internet auch nicht.' : ' Übernimmst du, kommt sie später als Mitspieler zurück.') +
+      (sicher || !spielt ? '' : ' Auf diesem Gerät liegt keine Sicherung: Die laufende Partie kann verloren gehen.'),
+      'Übernehmen', () => backend.uebernehmen().then(ok => { if (!ok) toast('Übernehmen geht gerade nicht: kein Internet, oder die Spielleitung ist wieder da.'); }), null, 'Spielleitung übernehmen?');
+    UI.confirm.leit = true;
+  }
 
   
 
@@ -12690,10 +12827,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   async function edCopyGameRun(id, src, tab) {
     const keys = new Set(edCards(tab).concat([BACK_KEY[tab] || 'back']));
-    const SD = designX(src).D;
+
+    if (ordnerVon(src) && !await ordnerLaden(src, tab)) { toast('Die Karten konnten nicht geladen werden.'); return; }
+    const SX = designX(src), SD = SX.D;
     try {
       toast('Übernehme ' + GAMES[tab].name + ' …');
-      const list = istFest(src) ? [] : await fetchCol('designs/' + src + '/img');
+      const list = istFest(src) ? Object.keys(SX.imgs).map(k => ({ id: k, data: { d: SX.imgs[k] } })) : await fetchCol('designs/' + src + '/img');
       const have = {}; list.forEach(x => { if (keys.has(x.id) && x.data && typeof x.data.d === 'string') have[x.id] = x.data; });
       const mine = await fetchCol('designs/' + id + '/img');
       let n = 0;
@@ -14046,9 +14185,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (!S.connected) {
       let extra = '';
       if (S.mode === 'peer' && backend.lostFor && S.meta && S.meta.host !== S.pid) {
-        const cand = takeCand(), first = cand[0], wn = id => { const p = (S.meta.players || {})[id] || (S.meta.watchers || {})[id]; return (p && p.name) || 'ein anderes Gerät'; };
-        const ersatz = S.meta.status === 'playing' && settings().backup !== false, ab = hooks.takeoverMs(), left = Math.ceil(((ersatz ? Math.min(ab, 40000) : ab) - backend.lostFor()) / 1000);
-        extra = backend.ohneNetz && backend.ohneNetz() ? ' Ohne Internet wird die Leitung nicht weitergegeben. Die Partie wartet, bis sie wieder da ist.' + (backend.darfUebernehmen && backend.darfUebernehmen() ? ' <button class="btn small" data-act="leitNehmen">Spielleitung übernehmen</button>' : '') : !first ? ' Kommt die Spielleitung nicht zurück, übernimmt nach etwa einer Minute ein anderes Gerät.' : left > 0 ? ' Kommt die Spielleitung nicht zurück, ' + (first === S.pid ? 'übernimmst du' : 'übernimmt ' + esc(wn(first))) + ' den Raum in etwa ' + left + ' s' + (first === S.pid ? '' : ' (sonst das nächste Gerät)') + '.' : ' Raum wird übernommen …';
+        const knopf = backend.darfUebernehmen && backend.darfUebernehmen() ? ' <button class="btn small" data-act="leitNehmen">Spielleitung übernehmen</button>' : '';
+        extra = (backend.ohneNetz && backend.ohneNetz() ? ' Ohne Internet wird die Leitung nicht weitergegeben. Die Partie wartet, bis sie wieder da ist.' : knopf ? ' Kommt sie nicht zurück, kannst du übernehmen.' : ' Kommt sie nicht zurück, fragt das Spiel nach etwa einer Minute einen Mitspieler, ob er übernimmt.') + knopf;
         clearTimeout(UI.lostT); UI.lostT = setTimeout(requestRender, 1000);
       }
       const ohne = !!(backend.ohneNetz && backend.ohneNetz()), lang = S.mode === 'peer' && backend.lostFor && backend.lostFor() > 30000;
@@ -15102,7 +15240,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const vars = Object.keys(VARIANTS).map(k => '<button class="opt' + (st.variant === k ? ' on' : '') + '" role="radio" aria-checked="' + (st.variant === k) + '" data-act="variant" data-v="' + k + '"' + (host ? '' : ' disabled') + '><b>' + VARIANTS[k].name + '</b><span>' + VARIANTS[k].text + '</span></button>').join('');
     const game = GAMES[st.game] ? st.game : 'stich', sb = game !== 'stich', GI = GAMES[game], P2 = Math.max(2, ps.length), sbStock = sbStockFor(P2, st);
     const hdis = host ? '' : ' disabled';
-    const sample = XG[game] ? (sm => sm.concat(sm.join('').indexOf('sdie') >= 0 ? XG[game].card('0', X) : backHTML(X, game)))(XG[game].sample.map(id => XG[game].card(id, X))) :   game === 'stapel' ? [2, 6, 11, 0].map(v => sbCardHTML(v, X)).concat(sbBackHTML(X))
+    const sample = XG[game] ? XG[game].sample.map(id => XG[game].card(id, X)).concat(backHTML(X, game)) : game === 'stapel' ? [2, 6, 11, 0].map(v => sbCardHTML(v, X)).concat(sbBackHTML(X))
       : game === 'mau' ? ['a7', 'bS', 'cD', 'W', 'F'].map(c => mauCardHTML(c, X))
       : game === 'phasen' ? ['a3', 'b9', 'd12', 'W', 'S'].map(c => p10CardHTML(c, X))
       : game === 'hexstich' ? ['a9', 'a11', 'd13', 'c11', 'Z1'].map(c => witCardHTML(c, X))
@@ -15168,7 +15306,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         '<button class="btn small addbot" data-act="shuffleSeats"' + (ps.length < 2 ? ' disabled' : '') + '>Plätze mischen</button></div>') +
       grp('raum', 'Raum und Zuschauer', toggle('Lobby öffentlich', st.pub ? 'Jeder mit Code oder Link kommt direkt herein.' : 'Privat: Du erlaubst jeden neuen Beitritt selbst.', 'pub', !!st.pub) + toggle('Zuschauer sehen alle Handkarten', st.spec === true ? 'An: Zuschauer sehen die Karten aller Personen am Tisch.' : 'Aus: Zuschauer sehen nur den Tisch.', 'spec', st.spec === true) + (st.spec === true ? toggle('Zuschauer sehen die Gewinnchancen (Poker)', 'Nur mit „Zuschauer sehen alle Handkarten“. Zeigt bei jedem Spieler die Gewinnchance in Prozent – auch für Ausgeschiedene.', 'specEq', st.specEq === true) : '') +
         toggle('Zugzeit begrenzen', st.tlOn ? 'Wer länger als ' + tlSec() + ' Sekunden braucht, bekommt einen Computerzug. Alle sehen die Restzeit.' : 'Aus: Jeder hat so viel Zeit, wie er braucht.', 'tlOn', !!st.tlOn) + (st.tlOn ? stepper('Zeit je Zug', 'tlSec', tlSec() + ' s', 15, 15, 300) : '') + stepper('Namen höchstens', 'nameMax', nameMax() + ' Zeichen', 1, 4, 16) +
-        (S.mode === 'peer' ? toggle('Ersatz-Leitung', st.backup !== false ? 'An: Ein zweites Gerät hält den Spielstand verschlüsselt bereit. Fällt dein Gerät aus, übernimmt es nach etwa einer Minute, und die Partie geht weiter.' : 'Aus: Fällt dein Gerät während einer Partie aus, ist die Partie verloren.', 'backup', st.backup !== false) : '')) : '') + '</section>' +
+        (S.mode === 'peer' ? toggle('Ersatz-Leitung', st.backup !== false ? 'An: Ein zweites Gerät hält den Spielstand verschlüsselt bereit. Fällt dein Gerät aus, wird dort nach etwa einer Minute gefragt, ob es übernehmen soll. Dann geht die Partie weiter.' : 'Aus: Fällt dein Gerät während einer Partie aus, ist die Partie verloren.', 'backup', st.backup !== false) : '')) : '') + '</section>' +
       '<div class="lobcol">' + lbHTML('lobby') + '<section class="panel gpanel"><h2 class="tishead foldhead" role="button" tabindex="0" aria-expanded="' + !gc + '" title="Beschreibungen ' + (gc ? 'ausklappen' : 'einklappen') + '" data-act="gCompact">Spiel<i class="infot">' + ico(gc ? 'auf' : 'zu') + '</i></h2>' + gameSel + countErr + (!sb && st.mono && !pl.ok ? '<p class="err">Einfarbig geht nur zu dritt oder zu viert. Am Tisch sind ' + ps.length + '.</p>' : '') +
       '<h2 class="h2b tishead foldhead sepb" role="button" tabindex="0" aria-expanded="' + setOn + '" data-act="lobFold" data-k="spiel">Einstellungen für dieses Spiel<button class="btn small ghost" data-act="modal" data-m="rules">Regeln</button><i class="infot">' + ico(setOn ? 'zu' : 'auf') + '</i></h2>' + (!setOn ? '' : sb ? sbSet :
       '<h3>Runden</h3><div class="roundsrow halb">' + (st.mono || pl.wmax ? '' : '<div class="opt slim stepper' + (pl.start > 1 ? ' on' : '') + '"><b>Startrunde</b><span class="steps"><button class="rb" data-act="startStep" data-d="-1" aria-label="Mit einer Karte weniger beginnen"' + hd + '>−</button><output>' + pl.start + '</output><button class="rb" data-act="startStep" data-d="1" aria-label="Mit einer Karte mehr beginnen"' + hd + '>+</button></span></div>') +
@@ -17179,7 +17317,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const giver = d.phase !== 'pass' && d.tricks.length === 0 ? d.order.find(p => HX.target(c.rd, p) === me) : null;
     const recv = giver && c.seated ? ((c.rd.pass || {})[giver] || []) : [];
     if (c.seated) {
-      const rank = x => HX.isWiz(x) ? 900 : SUITS.indexOf(x[0]) * 20 + HX.val(x);
+
+
+      const rank = x => HX.isWiz(x) ? 0 : (SUITS.indexOf(x[0]) + 1) * 20 + 14 - HX.val(x);
       const cards = handSort((d.left[me] || []).slice(), (a, b) => rank(a) - rank(b), x => HX.isWiz(x) ? [1, 0, 0] : [0, SUITS.indexOf(x[0]), HX.val(x)]), myTurn = d.phase === 'play' && d.turn === me && !lt;
       const pv = !myTurn && d.phase === 'play' && d.cur && pvTrick(d.cur.cards, me), legal = myTurn || pv ? HX.legal(cards, d.cur.cards.map(x => x.c)) : [], sel = S.witSel || [];
 
@@ -17498,7 +17638,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
 
   function perHTML(X) {
-    if (!CARD_KEY.test(ED.pick || '')) return '';
+    if (!CARD_KEY.test(ED.pick || '') || WUERFELSPIEL[keyGame(ED.pick)]) return '';
     const f = keyFlags(ED.pick, X);
 
     const one = (k, label) => '<label class="ppf"><input type="checkbox" data-per="' + k + '"' + (f[k] ? ' checked' : '') + '>' + label + '</label>';
@@ -17519,12 +17659,13 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
   
 
-  const ED_FLAT = { stich: 1, hexstich: 1, tausch: 1, stapel: 1, herrscher: 1, arschloch: 1, werwolf: 1, alljoker: 1 };
+  const ED_FLAT = { stich: 1, hexstich: 1, tausch: 1, stapel: 1, herrscher: 1, werwolf: 1, alljoker: 1, wortspion: 1 };
 
   function edRows(tab) {
     if (ED_FLAT[tab]) return null;
     const keys = edCards(tab);
-    
+
+    if (tab === 'ochsen') return Array.from({ length: Math.ceil(keys.length / 10) }, (_, i) => keys.slice(i * 10, i * 10 + 10));
     if (tab === 'brief') { const ext = ['0a', '0n', '2k', '3b', '4s', '5g', '6m', '7w', '9'].map(id => XG[tab].pre + '_' + id); return [keys.filter(k => ext.indexOf(k) < 0), ext.filter(k => keys.indexOf(k) >= 0)]; }
     const rows = [], idx = {}, rest = [];
     keys.forEach(k => {
@@ -17547,7 +17688,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (!rows && tab === 'stich') { const all = edCards(tab), sp = all.filter(k => /^c_(X|Z[5-8])/.test(k)); return '<div class="' + base + ' rows15">' + all.filter(k => !/^c_(X|Z[5-8])/.test(k)).map(cell).join('') + '</div><p class="fine edsp">Sonderkarten und Weihnachtszauberer (wahlweise im Spiel)</p><div class="' + base + ' rows15">' + sp.map(cell).join('') + '</div>'; }
     if (!rows) return '<div class="' + base + (tab === 'stich' || tab === 'hexstich' ? ' rows15' : '') + '">' + edCards(tab).map(cell).join('') + '</div>';
     const n = Math.max.apply(null, rows.map(r => r.length));
-    return '<div class="' + base + ' rowsN" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr));--cw:min(52px,calc((100vw - 120px) / ' + n + '))">' +
+    return '<div class="' + base + ' rowsN" style="grid-template-columns:repeat(' + n + ',minmax(0,96px));--cw:min(52px,calc((100vw - 120px) / ' + n + '))">' +
       rows.map(r => r.map(cell).join('') + '<span class="gc gpad" aria-hidden="true"></span>'.repeat(n - r.length)).join('') + '</div>';
   }
 
@@ -17576,7 +17717,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       (ro ? hoch : bt('edNew', '+ Neues Set') + (custom ? bt('edMore', '⋯ Mehr', ' aria-expanded="' + !!ED.more + '"') : bt('edNew', 'Kopie anlegen', ' data-v="kopie"') + hoch)) + '</div>' +
       (custom && !ro ? ED.more ? '<div class="edpbox edmore"><div class="edinfo"><div class="field text ednm"><label for="ed-name">Name des Kartensets</label><input id="ed-name" type="text" data-ed="name" value="' + esc(D.name) + '" maxlength="24"></div>' + edSizeChip(X) + '</div>' +
         '<div class="edacts">' + bt('edNew', 'Kopie anlegen', ' data-v="kopie"') + bt('edExport', 'Kartenset herunterladen') + hoch + bt('edDelete', 'Kartenset löschen') + '</div>' + edSizeHTML(X) + '</div>' : '' : '<div class="edpbox">' + prev + '</div>');
-    const ansehen = '<section class="wide"><h3>Karten von ' + GN + '</h3>' + edGrid(tab, k => '<span class="gc' + (X.imgs[k] ? ' has' : '') + '" aria-label="' + esc(slotLabel(k, D)) + '">' + slotCard(k, X, '') + '</span>') + '</section>';
+    const ansehen = '<section class="wide"><h3>' + (WUERFELSPIEL[tab] ? 'Würfel von ' : 'Karten von ') + GN + '</h3>' + edGrid(tab, k => '<span class="gc' + (X.imgs[k] ? ' has' : '') + '" aria-label="' + esc(slotLabel(k, D)) + '">' + slotCard(k, X, '') + '</span>') + '</section>';
     if (ro) return h + '<p class="fine">Nur ansehen: Ändern kann die Spielleitung. Mit „Kartenset hochladen“ bietest du ihr ein eigenes Set an – sobald sie annimmt, wird es übertragen.</p>' + ansehen;
     if (!custom) return h + '<p class="ednote">Dieses Kartenset gehört zum Spiel und bleibt unverändert. Mit „Kopie anlegen“ bekommst du ein eigenes Set mit demselben Aussehen, das du ändern kannst.</p>' + ansehen;
 
@@ -17590,8 +17731,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const T = 'ed-' + tab + '-';
     
 
-    const part = ED.part || 'karten';
-    h += '<div class="edparts">' + [['karten', 'Karten'], ['rueck', 'Rückseite'], ['aussehen', 'Aussehen'], ['ueber', 'Übertragen']].map(q => '<button class="edpart' + (part === q[0] ? ' on' : '') + '" data-act="edPart" data-v="' + q[0] + '" aria-pressed="' + (part === q[0]) + '">' + q[1] + '</button>').join('') + '</div>';
+    const wf = !!WUERFELSPIEL[tab], part = wf && ED.part === 'aussehen' ? 'karten' : ED.part || 'karten';
+    h += '<div class="edparts">' + [['karten', wf ? 'Würfel' : 'Karten'], ['rueck', wf ? 'Verdeckt' : 'Rückseite'], ['aussehen', 'Aussehen'], ['ueber', 'Übertragen']].filter(q => !wf || q[0] !== 'aussehen').map(q => '<button class="edpart' + (part === q[0] ? ' on' : '') + '" data-act="edPart" data-v="' + q[0] + '" aria-pressed="' + (part === q[0]) + '">' + q[1] + '</button>').join('') + '</div>';
     if (part === 'aussehen') {
     h += prev + '<div class="edbody">';
     
@@ -17623,8 +17764,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (part === 'rueck') {
     const bk = BACK_KEY[tab];
     const backCol = '<section><h3>Farbe und Muster</h3><div class="edrow">' + f(T + 'b1', 'Grund', gp + 'back.c1', G.back.c1, 'color') + f(T + 'b2', 'Muster', gp + 'back.c2', G.back.c2, 'color') + '<div class="field"><label for="' + T + 'bp">Art</label><select id="' + T + 'bp" data-ed="' + gp + 'back.pattern">' + Object.keys(PATTERNS).map(k => '<option value="' + k + '"' + (G.back.pattern === k ? ' selected' : '') + '>' + PATTERNS[k] + '</option>').join('') + '</select></div>' + f(T + 'bs', 'Zeichen', gp + 'back.sym', G.back.sym, 'text', ' maxlength="2" class="symin"') + '</div></section>';
-    const backImg = '<section><h3>Eigenes Bild</h3><div class="backimg"><span class="bi-card gm-' + tab + '">' + backHTML(X, tab) + '</span><div class="bi-ctl"><span class="fine">' + (has(bk) ? 'Eigenes Rückseitenbild ist aktiv. Farben und Muster gelten nur ohne Bild.' : 'Statt Farbe und Muster kannst du ein eigenes Bild als Rückseite verwenden.') + '</span><span class="sumfoot"><button class="btn small primary" data-act="edUploadKey" data-k="' + bk + '">' + (has(bk) ? 'Rückseitenbild ersetzen' : 'Rückseitenbild hochladen') + '</button>' + (has(bk) ? '<button class="btn small" data-act="edEditKey" data-k="' + bk + '">Bearbeiten</button><button class="btn small" data-act="edRemoveKey" data-k="' + bk + '">Bild entfernen</button>' : '') + '</span></div></div></section>';
-      h += '<div class="edbody">' + backImg + backCol + '</div>';
+    const backImg = '<section><h3>Eigenes Bild</h3><div class="backimg"><span class="bi-card gm-' + tab + '">' + backHTML(X, tab) + '</span><div class="bi-ctl"><span class="fine">' + (wf ? 'Der Würfel mit dem Fragezeichen: verdeckt oder noch nicht geworfen.' : has(bk) ? 'Eigenes Rückseitenbild ist aktiv. Farben und Muster gelten nur ohne Bild.' : 'Statt Farbe und Muster kannst du ein eigenes Bild als Rückseite verwenden.') + '</span><span class="sumfoot"><button class="btn small primary" data-act="edUploadKey" data-k="' + bk + '">' + (wf ? has(bk) ? 'Bild ersetzen' : 'Bild hochladen' : has(bk) ? 'Rückseitenbild ersetzen' : 'Rückseitenbild hochladen') + '</button>' + (has(bk) ? '<button class="btn small" data-act="edEditKey" data-k="' + bk + '">Bearbeiten</button><button class="btn small" data-act="edRemoveKey" data-k="' + bk + '">Bild entfernen</button>' : '') + '</span></div></div></section>';
+      h += '<div class="edbody">' + backImg + (wf ? '' : backCol) + '</div>';
     }
 
     if (part === 'ueber') {
@@ -17633,10 +17774,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     }
 
     if (part !== 'karten') return h;
-    h += '<div class="edbody"><section class="wide"><h3>Karten von ' + GN + '</h3><p class="fine">Tippe eine Karte an, um ihr ein eigenes Bild zu geben, ihren Text zu ändern oder die Anzeige des Werts nur für sie einzustellen.</p>' +
+    h += '<div class="edbody"><section class="wide"><h3>' + (wf ? 'Würfel von ' : 'Karten von ') + GN + '</h3><p class="fine">' + (wf ? 'Tippe einen Würfel an, um ihm ein eigenes, quadratisches Bild zu geben. Ohne Bild bleibt der gezeichnete Würfel.' : 'Tippe eine Karte an, um ihr ein eigenes Bild zu geben, ihren Text zu ändern oder die Anzeige des Werts nur für sie einzustellen.') + '</p>' +
       edGrid(tab, k => '<button class="gc' + (has(k) ? ' has' : '') + (ED.pick === k ? ' on' : '') + '" data-act="edPick" data-k="' + k + '" aria-label="' + esc(slotLabel(k, D)) + '">' + slotCard(k, X, '') + '</button>') +
       (tab === 'stich' || tab === 'stapel' ? '<div class="bulk"><button class="btn small" data-act="edBulk">Mehrere Bilder auf einmal zuordnen</button><span class="fine">Diese Bilder werden mittig zugeschnitten. Die Zuordnung läuft über den Dateinamen, zum Beispiel <code>rot-7.png</code>, <code>blau_13.jpg</code>, <code>zauberer-1.png</code>, <code>narr-2.png</code>, <code>stapel-7.png</code>, <code>stapel-joker.png</code>, <code>rueckseite.png</code>.</span></div>' : '') + '</section></div>';
-    if (ED.pick) h += '<div class="pickpanel"><span class="pp-card">' + slotCard(ED.pick, X, '') + '</span><div class="pp-txt"><b>' + esc(slotLabel(ED.pick, D)) + '</b><span class="fine">' + (has(ED.pick) ? 'Eigenes Bild vorhanden.' : 'Noch kein eigenes Bild.') + '</span></div>' + (CARD_KEY.test(ED.pick) ? '<div class="pp-flags"><div class="field"><label for="ed-txt">Text auf der Karte</label><input id="ed-txt" type="text" maxlength="24" data-txt="1" value="' + esc(D.txt[ED.pick] !== undefined ? D.txt[ED.pick] : defText(ED.pick, X)) + '" placeholder="kein Text"></div><span class="fine">' + (D.txt[ED.pick] !== undefined ? 'Eigener Text. Leer lassen = kein Text.' : 'Standardtext. Ändern oder leeren, wie du magst.') + '</span>' + (D.txt[ED.pick] !== undefined ? '<button class="btn small ghost" data-act="edTxtReset">Standardtext</button>' : '') + '</div>' : '') + perHTML(X) + '<button class="btn small primary" data-act="edUpload">' + (has(ED.pick) ? 'Bild ersetzen' : 'Bild hochladen') + '</button>' + (has(ED.pick) ? '<button class="btn small" data-act="edEditKey">Bearbeiten</button><button class="btn small" data-act="edRemove">Bild entfernen</button>' : '') + '<button class="btn small ghost" data-act="edPickClose">Fertig</button></div>';
+    if (ED.pick) h += '<div class="pickpanel"><span class="pp-card">' + slotCard(ED.pick, X, '') + '</span><div class="pp-txt"><b>' + esc(slotLabel(ED.pick, D)) + '</b><span class="fine">' + (has(ED.pick) ? 'Eigenes Bild vorhanden.' : 'Noch kein eigenes Bild.') + '</span></div>' + (CARD_KEY.test(ED.pick) && !wf ? '<div class="pp-flags"><div class="field"><label for="ed-txt">Text auf der Karte</label><input id="ed-txt" type="text" maxlength="24" data-txt="1" value="' + esc(D.txt[ED.pick] !== undefined ? D.txt[ED.pick] : defText(ED.pick, X)) + '" placeholder="kein Text"></div><span class="fine">' + (D.txt[ED.pick] !== undefined ? 'Eigener Text. Leer lassen = kein Text.' : 'Standardtext. Ändern oder leeren, wie du magst.') + '</span>' + (D.txt[ED.pick] !== undefined ? '<button class="btn small ghost" data-act="edTxtReset">Standardtext</button>' : '') + '</div>' : '') + perHTML(X) + '<button class="btn small primary" data-act="edUpload">' + (has(ED.pick) ? 'Bild ersetzen' : 'Bild hochladen') + '</button>' + (has(ED.pick) ? '<button class="btn small" data-act="edEditKey">Bearbeiten</button><button class="btn small" data-act="edRemove">Bild entfernen</button>' : '') + '<button class="btn small ghost" data-act="edPickClose">Fertig</button></div>';
     return h;
   }
 
@@ -17821,9 +17962,11 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const rgKarte = (X, g, c) => c === null ? (g === 'stich' ? cardHTML(null, X) : backHTML(X, g)) : g === 'stich' ? cardHTML(c, X) : g === 'hexstich' ? witCardHTML(c, X) : g === 'mau' ? mauCardHTML(c, X) : g === 'phasen' ? p10CardHTML(c, X) : g === 'stapel' ? sbCardHTML(c, X) : XG[g].card(c, X);
 
+  const RG_SP = { g: '' };
+
 
   function rgBau(X, g) {
-    g = g || 'stich';
+    g = g || 'stich'; RG_SP.g = g;
     const teile = {}, schritte = [], vier = p => Object.assign({}, ...[0, 1, 2, 3].map(p));
     const B = {
       teile, schritte, farbe: i => { const G = g === 'stich' ? X.D : X.D.games[g]; return (G.suits && !XG[g] ? G.suits : G.cols)[i].name; },
@@ -18067,7 +18210,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const RG_LEGEN = { x: 57, y: 27, glanz: 0, matt: 0, z: 9 };
 
-  const rgWurf = (v, cls) => xDie(v, cls);
+  const rgWurf = (v, cls) => xDie(v, cls, '', RG_SP.g);
 
   const rgFeld = (t, f) => '<span class="rg-feld f-' + f + '">' + t + '</span>';
 
@@ -19624,7 +19767,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const X_PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
 
-  const xDie = (v, cls, q) => { v = +v; const ok = v >= 1 && v <= 6; return '<span class="sdie' + (cls ? ' ' + cls : '') + (ok || v > 6 ? '' : ' hid') + '" data-v="' + (v > 0 ? v : '') + '">' + (ok ? X_PIPS[v].map(k => '<i style="grid-area:' + (Math.floor((k - 1) / 3) + 1) + '/' + ((k - 1) % 3 + 1) + '"></i>').join('') : v > 6 ? '<b>' + v + '</b>' : q || '?') + '</span>'; };
+  const WUERFELSPIEL = { schocken: 'sc', maexchen: 'mx', fuenf: 'fw', kreuz: 'qx', schlau: 'sg' };
+
+
+  const xDie = (v, cls, q, g) => { v = +v; const ok = v >= 1 && v <= 6, f = /(?:qx|sgd)-([a-z])\b/.exec(cls || ''); return '<span class="sdie' + (cls ? ' ' + cls : '') + (WUERFELSPIEL[g] ? ' k-' + WUERFELSPIEL[g] + '_' + (v >= 1 ? (f ? f[1] : '') + v : 'back') : '') + (ok || v > 6 ? '' : ' hid') + '" data-v="' + (v > 0 ? v : '') + '">' + (ok ? X_PIPS[v].map(k => '<i style="grid-area:' + (Math.floor((k - 1) / 3) + 1) + '/' + ((k - 1) % 3 + 1) + '"></i>').join('') : v > 6 ? '<b>' + v + '</b>' : q || '?') + '</span>'; };
 
   const xStad = (TH, TR, ins) => { const r = TR - ins, cxL = TR, cxR = 1 - TR, cy = TH / 2, sl = cxR - cxL, arc = Math.PI * r, len = 2 * sl + 2 * arc;
 
@@ -21894,7 +22040,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         }
         let mine;
         if (seated) {
-          const rank = c => isNum(c) ? SU.indexOf(c[0]) * 20 + val(c) : 100 + power(c), hand = handSort((s.hands[me] || []).slice(), (a, b) => rank(a) - rank(b), c => isNum(c) ? [0, SU.indexOf(c[0]), val(c)] : [1, 0, power(c)]), pv = !myTurn && seated && !bidding && pvTrick(s.trick, me), lg = myTurn || pv ? legal(hand, s.trick) : [];
+
+          const rank = c => isNum(c) ? 100 + SU.indexOf(c[0]) * 20 + 14 - val(c) : 60 - power(c), hand = handSort((s.hands[me] || []).slice(), (a, b) => rank(a) - rank(b), c => isNum(c) ? [0, SU.indexOf(c[0]), val(c)] : [1, 0, power(c)]), pv = !myTurn && seated && !bidding && pvTrick(s.trick, me), lg = myTurn || pv ? legal(hand, s.trick) : [];
           mine = xMe(me, myTurn, '<span>Ansage: <b>' + (typeof bids[me] === 'number' ? bids[me] : '–') + '</b></span><span>Stiche: <b>' + s.won[me] + '</b></span><span class="pts">Gesamt: <b>' + s.scores[me] + ' P</b></span>') + xFan(hand.length, cw, k => ({ c: (myTurn ? (lg.indexOf(hand[k]) >= 0 ? 'ok' : 'no') : pv && lg.indexOf(hand[k]) < 0 ? 'no' : '') + (U.sel === hand[k] && myTurn ? ' sel' : '') + (preIs(hand[k]) ? ' pre' : ''), a: 'data-a="c" data-c="' + hand[k] + '"', h: card(hand[k], X) }));
         } else mine = specBar(s.order);
         return xMain(K, { chips: '<span class="chip">Durchgang ' + s.round + ' von ' + s.rounds + '</span><span class="chip">' + s.cards + (s.cards === 1 ? ' Karte' : ' Karten') + '</span>' + (allBid(s) || s.over ? '<span class="chip">Stiche angesagt: ' + s.order.reduce((x, q) => x + (+((s.over && s.over.bids) || bids)[q] || 0), 0) + '/' + s.cards + '</span>' : ''), seats: seats, center: center, status: status, mine: mine });
@@ -22097,7 +22244,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         }
         let mine;
         if (seated) {
-          const rank = c => isDom(c) ? DO.indexOf(c[0]) * 20 + val(c) : 200, hand = handSort((s.hands[me] || []).slice(), (a, b) => rank(a) - rank(b), c => isDom(c) ? [0, DO.indexOf(c[0]), val(c)] : [1, 0, 0]), pv = !myTurn && seated && pvTrick(s.trick, me), lg = myTurn || pv ? legal(s, me) : [];
+
+          const rank = c => isDom(c) ? (DO.indexOf(c[0]) + 1) * 20 + 12 - val(c) : 0, hand = handSort((s.hands[me] || []).slice(), (a, b) => rank(a) - rank(b), c => isDom(c) ? [0, DO.indexOf(c[0]), val(c)] : [1, 0, 0]), pv = !myTurn && seated && pvTrick(s.trick, me), lg = myTurn || pv ? legal(s, me) : [];
           mine = xMe(me, myTurn, '<span class="dline"><span>Runde: <b>' + sum(me) + ' P</b></span><span class="pts">Gesamt: <b>' + s.scores[me] + ' P</b></span></span>' + pilesHTML(s, me)) + xFan(hand.length, cw, k => ({ c: (myTurn ? (lg.indexOf(hand[k]) >= 0 ? 'ok' : 'no') : pv && lg.indexOf(hand[k]) < 0 ? 'no' : '') + (U.sel === hand[k] && myTurn ? ' sel' : '') + (preIs(hand[k]) ? ' pre' : ''), a: 'data-a="c" data-c="' + hand[k] + '"', h: card(hand[k], X) }));
         } else mine = specBar(s.order);
         return xMain(K, { chips: '<span class="chip">Runde ' + s.round + ' von ' + s.rounds + '</span>' + (s.cult ? (s.done || s.trick.length ? '<span class="chip">' + (s.sun ? '☀ Sonne: höchste oben' : '☾ Mond: niedrigste oben') + '</span>' : '') : s.sun ? '<span class="chip">Sonnen-Regel</span>' : ''), seats: seats, center: center, status: status, mine: mine });
@@ -22365,7 +22513,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     const K = 'schocken', TOT = 13;
 
-    const die = (v, cls) => xDie(v, cls, '<b class="dq">?</b>');
+    const die = (v, cls) => xDie(v, cls, '<b class="dq">?</b>', K);
     const LEER = '<span class="sdleer">' + die(1) + '</span>';
 
     const card = id => die(id);
@@ -24393,7 +24541,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     const K = 'fuenf';
 
-    const die = xDie;
+    const die = (v, cls) => xDie(v, cls, '', K);
 
     const CATS = [['1', 'Einser'], ['2', 'Zweier'], ['3', 'Dreier'], ['4', 'Vierer'], ['5', 'Fünfer'], ['6', 'Sechser'], ['p3', 'Dreierpasch'], ['p4', 'Viererpasch'], ['fh', 'Full House'], ['ks', 'Kleine Straße'], ['gs', 'Große Straße'], ['f5', 'Fünf Gleiche'], ['ch', 'Chance']];
 
@@ -24611,7 +24759,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     const K = 'maexchen';
 
-    const die = xDie;
+    const die = (v, cls) => xDie(v, cls, '', K);
 
     const RANK = [31, 32, 41, 42, 43, 51, 52, 53, 54, 61, 62, 63, 64, 65, 11, 22, 33, 44, 55, 66, 21];
 
@@ -24792,7 +24940,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     const KETTE = [[[0, 4], [1, 4]], [[0, 9], [1, 9]], [[1, 1], [2, 1]], [[1, 6], [2, 6]], [[2, 3], [3, 3]], [[2, 8], [3, 8]]];
 
-    const die = (v, c, cls) => xDie(v, 'qxd qx-' + c + (v > 6 ? ' qxn' : '') + (cls ? ' ' + cls : ''));
+    const WF = ['w', 'r', 'y', 'g', 'b'];
+
+    const die = (v, c, cls) => xDie(v, 'qxd qx-' + c + (v > 6 ? ' qxn' : '') + (cls ? ' ' + cls : ''), '', K);
 
     const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -25005,8 +25155,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     xgReg(K, {
       name: '⁅qx⁆', text: 'Würfelspiel: Zwei weiße und vier farbige Würfel – alle dürfen die weiße Summe ankreuzen, immer von links nach rechts.', min: 1, max: 5, rec: '2 bis 5', pre: 'qx',
-      cols: [['Würfel', '#f6f2e8', '']],
-      cards: ['1', '2', '3', '4', '5', '6'], sample: ['3', '5', '2', '6'], colOf: () => 0, label: id => 'Würfel ' + id, card: (id, X, o) => die(id, ['w', 'r', 'y', 'g', 'b', 'w'][(+id) % 6]),
+      cols: [['Weiß', '#f6f2e8', ''], ['Rot', '#d93a3a', ''], ['Gelb', '#f2c230', ''], ['Grün', '#3aa55a', ''], ['Blau', '#3a6fd9', '']],
+      cards: [].concat.apply([], WF.map(c => [1, 2, 3, 4, 5, 6, 7, 8].map(v => c + v))), sample: ['w5', 'r3', 'y2', 'g6', 'b4'], colOf: id => Math.max(0, WF.indexOf(id[0])), label: id => ['Weiß', 'Rot', 'Gelb', 'Grün', 'Blau'][WF.indexOf(id[0])] + ' ' + id.slice(1) + (id[1] > 6 ? ' (nur Longo)' : ''), card: id => die(+id.slice(1), id[0]),
       def: { qxVar: 'base' }, nums: [], togs: [], vals: { qxVar: Object.keys(VAR) },
       delay: s => s.ph === 'w' ? 650 : 900,
       lobby: (st, h) => '<h3>Variante</h3>' + h.choice('qxVar', VAR[st.qxVar] ? st.qxVar : 'base', [
@@ -25115,7 +25265,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     const CNM = { w: 'Weiß', y: 'Gelb', b: 'Blau', g: 'Grün', o: 'Orange', p: 'Lila', s: 'Silber', r: 'Rosa', t: 'Türkis', n: 'Braun', k: 'Grau' };
 
-    const die = (v, c, cls) => xDie(v, 'sgd sgd-' + c + (cls ? ' ' + cls : ''));
+    const WF = Object.keys(CNM);
+
+    const die = (v, c, cls) => xDie(v, 'sgd sgd-' + c + (cls ? ' ' + cls : ''), '', K);
 
     const BNM0 = { rr: 'Nachwürfeln', pl: 'Zusatzwürfel (+1)', fox: 'Fuchs', bk: 'Rückholen', jk: 'Zahlen-Joker', po: 'Silber polieren', qx: 'Farbe und Zahl nach Wahl' };
 
@@ -25711,8 +25863,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     xgReg(K, {
       name: '⁅sg⁆', text: 'Würfelspiel: Sechs Würfel, fünf Farbbereiche – geschickt wählen, Boni verketten. Wer nicht dran ist, nimmt sich einen Würfel vom Silbertablett.', min: 1, max: 4, rec: '2 bis 4', pre: 'sg',
-      cols: [['Würfel', '#f6f2e8', '']],
-      cards: ['1', '2', '3', '4', '5', '6'], sample: ['6', '2', '5', '3'], colOf: () => 0, label: id => 'Würfel ' + id, card: id => die(id, ['w', 'y', 'b', 'g', 'o', 'p'][(+id) % 6]),
+      cols: WF.map((c, i) => [CNM[c], ['#f6f2e8', '#f2c230', '#3a6fd9', '#3aa55a', '#f08a24', '#8a4fc9', '#c6cad0', '#e85aa6', '#2bb3b1', '#8a5a32', '#8d939b'][i], '']),
+      cards: [].concat.apply([], WF.map(c => [1, 2, 3, 4, 5, 6].map(v => c + v))), sample: ['w6', 'y2', 'b5', 'g3', 'o4', 'p1'], colOf: id => Math.max(0, WF.indexOf(id[0])), label: id => CNM[id[0]] + ' ' + id.slice(1), card: id => die(+id.slice(1), id[0]),
       def: { sgEd: 'gsc' }, nums: [], togs: [], vals: { sgEd: Object.keys(EDS) },
       delay: s => s.ph === 'roll' ? 700 : 900,
       lobby: (st, h) => '<h3>Blatt</h3>' + h.choice('sgEd', EDS[st.sgEd] ? st.sgEd : 'gsc', EOPT) + '<p class="fine">4 Personen: 4 Runden · 3 Personen: 5 Runden · 1–2 Personen: 6 Runden. Allein spielst du abwechselnd aktiv und passiv.</p>',
@@ -27430,4 +27582,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:SHuBznUnDrLEetu7dKJN8K2EQgtlN4+Ux4bpyvL6AWjNtRCYCB/0OXSahvWK/AqgXl2mzdHeuLr9grUDCqKFuw== -->
+<!-- unterschrift:i/o51uhw6leyRuxJ7XmKOxR6pncx9xfoDPX/QEKcr6eZR5qZX7DPvQNwbzcYAUhdUgsZsxxBip0INM4Kjf7nBg== -->
