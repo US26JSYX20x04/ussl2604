@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0457 -->
+<!-- 230Rund3 v.0460 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="62893ccd">
+<meta name="rund3-version" content="02eff482">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-ti4ujKsuJtJGBaL56uAuOKsQGiwAZwfcYS+wsKMd16c=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-BPkN721v4KRe3uzNCoA1M+IaS0ew/PyJjz2ezuOoWAE=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -1079,6 +1079,17 @@ body.compact .kinfo { width: 24px; height: 24px; font-size: var(--s-fein); }
 .kliste { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .kliste li { display: flex; gap: 12px; align-items: flex-start; }
 .kliste li > .card { flex: none; }
+ 
+.klk { flex: none; display: inline-flex; width: 92px; justify-content: center; --cw: 42px; }
+.klk > .card + .card { margin-left: -20px; }
+.klk > .card:nth-child(n+4) { margin-left: -28px; }
+.klw { flex: none; }
+.klw .sdie.sm { width: 24px; height: 24px; padding: 3px; }
+.klrang { counter-reset: kl; }
+.klrang > li { counter-increment: kl; align-items: center; }
+.klrang > li::before { content: counter(kl) "."; flex: none; width: 1.7em; text-align: right; font-weight: 700; color: var(--brass-2); }
+.kliste li > div > small { margin-left: 8px; }
+.kltab td, .kltab th { padding: 3px 18px; text-align: right; }
 .kliste small { color: var(--mist); }
 .kliste p { margin: 2px 0 0; font-size: var(--s-fein); }
  
@@ -2406,13 +2417,6 @@ button.pnst { cursor: pointer; }
  
 .scw{white-space:nowrap;color:var(--parch)}
  
-.scliste{counter-reset:sc}
-.scliste li{counter-increment:sc;align-items:center;gap:10px}
-.scliste li::before{content:counter(sc) ".";flex:none;width:1.6em;text-align:right;font-weight:700;color:var(--brass-2)}
-.scliste .sdice{flex:none}
-.scliste .sdie.sm{width:28px;height:28px;padding:4px}
-.scliste small{margin-left:8px}
- 
  
 .pkmini{display:inline-flex;gap:2px}
 .pkmini .tc{width:var(--cw);display:inline-block}
@@ -3178,7 +3182,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '62893ccd';
+var APP_V = '02eff482';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6117,7 +6121,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0457' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0460' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -18474,7 +18478,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     graefin(X) { const B = rgBau(X, 'brief'); B.karte('g', 'b8', { x: 42, y: 74, o: 1, b: 14 }); B.karte('k', 'b7', { x: 58, y: 74, o: 1, b: 14 }); B.tu(1700, {}, 'Gräfin und König oder Prinz auf der Hand?'); B.tu(2300, { k: { matt: 1 }, g: { x: 50, y: 28, glanz: 1 } }, 'Dann musst du die Gräfin spielen'); return B.fertig(); },
 
-    spionin(X) { const B = rgBrief(X, 'b0', '3'); B.marke('p', '+1 Gunststein', { x: 50, y: 50, s: .4 }, 'gut'); B.tu(1700, { k: { x: 50, y: 78 }, g: { o: 0 } }, 'Nur du hast eine Spionin gespielt'); B.tu(2300, { p: RG_DA }, 'Noch dabei am Rundenende: ein Stein extra'); return B.fertig(); }
+    spionin(X) { if (settings().llSpH) { const H = rgBau(X, 'brief'); H.karte('k', 'b0', { x: 36, y: 60, o: 1 }); H.karte('g', '5', { x: 64, y: 60, o: 1, offen: 0 }); H.marke('p', '+1 Gunststein', { x: 36, y: 22, s: .4 }, 'gut'); H.tu(1700, { g: { offen: 1 } }, 'Rundenende: Nur du hast eine Spionin auf der Hand'); H.tu(2300, { k: { glanz: 1 }, p: RG_DA }, 'Ein Stein extra'); return H.fertig(); }
+      const B = rgBrief(X, 'b0', '3'); B.marke('p', '+1 Gunststein', { x: 50, y: 50, s: .4 }, 'gut'); B.tu(1700, { k: { x: 50, y: 78 }, g: { o: 0 } }, 'Nur du hast eine Spionin gespielt'); B.tu(2300, { p: RG_DA }, 'Noch dabei am Rundenende: ein Stein extra'); return B.fertig(); }
   };
 
   function rgBrief(X, karte, gegner) { const B = rgBau(X, 'brief'); B.karte('k', karte, { x: 38, y: 78, o: 1, b: 13, glanz: 1 }); B.karte('g', gegner, { x: 50, y: 22, o: 1, b: 13, offen: 0 }); return B; }
@@ -19425,7 +19430,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   };
 
   A.kartenInfo = () => {
-    const g = S.meta && S.meta.game; if (XG[g] && XG[g].kartenHTML) { S.modal = 'karten'; renderModal(true); return; }
+    const g = S.meta && S.meta.game; if (g !== 'poker' && ((XG[g] && XG[g].kartenHTML) || KLISTE[g])) { S.modal = 'karten'; renderModal(true); return; }
     if (g === 'poker') { S.modal = 'pkhands'; renderModal(true); return; }
     S.modal = 'rules'; renderModal(true);
     const l = [...document.querySelectorAll('#modal .rg-nav button')], k = l.find(b => /^(Die Karten|Rollen|Werte|Die .*Würfel)/.test(b.textContent)) || l.find(b => /karten|würfel/i.test(b.textContent));
@@ -19509,6 +19514,74 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (bilder) { buehne.classList.add('ruck'); zeige(0); } else wartet = () => spiel(0);
     const io = new IntersectionObserver(l => { sicht = l[l.length - 1].isIntersecting; if (sicht && wartet) { const f = wartet; wartet = null; f(); } }, { root: box, threshold: .35 });
     io.observe(buehne); RG.waechter.push(io);
+  }
+
+
+
+  const KLISTE = {};
+
+  const klZeile = (X, g, karten, name, klein, text) => '<li><span class="klk">' + karten.map(c => rgKarte(X, g, c)).join('') + '</span><div><b>' + name + '</b>' + (klein ? '<small>' + klein + '</small>' : '') + (text ? '<p>' + text + '</p>' : '') + '</div></li>';
+
+  const klListe = (X, g, zeilen, rang) => '<ol class="kliste' + (rang ? ' klrang' : '') + '">' + zeilen.map(z => klZeile(X, g, z[0], z[1], z[2], z[3])).join('') + '</ol>';
+
+  const klWurf = (zeilen, rang) => '<ol class="kliste' + (rang ? ' klrang' : '') + '">' + zeilen.map(z => '<li><span class="sdice sm klw">' + z[0].map(v => xDie(v, 'sm')).join('') + '</span><div><b>' + z[1] + '</b>' + (z[2] ? '<small>' + z[2] + '</small>' : '') + (z[3] ? '<p>' + z[3] + '</p>' : '') + '</div></li>').join('') + '</ol>';
+
+  const klSatz = t => '<p class="fine">' + t + '</p>', klKopf = t => '<h3>' + t + '</h3>';
+
+  KLISTE.stich = X => {
+    const st = settings(), sp = wizSpecs(st), hat = k => sp.indexOf(k) >= 0, z = [];
+    if (hat('XD')) z.push([['XD'], 'Drache', '', 'Schlägt alles, auch Zauberer. Nur die Fee schlägt ihn.']);
+    z.push([['Z1'], 'Zauberer', '4×', 'Liegen mehrere, gewinnt der erste.'], [['a13', 'a12', 'a1'], 'Trumpf', '13 bis 1', 'Schlägt alle anderen Farben. Der höchste gewinnt. Hier ist zum Beispiel ' + esc(X.D.suits[0].name) + ' Trumpf.'],
+      [['d13', 'd12', 'd1'], 'Angespielte Farbe', '13 bis 1', 'Die höchste gewinnt, wenn weder Zauberer noch Trumpf liegt.'], [['b13'], 'Andere Farben', '', 'Gewinnen nie, auch wenn sie höher sind.'], [['N1'], 'Narr', '4×', 'Verliert immer. Liegen nur Narren, gewinnt der erste.']);
+    const rest = WSPEC.filter(w => hat(w[0]) && w[0] !== 'XD');
+    return ['Was sticht was?', klSatz('Oben steht das Stärkste.') + klListe(X, 'stich', z, true) + (rest.length ? klKopf('Sonderkarten') + klListe(X, 'stich', rest.map(w => [[w[0]], w[2], '', w[3]])) : '')];
+  };
+  KLISTE.hexstich = X => ['Welche Karte ist wie gut?', klKopf('Wer gewinnt den Stich?') + klListe(X, 'hexstich', [[['a14', 'a13', 'a1'], 'Angespielte Farbe', '14 bis 1', 'Die höchste gewinnt. Trumpf gibt es nicht.'], [['b14'], 'Andere Farben', '', 'Gewinnen nie.'], [['Z1'], 'Zauberer', 'Wert 0', 'Darf man immer legen, gewinnt aber nicht.']], true) +
+    klKopf('Was zählen die Karten?') + klSatz('Feuerpunkte sind schlecht. Oben steht das Schlimmste.') + klListe(X, 'hexstich', [[['a11'], 'Feuerhexe', 'verdoppelt', 'Verdoppelt die Punkte deiner roten Karten, höchstens auf 15.'], [['c12'], 'Pygmäen-Königin', '10 Punkte'], [['c11'], 'Wasserhexe', '5 Punkte'], [['a5'], 'Rote Karten', 'je 1 Punkt', 'Alle außer der 11.'], [['b5', 'c5', 'd5'], 'Alle übrigen', '0 Punkte'], [['d11'], 'Lufthexe', 'gut', 'Hebt Wasserhexe und Pygmäen-Königin in deinen Stichen auf.'], [['b11'], 'Erdhexe', '−5 Punkte', 'Zieht dir 5 Punkte ab.']])];
+  KLISTE.druiden = X => ['Welche Karte ist wie gut?', klKopf('Wer gewinnt den Stich?') + klListe(X, 'druiden', [[['a12', 'a11', 'a1'], 'Ausgespielte Farbe', '12 bis 1', 'Die höchste gewinnt.'], [['b12'], 'Andere Farben', '', 'Gewinnen nie.'], [['G'], 'Gaia', 'Wert 0', 'Eröffnet die Runde und nimmt eine Farbe deiner Wahl an.'], [['S1', 'M1'], 'Sichel und Mistel', '', 'Darf man immer legen. Sie gewinnen nur, wenn sonst nichts liegt.']], true) +
+    klKopf('Was bringt eine Karte im Stich?') + klListe(X, 'druiden', [[['a9'], 'Farbkarte', 'ihr Wert', 'Nur die oberste Karte jedes Farbstapels zählt. Alle fünf Farben: −3 Punkte und die Runde ist vorbei.'], [['S1'], 'Goldene Sichel', '2×', 'Du verlierst deinen Stapel mit dem höchsten Wert.'], [['M1'], 'Mistelzweig', '2×', 'Hat keine Wirkung.'], [['G'], 'Gaia', '1×', 'Zählt nicht für die Stapel.']])];
+  KLISTE.piraten = X => {
+    const s = xState('piraten'), erw = settings().skExt || (s && Object.keys(s.hands || {}).some(p => (s.hands[p] || []).some(c => ['KR', 'WW', 'L1', 'L2'].indexOf(c) >= 0)));
+    return ['Was sticht was?', klSatz('Oben steht das Stärkste. Ausnahme: Die Meerjungfrau fängt den Piratenkönig.') + klListe(X, 'piraten', [[['SK'], 'Piratenkönig', '1×', 'Schlägt alles außer Meerjungfrauen.'], [['P1'], 'Pirat', '5×', 'Schlägt Zahlen und Meerjungfrauen. Bei mehreren gewinnt der erste.'], [['TI'], 'Tigress', '1×', 'Du wählst: Pirat oder Flucht.'], [['M1'], 'Meerjungfrau', '2×', 'Schlägt Zahlen und den Piratenkönig, verliert gegen Piraten.'], [['k14', 'k1'], 'Schwarz', '14 bis 1', 'Trumpf: schlägt alle anderen Farben.'], [['g14', 'l14', 'y14'], 'Angespielte Farbe', '14 bis 1', 'Die höchste gewinnt. Andere Farben gewinnen nie.'], [['F1'], 'Flucht', '5×', 'Verliert immer. Liegen nur Fluchtkarten, gewinnt die erste.']], true) +
+      klKopf('Bonus bei getroffener Ansage') + klListe(X, 'piraten', [[['g14'], 'Jede bunte 14', '+10'], [['k14'], 'Schwarze 14', '+20'], [['P1', 'M1'], 'Pirat fängt Meerjungfrau', '+20'], [['SK', 'P1'], 'Piratenkönig fängt Pirat', '+30'], [['M1', 'SK'], 'Meerjungfrau fängt Piratenkönig', '+40']]) +
+      klKopf('Erweiterung' + (erw ? '' : ' (falls eingeschaltet)')) + klListe(X, 'piraten', [[['KR'], 'Krake', '1×', 'Niemand bekommt den Stich.'], [['WW'], 'Weißer Wal', '1×', 'Sonderkarten sind wirkungslos, die höchste Zahl gewinnt.'], [['L1'], 'Beute', '2×', 'Verliert immer wie eine Flucht.']])];
+  };
+  KLISTE.farbduell = X => ['Welche Karte ist wie gut?', klSatz('Stiche sind schlecht. Es gewinnt die Farbe, die am häufigsten im Stich liegt, mit ihrer höchsten Karte. Bei Gleichstand entscheidet die höhere Zahl.') + klListe(X, 'farbduell', [['Grau', 71, 74], ['Violett', 61, 65], ['Gelb', 51, 56], ['Grün', 41, 47], ['Braun', 31, 38], ['Blau', 21, 29], ['Rot', 11, 20], ['Schwarz', 0, 10]].map(q => [[String(q[2]), String(q[1])], q[0], q[1] + ' bis ' + q[2] + ' · ' + (q[2] - q[1] + 1) + ' Karten']), true) + klSatz('Zu dritt wird ohne Schwarz und Grau gespielt.')];
+  KLISTE.mission = X => ['Was sticht was?', klSatz('Oben steht das Stärkste.') + klListe(X, 'mission', [[['r4', 'r3', 'r2', 'r1'], 'Raketen', '4 bis 1', 'Trumpf: schlagen alle Farben, die höchste gewinnt.'], [['a9', 'a8', 'a1'], 'Angespielte Farbe', '9 bis 1', 'Die höchste gewinnt, wenn keine Rakete liegt.'], [['b9'], 'Andere Farben', '', 'Gewinnen nie.']], true)];
+  KLISTE.mau = X => ['Alle Karten', klListe(X, 'mau', [[['F'], '+4', '4×', 'Du wählst die Farbe, der Nächste zieht 4 Karten. Darauf geht nur eine weitere +4.'], [['W'], 'Farbwahl', '4×', 'Passt immer. Du wählst die Farbe.'], [['aD'], '+2', '8×', 'Der Nächste zieht 2 Karten oder legt eine +2 oder +4 darauf.'], [['bS'], 'Aussetzen', '8×', 'Der Nächste wird übersprungen.'], [['cR'], 'Richtungswechsel', '8×', 'Die Richtung dreht sich. Zu zweit wie Aussetzen.'], [['d7', 'a3'], 'Zahlen', '76×', 'Ohne Wirkung. Farbe oder Zahl muss passen.']])];
+  KLISTE.gnadenlos = X => ['Alle Karten', klSatz('Ziehkarten: Auf eine Ziehkarte darf nur eine mit gleichem oder höherem Wert, von +2 bis +10.') + klListe(X, 'gnadenlos', [[['W10'], 'Joker +10', '4×', 'Du wählst die Farbe, der Nächste zieht 10.'], [['W6'], 'Joker +6', '4×', 'Du wählst die Farbe, der Nächste zieht 6.'], [['WR'], 'Joker +4 mit Retour', '8×', 'Die Richtung dreht sich, dann zieht der Nächste 4.'], [['aE'], '+4 in einer Farbe', '8×', 'Der Nächste zieht 4.'], [['bD'], '+2', '12×', 'Der Nächste zieht 2.'], [['WC'], 'Farbroulette', '8×', 'Der Nächste nennt eine Farbe und zieht, bis er sie aufdeckt.'], [['cA'], 'Alle ablegen', '12×', 'Du legst alle Karten dieser Farbe mit ab.'], [['dX'], 'Alle aussetzen', '8×', 'Du bist sofort wieder dran.'], [['aS'], 'Aussetzen', '12×', 'Der Nächste wird übersprungen.'], [['bR'], 'Retour', '12×', 'Die Richtung dreht sich.'], [['c7'], 'Die 7', '8×', 'Du tauschst deine Hand mit einer Person deiner Wahl.'], [['d0'], 'Die 0', '8×', 'Alle geben ihre Hand in Spielrichtung weiter.'], [['a5'], 'Andere Zahlen', '64×', 'Ohne Wirkung.']])];
+  KLISTE.alljoker = X => ['Alle Karten', klSatz('Jede Karte passt immer.') + klListe(X, 'alljoker', [[['D4'], '+4', '8×', 'Die nächste Person zieht 4.'], [['D2'], '+2', '14×', 'Die nächste Person zieht 2.'], [['T2'], 'Gezielte +2', '14×', 'Eine Person deiner Wahl zieht 2.'], [['X'], 'Zwangstausch', '8×', 'Du musst deine Hand mit jemandem tauschen.'], [['S2'], 'Zweimal aussetzen', '14×', 'Die nächsten beiden setzen aus.'], [['S'], 'Aussetzen', '14×', 'Die nächste Person setzt aus.'], [['R'], 'Retour', '14×', 'Die Richtung dreht sich.'], [['W'], 'Joker', '26×', 'Ohne Wirkung.']])];
+  KLISTE.passt = X => ['Was zählen die Karten?', klSatz('In deiner Auslage zählt jede Karte plus, auf der Hand am Rundenende minus. Oben steht das Wertvollste.') + klListe(X, 'passt', [5, 4, 3, 2, 1, 0].map(v => [['a' + v], 'Die ' + v, v + (v === 1 ? ' Punkt' : ' Punkte') + ' · 10×']), true) + klKopf('Joker') + klListe(X, 'passt', [[['J'], 'Joker', '4×', 'Passt auf alles, du wünschst dir Farbe oder Zahl. Er darf nie in die Auslage und kostet auf der Hand 10 Punkte.']])];
+  KLISTE.phasen = X => ['Alle Karten', klSatz('Was am Rundenende auf der Hand bleibt, zählt als Strafpunkte. Oben steht das Teuerste.') + klListe(X, 'phasen', [[['W'], 'Joker', '25 Punkte · 8×', 'Ersetzt jede Karte.'], [['S'], 'Aussetzen', '15 Punkte · 4×', 'Eine Person setzt einmal aus.'], [['a12', 'b11', 'c10'], '10 bis 12', 'je 10 Punkte'], [['a9', 'b5', 'c1'], '1 bis 9', 'je 5 Punkte']], true)];
+  KLISTE.tausch = X => ['Welche Karte ist wie gut?', klSatz('Jede Karte zählt ihren Wert, wenige Punkte sind gut. Oben steht das Beste.') + klListe(X, 'tausch', [[['0'], 'Die 0', '2×'], [['1', '2', '3'], '1 bis 3', 'je 4×', 'Behalten.'], [['4', '5', '6'], '4 bis 6', 'je 4×'], [['7', '8'], '7 und 8', 'je 4×', 'Frisch gezogen: eine eigene Karte ansehen.'], [['9', '10'], '9 und 10', 'je 4×', 'Frisch gezogen: eine fremde Karte ansehen.'], [['11', '12'], '11 und 12', 'je 4×', 'Frisch gezogen: eine eigene Karte ungesehen mit einer fremden tauschen.'], [['13'], 'Die 13', '2×', 'Die schlechteste Karte.']], true) + klKopf('Kamikaze') + klListe(X, 'tausch', [[['12', '12', '13', '13'], 'Genau zwei 12 und zwei 13', 'gewinnt', 'Alle anderen bekommen 50 Punkte, falls eingeschaltet.']])];
+  KLISTE.stapel = X => ['Alle Karten', klSatz('Die Stapel in der Mitte wachsen von 1 bis 12.') + klListe(X, 'stapel', [[[0], 'Joker', '18×', 'Ersetzt jede Zahl.'], [[1], 'Die 1', '12×', 'Beginnt einen neuen Stapel in der Mitte.'], [[2, 7, 11], '2 bis 11', 'je 12×', 'Passt auf die Zahl davor.'], [[12], 'Die 12', '12×', 'Macht einen Stapel fertig, er wird abgeräumt.']])];
+  KLISTE.herrscher = X => ['Rangfolge', klSatz('Je kleiner die Zahl, desto stärker. Von jedem Rang gibt es so viele Karten wie seine Zahl.') + klListe(X, 'herrscher', Array.from({ length: 12 }, (x, i) => [[String(i + 1)], esc(XG.herrscher.label(String(i + 1), X.D)), (i + 1) + '×']), true) + klKopf('Narr') + klListe(X, 'herrscher', [[['13'], 'Narr', '2×', 'Ersetzt zusammen mit anderen jeden Rang. Allein ist er mit Rang 13 am schwächsten.']])];
+  KLISTE.arschloch = X => {
+    const s = xState('arschloch'), rv = !!(s && s.revo), ab = s && s.skat ? 7 : 2, l = []; for (let r = 14; r >= ab; r--) l.push(r); if (rv) l.reverse();
+
+    const nm = r => ({ 14: 'Ass', 13: 'König', 12: 'Dame', 11: 'Bube' })[r] || String(r);
+    return ['Rangfolge', klSatz(rv ? 'Gerade gilt die umgekehrte Reihenfolge. Oben steht das Stärkste.' : 'Oben steht das Stärkste. Die Farbe ist egal.') + klListe(X, 'arschloch', l.map(r => [['a' + r, 'b' + r], nm(r)]), true) + (s && (s.joker || s.xj) ? klKopf('Joker') + klListe(X, 'arschloch', [[['j1'], 'Joker', '', 'Nimmt zusammen mit anderen deren Wert an. Allein ist er die schwächste Karte.']]) : '')];
+  };
+  KLISTE.ochsen = X => ['Welche Karte ist wie schlimm?', klSatz('Hornochsen sind Minuspunkte. Oben steht das Schlimmste.') + klListe(X, 'ochsen', [[['55'], 'Die 55', '7 Hornochsen'], [['11', '22', '99'], 'Schnapszahlen', '5 Hornochsen'], [['10', '20', '100'], 'Zehner', '3 Hornochsen'], [['5', '15', '95'], 'Fünfer', '2 Hornochsen'], [['1', '42', '104'], 'Alle anderen', '1 Hornochse', 'Davon gibt es 76.']], true)];
+  KLISTE.werwolf = X => ['Alle Rollen', klListe(X, 'werwolf', XG.werwolf.cards.map(c => { const n = String(XG.werwolf.label(c, X.D)), t = klRegel('werwolf', n); return [[c], esc(n), '', t]; }))];
+  KLISTE.wortspion = X => ['Was bringt welche Karte?', klListe(X, 'wortspion', [[['r', 'b'], 'Wort des eigenen Teams', 'gut', 'Richtig. Ihr dürft weiter raten.'], [['n'], 'Unbeteiligtes Wort', '7×', 'Euer Zug endet.'], [['b', 'r'], 'Wort des anderen Teams', 'schlecht', 'Euer Zug endet, und das Wort zählt für die anderen.'], [['x'], 'Attentäter', '1×', 'Euer Team verliert sofort.']], true) + klSatz('Das Team, das beginnt, hat 9 Wörter, das andere 8.')];
+  KLISTE.maexchen = () => ['Was ist höher?', klSatz('Oben steht der höchste Wurf. Jede Ansage muss höher sein als die vorige.') + klWurf([[[2, 1], 'Mäxchen', '21', 'Lässt sich nicht überbieten.']].concat([6, 5, 4, 3, 2, 1].map(v => [[v, v], 'Pasch ' + v, String(v * 11)])).concat([65, 64, 63, 62, 61, 54, 53, 52, 51, 43, 42, 41, 32, 31].map(v => [[Math.floor(v / 10), v % 10], String(v)])), true)];
+  KLISTE.fuenf = () => ['Was bringt wie viel?', klSatz('Oben steht das Wertvollste.') + klWurf([[[6, 6, 6, 6, 6], 'Fünf Gleiche', '50 Punkte'], [[2, 3, 4, 5, 6], 'Große Straße', '40 Punkte', 'Fünf in Folge.'], [[1, 2, 3, 4, 6], 'Kleine Straße', '30 Punkte', 'Vier in Folge.'], [[5, 5, 5, 2, 2], 'Full House', '25 Punkte', 'Drei Gleiche und zwei Gleiche.'], [[4, 4, 4, 4, 6], 'Viererpasch', 'alle Augen', 'Mindestens vier Gleiche.'], [[3, 3, 3, 5, 6], 'Dreierpasch', 'alle Augen', 'Mindestens drei Gleiche.'], [[1, 3, 4, 6, 6], 'Chance', 'alle Augen', 'Geht immer.']], true) + klKopf('Oberer Teil') + klWurf([[[4, 4, 4, 1, 2], 'Einser bis Sechser', 'passende Augen', 'Hier zum Beispiel 12 bei den Vierern. Ab 63 Punkten oben gibt es 35 dazu.']])];
+  KLISTE.kreuz = () => ['Was bringt wie viel?', klSatz('So viele Punkte bringt eine Reihe:') + '<table class="kltab"><tr><th>Kreuze</th><th>Punkte</th></tr>' + Array.from({ length: 12 }, (x, i) => '<tr><td>' + (12 - i) + '</td><td>' + (12 - i) * (13 - i) / 2 + '</td></tr>').join('') + '</table>' + klSatz('Jeder Fehlwurf kostet 5 Punkte. Das Schloss zählt als weiteres Kreuz.')];
+  KLISTE.schlau = () => { const k = klKapitel('schlau', /^Aktionen/), b = rgKapitel(klRoh('schlau')).filter(x => x.titel !== 'Blatt' && x.unter.length && !/^(Dein Zug|Die anderen|Weiß|Aktionen|Ziel)/.test(x.titel))[0]; return ['Was bringt wie viel?', (b ? klKopf(esc(b.titel)) + klUnter(b) : '') + (k ? klKopf('Aktionen und Boni') + klUnter(k) : '')]; };
+
+
+  const klRoh = g => { const r = RULESET[g] || RULES; return typeof r === 'function' ? r() : r; };
+
+  const klKapitel = (g, re) => rgKapitel(klRoh(g)).find(k => re.test(k.titel));
+
+  const klUnter = k => '<ul class="kliste">' + k.unter.map(u => '<li><div><b>' + esc(u.titel) + '</b>' + u.html + '</div></li>').join('') + '</ul>';
+
+  const klRegel = (g, name) => { const k = klKapitel(g, /^Rollen/), u = k && k.unter.find(x => x.titel === name || x.titel.indexOf(name) === 0); return u ? u.html.replace(/<\/?p[^>]*>/g, ' ').trim() : ''; };
+
+  function kartenListe(g, X) {
+    if (XG[g] && XG[g].kartenHTML) return [XG[g].kartenTitel || 'Alle Karten', XG[g].kartenHTML(X)];
+    return KLISTE[g] ? KLISTE[g](X) : null;
   }
 
 
@@ -19645,7 +19718,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     else if (S.modal === 'theme') { title = 'Farben anpassen'; body = themeHTML(); }
     else if (S.modal === 'lasttrick') { title = 'Letzter Stich'; body = lastTrickHTML(); cls += ' mid'; }
     else if (S.modal === 'pkhands') { title = 'Poker-Blätter (stärkstes oben)'; body = XG.poker && XG.poker.hands ? XG.poker.hands(designX((S.meta && S.meta.designId) || 'default'), S.pid) : ''; cls += ' mid'; }
-    else if (S.modal === 'karten') { const g = S.meta && S.meta.status === 'playing' && XG[S.meta.game], X = tableX(); title = (g && g.kartenTitel) || 'Alle Karten'; body = g && g.kartenHTML ? '<div class="dzT' + scopeCls(X.D) + ' gm-' + S.meta.game + '">' + g.kartenHTML(X) + '</div>' : ''; cls += ' mid'; }
+    else if (S.modal === 'karten') { const g = S.meta && S.meta.status === 'playing' && S.meta.game, X = tableX(), l = g && kartenListe(g, X); title = l ? l[0] : 'Alle Karten'; body = l ? '<div class="dzT' + scopeCls(X.D) + ' gm-' + g + '">' + l[1] + '</div>' : ''; cls += ' mid'; }
     else if (S.modal === 'hist') { title = 'Spielverlauf'; body = histHTML(); cls += ' mid'; }
     else if (S.modal === 'lb') { title = 'Rangliste der Sitzung'; body = lbHTML(true); cls += ' mid'; }
     else if (S.modal === 'lbset') { title = 'Punkte der Rangliste'; body = lbSetHTML(); cls += ' narrow'; }
@@ -19945,10 +20018,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const LLE = { '9': 'bischof', '8': 'eprinzessin', '7': 'egraefin', '7w': 'witwe', '6': 'ekoenig', '6m': 'marschall', '5': 'prinz', '5g': 'graf', '4': 'zofe', '4s': 'schmeichler', '3': 'baron', '3b': 'baroness', '2': 'priester', '2k': 'kardinal', '1': 'waechterin', '0n': 'hofnarr', '0a': 'assassine' };
     const LLZ = { '5': '<h4 data-sz="prinzprinzessin">Der Prinz trifft die Prinzessin</h4><p>Sie wird abgelegt, und die Person scheidet aus.</p>', '3': '<h4 data-sz="barongleich">Baron bei Gleichstand</h4><p>Haben beide denselben Wert, scheidet niemand aus.</p>', '1': '<h4 data-sz="falschgeraten">Falsch geraten</h4><p>Dann passiert nichts.</p>' };
     const TXT = { '1': 'Wähle eine andere Person und nenne eine Karte (nicht die Wächterin). Hat sie diese Karte, scheidet sie aus.', '2': 'Sieh dir die Handkarte einer anderen Person an.', '3': 'Vergleiche Handkarten mit einer anderen Person. Der niedrigere Wert scheidet aus, bei Gleichstand niemand.', '4': 'Bis zu deinem nächsten Zug kannst du nicht als Ziel gewählt werden.', '5': 'Eine beliebige Person (auch du) legt ihre Handkarte ab und zieht eine neue.', '6': 'Wähle eine andere Person und tauscht eure Handkarten.', '7': 'Kein Effekt. Muss gespielt werden, wenn deine andere Karte König oder Prinz ist.', '8': 'Wer sie spielt oder ablegt, scheidet sofort aus.',
-      b0: 'Kein Effekt. Hast du am Rundenende als Einziger eine Spionin gespielt oder abgelegt und bist nicht ausgeschieden, bekommst du einen Gunststein extra.', b6: 'Ziehe 2 Karten, behalte eine der drei und lege die anderen beiden unter den Nachziehstapel. Die Reihenfolge bestimmst du.',
+      b0: 'Kein Effekt. Hast du sie am Rundenende als Einziger auf der Hand, bekommst du einen Gunststein extra.', b0o: 'Kein Effekt. Hast du am Rundenende als Einziger eine Spionin gespielt oder abgelegt und bist nicht ausgeschieden, bekommst du einen Gunststein extra.', b6: 'Ziehe 2 Karten, behalte eine der drei und lege die anderen beiden unter den Nachziehstapel. Die Reihenfolge bestimmst du.',
       '9': 'Rate den Wert einer Handkarte (nicht 1). Stimmt es, bekommst du ein Herz; die Person zieht neu. Am Rundenende schlägt die Prinzessin den Bischof.', '7w': 'Vergleiche Handkarten mit einer Person. Der höhere Wert scheidet aus.', '6m': 'Liegt er in deiner Ablage, wenn du ausscheidest, bekommst du ein Herz.', '5g': 'Liegt er am Rundenende in deiner Ablage, zählt deine Handkarte 1 mehr.', '4s': 'Wähle eine Person. Die nächste Karte mit Ziel muss sie treffen.', '3b': 'Sieh dir die Handkarten von einer oder zwei Personen an.', '2k': 'Zwei Personen tauschen ihre Handkarten. Du siehst die Karte der zuerst gewählten Person.', '0n': 'Wähle eine Person. Gewinnt sie die Runde, bekommst du ein Herz.', '0a': 'Wählt dich jemand mit einer Wächterin, scheidet er selbst aus (auch wenn er richtig 0 tippt). Du legst den Assassinen ab und ziehst eine neue Karte.' };
 
-    const tx = c => TXT[c] || TXT[kind(c)];
+    const spHand = () => { const s = S.meta && S.meta.status === 'playing' && S.meta.game === K ? xState(K) : null; return s ? !!s.spH : !!settings().llSpH; };
+
+    const tx = c => c === 'b0' && !spHand() ? TXT.b0o : TXT[c] || TXT[kind(c)];
     const BASE = 'b0,b0,1,1,1,1,1,1,2,2,3,3,4,4,5,5,b6,b6,b7,b8,b9'.split(','), EXT = '1,1,1,1,1,1,1,1,2,2,2k,2k,3,3,3b,3b,4,4,4s,4s,5,5,5g,5g,6,6m,7,7w,8,9,0n,0a'.split(',');
 
     const oft = (l, c) => l.filter(x => x === c).length;
@@ -20005,7 +20080,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (s.ext && win.length > 1) { const sm = q => s.disc[q].reduce((a, c) => a + val(c), 0), hi = Math.max.apply(null, win.map(sm)); win = win.filter(q => sm(q) === hi); }
       win.forEach(q => { s.tokens[q]++; });
       if (s.jester && win.indexOf(s.jester.on) >= 0) s.tokens[s.jester.by]++;
-      const spies = s.ext ? [] : al.filter(q => s.disc[q].indexOf('b0') >= 0), spy = spies.length === 1 ? spies[0] : null;
+
+      const spies = s.ext ? [] : al.filter(q => (s.spH ? s.hand[q] : s.disc[q]).indexOf('b0') >= 0), spy = spies.length === 1 ? spies[0] : null;
       if (spy) s.tokens[spy]++;
       s.over = { win: win, spy: spy };
       const best = Math.max.apply(null, s.order.map(q => s.tokens[q])), lead = s.order.filter(q => s.tokens[q] === best);
@@ -20144,7 +20220,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (s.chan === p) { let bi = 0; hand.forEach((c, i) => { if (val(c) > val(hand[bi])) bi = i; }); return chanKeep(s, p, L <= 1 ? Math.floor(rnd() * hand.length) : bi); }
 
       const idx = [0, 1].filter(i => hand[i] !== undefined && !mustCountess(hand, i));
-      const keep = c => kind(c) === '8' ? 99 : c === '4' ? -1 : c === 'b0' ? -2 : c === 'b6' ? 1.5 : c === '3' ? (val(hand[1 - hand.indexOf(c)] || '0') >= 5 ? 0 : 7.5) : val(c);
+      const keep = c => kind(c) === '8' ? 99 : c === '4' ? -1 : c === 'b0' ? (!s.spH ? -2 : s.deck.length <= alive(s).length ? 6.5 : 0.5) : c === 'b6' ? 1.5 : c === '3' ? (val(hand[1 - hand.indexOf(c)] || '0') >= 5 ? 0 : 7.5) : val(c);
       const i = L <= 1 ? idx[Math.floor(rnd() * idx.length)] : idx.slice().sort((a, b) => keep(hand[a]) - keep(hand[b]))[0];
       const c = hand[i];
       let el = targets(s, p, c);
@@ -20180,11 +20256,11 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       cols: [['Diener (0 bis 2)', '#7d4b63'], ['Adel (3 bis 4)', '#3f6f8f'], ['Krone (5 bis 6)', '#b07a2a'], ['Hof (7 bis 9)', '#a23b4a']],
       cards: ['b0', '1', '2', '3', '4', '5', 'b6', '6', '7', '8', '9', '7w', '6m', '5g', '4s', '3b', '2k', '0n', '0a'], sample: ['1', '3', '5', 'b8', 'b9'],
       colOf: colOf, label: id => ['6', '7', '8'].indexOf(id) >= 0 ? NAMES[id] + ' (Basisspiel ' + (val(id) + 1) + ', erweitert ' + val(id) + ')' : nv(id), card: card,
-      def: { llExt: false }, togs: ['llExt'],
-      lobby: (st, h) => '<h3>Karten</h3>' + h.toggle('Erweiterte Version', '32 Personenkarten mit Bischof, Königswitwe, Marschall, Graf, Schmeichler, Baroness, Kardinal, Hofnarr und Assassine; die Prinzessin ist dort die 8. Ab 7 Personen wird immer so gespielt.', 'llExt', extOn(st, h.ps.length)) + '<p class="fine">' + (extOn(st, h.ps.length) ? 'Gespielt wird um Herzen: zu zweit 7, zu dritt 5, sonst 4.' : 'Basisspiel mit 21 Karten, Spionin und Kanzler für 2 bis 6 Personen. Gunststeine zum Sieg: zu zweit 6, zu dritt 5, zu viert 4, zu fünft oder sechst 3.') + '</p>',
+      def: { llExt: false, llSpH: false }, togs: ['llExt', 'llSpH'],
+      lobby: (st, h) => '<h3>Karten</h3>' + h.toggle('Erweiterte Version', '32 Personenkarten mit Bischof, Königswitwe, Marschall, Graf, Schmeichler, Baroness, Kardinal, Hofnarr und Assassine; die Prinzessin ist dort die 8. Ab 7 Personen wird immer so gespielt.', 'llExt', extOn(st, h.ps.length)) + (extOn(st, h.ps.length) ? '' : h.toggle('Spionin zählt auf der Hand', st.llSpH ? 'An: Den Extrastein bekommt, wer am Rundenende als Einziger eine Spionin auf der Hand hat.' : 'Aus (offizielle Regel): Den Extrastein bekommt, wer als Einziger der Übrigen eine Spionin gespielt oder abgelegt hat.', 'llSpH', !!st.llSpH)) + '<p class="fine">' + (extOn(st, h.ps.length) ? 'Gespielt wird um Herzen: zu zweit 7, zu dritt 5, sonst 4.' : 'Basisspiel mit 21 Karten, Spionin und Kanzler für 2 bis 6 Personen. Gunststeine zum Sieg: zu zweit 6, zu dritt 5, zu viert 4, zu fünft oder sechst 3.') + '</p>',
 
       create(seats, st) {
-        const ext = extOn(st, seats.length), s = { order: seats.slice(), ext: ext, round: 1, tokens: {}, goal: goalFor(seats.length, ext), winner: null, log: [], seq: 0 };
+        const ext = extOn(st, seats.length), s = { order: seats.slice(), ext: ext, spH: !!st.llSpH, round: 1, tokens: {}, goal: goalFor(seats.length, ext), winner: null, log: [], seq: 0 };
         seats.forEach(p => { s.tokens[p] = 0; });
         deal(s, Math.floor(rnd() * seats.length));
         return s;
@@ -23015,8 +23091,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       kartenTitel: 'Was ist besser?',
 
       kartenHTML() {
-        const w = d => '<span class="sdice sm">' + d.map(v => die(v, 'sm')).join('') + '</span>', z = (d, nm, dk, t) => '<li>' + w(d) + '<div><b>' + nm + '</b><small>' + dk + ' Deckel</small>' + (t ? '<p>' + t + '</p>' : '') + '</div></li>';
-        return '<p class="fine">Oben steht der beste Wurf. Der beste Wurf der Runde bestimmt, wie viele Deckel der schlechteste bekommt.</p><ol class="kliste scliste">' +
+        const w = d => '<span class="sdice sm klw">' + d.map(v => die(v, 'sm')).join('') + '</span>', z = (d, nm, dk, t) => '<li>' + w(d) + '<div><b>' + nm + '</b><small>' + dk + ' Deckel</small>' + (t ? '<p>' + t + '</p>' : '') + '</div></li>';
+        return '<p class="fine">Oben steht der beste Wurf. Der beste Wurf der Runde bestimmt, wie viele Deckel der schlechteste bekommt.</p><ol class="kliste klrang">' +
           z([1, 1, 1], 'Schock aus', 'alle ' + TOT, 'Die Hälfte ist sofort vorbei.') + [6, 5, 4, 3].map(v => z([v, 1, 1], 'Schock ' + v, v)).join('') +
           z([6, 6, 6], 'Jennie', 3, 'Drei gleiche, von 6-6-6 bis 2-2-2. Nur in einem einzigen Wurf.') + z([2, 1, 1], 'Schock doof', 2) +
           z([6, 5, 4], 'Straße', 2, 'Von 6-5-4 bis 3-2-1. Nur in einem einzigen Wurf.') + z([6, 6, 5], 'Einfacher Wurf', 1, 'Alles andere: Die höchste Zahl zählt zuerst, dann die zweite, dann die dritte.') +
@@ -27735,4 +27811,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:C41i2T7ztzFOV5/i6W6gi7GRLLfVXjWyDJ/7Y0blT2HHzTOx75wRpaVMcBvEm6iRws7BzrnQC8BTJFFVvt6qwQ== -->
+<!-- unterschrift:1zM6a+jh7WRzl6KkfYZZc5THIHF5n8vjVkkLInOlS+Q+KITTEeqB8EA7nUSUVz8NUdu4k+JyLk1k70G65A3Nng== -->
