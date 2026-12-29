@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0434 -->
+<!-- 230Rund3 v.0438 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="4cefc606">
+<meta name="rund3-version" content="f53182b4">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-U2l30xg9Bcz6g//Un+VOnUpjSwI87JUki8z8Jp/7jqs=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-m9M6vkjdH9z2yCkmrIAcqIolmPnItfGY0WvCyYv5q7M=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -945,7 +945,7 @@ table.score thead th { position: sticky; top: 0; background: var(--velvet); text
 }
  
 .tbtog { flex: none; width: var(--knopf-klein); height: var(--knopf-klein); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .1); color: var(--mist); font: inherit; font-size: var(--s-fein); cursor: pointer; padding: 0; }
-.tbtog:hover { color: var(--brass-2); }
+.tbtog:hover { color: var(--parch); }
 .topbar:not(.tbc) .chip .sh, .topbar.tbc .chip .lg { display: none; }
 .topbar.tbc { flex-wrap: nowrap; padding-top: 4px; padding-bottom: 4px; }
 .topbar.tbc .tb1 { flex-wrap: nowrap; min-width: 0; overflow: hidden; }
@@ -1064,7 +1064,8 @@ main.game .center.haspile > .status { position: absolute; left: 0; right: 0; bot
 .llinfo small { display: block; margin-top: 2px; font-size: var(--s-klein); color: var(--brass-2); }
 .llinfo.weg { visibility: hidden; }
  
-.kinfo { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--brass); background: var(--flaeche); color: var(--brass-2); font: 700 var(--s-text) var(--body); cursor: pointer; }
+.kinfo { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--flaeche); color: var(--mist); font: 700 var(--s-text) var(--body); cursor: pointer; }
+body.compact .kinfo { width: 24px; height: 24px; font-size: var(--s-fein); }
 .kliste { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .kliste li { display: flex; gap: 12px; align-items: flex-start; }
 .kliste li > .card { flex: none; }
@@ -1109,6 +1110,9 @@ main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
 }
 .seat.turn, .mebar.turn { border-color: var(--brass); box-shadow: 0 0 0 1px var(--brass), 0 0 20px color-mix(in srgb, var(--brass) 30%, transparent); }
 .seat.off { opacity: .55; }
+ 
+.seat.raus::after, .mebar.raus::after { content: ""; position: absolute; inset: -1px; z-index: 1; border-radius: inherit; background: rgba(12, 9, 28, .6); pointer-events: none; }
+.seat.raus .tag, .mebar.raus .kinfo, .mebar.raus .btn { position: relative; z-index: 2; }
 .st { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .ss { display: flex; gap: 10px; font-size: var(--s-fein); color: var(--mist); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .ss b { color: var(--parch); font-size: var(--s-text); }
@@ -1175,7 +1179,7 @@ main.game.felt>.topbar,main.game.felt>.mine{z-index:3}
 .seat .st .tag { flex: none; }
 .ss .geb { font-size: var(--s-klein); padding: 1px 6px; align-self: center; }
  
-.ordn { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: var(--rund-m); background: color-mix(in srgb, var(--brass) 15%, transparent); border: 1px solid var(--brass); color: var(--brass-2); font-weight: 800; font-size: var(--s-klein); flex: none; box-sizing: border-box; }
+.ordn { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: var(--rund-m); background: var(--flaeche); border: 1px solid var(--line); color: var(--parch); font-weight: 800; font-size: var(--s-klein); flex: none; box-sizing: border-box; }
 .game.round .ordn { display: none; }
 .ss .tag.geb:not(.gold) { color: var(--parch); border-color: var(--line); background: var(--flaeche); }
 .ss b, .pts b { font-variant-numeric: lining-nums tabular-nums; }
@@ -3125,7 +3129,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '4cefc606';
+var APP_V = 'f53182b4';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5407,6 +5411,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       await pc.setLocalDescription(await pc.createOffer());
 
       await new Promise(r => { const f = () => { if (pc.iceGatheringState === 'complete') r(); }; pc.addEventListener('icegatheringstatechange', f); setTimeout(r, 2000); f(); });
+      if (h.wk.eigene) h.wk.eigene(pc);
       if (vorrat.get(id) === liste && pc.localDescription) h.senden(c, { t: 'rv', k: e.k, o: pc.localDescription.sdp });
     }
 
@@ -5431,17 +5436,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     function auffuellen(c) {
       if (!an() || sucht || (!alt && karten.length >= JE_GAST) || Date.now() - frageAt < 10000) return;
-      frageAt = Date.now(); alt = false; wegwerfen(c.peerConnection); h.senden(c, { t: 'rq' });
+      frageAt = Date.now(); alt = false; wegwerfen(c.peerConnection);
+      h.wk.neuMerken().then(() => { h.senden(c, { t: 'rq' }); h.wk.bitten(c); h.wk.vermBitten(c); });
     }
 
     async function angebot(c, msg) {
       if (!an() || typeof msg.o !== 'string' || karten.length >= JE_GAST) return;
-      const pc = new root.RTCPeerConnection(), k = { pc, wege: msg.o.match(/^a=candidate:.* udp .*$/gmi) || [], ans: null, aktiv: false, n: 0 };
+      const pc = new root.RTCPeerConnection(h.wk.zert()), k = { pc, wege: msg.o.match(/^a=candidate:.* udp .*$/gmi) || [], ans: null, aktiv: false, n: 0 };
       pc.ondatachannel = e => { rohLeitung(pc, e.channel, l => h.gefunden(l)); };
       karten.push(k);
       try {
         await pc.setRemoteDescription({ type: 'offer', sdp: ohneWege(msg.o) }); k.ans = await pc.createAnswer();
-        h.senden(c, { t: 'rva', k: msg.k, a: k.ans.sdp });
+        h.senden(c, { t: 'rva', k: msg.k, a: k.ans.sdp }); h.wk.merken(msg.o, k.ans.sdp);
       } catch (e) { karten = karten.filter(x => x !== k); try { pc.close(); } catch (x) { } }
     }
 
@@ -5569,7 +5575,231 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     klopfen(pc, o, () => steht || zu);
     return { code: o.code, text: packen('B', o.code, o.nr, pc.localDescription.sdp), zu() { zu = true; if (!steht) try { pc.close(); } catch (e) { } } };
   }
-  root.WizQRV = { neu, annehmen };
+  root.WizQRV = { neu, annehmen, bauSdp, feld, gesammelt };
+})(typeof window !== 'undefined' ? window : globalThis);
+;
+
+
+
+
+
+
+
+
+
+
+
+
+(function (root) {
+  'use strict';
+  const { rohLeitung } = root.WizErsatz, { bauSdp, feld, gesammelt, neu, annehmen } = root.WizQRV;
+
+
+  const KARTEN = 2, HALTBAR = 12 * 3600e3, SUCHE_A = 15 * 60e3, VERM = 2, WARTE_V = 10 * 60e3, DB_L = 'wk.leitung', DB_G = 'wk.gast';
+
+  const zufall = n => [...root.crypto.getRandomValues(new Uint8Array(n))].map(x => 'abcdefghijklmnopqrstuvwxyz234567'[x & 31]).join('');
+  const U = /^[A-Za-z0-9+/]{4,64}$/, P = /^[A-Za-z0-9+/]{22,64}$/, F = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
+
+  const gut = g => !!g && U.test(g.u) && P.test(g.p) && F.test(g.f);
+
+  const finger = z => String((z.getFingerprints().find(x => x.algorithm === 'sha-256') || {}).value || '').toUpperCase();
+
+  const eigene = (sdp, u, p) => sdp.replace(/a=ice-ufrag:.*/, 'a=ice-ufrag:' + u).replace(/a=ice-pwd:.*/, 'a=ice-pwd:' + p);
+
+
+  const wegeAus = sdp => (String(sdp).match(/^a=candidate:.*$/gm) || []).filter(x => / udp /i.test(x)).slice(0, 6).map(x => { const p = x.trim().split(' '); return [p[4], +p[5]]; });
+
+  const wegeGut = w => (Array.isArray(w) ? w : []).slice(0, 6).filter(x => Array.isArray(x) && /^[0-9A-Za-z.:-]{3,60}$/.test(x[0]) && x[1] > 0 && x[1] < 65536);
+
+
+  function makeWiederkehr(h) {
+
+    const kann = () => !root.__ohneErsatz && typeof root.RTCPeerConnection === 'function' && !!root.RTCPeerConnection.generateCertificate && h.db.ok();
+    let L = null, G = null, warten = [], lauf = 0;
+    let schluss = null;
+    const halte = new Map(), offen = new Map(), stat = { art: '', t: 0, alter: 0, gaeste: {} };
+
+    async function stand(k, alt) {
+      const code = h.code(); if (alt && alt.code === code) return alt;
+      let s = await h.db.get(k).catch(() => null);
+      if (!s || s.code !== code || Date.now() - s.at > HALTBAR || !s.z || s.z.expires < Date.now() + 864e5) {
+        s = { code, at: Date.now(), z: await root.RTCPeerConnection.generateCertificate({ name: 'ECDSA', namedCurve: 'P-256' }), l: k === DB_L ? {} : [], v: [], n: {} };
+        await h.db.set(k, s);
+      }
+      return s;
+    }
+
+    const speichern = (k, s) => { s.at = Date.now(); return h.db.set(k, s).catch(() => {}); };
+
+
+
+    function bitten(c) { if (!kann()) return; zu(c.peerConnection); h.senden(c, { t: 'wq' }); }
+
+    function zu(behalte) { warten.forEach(pc => { if (pc !== behalte) try { pc.close(); } catch (e) { } }); warten = []; }
+
+    async function ausgeben(c) {
+      const id = c._dev || c._pid, t = Date.now(); if (!kann() || !id || t - (c._wqT || 0) < 4000) return; c._wqT = t;
+      try {
+        L = await stand(DB_L, L); if (!L.l[id] && Object.keys(L.l).length >= 20) return;
+        L.l[id] = []; (L.n = L.n || {})[id] = h.name(id); const f = finger(L.z);
+        for (let i = 0; i < KARTEN; i++) { const k = { k: zufall(6), u: zufall(8), p: zufall(24), g: null }; L.l[id].push(k); h.senden(c, { t: 'wa', k: k.k, u: k.u, p: k.p, f }); }
+      } catch (e) { }
+    }
+
+    async function karte(c, m) {
+      if (!kann() || !gut(m) || warten.length >= KARTEN) return;
+      const pc = new root.RTCPeerConnection(); warten.push(pc);
+      try {
+        rohLeitung(pc, pc.createDataChannel('wk'), l => h.gefunden(l));
+        await pc.setLocalDescription(await pc.createOffer()); await gesammelt(pc);
+        const s = pc.localDescription.sdp; await pc.setRemoteDescription({ type: 'answer', sdp: bauSdp({ art: 'B', ufrag: m.u, pwd: m.p, fp: m.f }) });
+        h.adr('Dieses Gerät', wegeAus(s));
+        h.senden(c, { t: 'wb', k: m.k, u: feld(s, 'ice-ufrag'), p: feld(s, 'ice-pwd'), f: feld(s, 'fingerprint').split(' ')[1], w: wegeAus(s) });
+      } catch (e) { warten = warten.filter(x => x !== pc); try { pc.close(); } catch (x) { } }
+    }
+
+    function karteDa(c, m) {
+      const k = L && (L.l[c._dev || c._pid] || []).find(x => x.k === m.k); if (!k || !gut(m) || !Array.isArray(m.w)) return;
+      k.g = { u: m.u, p: m.p, f: m.f, w: wegeGut(m.w) }; h.adr(h.name(c._pid) || 'Gast', k.g.w); speichern(DB_L, L);
+    }
+
+
+
+    function vermBitten(c) {
+      if (!zert()) return; G.v = []; for (let i = 0; i < VERM; i++) G.v.push({ u: zufall(8), p: zufall(24), t: null });
+      h.senden(c, { t: 'vq', f: finger(G.z), m: G.v.map(x => ({ u: x.u, p: x.p })) });
+    }
+
+    function vermFrage(c, m) { if (!Array.isArray(m.m)) return; const l = m.m.slice(0, VERM).filter(x => gut({ u: x && x.u, p: x && x.p, f: m.f })); if (!l.length) return; c._vq = { f: m.f, m: l }; c._vt = []; }
+
+    function verteilen() {
+      const l = h.conns().filter(c => c.open && c._pid && c._vq); if (l.length < 2 || !h.ohneNetz()) return;
+      const last = t => l.reduce((n, c) => n + (c._vt.indexOf(t) >= 0 ? 1 : 0), 0);
+      l.forEach(c => c._vq.m.forEach((m, i) => {
+        if (c._vt[i] && l.indexOf(c._vt[i]) >= 0) return;
+        const t = l.filter(x => x !== c && x._pid !== c._pid && c._vt.indexOf(x) < 0).sort((a, b) => last(a) - last(b))[0]; if (!t) return;
+        c._vt[i] = t; h.senden(t, { t: 'va', g: c._dn + '.' + i, u: m.u, p: m.p, f: c._vq.f });
+      }));
+    }
+
+    async function vermHalten(c, m) {
+      if (!kann() || !gut(m) || typeof m.g !== 'string' || m.g.length > 12) return; const alt = halte.get(m.g); if (alt) try { alt.close(); } catch (e) { }
+      if (!alt && halte.size >= 8) return; const pc = new root.RTCPeerConnection(); halte.set(m.g, pc);
+      try {
+        rohLeitung(pc, pc.createDataChannel('verm'), l => { halte.delete(m.g); vermitteln(l); });
+        await pc.setLocalDescription(await pc.createOffer()); await gesammelt(pc); const s = pc.localDescription.sdp;
+        await pc.setRemoteDescription({ type: 'answer', sdp: bauSdp({ art: 'B', ufrag: m.u, pwd: m.p, fp: m.f }) });
+        h.senden(c, { t: 'vb', g: m.g, u: feld(s, 'ice-ufrag'), p: feld(s, 'ice-pwd'), f: feld(s, 'fingerprint').split(' ')[1], w: wegeAus(s) });
+      } catch (e) { halte.delete(m.g); try { pc.close(); } catch (x) { } }
+    }
+
+    function vermDa(c, m) { const [dn, i] = String(m.g || '').split('.'), z = h.conns().find(x => String(x._dn) === dn); if (!z || !z._vt || z._vt[+i] !== c || !gut(m)) return; h.senden(z, { t: 'vc', i: +i, u: m.u, p: m.p, f: m.f, w: wegeGut(m.w) }); }
+
+    function vermMerken(m) { const x = G && G.v && G.v[m.i]; if (!x || !gut(m)) return; x.t = { u: m.u, p: m.p, f: m.f, w: wegeGut(m.w) }; speichern(DB_G, G); }
+
+
+    const boten = new Map();
+
+    function vermitteln(l) {
+      const k = zufall(6); boten.set(k, l); h.dg('Vermittle einen Mitspieler, der neu geladen hat, zur Spielleitung');
+      l.on('data', m => { const c = h.leitung(); if (!c || !m || (m.t !== 'vmq' && m.t !== 'vmb')) return; h.senden(c, { t: m.t, k, x: m.t === 'vmb' ? String(m.x || '').slice(0, 1500) : '' }); });
+      l.on('close', () => boten.delete(k)); setTimeout(() => { if (boten.delete(k)) l.close(); }, WARTE_V + 60e3);
+    }
+
+    function vermZurueck(m) { const l = boten.get(m.k); if (l && l.open) l.send({ t: 'vma', x: String(m.x || '').slice(0, 1500) }); }
+
+    async function vermLeitung(c, m) {
+      const k = c._dn + ':' + String(m.k || '').slice(0, 8), da = offen.get(k);
+      if (m.t === 'vmb') { if (da) { const e = await da.lesen(m.x); if (e) h.dg('Vermittlung: ' + e); } return; }
+      if (Date.now() - (c._vmT || 0) < 3000 || (!da && offen.size >= 6)) return; c._vmT = Date.now(); if (da) { da.zu(); offen.delete(k); }
+      try {
+        const v = await neu(h.code(), l => { offen.delete(k); h.neuerGast(l, 'über einen Mitspieler vermittelt'); }); offen.set(k, v);
+        setTimeout(() => { if (offen.get(k) === v) { v.zu(); offen.delete(k); } }, 60e3); h.senden(c, { t: 'vma', k: m.k, x: v.text });
+      } catch (e) { }
+    }
+
+    function vermFragen(l, noch, da) {
+      h.dg('Mitspieler erreicht, er vermittelt zur Spielleitung. Warte, bis sie wieder da ist …'); stat.verm = Date.now(); let v = null;
+      l.on('data', async m => {
+        if (!m || m.t !== 'vma' || !noch()) return; if (v) v.zu(); const x = v = await annehmen(String(m.x || ''), n => { l.close(); da(n); });
+        if (x.fehler) { v = null; h.dg('Vermittlung: ' + x.fehler); return; } if (x !== v || x.code !== h.code()) { x.zu(); return; } l.send({ t: 'vmb', x: x.text });
+      });
+
+      const frag = () => { if (!noch() || !l.open) { if (v) v.zu(); l.close(); return; } l.send({ t: 'vmq' }); setTimeout(frag, 15e3); }; frag();
+    }
+
+
+
+
+    function anrufen(z, u, p, angebot, wege, noch, da, zaehl) {
+      let pc = null, n = 0, fertig = false; const t0 = Date.now();
+
+      const klopfen = x => {
+        if (x !== pc || fertig) return; if (!noch()) { try { x.close(); } catch (e) { } return; }
+        wege.forEach((w, i) => x.addIceCandidate({ candidate: 'candidate:' + (1000 + n * 10 + i) + ' 1 udp ' + Math.max(1, 2122260223 - n - i * 256) + ' ' + w[0] + ' ' + w[1] + ' typ host', sdpMid: '0', sdpMLineIndex: 0 }).catch(() => {}));
+        n++; if (zaehl) zaehl(); setTimeout(() => klopfen(x), Date.now() - t0 < 60000 ? 2000 : 5000);
+      };
+
+      const los = async () => {
+        if (!noch() || fertig) return;
+        const x = pc = new root.RTCPeerConnection({ certificates: [z] });
+        x.ondatachannel = e => rohLeitung(x, e.channel, l => { fertig = true; da(l); });
+        x.addEventListener('connectionstatechange', () => { if (x === pc && !fertig && x.connectionState === 'failed') { try { x.close(); } catch (e) { } setTimeout(los, 1000); } });
+        try {
+          await x.setRemoteDescription({ type: 'offer', sdp: angebot }); const a = await x.createAnswer();
+          await x.setLocalDescription({ type: 'answer', sdp: eigene(a.sdp, u, p) }); klopfen(x);
+        } catch (e) { fertig = true; h.dg('Wiederkehr geht in diesem Browser nicht: ' + (e && e.message || e)); try { x.close(); } catch (y) { } }
+      };
+      los();
+    }
+
+
+    async function rufen() {
+      if (!kann()) return; const code = h.code(), s = await h.db.get(DB_L).catch(() => null), nr = ++lauf;
+      if (!s || s.code !== code || Date.now() - s.at > HALTBAR) return; L = s;
+      const ids = Object.keys(s.l).filter(id => s.l[id].some(k => k.g)); if (!ids.length) return;
+      h.dg('Rufe ' + ids.length + (ids.length === 1 ? ' Gast' : ' Gäste') + ' von vor dem Neuladen zurück (ohne Vermittlungsdienst)'); const t0 = Date.now(); stat.art = 'leitung'; stat.t = t0; stat.alter = t0 - s.at;
+      ids.forEach(id => { const w = (s.l[id].find(k => k.g) || {}).g; stat.gaeste[id] = { name: (s.n || {})[id] || h.name(id) || 'Gast', n: 0, da: 0, w: w ? w.w : [] }; });
+      ids.forEach(id => s.l[id].filter(k => k.g).forEach((k, i) => setTimeout(() => {
+        const noch = () => nr === lauf && h.code() === code && !h.istDa(id) && Date.now() - t0 < SUCHE_A;
+        anrufen(s.z, k.u, k.p, bauSdp({ art: 'A', ufrag: k.g.u, pwd: k.g.p, fp: k.g.f }), k.g.w, noch, l => { if (noch()) { stat.gaeste[id].da = Date.now(); h.neuerGast(l, 'von selbst'); } else l.close(); }, () => { stat.gaeste[id].n++; });
+      }, i * 15000)));
+    }
+
+    async function neuMerken() { if (!kann()) return; try { G = await stand(DB_G, G); G.l = []; G.v = []; } catch (e) { G = null; } }
+
+    const zert = () => G && G.code === h.code() ? { certificates: [G.z] } : undefined;
+
+    function merken(angebot, antwort) { if (!zert()) return; G.l.push({ o: angebot, u: feld(antwort, 'ice-ufrag'), p: feld(antwort, 'ice-pwd') }); while (G.l.length > 3) G.l.shift(); h.adr('Spielleitung', wegeAus(angebot)); speichern(DB_G, G); }
+
+
+    async function melden(ms) {
+      if (!kann()) return null; const code = h.code(), s = await h.db.get(DB_G).catch(() => null), nr = ++lauf;
+      if (!s || s.code !== code || Date.now() - s.at > HALTBAR || !(s.l.length || (s.v || []).some(x => x.t))) return null;
+      h.dg('Melde mich mit den gemerkten Daten bei der Spielleitung (ohne Vermittlungsdienst)'); stat.art = 'gast'; stat.t = Date.now(); stat.alter = stat.t - s.at; stat.gaeste = { l: { name: 'Spielleitung', n: 0, da: 0, w: s.l.length ? wegeAus(s.l[0].o) : [] } };
+      return new Promise(r => {
+        let aus = false, uhr = 0; const noch = () => !aus && nr === lauf;
+
+        const ende = l => { if (aus) { if (l) l.close(); return; } aus = true; clearTimeout(uhr); if (l) stat.gaeste.l.da = Date.now(); r(l); }; schluss = () => ende(null); uhr = setTimeout(() => ende(null), ms);
+        (s.v || []).filter(x => x.t).forEach((x, i) => setTimeout(() => anrufen(s.z, x.u, x.p, bauSdp({ art: 'A', ufrag: x.t.u, pwd: x.t.p, fp: x.t.f }), x.t.w, noch,
+          l => { if (!noch() || stat.verm) { l.close(); return; } clearTimeout(uhr); uhr = setTimeout(() => ende(null), WARTE_V); vermFragen(l, noch, ende); }), 500 + i * 3000));
+        s.l.forEach((k, i) => setTimeout(() => {
+          const wege = (k.o.match(/^a=candidate:.* udp .*$/gmi) || []).map(x => { const p = x.trim().split(' '); return [p[4], p[5]]; });
+          anrufen(s.z, k.u, k.p, k.o.replace(/^a=(candidate|end-of-candidates).*\r?\n/gm, ''), wege, noch, ende, () => { stat.gaeste.l.n++; });
+        }, i * 5000));
+      });
+    }
+
+    function leeren() { lauf++; zu(null); halte.forEach(pc => { try { pc.close(); } catch (e) { } }); halte.clear(); boten.forEach(l => l.close()); boten.clear(); offen.forEach(v => v.zu()); offen.clear(); L = null; G = null; }
+
+    const eigeneAdr = pc => { if (pc.localDescription) h.adr('Dieses Gerät', wegeAus(pc.localDescription.sdp)); };
+
+    const abbruch = () => { if (schluss) schluss(); };
+
+    const bericht = () => ({ stat, da: h.conns().filter(c => c.open).map(c => h.name(c._pid)), leitung: L ? Object.keys(L.l).map(id => [(L.n || {})[id] || h.name(id) || 'Gast', L.l[id].filter(k => k.g).length]) : [], gast: G ? { leitung: G.l.length, verm: (G.v || []).filter(x => x.t).length } : null, haelt: halte.size });
+    return { bitten, ausgeben, karte, karteDa, rufen, neuMerken, zert, merken, melden, leeren, vermBitten, vermFrage, verteilen, vermHalten, vermDa, vermMerken, vermZurueck, vermLeitung, bericht, abbruch, eigene: eigeneAdr };
+  }
+  root.WizWK = { makeWiederkehr };
 })(typeof window !== 'undefined' ? window : globalThis);
 ;
 
@@ -5693,7 +5923,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const BUCH_K = 'wiz.vbuch', BUCH_ART = [[/^Beim Vermittlungsdienst angemeldet/, 'dienst+'], [/^Vermittlungsdienst antwortet nicht/, 'dienst-'], [/angemeldet und bereit/, 'gast+'], [/^Gast kommt über eine Ersatz|^Ersatzverbindung steht/, 'ers+'], [/^Versuche Ersatz/, 'ers'], [/per QR-Code/, 'qr'],
+  const BUCH_K = 'wiz.vbuch', BUCH_ART = [[/^Beim Vermittlungsdienst angemeldet/, 'dienst+'], [/^Vermittlungsdienst antwortet nicht/, 'dienst-'], [/angemeldet und bereit/, 'gast+'], [/^Gast kommt über eine Ersatz|^Ersatzverbindung steht/, 'ers+'], [/nach dem Neuladen (von selbst zurück|über einen Mitspieler|direkt erreicht)/, 'ers+'], [/^Vermittle einen|^Mitspieler erreicht|^Vermittlung:/, 'verm'], [/^Versuche Ersatz|^Rufe |^Melde mich mit den gemerkten/, 'ers'], [/per QR-Code/, 'qr'],
     [/^Spielleitung antwortet nicht mehr|^Verbindung fehlgeschlagen/, 'leit-'], [/^Fertig verbunden/, 'leit+'], [/KEIN Weg gefunden/, 'kein'], [/^Gast.*antwortet nicht mehr/, 'gast-'], [/^Beitritt zu Raum/, 'raum']];
   let buchL = null;
 
@@ -5706,6 +5936,19 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     try { localStorage.setItem(BUCH_K, JSON.stringify(l)); } catch (e) { }
   }
   DIAG.buch = buch; DIAG.buchLesen = buchLesen;
+
+  const ADR_K = 'wiz.vadr';
+
+  const adrLesen = () => { let l = []; try { l = JSON.parse(localStorage.getItem(ADR_K) || '[]'); } catch (e) { } return Array.isArray(l) ? l.filter(e => Array.isArray(e) && e[0] > Date.now() - 864e5) : []; };
+
+  const adrKurz = a => /\.local$/i.test(a) ? 'Deckname ' + a.slice(0, 4) + '….local' : a.indexOf(':') >= 0 ? 'IPv6 …' + a.split(':').slice(-1)[0] : '….' + a.split('.').slice(-2).join('.');
+
+  function adrBuch(wer, w) {
+    if (!Array.isArray(w) || !w.length) return; const x = w.find(y => String(y[0]).indexOf(':') < 0) || w[0], k = adrKurz(String(x[0])), l = adrLesen(), t = Date.now(); let alt = null;
+    l.forEach(e => { if (e[1] === wer) alt = e; }); if (alt && alt[2] === k) { alt[3] = x[1]; alt[4] = t; alt[5]++; } else l.push([t, wer, k, x[1], t, 1]);
+    while (l.length > 40) l.shift(); try { localStorage.setItem(ADR_K, JSON.stringify(l)); } catch (e) { }
+  }
+  DIAG.adrLesen = adrLesen; DIAG.adrKurz = adrKurz;
 
   if (typeof document !== 'undefined' && typeof addEventListener === 'function') {
 
@@ -5801,6 +6044,36 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
+
+  const APP_NR = +'0438' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+
+  const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
+
+
+  async function pruefeSeite(u8) {
+    try {
+      const L = 112, txt = (a, b) => new TextDecoder().decode(u8.subarray(a, b)), m = /^\n<!-{2} unterschrift:([A-Za-z0-9+/=]{88}) -->\n$/.exec(txt(u8.length - L, u8.length));
+      if (!m || u8.length > SV_MAX) return null;
+      const alg = { name: 'ECDSA', namedCurve: 'P-256' }, key = await crypto.subtle.importKey('raw', b64d(SEITEN_KEY), alg, false, ['verify']);
+      if (!(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64d(m[1]), u8.subarray(0, u8.length - L)))) return null;
+      const kopf = txt(0, 4096), n = /^<!DOCTYPE html>\n<!-{2} 230Rund3 v\.(\d{4}) -->/.exec(kopf), c = /name="rund3-version" content="([0-9a-f]{8})"/.exec(kopf);
+      return n && c ? { nr: +n[1], c: c[1] } : null;
+    } catch (e) { return null; }
+  }
+
+  async function durch(u8, um, max) {
+    const rd = new Blob([u8]).stream().pipeThrough(um).getReader(), teile = []; let n = 0;
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break;
+      n += value.length; if (n > max) { rd.cancel().catch(() => {}); throw new Error('zu groß'); } teile.push(value);
+    }
+    const aus = new Uint8Array(n); let i = 0; teile.forEach(t => { aus.set(t, i); i += t.length; }); return aus;
+  }
+
+  const nrVon = v => Number.isInteger(v) && v > 0 && v < 10000 ? v : 0;
+
+
+
   function makePeerBackend(hooks) {
     const mem = new MemStore();
     let role = null, peer = null, code = null, myPid = null;
@@ -5826,7 +6099,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     };
     let lostAt = null, takeT = null, taking = false, hoMe = false, takeAb = null;
 
-    const ERS = root.WizErsatz.makeErsatz({ senden: (c, m) => sendTo(c, m), dg,
+
+    const WK = root.WizWK.makeWiederkehr({ senden: (c, m) => sendTo(c, m), dg, db: IDB, code: () => code,
+      neuerGast: (c, wie) => { if (role !== 'host' || closed) { c.close(); return; } dg('Gast ist nach dem Neuladen ' + wie + ' zurück (ohne Vermittlungsdienst)'); hostWire(c); },
+      conns: () => role === 'host' ? [...conns] : [], ohneNetz: () => ohneInternet(), leitung: () => role === 'client' && conn && linkUp ? conn : null, adr: adrBuch,
+      name: id => { const m = metaDoc() || {}, c = [...conns].find(x => x._dev === id), p = c ? c._pid : id, e = (m.players || {})[p] || (m.watchers || {})[p]; return e && e.name ? String(e.name).slice(0, 16) : ''; },
+      gefunden: c => ersatzDa(c), istDa: id => role !== 'host' || closed || [...conns].some(c => c.open && (c._dev === id || c._pid === id)) });
+    DIAG.wk = () => WK.bericht();
+    const ERS = root.WizErsatz.makeErsatz({ senden: (c, m) => sendTo(c, m), dg, wk: WK,
 
       neuerGast: c => { if (role !== 'host' || closed) { c.close(); return; } dg('Gast kommt über eine Ersatzverbindung zurück'); hostWire(c); },
       gefunden: c => ersatzDa(c) });
@@ -6159,7 +6439,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       conns.forEach(c => {
         if (!c._last) return;
         const g = isGated(c);
-        if (c._gated && !g) { c._gated = false; syncRest(c); }
+        if (c._gated && !g) { c._gated = false; syncRest(c); if (c._svSpaeter) { const q = c._svSpaeter; c._svSpaeter = null; svFrage(c, q); } }
         else if (!c._gated && g) {
           c._gated = true;
           [...c._last.keys()].forEach(p => { if (p !== metaPath()) { sendTo(c, { t: 'd', p, d: null, v: 0 }); c._last.delete(p); } });
@@ -6334,13 +6614,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     function sayHello(c) {
       const pid = myPid, n = c._nonce || '';
-      if (!pid) { sendTo(c, { t: 'hello', pid: '', v: APP_V }); return; }
+      if (!pid) { sendTo(c, { t: 'hello', pid: '', v: APP_V, nr: APP_NR }); return; }
       helloPend++;
       Promise.resolve(typeof hooks.identity === 'function' ? hooks.identity() : null)
         .then(id => id && n ? id.sign(n + '|' + pid).then(sig => ({ dev: id.dev, pk: id.pk, sig })) : {})
         .catch(() => ({}))
         .then(pr => {
-          if (pid === myPid) { sendTo(c, Object.assign({ t: 'hello', pid, v: APP_V }, pr)); if (role === 'client') dg('Anmeldung gesendet' + (pr && pr.sig ? '' : ' (ohne Geräteschlüssel)')); }
+          if (pid === myPid) { sendTo(c, Object.assign({ t: 'hello', pid, v: APP_V, nr: APP_NR }, pr)); if (role === 'client') dg('Anmeldung gesendet' + (pr && pr.sig ? '' : ' (ohne Geräteschlüssel)')); }
           helloPend = Math.max(0, helloPend - 1);
           if (!helloPend && linkUp && conn && conn.open && queue.length) { const q = queue; queue = []; q.forEach(op => sendTo(conn, { t: 'op', op })); }
         });
@@ -6353,6 +6633,86 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let gastNr = 0, desP = null;
 
     const gLab = c => { const m = metaDoc() || {}, e = c._pid && ((m.players || {})[c._pid] || (m.watchers || {})[c._pid] || (m.req || {})[c._pid]); const nm = e && e.name ? e.name : c.metadata && typeof c.metadata.n === 'string' ? c.metadata.n.replace(/[^\p{L}\p{N} ._-]/gu, '') : ''; return 'Gast ' + c._dn + (nm ? ' (' + String(nm).slice(0, 16) + ')' : '') + ': '; };
+
+
+    let nrGesagt = 0;
+
+    const nrHoechste = () => { let n = APP_NR; conns.forEach(c => { if (c._last && !c._gated && c.open && c._nr > n) n = c._nr; }); return n; };
+
+    const nrMelden = () => { const n = nrHoechste(); if (n > APP_NR && n !== nrGesagt) { nrGesagt = n; broadcast({ t: 'nv', nr: n }); } if (n > APP_NR && typeof hooks.onRaumNr === 'function') hooks.onRaumNr(n, false); };
+
+    let svSeite = null, svAktiv = 0; const svWarten = [];
+
+    const svText = u8 => { const t = []; for (let i = 0; i < u8.length; i += SV_STUECK / 4 * 3) t.push(b64e(u8.subarray(i, i + SV_STUECK / 4 * 3))); return t; };
+
+    async function svHolen(gz) {
+      const roh = typeof hooks.eigeneSeite === 'function' ? await hooks.eigeneSeite() : null; if (!roh) return null;
+      const p = await pruefeSeite(roh); if (!p || p.nr !== APP_NR || p.c !== APP_V) return null;
+      return svText(gz ? await durch(roh, new CompressionStream('gzip'), SV_MAX) : roh);
+    }
+
+    function svFrage(c, msg) {
+      const t = Date.now(); if (c._svAn || t - (c._svT || 0) < 15000 || svWarten.length > 40) return;
+      c._svAn = true; c._svT = t; svWarten.push([c, msg.z === 1 && typeof CompressionStream === 'function']); svWeiter();
+    }
+
+    function svWeiter() {
+      while (svAktiv < 2 && svWarten.length) {
+        const [c, gz] = svWarten.shift(); svAktiv++;
+        svSenden(c, gz).catch(() => { sendTo(c, { t: 'svn' }); }).then(() => { svAktiv--; c._svAn = false; svWeiter(); });
+      }
+    }
+
+    async function svSenden(c, gz) {
+      const k = gz ? 'z' : 'roh'; if (!svSeite) svSeite = {};
+      if (!svSeite[k]) svSeite[k] = svHolen(gz).catch(() => null);
+      const l = await svSeite[k]; if (!l) { svSeite = null; sendTo(c, { t: 'svn' }); return; }
+      sendTo(c, { t: 'sv0', nr: APP_NR, n: l.length, z: gz ? 1 : 0 }); dg(gLab(c) + 'bekommt die neue Version direkt');
+      for (let i = 0; i < l.length; i++) {
+        while (c.open && c.dataChannel && c.dataChannel.bufferedAmount > 96000) await new Promise(r => setTimeout(r, 50));
+        if (!c.open || role !== 'host' || closed) return;
+        sendTo(c, { t: 'sv', i, d: l[i] }); if (i % 4 === 3) await new Promise(r => setTimeout(r, 0));
+      }
+    }
+
+    let svE = null;
+
+    const svEnde = r => { const e = svE; svE = null; if (e) { clearTimeout(e.uhr); e.f(r); } };
+
+    const svFrist = ms => { clearTimeout(svE.uhr); svE.uhr = setTimeout(() => svEnde(null), ms); };
+
+    function seiteHolen() {
+      return new Promise(f => {
+        if (role !== 'client' || !linkUp || !conn || !conn.open || svE) { f(null); return; }
+        svE = { c: conn, f, l: [], n: 0, z: 0, laenge: 0, uhr: 0 }; svFrist(120000);
+        sendTo(conn, { t: 'svq', z: typeof DecompressionStream === 'function' ? 1 : 0 });
+      });
+    }
+
+    function svPaket(c, msg) {
+      const e = svE; if (!e || e.c !== c) return;
+      if (msg.t === 'svn') { svEnde(null); return; }
+      if (msg.t === 'sv0') { if (e.n || nrVon(msg.nr) <= APP_NR || !Number.isInteger(msg.n) || msg.n < 1 || msg.n > SV_TEXT / SV_STUECK) { svEnde(null); return; } e.n = msg.n; e.z = msg.z; svFrist(25000); return; }
+      if (!e.n || msg.i !== e.l.length || typeof msg.d !== 'string' || msg.d.length > SV_STUECK) { svEnde(null); return; }
+      e.l.push(msg.d); svFrist(25000);
+      if (e.l.length < e.n) return;
+
+      clearTimeout(e.uhr);
+      (async () => {
+        const t = e.l.map(b64d); let u8 = new Uint8Array(t.reduce((a, b) => a + b.length, 0)), i = 0; t.forEach(b => { u8.set(b, i); i += b.length; });
+        if (e.z) u8 = await durch(u8, new DecompressionStream('gzip'), SV_MAX);
+        const p = await pruefeSeite(u8); if (!p) { dg('Neue Version der Spielleitung ABGELEHNT: Unterschrift stimmt nicht'); return null; }
+        if (p.nr <= APP_NR) { dg('Version der Spielleitung ist nicht neuer – nicht übernommen'); return null; }
+        dg('Neue Version v.' + String(p.nr).padStart(4, '0') + ' direkt von der Spielleitung, Unterschrift geprüft'); return { u8, nr: p.nr, c: p.c };
+      })().catch(() => null).then(r => { if (svE === e) svEnde(r); });
+    }
+
+
+    async function neustartOk() {
+      if (!role || closed || await netzPruef()) return true;
+      if (role === 'host') return ![...conns].some(c => c.open);
+      const s = await IDB.get('wk.gast').catch(() => null); return !!(s && s.code === code && Array.isArray(s.l) && s.l.length && Date.now() - s.at < 12 * 3600e3);
+    }
 
     function hostWire(c) {
       if (conns.size >= 40) { try { c.close(); } catch (e) { } return; }
@@ -6392,7 +6752,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           checkHello(c, msg).then(r => {
             if (r === 'ban') { c._banned = true; sendTo(c, { t: 'ban' }); setTimeout(() => { try { c.close(); } catch (e) { } }, 400); return; }
             if (r === 'deny') sendTo(c, { t: 'deny', pid: String(msg.pid || '') });
-            else onData({ t: 'hello!', pid: String(msg.pid || ''), v: typeof msg.v === 'string' ? msg.v.slice(0, 20) : '', [HELLO_OK]: true });
+            else onData({ t: 'hello!', pid: String(msg.pid || ''), v: typeof msg.v === 'string' ? msg.v.slice(0, 20) : '', nr: nrVon(msg.nr), [HELLO_OK]: true });
             c._hv = false;
             const b = c._hb || []; c._hb = [];
             b.forEach(onData);
@@ -6402,8 +6762,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (c._hv && msg.t !== 'hello!') { (c._hb = c._hb || []).push(msg); return; }
 
         if (msg.t === 'hello!') {
-          sendTo(c, { t: 'pi' }); sendTo(c, { t: 'clk', ts: Date.now(), v: APP_V, q: 1 });
+          sendTo(c, { t: 'pi' }); sendTo(c, { t: 'clk', ts: Date.now(), v: APP_V, q: 1, nr: APP_NR, rn: nrHoechste() });
           const np = String(msg.pid || ''), changed = c._pid !== np;
+          c._nr = msg.nr; if (np && typeof hooks.onPeerNr === 'function') hooks.onPeerNr(np, msg.nr);
           if (np && typeof hooks.onPeerVer === 'function') hooks.onPeerVer(np, msg.v || '');
           c._pid = np; c._v = msg.v || ''; hgGast(np, 0);
 
@@ -6413,6 +6774,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           }
           pushPresence();
           if (!c._synced) { c._synced = true; clearTimeout(c._helloT); syncConn(c); }
+          nrMelden();
           if (RS.wait) sendTo(c, { t: 'bkq', kid: RS.kid });
           else if (changed && c._last) {
             const g = isGated(c);
@@ -6425,6 +6787,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (msg.t === 'rq') { if (c._pid && !c._gated) ERS.gastFragt(c); }
         else if (msg.t === 'hg') { if (!c._gated) hgGast(c._pid, msg.h); }
         else if (msg.t === 'rva') { if (c._pid && !c._gated) ERS.gastAntwort(c, msg); }
+        else if (msg.t === 'wq') { if (c._pid && !c._gated) WK.ausgeben(c); }
+        else if (msg.t === 'vq') { if (c._pid && !c._gated) WK.vermFrage(c, msg); }
+        else if (msg.t === 'vb') { if (c._pid && !c._gated) WK.vermDa(c, msg); }
+        else if (msg.t === 'vmq' || msg.t === 'vmb') { if (c._pid && !c._gated) WK.vermLeitung(c, msg).catch(() => {}); }
+        else if (msg.t === 'wb') { if (c._pid && !c._gated) WK.karteDa(c, msg); }
+        else if (msg.t === 'svq') { if (c._gated) c._svSpaeter = msg; else if (c._pid) svFrage(c, msg); }
         else if (msg.t === 'need' && typeof msg.p === 'string') sendDocTo(c, msg.p, mem.get(msg.p), true);
         else if (msg.t === 'alles') { if (now - (c._alT || 0) > 5000) { c._alT = now; for (const [p] of mem.docs) if (p.indexOf('games/') === 0) sendDocTo(c, p, mem.get(p), true); } }
         else if (msg.t === 'pf' && c._pid && !c._gated && msg.m && typeof msg.m === 'object') { let ns = false; if (typeof hooks.onPerf === 'function') { try { ns = hooks.onPerf(c._pid, msg.m, c._dev || '') === true; } catch (e) { __kw(e); } } if (typeof msg.m.c0 === 'number') sendTo(c, ns ? { t: 'pfq', c0: msg.m.c0, ts: Date.now(), ns: 1 } : { t: 'pfq', c0: msg.m.c0, ts: Date.now() }); }
@@ -6505,7 +6873,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
         if (root.navigator && root.navigator.onLine === false) return goOffline();
         return openHostPeer(roomCode).then(r => { buch('dienst+', 'Raum ist über den Vermittlungsdienst erreichbar'); return r; }).catch(e => { if (e && e.type === 'unavailable-id') throw e; return goOffline(); });
-      });
+      }).then(r => { if (resume) WK.rufen().catch(() => {}); return r; });
     }
 
 
@@ -6519,7 +6887,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (role === 'client' && !closed && !taking && (lostAt || (conn && conn._still)) && now - Math.max(dienstAt, dienstDa) > 12000) dienstNeu();
       const pruef = (c, weg) => { if (pause || !c._rx) c._rx = now; sendTo(c, { t: 'pi' }); if (c._pi && now - c._rx > STILL_MS) weg(); };
 
-      if (role === 'host' && !closed) netzLeitung();
+      if (role === 'host' && !closed) { netzLeitung(); WK.verteilen(); }
       if (role === 'host' && pause && !closed) { dienstNeu(); broadcast({ t: 'rn' }); }
 
       if (role === 'client' && !closed && conn && linkUp && conn._fr && !conn._still) ERS.auffuellen(conn);
@@ -6529,11 +6897,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }, PI_MS);
 
     const standSum = (ps, nr) => { let n = 0; for (const p of ps) if (p.indexOf('games/') === 0) n += nr.get(p) || 0; return n; };
-    setInterval(() => { if (role === 'host') conns.forEach(c => { if (c._last && c._pi) sendTo(c, { t: 'vs', n: standSum(c._last.keys(), c._ver) }); }); }, 10000);
+    setInterval(() => { if (role === 'host') { conns.forEach(c => { if (c._last && c._pi) sendTo(c, { t: 'vs', n: standSum(c._last.keys(), c._ver) }); }); nrMelden(); } }, 10000);
     let offMode = false;
 
     function goOffline() {
-      buch('dienst-', 'Als Spielleitung ohne Internet: Vermittlungsdienst nicht erreichbar, Gäste können den Raum nicht finden');
+      buch('dienst-', 'Als Spielleitung ohne Internet: Vermittlungsdienst nicht erreichbar, neue Gäste nur per QR-Code');
       offMode = true; peer = null; linkUp = true;
       hooks.onLink(true); hooks.onPresence(presenceList());
       if (hooks.onOffline) hooks.onOffline(true);
@@ -6564,7 +6932,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     function demote() {
       try { if (peer) peer.destroy(); } catch (e) { __kw(e); }
-      ERS.leeren(); persistNow(); conns.clear(); role = 'client'; linkUp = false; hooks.onLink(false); desOwn = false; cold.clear();
+      ERS.leeren(); WK.leeren(); persistNow(); conns.clear(); role = 'client'; linkUp = false; hooks.onLink(false); desOwn = false; cold.clear();
       if (hooks.onNotice) hooks.onNotice('Ein anderes Gerät hat den Raum übernommen. Du wirst neu verbunden …');
       clientReopen();
     }
@@ -6595,7 +6963,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const to = setTimeout(giveUp, 12000);
       p2.on('open', () => {
         if (aus) return;
-        ok = true; takeAb = null; ERS.leeren(); clearTimeout(to); taking = false; peer = p2; role = 'host'; lostAt = null; clearInterval(takeT); takeT = null; linkUp = true;
+        ok = true; takeAb = null; ERS.leeren(); WK.leeren(); clearTimeout(to); taking = false; peer = p2; role = 'host'; lostAt = null; clearInterval(takeT); takeT = null; linkUp = true;
         pv.forEach((b, p) => mem.put(p, b)); pv.clear();
         queue.forEach(op => mem.apply(op)); queue = [];
         hooks.onLink(true); hooks.onPresence(presenceList()); persistNow();
@@ -6618,6 +6986,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const netzPruef = () => { const ab = new AbortController(), t = setTimeout(() => ab.abort(), 5000); return fetch('https://0.peerjs.com/peerjs/id?ts=' + Date.now(), { cache: 'no-store', signal: ab.signal }).then(r => r.ok, () => false).then(ok => { clearTimeout(t); return ok; }); };
 
     let netzAt = 0, netzFehl = 0, netzAus = false;
+
+
+    let vNetzAt = 0, vFehl = 0;
+
+    function ohneInternet() {
+      if (offMode || (root.navigator && root.navigator.onLine === false)) return true;
+      if (Date.now() - vNetzAt > (vFehl === 1 || (!vFehl && (!peer || peer.disconnected || peer.destroyed)) ? 8000 : 60000)) { vNetzAt = Date.now(); netzPruef().then(ok => { vFehl = ok ? 0 : vFehl + 1; }); }
+      return vFehl >= 2;
+    }
 
     function netzLeitung() {
       if (!(hooks.netzWichtig && hooks.netzWichtig()) || Date.now() - netzAt < (netzFehl === 1 ? 4000 : 20000)) return;
@@ -6672,6 +7049,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           if (!closed) { clearTimeout(retryT); retryT = setTimeout(() => { if (conn && conn._still) clientConnect(FERTIG, true); }, 3000); }
           return;
         }
+        if (svE && svE.c === c) svEnde(null);
         if (conn !== c || closed) return;
         clearTimeout(to); conn = null; wackel(false); try { c.close(); } catch (e) { __kw(e); }
         if (first.pending) { first.pending = false; first.rej(err); return; }
@@ -6718,9 +7096,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         }
         else if (msg.t === 'hg') { if (typeof hooks.onLeitungWeg === 'function') hooks.onLeitungWeg(msg.h === 1); }
         else if (msg.t === 'pres') { hooks.onPresence(msg.l, msg.hg); if (typeof msg.ts === 'number' && typeof hooks.onClock === 'function') hooks.onClock(msg.ts - Date.now()); }
-        else if (msg.t === 'clk') { if (typeof msg.ts === 'number' && typeof hooks.onClock === 'function') hooks.onClock(msg.ts - Date.now()); if (typeof hooks.onHostVer === 'function') hooks.onHostVer(typeof msg.v === 'string' ? msg.v : ''); c._fr = msg.q === 1; }
+        else if (msg.t === 'clk') { if (typeof msg.ts === 'number' && typeof hooks.onClock === 'function') hooks.onClock(msg.ts - Date.now()); if (typeof hooks.onRaumNr === 'function') { hooks.onRaumNr(nrVon(msg.nr), true); hooks.onRaumNr(nrVon(msg.rn), false); } if (typeof hooks.onHostVer === 'function') hooks.onHostVer(typeof msg.v === 'string' ? msg.v : ''); c._fr = msg.q === 1; }
+        else if (msg.t === 'nv') { if (typeof hooks.onRaumNr === 'function') hooks.onRaumNr(nrVon(msg.nr), false); }
+        else if (msg.t === 'sv' || msg.t === 'sv0' || msg.t === 'svn') svPaket(c, msg);
         else if (msg.t === 'rv') ERS.angebot(c, msg);
         else if (msg.t === 'rn') ERS.veraltet();
+        else if (msg.t === 'va') WK.vermHalten(c, msg);
+        else if (msg.t === 'vc') WK.vermMerken(msg);
+        else if (msg.t === 'vma') WK.vermZurueck(msg);
+        else if (msg.t === 'wa') WK.karte(c, msg);
         else if (msg.t === 'who') { c._nonce = typeof msg.n === 'string' ? msg.n : ''; dg('Spielleitung fragt nach Anmeldung'); sendTo(c, { t: 'pi' }); sayHello(c); }
         else if (msg.t === 'deny') { if (typeof hooks.onDeny === 'function') hooks.onDeny(msg.pid); }
         else if (msg.t === 'ban') { if (typeof hooks.onBan === 'function') hooks.onBan(); }
@@ -6781,8 +7165,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         return new Promise((res, rej) => { clientConnect({ pending: true, res, rej }, false, l); })
           .then(() => { loadPeerLib().then(() => { if (!closed && role === 'client' && !peer) clientReopen(); }).catch(() => {}); });
       }
-      return loadPeerLib().then(() => new Promise((res, rej) => {
-        const first = { pending: true, res, rej };
+
+
+      let normal = null, steht = false;
+      const direkt = WK.melden(15000).then(l => {
+        if (!l) return false; if (closed || role !== 'client' || code !== roomCode || linkUp) { l.close(); return false; }
+        steht = true; if (normal) normal.pending = false; dg('Spielleitung nach dem Neuladen direkt erreicht (ohne Vermittlungsdienst)');
+        return new Promise((res, rej) => { clientConnect({ pending: true, res, rej }, false, l); }).then(() => { if (!closed && role === 'client' && (!peer || peer.destroyed)) clientReopen(); return true; });
+      });
+      const ueblich = loadPeerLib().then(() => new Promise((res, rej) => {
+        if (steht) return;
+        const first = normal = { pending: true, res, rej };
         let opened = false;
         dg('Melde mich beim Vermittlungsdienst an …');
         ruhe = false; peer = new root.Peer(gastId(), peerOpts());
@@ -6804,6 +7197,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           } else if (!opened && first.pending) { first.pending = false; clearTimeout(to); rej(new Error('Verbindung fehlgeschlagen (' + (e.type || 'Fehler') + ').')); }
         });
       }));
+
+      return new Promise((res, rej) => { ueblich.then(res, e => direkt.then(ok => ok ? res() : rej(e), rej)); direkt.then(ok => { if (ok) res(); }, () => {}); });
     }
 
 
@@ -6878,6 +7273,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
       qrVor(l) { qrVor = l; },
 
+      nichtWarten() { WK.abbruch(); },
+
       retryOnline() { tryOnline(); },
 
       perfStamp(on) { pfOn = !!on; },
@@ -6919,7 +7316,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           setTimeout(() => {
             if (role !== 'host' || closed) return;
             try { if (peer) peer.destroy(); } catch (e) { __kw(e); }
-            ERS.leeren(); persistNow(); conns.clear(); role = 'client'; linkUp = false; hoBusy = false; hooks.onLink(false); desOwn = false; cold.clear();
+            ERS.leeren(); WK.leeren(); persistNow(); conns.clear(); role = 'client'; linkUp = false; hoBusy = false; hooks.onLink(false); desOwn = false; cold.clear();
             setTimeout(clientReopen, 1500);
           }, 1200);
         };
@@ -6949,19 +7346,19 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       lostFor: () => lostAt ? Date.now() - lostAt : 0,
 
       ohneNetz: () => !!lostAt && ohneN >= 2,
-      netzPruef,
+      netzPruef, seiteHolen, neustartOk,
 
       forgetRoom() { [...mem.docs.keys()].forEach(p => { if (!p.startsWith('designs/')) mem.docs.delete(p); }); code = null; persistNow(); },
 
       leave() {
-        ERS.leeren(); persistNow(); closed = true; clearTimeout(retryT); clearInterval(takeT); takeT = null; lostAt = null;
+        ERS.leeren(); WK.leeren(); persistNow(); closed = true; clearTimeout(retryT); clearInterval(takeT); takeT = null; lostAt = null;
         try { if (peer) peer.destroy(); } catch (e) { __kw(e); }
         peer = null; conn = null; conns.clear(); linkUp = false; role = null;
       }
     };
   }
 
-  root.WizNet = { b64e, b64d, oldgFix, netClean, MemStore, deepMerge, clone, makePeerBackend };
+  root.WizNet = { APP_NR, pruefeSeite, b64e, b64d, oldgFix, netClean, MemStore, deepMerge, clone, makePeerBackend };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.WizNet;
 })(typeof window !== 'undefined' ? window : globalThis);
 ;
@@ -8660,7 +9057,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (r && bb) { const q = bb.getBoundingClientRect(); if (q.height && q.bottom <= r.top + 4) r = { left: Math.min(r.left, q.left), right: Math.max(r.right, q.right), top: q.top, height: r.bottom - q.top, bottom: r.bottom }; }
     const top = r ? r.top : window.innerHeight - 10;
     const sideB = r && window.innerWidth - r.right >= 50 && r.left >= 50;
-    const e = b.querySelector('.emos'); if (e) e.style.bottom = (pos !== 'c' ? 8 : Math.max(8, window.innerHeight - top + (sideB || handyTisch() ? 8 : 44))) + 'px';
+    const e = b.querySelector('.emos'); if (e) e.style.bottom = (pos !== 'c' || handyKlein() ? 8 :
+       Math.max(8, window.innerHeight - top + (sideB || handyTisch() ? 8 : 44))) + 'px';
 
 
     if (e) {
@@ -10592,7 +10990,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
 
+
     async hardReload() {
+      if (UI.neuFertig && spDa()) { neuStart(); return; }
       toast('Lade die neueste Version …');
       if (/^https?:/.test(location.protocol)) {
         const ab = new AbortController(), t = setTimeout(() => ab.abort(), 6000); let da = false;
@@ -10602,7 +11002,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (spDa()) {
         try { navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => { }); } catch (e) { __kw(e); }
         const da = await neuHolen();
-        if (da === true) location.reload();
+        if (da === true) { try { sessionStorage.setItem('wiz.neustart', '1'); } catch (e) { __kw(e); } location.reload(); }
         else toast(da === 'alt' ? 'GitHub liefert noch die alte Version. Nach dem Hochladen dauert das bis zu 10 Minuten – bitte gleich noch einmal versuchen.' : 'Das Laden hat nicht geklappt. Die gespeicherte Version bleibt.');
         return;
       }
@@ -10612,6 +11012,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       try { if (window.caches && caches.keys) jobs.push(caches.keys().then(ks => Promise.all(ks.filter(k => /^rund3/.test(k)).map(k => caches.delete(k))))); } catch (e) { }
       Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 2500))]).then(go, go);
     },
+
+    neuAus() { UI.neuAus = (UI.neuInfo || {}).c || '?'; try { sessionStorage.setItem('wiz.neuaus', UI.neuAus); } catch (e) { __kw(e); } render(); },
+
+    neuJa() { neuAntwort(true); },
+
+    neuNein() { neuAntwort(false); },
+
+    neuDoch() { neuDoch(); },
 
     iceTest() { if (!backend || !backend.iceTest) { toast('Der Test geht nur im Online-Modus.'); return; } S.modal = 'diag'; UI.iceBusy = true; render(); backend.iceTest().then(() => { UI.iceBusy = false; render(); }); },
 
@@ -12869,21 +13277,29 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
 
-  async function verLesen(r) {
-    const RE = /(?:name="rund3-version" content="|var APP_V = ')([0-9a-f]{8})/, find = t => (RE.exec(t) || [])[1] || '';
-    if (!r.ok) return '';
-    if (!r.body || !r.body.getReader || typeof TextDecoder !== 'function') return find(await r.text());
+  async function verInfo(r) {
+    const RE = /(?:name="rund3-version" content="|var APP_V = ')([0-9a-f]{8})/, find = t => (RE.exec(t) || [])[1] || ''; let nr = 0;
+
+    const num = t => { if (!nr) nr = +((/<!-{2} 230Rund3 v\.(\d{4}) -->/.exec(t.slice(0, 300)) || [])[1] || 0); };
+    if (!r.ok) return { c: '', nr: 0 };
+    if (!r.body || !r.body.getReader || typeof TextDecoder !== 'function') { const t = await r.text(); num(t); return { c: find(t), nr }; }
     const rd = r.body.getReader(), dec = new TextDecoder(); let t = '';
     for (;;) {
-      const { done, value } = await rd.read(); if (done) return find(t);
-      t += dec.decode(value, { stream: true });
-      const c = find(t); if (c) { rd.cancel().catch(() => { }); return c; }
-      t = t.slice(-100);
+      const { done, value } = await rd.read(); if (done) { num(t); return { c: find(t), nr }; }
+      t += dec.decode(value, { stream: true }); num(t);
+      const c = find(t); if (c) { rd.cancel().catch(() => { }); return { c, nr }; }
+      if (t.length > 400) t = t.slice(-100);
     }
   }
 
+  const verLesen = r => verInfo(r).then(i => i.c);
 
-  const SPEICHER = 'rund3-v5', SP_SEITE = () => new URL('./index.html', location.href.split(/[?#]/)[0]).href, SP_SOFORT = () => new URL('./__sofort', location.href.split(/[?#]/)[0]).href;
+
+  const verHoeher = i => !!i && !!i.c && i.c !== APP_V && (!i.nr || i.nr >= N.APP_NR);
+
+
+
+  const SPEICHER = 'rund3-v5', SP_SEITE = () => new URL('./index.html', location.href.split(/[?#]/)[0]).href, SP_SOFORT = () => new URL('./__sofort', location.href.split(/[?#]/)[0]).href, SP_NEU = () => new URL('./__neu', location.href.split(/[?#]/)[0]).href;
 
   const spDa = () => !!(window.caches && /^https?:$/.test(location.protocol) && navigator.serviceWorker && navigator.serviceWorker.controller);
 
@@ -12892,25 +13308,33 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   const spAelter = (r, alt) => { const a = Date.parse(spKenn(alt)[1]), n = Date.parse(spKenn(r)[1]); return a > 0 && n > 0 && n < a; };
 
 
+
+
   async function neuGibt() {
     if (!spDa()) return null;
     try {
       const alt = await (await caches.open(SPEICHER)).match(SP_SEITE()); if (!alt) return null;
       const ab = new AbortController(), t = setTimeout(() => ab.abort(), 8000), r = await fetch(SP_SEITE() + '?v=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: ab.signal }).finally(() => clearTimeout(t)); if (!r.ok) return null;
-      const a = spKenn(alt), n = spKenn(r), i = a[0] && n[0] ? 0 : a[1] && n[1] ? 1 : -1; if (i < 0) return null;
-      if (a[i] !== n[i]) {
+      const a = spKenn(alt), n = spKenn(r), i = a[0] && n[0] ? 0 : a[1] && n[1] ? 1 : -1, direkt = !a[0] && !a[1]; if (i < 0 && !direkt) return null;
+      if (direkt || a[i] !== n[i]) {
         if (spAelter(r, alt)) return false;
 
-        const g = await fetch(SP_SEITE() + '?v=' + Date.now(), { cache: 'no-store', headers: { Range: 'bytes=0-4095' } }), code = await verLesen(g); if (!code) return null;
-        if (code !== APP_V) return true;
+        const g = await fetch(SP_SEITE() + '?v=' + Date.now(), { cache: 'no-store', headers: { Range: 'bytes=0-4095' } }), info = await verInfo(g), code = info.c; if (!code) return null;
+        if (code !== APP_V && !(direkt && !verHoeher(info))) { UI.neuInfo = info; return true; }
 
-        if (!spAelter(g, alt) && (await verLesen(alt.clone())) === APP_V) {
+        if (code === APP_V && !spAelter(g, alt) && (await verLesen(alt.clone())) === APP_V) {
           const kopf = new Headers(alt.headers); ['etag', 'last-modified'].forEach(k => { const w = g.headers.get(k); if (w) kopf.set(k, w); else kopf.delete(k); });
           await (await caches.open(SPEICHER)).put(SP_SEITE(), new Response(await alt.clone().blob(), { headers: kopf }));
         }
       }
-      const c = await verLesen(alt); return !!c && c !== APP_V;
+      const da = await verInfo(alt); if (da.c && da.c !== APP_V) UI.neuInfo = da; return !!da.c && da.c !== APP_V;
     } catch (e) { return null; }
+  }
+
+
+  async function seiteAblegen(inhalt, kopf) {
+    const c = await caches.open(SPEICHER); await c.delete(SP_SOFORT());
+    await c.put(SP_SEITE(), new Response(inhalt, { headers: kopf })); await c.put(SP_NEU(), new Response('1')); return c;
   }
 
 
@@ -12924,11 +13348,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         ab.abort(); if (i >= 3) return 'alt';
         await new Promise(f => setTimeout(f, 4000));
       }
-      const inhalt = await r.blob(); if (!(await verLesen(new Response(inhalt)))) return false;
-      const c = await caches.open(SPEICHER); await c.delete(SP_SOFORT());
-      await c.put(SP_SEITE(), new Response(inhalt, { headers: r.headers }));
+      const inhalt = await r.blob(), info = await verInfo(new Response(inhalt)); if (!info.c) return false;
 
-      const rest = (await c.keys()).filter(q => q.url !== SP_SEITE());
+      if (alt && !spKenn(alt)[0] && !spKenn(alt)[1] && info.nr < (await verInfo(alt.clone())).nr) return 'alt';
+      UI.neuInfo = info; const c = await seiteAblegen(inhalt, r.headers);
+
+      const rest = (await c.keys()).filter(q => q.url !== SP_SEITE() && q.url !== SP_NEU());
       await Promise.race([Promise.all(rest.map(q => fetch(q.url, { cache: 'no-cache', headers: { 'x-frisch': '1' } }).then(a => a.ok ? c.put(q.url, a) : 0).catch(() => { }))), new Promise(f => setTimeout(f, 5000))]);
       return true;
     } catch (e) { return false; }
@@ -12944,35 +13369,147 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       } catch (e) { __kw(e); }
       neuPruef(); setInterval(neuPruef, 300000); document.addEventListener('visibilitychange', neuPruef);
     }, 4000);
+
+
+    try { UI.neuAus = sessionStorage.getItem('wiz.neuaus') || ''; UI.neuNein = +sessionStorage.getItem('wiz.neunein') || 0; } catch (e) { __kw(e); }
+    let art = '', vomSpiel = false; try { art = performance.getEntriesByType('navigation')[0].type; vomSpiel = sessionStorage.getItem('wiz.neustart') === '1'; sessionStorage.removeItem('wiz.neustart'); } catch (e) { __kw(e); }
+    if (art === 'reload' && !vomSpiel && matchMedia('(pointer: coarse)').matches) setTimeout(() => neuZiehen(false), 300);
+    zugGeste();
+    setInterval(neuBesorgen, 15000); addEventListener('online', () => { neuAb = 0; setTimeout(neuBesorgen, 1500); });
+  }
+
+
+  async function neuZiehen(melden) {
+    if (UI.neuFertig || neuLauf) return;
+    if (!spDa()) { if (melden) { toast('Lade neu …'); location.reload(); } return; }
+    neuLauf = true;
+    try {
+      const n = await neuGibt();
+      if (!n) { if (melden) toast(n === false ? 'Du hast schon die neueste Version.' : 'Kein Internet: Die gespeicherte Version bleibt.'); return; }
+      UI.neuDa = true; toast('Neue Version wird geladen …'); requestRender();
+      if (await neuHolen() === true) neuBereit(UI.neuInfo); else if (melden) toast('Das Laden hat nicht geklappt. Die gespeicherte Version bleibt.');
+    } finally { neuLauf = false; }
+  }
+
+
+  function zugGeste() {
+    if (navigator.standalone !== true) return;
+    let y0 = null, x0 = 0, weit = false;
+    addEventListener('touchstart', e => {
+      const t = e.target; weit = false; y0 = null;
+      if (e.touches.length !== 1 || window.scrollY > 0 || S.modal || document.documentElement.classList.contains('noscr') || (t && t.closest && t.closest('section.mine, #modal, #crop, #emobar, input, textarea, select'))) return;
+      for (let q = t; q && q.nodeType === 1 && q !== document.body; q = q.parentElement) if (q.scrollTop > 0) return;
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX;
+    }, { passive: true });
+    addEventListener('touchmove', e => {
+      if (y0 === null) return; const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+      if (e.touches.length !== 1 || dy < -10 || dx > Math.max(40, dy)) { y0 = null; weit = false; return; }
+      const w = dy > 110; if (w !== weit) { weit = w; if (w) toast('Loslassen: nach neuer Version suchen'); }
+    }, { passive: true });
+    addEventListener('touchend', () => { if (y0 !== null && weit) neuZiehen(true); y0 = null; weit = false; }, { passive: true });
+    addEventListener('touchcancel', () => { y0 = null; weit = false; }, { passive: true });
+  }
+
+
+
+
+
+  let raumNr = 0, leitNr = 0, neuLauf = false, neuAb = 0, neuFehl = 0, direktFehl = 0, verFrage = false;
+
+  hooks.onRaumNr = (nr, leitung) => {
+    if (leitung && nr !== leitNr) { leitNr = nr; direktFehl = 0; neuAb = 0; requestRender(); }
+    if (nr <= N.APP_NR) return;
+    if (nr > raumNr) { raumNr = nr; neuAb = 0; neuFehl = 0; }
+    neuBesorgen();
+  };
+
+  hooks.onPeerNr = (pid, nr) => { UI.peerNr = UI.peerNr || {}; UI.peerNr[pid] = nr; };
+
+  hooks.eigeneSeite = async () => {
+    if (!window.caches || !/^https?:$/.test(location.protocol)) return null;
+    const r = await (await caches.open(SPEICHER)).match(SP_SEITE()); if (!r || (await verLesen(r.clone())) !== APP_V) return null;
+    return new Uint8Array(await r.arrayBuffer());
+  };
+
+  async function neuBesorgen() {
+    if (neuLauf || UI.neuFertig || UI.neuFrage || (UI.neuNein && Math.max(raumNr, leitNr) <= UI.neuNein) || !S.code || !(raumNr > N.APP_NR || verFrage) || Date.now() < neuAb || !/^https?:$/.test(location.protocol)) return;
+    neuLauf = true; let fertig = null, vorTuer = false;
+    try {
+
+      if (!isHost() && leitNr > N.APP_NR && direktFehl < 3 && spDa() && backend && backend.seiteHolen) {
+        const s = await backend.seiteHolen();
+        if (s) { UI.neuFrage = s; neuLauf = false; requestRender(); return; }
+      }
+
+      if (!fertig) {
+        let n = await neuGibt(), da = n !== null;
+        if (n === null) { UI.neuInfo = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(verInfo).catch(() => null); da = !!UI.neuInfo && !!UI.neuInfo.c; n = da && UI.neuInfo.c !== APP_V; }
+        if (n && verHoeher(UI.neuInfo)) { if (!spDa() || (await neuHolen()) === true) fertig = UI.neuInfo; }
+        else if (da) verFrage = false;
+      }
+    } catch (e) { __kw(e); }
+    neuLauf = false;
+    if (fertig) { neuBereit(fertig); return; }
+    if (vorTuer) return;
+    neuAb = Date.now() + Math.min(15, Math.pow(2, neuFehl++)) * 60000;
+  }
+
+
+  async function neuAntwort(ja) {
+    const s = UI.neuFrage; if (!s) return; UI.neuFrage = null;
+    if (!ja) { UI.neuNein = s.nr; UI.neuAus = s.c; try { sessionStorage.setItem('wiz.neunein', String(s.nr)); sessionStorage.setItem('wiz.neuaus', s.c); } catch (e) { __kw(e); } requestRender(); return; }
+    try { await seiteAblegen(s.u8, { 'Content-Type': 'text/html; charset=utf-8' }); UI.neuInfo = { c: s.c, nr: s.nr }; neuBereit(UI.neuInfo); }
+    catch (e) { __kw(e); direktFehl++; toast('Die neue Version konnte nicht gespeichert werden.'); requestRender(); }
+  }
+
+  function neuDoch() { UI.neuNein = 0; UI.neuAus = ''; try { sessionStorage.removeItem('wiz.neunein'); sessionStorage.removeItem('wiz.neuaus'); } catch (e) { __kw(e); } neuAb = 0; direktFehl = 0; toast('Neue Version wird geholt …'); requestRender(); neuBesorgen(); }
+
+  function neuBereit(i) {
+    UI.neuDa = true; UI.neuFertig = i || { c: '', nr: 0 }; requestRender();
+    let v = ''; try { v = sessionStorage.getItem('wiz.neuversuch') || ''; } catch (e) { __kw(e); }
+    if (v === UI.neuFertig.c + ':2') return;
+    if (S.meta && S.meta.status === 'playing') toast('Neue Version ist da. Sie startet gleich von selbst, dein Platz und deine Karten bleiben.');
+    let still = 0, okAt = 0, ok = false, fragt = false;
+    clearInterval(UI.neuT); UI.neuT = setInterval(() => {
+      if (S.code && !fragt && Date.now() - okAt > 8000) { fragt = true; Promise.resolve(backend && backend.neustartOk ? backend.neustartOk() : true).then(x => { ok = x; okAt = Date.now(); }, () => { ok = false; okAt = Date.now(); }).then(() => { fragt = false; if (UI.neuOhne !== !ok) { UI.neuOhne = !ok; requestRender(); } }); }
+      still = neuRuhe() && (!S.code || ok) ? still + 1 : 0;
+      if (still >= 3) neuStart();
+    }, 500);
+  }
+
+  function neuStart() {
+    clearInterval(UI.neuT);
+    try { const c = (UI.neuFertig || {}).c || '', v = (sessionStorage.getItem('wiz.neuversuch') || '').split(':'); sessionStorage.setItem('wiz.neuversuch', c + ':' + (v[0] === c ? Math.min(2, +v[1] + 1) : 1)); sessionStorage.setItem('wiz.neustart', '1'); } catch (e) { __kw(e); }
+    location.reload();
+  }
+
+  let tippAt = 0, zugK = null, zugAt = 0;
+  ['pointerdown', 'pointerup', 'keydown'].forEach(n => addEventListener(n, () => { tippAt = Date.now(); }, { capture: true, passive: true }));
+
+
+
+  function neuRuhe() {
+    const m = S.meta, a = document.activeElement, tw = m && m.tw;
+    if ((tw ? tw.k : 0) !== zugK) { zugK = tw ? tw.k : 0; zugAt = Date.now(); }
+    if (document.hidden || S.busy || S.leaving || S.modal || CR.on || UI.actBusy || Date.now() - tippAt < 2000 || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (S.code && !m)) return false;
+    if (!m) return true;
+    if (!S.connected || S.hakt) return false;
+    if (m.status !== 'playing') return true;
+    const fl = document.getElementById('flylayer'); if (S.pre || S.sel || (fl && fl.childElementCount)) return false;
+    if (tw && (tw.ps || []).some(p => p === S.pid || localOf(p) === S.pid)) return false;
+    return !isHost() || (tw ? Date.now() - zugAt < 5000 : Date.now() - zugAt > 1000);
   }
 
   async function neuPruef() {
-    if (UI.neuDa || document.hidden || (S.meta && S.meta.status === 'playing') || Date.now() - (UI.neuAt || 0) < 60000) return;
+    if (UI.neuDa || neuLauf || document.hidden || (S.meta && S.meta.status === 'playing') || Date.now() - (UI.neuAt || 0) < 60000) return;
     UI.neuAt = Date.now();
     if (await neuGibt()) { UI.neuDa = true; requestRender(); }
   }
 
 
   function verCheck() {
-    if (UI.verBusy || Date.now() - (UI.verAt || 0) < 60000 || !/^https?:$/.test(location.protocol)) return;
-    UI.verBusy = true; UI.verAt = Date.now();
-
-    neuGibt().then(n => n === false ? APP_V : fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(verLesen)).then(c => {
-      if (!c) return;
-      UI.verNew = c !== APP_V ? c : null;
-      if (!UI.verNew) return;
-      const done = (() => { try { return sessionStorage.getItem('wiz.autoreload'); } catch (e) { return null; } })();
-      if (done === UI.verNew) { requestRender(); return; }
-      const hostPlaying = S.meta && S.meta.status === 'playing' && isHost();
-      if (hostPlaying) { toast('Es gibt eine neuere Version. Nach dem Spiel bitte neu laden.'); requestRender(); return; }
-      try { sessionStorage.setItem('wiz.autoreload', UI.verNew); } catch (e) { }
-      toast('Neuere Version gefunden – lade neu …'); setTimeout(async () => {
-        UI.neuDa = true;
-
-        if (spDa() && (await neuHolen()) === 'alt') { requestRender(); return; }
-        location.reload();
-      }, 1200);
-    }).catch(() => { }).finally(() => { UI.verBusy = false; });
+    if (Date.now() - (UI.verAt || 0) < 60000) return;
+    UI.verAt = Date.now(); verFrage = true; neuBesorgen();
   }
 
   function requestRender() {
@@ -13341,7 +13878,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     let fly = '', b = wkz('hinweis') || '';
     if (S.code && S.offline && backend && backend.isOffline && backend.isOffline() && !(S.meta && S.meta.status === 'playing')) b += '<div class="banner warn offl"><b>Ohne Internet:</b> Dieser Raum läuft nur auf diesem Gerät. Spielen geht mit Computergegnern und „Mitspieler an diesem Gerät“. Andere Geräte im selben Hotspot oder WLAN kannst du per QR-Code verbinden. <button class="btn small" data-act="qrNeu">Per QR-Code verbinden</button> <button class="btn small" data-act="offRetry">Erneut verbinden</button></div>';
 
-    if (UI.neuDa && !(S.meta && S.meta.status === 'playing')) b += '<div class="banner">Es gibt eine neue Version. <button class="btn small" data-act="hardReload">Neue Version laden (0,6 MB)</button></div>';
+    if (UI.neuFrage) b += '<div class="banner"><b>' + esc(S.meta ? pname(S.meta.host) : 'Die Spielleitung') + '</b> schickt dir eine neue Version des Spiels. <b>Code geprüft:</b> Er ist echt und unverändert. Platz und Karten bleiben. <button class="btn small primary" data-act="neuJa">Übernehmen</button> <button class="btn small" data-act="neuNein">Nicht jetzt</button></div>';
+
+
+    if (UI.neuDa && !UI.neuFrage && !(S.meta && S.meta.status === 'playing') && UI.neuAus !== ((UI.neuInfo || {}).c || '?')) b += '<div class="banner">Es gibt eine neue Version. ' + (UI.neuFertig && UI.neuOhne && S.code ? 'Sie ist schon geladen. Ohne Internet musst du dich nach dem Neuladen eventuell per QR-Code neu verbinden. ' : '') + '<button class="btn small" data-act="hardReload">Neu laden</button> <button class="btn small" data-act="neuAus">Ausblenden</button></div>';
     if (!S.connected) {
       let extra = '';
       if (S.mode === 'peer' && backend.lostFor && S.meta && S.meta.host !== S.pid) {
@@ -13360,11 +13900,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const add = h => { if (lobby) fly += h; else b += h; };
     const rq = S.meta && S.code && isHost() ? Object.entries(S.meta.req || {}).filter(e => e[1] && !knownIn(S.meta, e[0])) : [];
     if (rq.length) add('<div class="banner reqs"><b>Möchte beitreten:</b>' + rq.map(([id, r]) => '<span class="rq">' + avHTML(r.av, r.name, id, id, '') + '<span class="nm">' + esc(r.name || 'Gast') + '</span><button class="btn small primary" data-act="reqOk" data-id="' + esc(id) + '">Erlauben</button><button class="btn small" data-act="reqNo" data-id="' + esc(id) + '">Ablehnen</button></span>').join('') + '</div>');
-    if (S.mode === 'peer' && S.code && S.meta && !isHost() && UI.verHost) b += '<div class="banner warn">Die Spielleitung nutzt eine andere Version der Seite. Bitte bei ihr (und bei dir) die Seite neu laden – sonst funktioniert nicht alles, z. B. Kartenset-Anfragen.</div>';
+    if (S.mode === 'peer' && S.code && S.meta && !isHost() && UI.verHost && !UI.neuFrage) b += leitNr > N.APP_NR && UI.neuNein >= leitNr ? (S.meta.status === 'playing' ? '' : '<div class="banner">Die Spielleitung hat eine neuere Version, du hast sie nicht übernommen. <button class="btn small" data-act="neuDoch">Doch übernehmen</button></div>') : leitNr && leitNr !== N.APP_NR ? '<div class="banner">' + (leitNr > N.APP_NR ? 'Die Spielleitung hat eine neuere Version. ' + (UI.neuFertig ? 'Sie startet, sobald du nicht am Zug bist.' : 'Dein Gerät holt sie gerade.') : 'Die Spielleitung hat noch eine ältere Version. Ihr Gerät lädt die neue von selbst, sobald es Internet hat und die Partie es zulässt.') + ' Platz und Karten bleiben.</div>' : '<div class="banner warn">Die Spielleitung nutzt eine andere Version der Seite. Bitte bei ihr (und bei dir) die Seite neu laden – sonst funktioniert nicht alles, z. B. Kartenset-Anfragen.</div>';
     if (S.mode === 'peer' && S.code && S.meta && isHost() && UI.peerV) {
       const on = S.online || null;
       const old = Object.keys(UI.peerV).filter(p => UI.peerV[p] !== APP_V && p !== S.pid && (!on || on.has(p)) && knownIn(S.meta, p));
-      if (old.length) b += '<div class="banner warn">' + old.map(p => esc(pname(p))).join(', ') + (old.length === 1 ? ' nutzt' : ' nutzen') + ' eine andere Version der Seite. Bitte neu laden – sonst funktioniert nicht alles.</div>';
+
+      const vonSelbst = old.every(p => (UI.peerNr || {})[p] && UI.peerNr[p] !== N.APP_NR);
+      if (old.length && vonSelbst) b += '<div class="banner">Unterschiedliche Versionen im Raum (' + old.map(p => esc(pname(p))).join(', ') + '). Die Geräte gleichen sich von selbst an, Platz und Karten bleiben.</div>';
+      else if (old.length) b += '<div class="banner warn">' + old.map(p => esc(pname(p))).join(', ') + (old.length === 1 ? ' nutzt' : ' nutzen') + ' eine andere Version der Seite. Bitte neu laden – sonst funktioniert nicht alles.</div>';
     }
     const srq = S.meta && S.code && isHost() ? Object.entries(S.meta.sreq || {}).filter(e => e[1] && e[1].id && !e[1].done) : [];
     if (srq.length) add('<div class="banner reqs"><b>Kartenset angeboten:</b>' + srq.map(([id, r]) => { const up = (S.meta.sok || {})[id] === r.id; return '<span class="rq"><span class="nm">' + esc(pname(id)) + ': „' + esc(r.name || 'Kartenset') + '“ (' + (+r.n || 0) + ((+r.n || 0) === 1 ? ' Bild' : ' Bilder') + ', ca. ' + (+r.mb || 0).toLocaleString('de-DE') + ' MB)</span>' + (up ? '<span class="nm">wird übertragen …</span><button class="btn small" data-act="setNo" data-id="' + esc(id) + '">Abbrechen</button>' : '<button class="btn small primary" data-act="setOk" data-id="' + esc(id) + '">Annehmen</button><button class="btn small" data-act="setNo" data-id="' + esc(id) + '">Ablehnen</button>') + '</span>'; }).join('') + '</div>');
@@ -13455,15 +13998,30 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       z.push(['Verbundene Geräte', jetzt + (vor ? ' · vor dem Neustart ' + vor : '')]);
       const g = letzt('gast-');
       if (vor && st[1] !== 'start-auf' || vor && !hat('gast+')) z.push(['Grund', (st[1] === 'start-tot' ? 'Das Gerät hat die Seite im Hintergrund beendet.' : 'Die Seite der Spielleitung wurde neu geladen.') + ' Damit waren alle Verbindungen zu den Gästen weg, auch die Ersatzverbindungen.' +
-        (jetzt >= vor ? ' Inzwischen sind wieder alle da.' : ohne ? ' Ohne Internet finden die Gäste die Spielleitung danach nicht von selbst wieder. Es hilft nur „Per QR-Code verbinden“ oder Internet.' : ' Das Internet ist da, die Gäste sollten in wenigen Sekunden von selbst zurückkommen.')]);
+        (jetzt >= vor ? ' Inzwischen sind wieder alle da.' : ohne ? ' Ohne Internet ruft die Spielleitung die Gäste bis zu 15 Minuten lang von selbst zurück. Wer nicht zurückkommt, muss per QR-Code verbinden (Gast nicht im selben Hotspot, zu lange gesperrt oder selbst neu geladen).' : ' Das Internet ist da, die Gäste sollten in wenigen Sekunden von selbst zurückkommen.')]);
       else if (g) z.push(['Grund', 'Zuletzt getrennt um ' + uhr(g[4] || g[0]) + ': ' + g[2] + '. Die Spielleitung lief dabei weiter, das Gerät des Gasts war weg oder außer Reichweite.']);
     } else if (rolle === 'client') {
       const weg = letzt('leit-'), da = letzt('leit+', 'ers+');
-      if (weg && !(jetzt && da && (da[4] || da[0]) > weg[0])) z.push(['Grund', 'Die Spielleitung antwortet seit ' + uhr(weg[0]) + ' nicht.' + (hat('ers') ? ' Ersatzverbindungen ohne Internet wurden versucht, die Leitung nimmt sie nicht an – sie ist gesperrt, außer Reichweite oder hat die Seite neu geladen.' : '') + (ohne ? ' Der Weg über das Internet fehlt auch. Hat die Leitung neu geladen, hilft nur „Per QR-Code verbinden“.' : '')]);
+      if (weg && !(jetzt && da && (da[4] || da[0]) > weg[0])) z.push(['Grund', 'Die Spielleitung antwortet seit ' + uhr(weg[0]) + ' nicht.' + (hat('ers') ? ' Ersatzverbindungen ohne Internet wurden versucht, die Leitung nimmt sie nicht an – sie ist gesperrt, außer Reichweite oder hat die Seite neu geladen.' : '') + (ohne ? ' Der Weg über das Internet fehlt auch. Hat die Leitung neu geladen, ruft sie dieses Gerät von selbst zurück; sonst hilft „Per QR-Code verbinden“.' : '')]);
       else if (weg) z.push(['Grund', 'War getrennt ab ' + uhr(weg[0]) + ', wieder verbunden um ' + uhr(da[4] || da[0]) + (da[1] === 'ers+' ? ' über eine Ersatzverbindung (ohne Internet)' : '') + '.']);
     }
     return z.length ? z : [['–', 'noch nichts aufgezeichnet']];
   }
+
+  function wkZeilen() {
+    const b = DIAG.wk ? DIAG.wk() : null; if (!b) return [['–', 'kein Raum']]; const z = [], s = b.stat, uhr = t => new Date(t).toLocaleTimeString('de-DE');
+    b.leitung.forEach(([n, k]) => z.push(['Vorbereitet: ' + n, k ? 'ja (' + k + ' von 2)' : 'noch nicht']));
+    if (b.gast) z.push(['Vorbereitet: Spielleitung', b.gast.leitung ? 'ja (' + b.gast.leitung + ' von 3)' : 'noch nicht'], ['Vermittler für mich', String(b.gast.verm)]);
+    if (b.haelt) z.push(['Ich vermittle für', b.haelt + (b.haelt === 1 ? ' Mitspieler' : ' Mitspieler')]);
+    if (s.t) {
+      z.push([s.art === 'leitung' ? 'Rückruf begonnen' : 'Meldung begonnen', uhr(s.t) + ' · Daten waren ' + (s.alter < 90000 ? Math.round(s.alter / 1000) + ' s' : Math.round(s.alter / 60000) + ' min') + ' alt']);
+      Object.values(s.gaeste).forEach(g => z.push([g.name + ' angerufen', g.n + '× an ' + (g.w.length ? DIAG.adrKurz(String((g.w.find(y => String(y[0]).indexOf(':') < 0) || g.w[0])[0])) + ':' + (g.w.find(y => String(y[0]).indexOf(':') < 0) || g.w[0])[1] : '(keine Adresse)') + ' · ' + (g.da ? 'erreicht nach ' + ((g.da - s.t) / 1000).toFixed(1) + ' s' : b.da.indexOf(g.name) >= 0 ? 'keine Antwort, kam auf anderem Weg zurück' : 'keine Antwort')]));
+      if (s.verm) z.push(['Vermittler erreicht', uhr(s.verm)]);
+    }
+    return z.length ? z : [['–', 'noch nichts vorbereitet']];
+  }
+
+  const adrZeilen = () => { const l = DIAG.adrLesen ? DIAG.adrLesen() : [], uhr = t => new Date(t).toLocaleTimeString('de-DE'); return l.length ? l.map((e, i) => [uhr(e[0]) + ' ' + e[1], e[2] + ' · Port zuletzt ' + e[3] + (e[5] > 1 ? ' · gleich bis ' + uhr(e[4]) + ' (' + e[5] + '× gesehen)' : '') + (l.slice(0, i).some(x => x[1] === e[1]) ? ' · ADRESSE NEU' : '')]) : [['–', 'leer']]; };
 
   const buchZeilen = n => { const l = DIAG.buchLesen ? DIAG.buchLesen().slice(-n) : [], uhr = t => new Date(t).toLocaleTimeString('de-DE'); return l.length ? l.map(e => [uhr(e[0]), e[2] + (e[3] > 1 ? ' (' + e[3] + '×, zuletzt ' + uhr(e[4]) + ')' : '')]) : [['–', 'leer']]; };
 
@@ -13492,6 +14050,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       ['Letzte Spielaktionen', (() => { let l = []; try { l = histLines(); } catch (e) { l = []; } l = l.map(t => typeof t === 'string' ? t : t && (t.t || t.s) || '').map(t => logTxt(t).replace(/<[^>]+>/g, '')).filter(t => t && t[0] !== '\u0002' && t[0] !== '\u0003').slice(-10); return l.length ? l.map((t, i) => [String(i + 1), t]) : [['–', 'noch keine']]; })()],
       ['Letzte Fehler', __errs.length ? __errs.slice(-10).map((e, i) => [String(i + 1), e]) : [['–', 'keine Fehler aufgezeichnet']]],
       ['Warum getrennt?', buchWarum()],
+      ['Wiederverbinden ohne Internet', wkZeilen()],
+      ['Adressenverlauf', adrZeilen()],
       ['Verbindungsverlauf (auch vor dem Neuladen)', buchZeilen(40)],
       ['Verbindungsprotokoll (letzte Einträge)', (DIAG.log || []).slice(-8).map((l, i) => [String(i + 1), l]).concat((DIAG.log || []).length ? [] : [['–', 'leer']])]
     ];
@@ -14048,7 +14608,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (PF_ON) pfSave();
     const d = PF || (() => { try { return JSON.parse(LS.get(PERF_D) || 'null'); } catch (e) { return null; } })();
     if (!d) return null;
-    return errReport().filter(g => ['Seite', 'Gerät und Browser', 'Prozessor und Grafik', 'Darstellung', 'Warum getrennt?', 'Verbindungsverlauf (auch vor dem Neuladen)'].indexOf(g[0]) >= 0).concat(pfRows(d, PF_ON));
+    return errReport().filter(g => ['Seite', 'Gerät und Browser', 'Prozessor und Grafik', 'Darstellung', 'Warum getrennt?', 'Wiederverbinden ohne Internet', 'Adressenverlauf', 'Verbindungsverlauf (auch vor dem Neuladen)'].indexOf(g[0]) >= 0).concat(pfRows(d, PF_ON));
   }
 
   const devName = dv => (dv.self ? (dv.name || '?') + ' (Spielleitung, dieses Gerät)' : dv.name || '?') + (dv.names && dv.names.length > 1 ? ' – auch als ' + dv.names.filter(n => n !== dv.name).join(', ') : '');
@@ -15379,6 +15939,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
   
 
+  if (isPhone() && LS.get('wiz.viewneu') !== '1') { LS.set('wiz.viewneu', '1'); if (LS.get('wiz.view') === 'row') LS.del('wiz.view'); }
+
   const viewRound = () => LS.get('wiz.view') !== 'row';
 
   const specAtSeat = () => LS.get('wiz.specview') === 'seat';
@@ -15391,6 +15953,13 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
       const nr = seat.querySelector(':scope > .st > .ordn'); if (nr) { let g = seat.querySelector('.gebs'); if (!g) { g = document.createElement('span'); g.className = 'gebs'; nr.replaceWith(g); } g.prepend(nr); }
     });
+
+    root.querySelectorAll('main.game .mebar').forEach(m => {
+      const n = m.querySelector('.nm'); if (!n || m.querySelector('.kinfo')) return;
+      const k = document.createElement('button'); k.className = 'kinfo'; k.dataset.act = 'kartenInfo'; k.title = 'Karten erklären'; k.setAttribute('aria-label', 'Karten erklären'); k.textContent = 'i'; n.after(k);
+    });
+
+    root.querySelectorAll('.seats > .seat, section.mine .mebar').forEach(f => { const aus = [...f.querySelectorAll('.tag')].some(t => t.textContent.trim() === 'ausgeschieden'); if (aus !== f.classList.contains('raus')) f.classList.toggle('raus', aus); });
 
     root.querySelectorAll('section.mine .mebar').forEach(m => {
       const l = m.querySelectorAll(':scope > .tag.geb, :scope > .gebs > .tag.geb'), nr = m.querySelector('.ordn'); if (!l.length && (!nr || nr.parentNode.className === 'metg')) return;
@@ -15863,8 +16432,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   function handyPlaetze(n, W, w, h, y0, y1) {
     const oben = n % 2 ? 1 : n <= 4 ? 0 : 2, seite = (n - oben) / 2, rand = 4, xr = W - w - rand, out = [];
 
-    const schritt = seite > 1 ? Math.max(h + 12, (y1 - y0) / (seite - 1)) : 0;
-    const y = k => y0 + k * schritt;
+
+    const y00 = oben === 1 && seite ? y0 + Math.round(h * .5) : y0, schritt = seite > 1 ? Math.max(h + 12, (y1 - y00) / (seite - 1)) : 0;
+    const y = k => y00 + k * schritt;
     for (let i = seite - 1; i >= 0; i--) out.push([rand, y(i)]);
     if (oben === 1) out.push([(W - w) / 2, y0]);
     if (oben === 2) { const m = (W - 2 * rand - 4 * w) / 3; out.push([rand + w + m, y0], [rand + 2 * w + 2 * m, y0]); }
@@ -18472,6 +19042,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     box.scrollTo({ top: box.scrollTop + k.getBoundingClientRect().top - box.getBoundingClientRect().top, behavior: rgRuhig() ? 'auto' : 'smooth' });
   };
 
+  A.kartenInfo = () => {
+    const g = S.meta && S.meta.game; if (XG[g] && XG[g].kartenHTML) { S.modal = 'karten'; renderModal(true); return; }
+    if (g === 'poker') { S.modal = 'pkhands'; renderModal(true); return; }
+    S.modal = 'rules'; renderModal(true);
+    const l = [...document.querySelectorAll('#modal .rg-nav button')], k = l.find(b => /^(Die Karten|Rollen|Werte|Die .*Würfel)/.test(b.textContent)) || l.find(b => /karten|würfel/i.test(b.textContent));
+    if (k && l.indexOf(k) > 0) A.rgZu(k);
+  };
+
   function rgStart(root) {
     RG.lauf++; RG.zeit.forEach(clearTimeout); RG.zeit = []; RG.waechter.forEach(w => w.disconnect()); RG.waechter = []; RG.fest = false;
     const box = root && root.querySelector('.rg-inhalt'); if (!box) return;
@@ -18628,6 +19206,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     QF.v = null;
     if (S.code) { backend.qrDa(l); qrEnde(); S.modal = null; renderModal(true); return; }
 
+    if (S.busy && backend && backend.nichtWarten) backend.nichtWarten();
     for (let i = 0; S.busy && i < 140; i++) await new Promise(r => setTimeout(r, 500));
     qrEnde(); S.modal = null; renderModal(true); backend.qrVor(l); S.joinCode = code; joinRoom(code);
   }
@@ -19277,7 +19856,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         let mine;
         if (seated) {
           const hand = s.hand[me] || [], pickKeep = s.chan === me;
-          mine = xMe(me, myTurn || pickKeep, '<span>' + tok + ' <b>' + s.tokens[me] + '</b> von ' + s.goal + '</span>', tags(me) + '<button class="kinfo" data-act="modal" data-m="karten" aria-label="Alle Karten erklären" title="Alle Karten erklären">i</button>') +
+          mine = xMe(me, myTurn || pickKeep, '<span>' + tok + ' <b>' + s.tokens[me] + '</b> von ' + s.goal + '</span>', tags(me)) +
             xFan(hand.length, cw, k => ({ c: (pickKeep || (myTurn && !mustCountess(hand, k)) ? 'ok' : myTurn ? 'no' : '') + (U.ci === k ? ' sel' : ''), a: 'data-a="' + (pickKeep ? 'keep' : 'c') + '" data-i="' + k + '"', h: card(hand[k], X) })) +
             '<p class="xhelp">' + hand.map(c => '<b>' + nv(c) + '</b>: ' + tx(c)).join('<br>') + '</p>';
         } else mine = specBar(s.order);
@@ -26658,3 +27237,5 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </script>
 </body>
 </html>
+
+<!-- unterschrift:iCG5WfI156D52B9B+N+6c9DygypnD+ymKHX/DHjuvMs2V4JGtuCAMtaBISd3udKzYRyXsoJ6R4N6LPe/OKlg/w== -->
