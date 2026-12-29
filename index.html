@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0444 -->
+<!-- 230Rund3 v.0446 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="ca54ff4f">
+<meta name="rund3-version" content="b2020a62">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-RercSfTgXFVxsYL7h39lLlP5bBYuMrhs3r1K6aGhxIs=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-J1xEfPKVydpN6oevbOtJyYJz5TfaZWlrozdciq2l7jM=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -3139,7 +3139,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = 'ca54ff4f';
+var APP_V = 'b2020a62';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5691,8 +5691,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     function vermFrage(c, m) { if (!Array.isArray(m.m)) return; const l = m.m.slice(0, VERM).filter(x => gut({ u: x && x.u, p: x && x.p, f: m.f })); if (!l.length) return; c._vq = { f: m.f, m: l }; c._vt = []; }
 
+
     function verteilen() {
-      const l = h.conns().filter(c => c.open && c._pid && c._vq); if (l.length < 2 || !h.ohneNetz()) return;
+      const ohne = h.ohneNetz(), l = h.conns().filter(c => c.open && c._pid && c._vq && (ohne || c._lan)); if (l.length < 2) return;
       const last = t => l.reduce((n, c) => n + (c._vt.indexOf(t) >= 0 ? 1 : 0), 0);
       l.forEach(c => c._vq.m.forEach((m, i) => {
         if (c._vt[i] && l.indexOf(c._vt[i]) >= 0) return;
@@ -6000,6 +6001,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const candKind = c => { const m = / typ (\w+)/.exec(c || ''); const t = m ? m[1] : '?'; return t === 'host' ? (/ [0-9a-f-]+\.local /i.test(c) ? 'WLAN (verschlüsselt)' : 'WLAN') : t === 'srflx' || t === 'prflx' ? 'Internet' : t === 'relay' ? 'Umleitung' : t; };
 
+
   function dgWatch(c, who0) {
     let n = 0;
 
@@ -6014,12 +6016,15 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       pc.addEventListener('icecandidate', e => { if (e.candidate && e.candidate.candidate) { const k = candKind(e.candidate.candidate); DIAG.loc[k] = (DIAG.loc[k] || 0) + 1; loc[k] = (loc[k] || 0) + 1; } else dg(W() + 'Eigene Wege gesammelt: ' + (Object.keys(loc).join(', ') || 'keine')); });
       const add = pc.addIceCandidate && pc.addIceCandidate.bind(pc);
       if (add) pc.addIceCandidate = cand => { try { const k = candKind(cand && (cand.candidate || (cand.toJSON && cand.toJSON().candidate))); DIAG.rem[k] = (DIAG.rem[k] || 0) + 1; rem[k] = (rem[k] || 0) + 1; } catch (e) { } return add(cand); };
+
+      const wegLesen = () => { if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') pc.getStats().then(st => { let pair = null; st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = st.get(r.selectedCandidatePairId); }); if (!pair) st.forEach(r => { if (r.type === 'candidate-pair' && (r.selected || r.nominated) && r.state === 'succeeded') pair = r; }); if (!pair) return; const l = st.get(pair.localCandidateId), r = st.get(pair.remoteCandidateId); if (l && r) c._lan = (l.candidateType === 'host' && /^(host|prflx)$/.test(r.candidateType)) || (r.candidateType === 'host' && l.candidateType === 'prflx'); const tk = x => !x ? '?' : x.candidateType === 'host' ? 'WLAN' : x.candidateType === 'relay' ? 'Umleitung' : 'Internet'; DIAG.sel = tk(l) + ' ↔ ' + tk(r); dg(W() + 'Genommener Weg: ' + DIAG.sel); }).catch(() => { }); };
       pc.addEventListener('iceconnectionstatechange', () => {
 
         if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'disconnected') { const f = o => Object.keys(o).map(k => k + ' ×' + o[k]).join(', ') || 'keine'; setTimeout(() => dg(W() + 'Stand: eigene Wege: ' + f(loc) + ' · Wege der Gegenseite: ' + f(rem)), 0); }
         DIAG.ice = pc.iceConnectionState; dg(W() + 'Verbindungsweg: ' + ({ checking: 'wird gesucht …', connected: 'gefunden', completed: 'gefunden', failed: 'KEIN Weg gefunden', disconnected: 'unterbrochen', closed: 'geschlossen', new: 'neu' }[pc.iceConnectionState] || pc.iceConnectionState));
-        if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') pc.getStats().then(st => { let pair = null; st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = st.get(r.selectedCandidatePairId); }); if (!pair) st.forEach(r => { if (r.type === 'candidate-pair' && (r.selected || r.nominated) && r.state === 'succeeded') pair = r; }); if (!pair) return; const l = st.get(pair.localCandidateId), r = st.get(pair.remoteCandidateId); const tk = x => !x ? '?' : x.candidateType === 'host' ? 'WLAN' : x.candidateType === 'relay' ? 'Umleitung' : 'Internet'; DIAG.sel = tk(l) + ' ↔ ' + tk(r); dg(W() + 'Genommener Weg: ' + DIAG.sel); }).catch(() => { });
+        wegLesen();
       });
+      wegLesen();
     };
     att();
   }
@@ -6073,7 +6078,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0444' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0446' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -8467,9 +8472,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const ended = s => !!(s.winner || s.over);
 
-  const MASK_F = ['hands', 'hand', 'deck', 'draw', 'stock', 'role'];
+
+  const MASK_F = ['hands', 'hand', 'deck', 'draw', 'stock', 'role', 'key'];
 
   const isPH = x => x === '?' || x === -1 || (!!x && typeof x === 'object' && !Array.isArray(x) && x.v === -1);
+
 
   function hasMasked(d) {
     if (!d || typeof d !== 'object') return false;
@@ -12133,7 +12140,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   };
 
 
+
   function keepY(el) {
+    if (!el) return;
     const y = el.getBoundingClientRect().top; let n = 0;
 
     const f = () => { if (!el.isConnected) return; const d = el.getBoundingClientRect().top - y; if (d) scrollBy(0, d); else if (++n < 20) requestAnimationFrame(f); };
@@ -13556,12 +13565,13 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
 
-  let raumNr = 0, leitNr = 0, neuLauf = false, neuAb = 0, neuFehl = 0, direktFehl = 0, verFrage = false;
+
+  let raumNr = 0, leitNr = 0, neuLauf = false, neuAb = 0, neuFehl = 0, direktFehl = 0, verFrage = false, gitSeit = 0;
 
   hooks.onRaumNr = (nr, leitung) => {
     if (leitung && nr !== leitNr) { leitNr = nr; direktFehl = 0; neuAb = 0; requestRender(); }
     if (nr <= N.APP_NR) return;
-    if (nr > raumNr) { raumNr = nr; neuAb = 0; neuFehl = 0; }
+    if (nr > raumNr) { raumNr = nr; neuAb = 0; neuFehl = 0; gitSeit = 0; }
     neuBesorgen();
   };
 
@@ -13575,25 +13585,32 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   async function neuBesorgen() {
     if (neuLauf || UI.neuFertig || UI.neuFrage || (UI.neuNein && Math.max(raumNr, leitNr) <= UI.neuNein) || !S.code || !(raumNr > N.APP_NR || verFrage) || Date.now() < neuAb || !/^https?:$/.test(location.protocol)) return;
-    neuLauf = true; let fertig = null, vorTuer = false;
+    neuLauf = true; let fertig = null, vorTuer = false, da = false;
     try {
 
-      if (!isHost() && leitNr > N.APP_NR && direktFehl < 3 && spDa() && backend && backend.seiteHolen) {
-        const s = await backend.seiteHolen();
-        if (s) { UI.neuFrage = s; neuLauf = false; requestRender(); return; }
-      }
-
-      if (!fertig) {
-        let n = await neuGibt(), da = n !== null;
-        if (n === null) { UI.neuInfo = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(verInfo).catch(() => null); da = !!UI.neuInfo && !!UI.neuInfo.c; n = da && UI.neuInfo.c !== APP_V; }
+      if (navigator.onLine !== false && !NETZ.aus) {
+        let n = await neuGibt(); da = n !== null;
+        if (n === null) {
+          const ab = new AbortController(), t = setTimeout(() => ab.abort(), 8000);
+          UI.neuInfo = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store', signal: ab.signal }).then(verInfo).catch(() => null); clearTimeout(t); da = !!UI.neuInfo && !!UI.neuInfo.c; n = da && UI.neuInfo.c !== APP_V;
+        }
         if (n && verHoeher(UI.neuInfo)) { if (!spDa() || (await neuHolen()) === true) fertig = UI.neuInfo; }
         else if (da) verFrage = false;
+      }
+      if (!da) gitSeit = 0; else if (!fertig && !gitSeit) gitSeit = Date.now();
+
+
+      if (!fertig && (!da || Date.now() - gitSeit > 600000) && !isHost() && leitNr > N.APP_NR && direktFehl < 3 && spDa() && backend && backend.seiteHolen) {
+        const s = await backend.seiteHolen();
+        if (s) { UI.neuFrage = s; neuLauf = false; requestRender(); return; }
+        if (knownIn(S.meta, S.pid)) direktFehl++; else vorTuer = true;
       }
     } catch (e) { __kw(e); }
     neuLauf = false;
     if (fertig) { neuBereit(fertig); return; }
     if (vorTuer) return;
-    neuAb = Date.now() + Math.min(15, Math.pow(2, neuFehl++)) * 60000;
+
+    neuAb = Date.now() + (da && Date.now() - gitSeit < 660000 ? 1 : Math.min(15, Math.pow(2, neuFehl++))) * 60000;
   }
 
 
@@ -27413,4 +27430,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:bLShOZnDNpJVZ319yVN0MQwZ54+p3uEpAnAhNZFRv7Y/GIhre900DSaa7DcX1iQ/ooqc9WBoI8B0RSetPBiIzA== -->
+<!-- unterschrift:SHuBznUnDrLEetu7dKJN8K2EQgtlN4+Ux4bpyvL6AWjNtRCYCB/0OXSahvWK/AqgXl2mzdHeuLr9grUDCqKFuw== -->
