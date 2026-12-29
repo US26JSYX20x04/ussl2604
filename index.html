@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0464 -->
+<!-- 230Rund3 v.0466 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="07507eeb">
+<meta name="rund3-version" content="87f89850">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-uiwVL9Jah1I4IXRLotqQXvPURRU3UZ2UNVPhBmT88Y4=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-8wplbg3YBTgmTgQymj67S47NriC+buNfbdav9EgHYJE=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -1526,6 +1526,7 @@ body.dealing.deckon main.game .center > :not(.dealdeck), body.dealing.deckon mai
 #czoom { position: fixed; z-index: 9000; pointer-events: none; padding: 5px; border-radius: var(--rund-m); background: rgba(10, 8, 20, .55); box-shadow: 0 10px 30px rgba(0, 0, 0, .55); opacity: 0; transform: scale(.92); transition: opacity .12s, transform .12s; }
 #czoom.on, #czoom.dzT.on { opacity: 1; transform: none; }
 #czoom .card { box-shadow: none; }
+#czoom .zt { display: block; margin-top: 5px; text-align: center; font-size: var(--s-text); line-height: 1.2; color: var(--parch); }
  
 .cardzoom{position:fixed;z-index:9999;pointer-events:none;display:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.55))}
 .cardzoom > .card{--cw:120px;width:var(--cw);margin:0!important;transform:none!important}
@@ -2828,7 +2829,45 @@ main.game.gm-fuenf .ss .pts b{color:var(--brass-2);font-weight:700}
 button.mspick:hover .card{outline:var(--wahl-rand)}
 .msts{display:inline-flex;gap:3px;align-items:center;--cw:26px}
 .mstask.done{opacity:.45;filter:grayscale(.6)}
-.mssig{display:inline-flex;flex-direction:column;align-items:center;font-size:var(--s-mini);opacity:.9}
+.mssig{display:inline-flex;flex-direction:column;align-items:center;font-size:var(--s-mini)}
+.mssig small{white-space:nowrap}
+.gm-mission .wsz{cursor:zoom-in}
+ 
+body:not(.compact) .gm-mission .seats .seat:has(> .mssig){display:grid;grid-template-columns:auto auto;grid-template-rows:auto 1fr;column-gap:12px;align-items:start}
+body:not(.compact) .gm-mission .seats .seat > .mssig{grid-column:2;grid-row:1 / 3}
+.gm-mission .seats .seat > .ss:empty{display:none}
+body.compact .gm-mission .seats .seat > .mssig{align-self:center;margin-top:0}
+ 
+.gm-mission .mebar:has(> .mssig){min-height:118px!important}
+.gm-mission .mebar > .mssig{position:absolute;left:50%;top:calc(50% + 4px);transform:translate(-50%,-50%)}
+body.compact .gm-mission .mebar:has(> .mssig){min-height:104px!important}
+body.compact .gm-mission .mebar > .mssig{position:static;transform:none;order:1;margin:7px auto 0}
+body.compact .gm-mission .mebar:has(> .mssig) > .ss{order:2;margin-left:0}
+.gm-mission .seats .seat .ss{flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}
+.gm-mission .seats .msts{flex-wrap:wrap;justify-content:center;gap:4px;padding-top:5px}
+.gm-mission .seats .seat{justify-content:flex-start}
+.gm-mission .seats .msts:empty{display:none}
+.gm-mission .seats .mstask .card.tiny{--cw:60px}
+.mssig.gr{--cw:92px;gap:3px}
+.mssig.gr small{font-size:var(--s-klein);font-weight:700;color:var(--brass-2)}
+body.compact .gm-mission .seats .mstask .card.tiny{--cw:38px}
+.gm-mission .mebar .ss{align-items:center}
+.gm-mission .mebar .ss > .btn{align-self:center;height:auto}
+.gm-mission .mebar .mstask .card.tiny{--cw:44px}
+.gm-mission .mebar .mssig .card.tiny{--cw:50px}
+body.compact .gm-mission .mebar .viele .mstask .card.tiny{--cw:32px}
+body.compact .gm-mission .mebar .mssig .card.tiny{--cw:46px}
+ 
+.gm-mission .seats .viele .mstask .card.tiny{--cw:42px}
+ 
+body:not(.compact) .gm-mission .seats .seat .ss,body:not(.compact) .gm-mission .seats .msts{flex-wrap:nowrap}
+body:not(.compact) .gm-mission .seats .msts,body:not(.compact) .gm-mission .seats .mssig{flex:none}
+body.compact .gm-mission .seats .viele .mstask .card.tiny{--cw:25px}
+body.compact .gm-mission .seats .viele{gap:2px}
+body.compact .mssig.gr{--cw:68px}
+body.compact .mssig.gr small{font-size:var(--s-mini)}
+ 
+@media (hover:hover){.mspick{transition:transform .12s}.mspick:hover{transform:scale(1.7);z-index:5}}
 .mscmd{font-size:var(--s-fein);font-weight:700;color:var(--brass-2);white-space:nowrap}
  
 .mspick,.mstask{position:relative;display:inline-block}
@@ -2836,6 +2875,7 @@ button.mspick:hover .card{outline:var(--wahl-rand)}
 .mspick .mstok{min-width:24px;height:24px;line-height:24px;border-radius:var(--rund-m);font-size:var(--s-fein);top:-8px;right:-8px}
 .mspick.sel .card{outline:3px solid #7fd1ff}
 .msdesc{margin:0 auto 8px;max-width:560px;text-align:center;font-size:var(--s-fein);line-height:1.35;opacity:.9}
+.msdesc.drin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:min(300px,46vw);margin:0;font-size:var(--s-text);opacity:1;pointer-events:none}
 .mstag{font-size:var(--s-klein);margin-left:4px;white-space:nowrap}
 .mstw{display:inline-block;margin-left:6px;min-width:18px;padding:0 5px;border-radius:var(--rund-m);background:rgba(255,255,255,.12);font-size:var(--s-klein);text-align:center}
  
@@ -3190,7 +3230,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '07507eeb';
+var APP_V = '87f89850';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5285,6 +5325,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const GUT_WERT = 1;
 
+  const HOCH_WERT = 1;
+
   H.mcPlay = function (hand, trick, rnd, ctx) {
     const d = ctx.d, me = ctx.p, rd = ctx.rd, legal = H.useful(hand, trick, d ? d.P : 0);
     if (!d || !rd) return null;
@@ -5362,6 +5404,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     const allVoid = su => order.filter(q => q !== me).every(q => voids[q][su]);
     if (!trick.length && !useM && legal.some(c => !H.isWiz(c) && !allVoid(c[0]))) legal.forEach((c, i) => { if (!H.isWiz(c) && allVoid(c[0])) sc[i] = -1e9; });
+
+
+    if (trick.length && trick.length < P - 1 && !useM) { const ls = H.lead(trick); if (ls === H.FIRE || ls === H.WATER) {
+      const fo = legal.filter(c => c[0] === ls), nochHoeher = c => H.deck().some(x => x[0] === ls && H.val(x) > H.val(c) && out(x));
+      legal.forEach((c, i) => { if (c[0] === ls && fo.some(x => H.val(x) < H.val(c) && nochHoeher(x))) sc[i] -= HOCH_WERT * runs; });
+    } }
     let bi = 0; sc.forEach((v, i) => { if (v > sc[bi]) bi = i; });
 
     if (trick.length && !useM) { const ls = H.lead(trick); if (ls === H.WATER || ls === H.FIRE) {
@@ -6165,7 +6213,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0464' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0466' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -12443,7 +12491,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     z.className = 'dzT' + scopeCls(tableX().D) + ' gm-' + (el.dataset.zg || 'hexstich');
     const cw = Math.min(150, Math.round(window.innerWidth * 0.36));
     z.style.setProperty('--cw', cw + 'px'); z.innerHTML = el.dataset.zg ? XG[el.dataset.zg].card(c, tableX()) : witCardHTML(c, tableX());
-    const r = el.getBoundingClientRect(), h = cw * 1.55 + 10, w = cw + 10;
+    if (el.dataset.zt) { const t = document.createElement('b'); t.className = 'zt'; t.textContent = el.dataset.zt; z.appendChild(t); }
+    const r = el.getBoundingClientRect(), h = cw * 1.55 + 10 + (el.dataset.zt ? 26 : 0), w = cw + 10;
     let top = r.bottom + 8; if (top + h > window.innerHeight - 4) top = Math.max(4, r.top - h - 8);
     const left = Math.max(4, Math.min(window.innerWidth - w - 4, r.left + r.width / 2 - w / 2));
     z.style.top = top + 'px'; z.style.left = left + 'px'; z.classList.add('on');
@@ -12456,7 +12505,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   document.addEventListener('click', ev => {
 
-    const zc = ev.target.closest && !ev.target.closest('.pick') && ev.target.closest('.wsz[data-zc]');
+    const zc = ev.target.closest && !ev.target.closest('.pick, .seat.tgt') && ev.target.closest('.wsz[data-zc]');
     if (zc) { if (UI.czEl === zc && $('#czoom.on')) czHide(); else { czShow(zc); UI.czT = setTimeout(czHide, 2500); } ev.stopPropagation(); return; }
     if (UI.czEl) czHide();
   }, true);
@@ -26824,10 +26873,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         const cur = s.phase === 'tasks' ? s.order[s.pickT] : s.phase === 'play' ? s.order[s.turn] : s.phase === 'ask' || s.phase === 'sos' ? null : s.cmd;
         const myTurn = seated && !s.over && (cur === me || (s.phase === 'ask' && me !== s.cmd && !(s.ask && s.ask.a[me])) || (s.phase === 'sos' && !(s.sosP || {})[me]));
         const tokB = c => s.tok && s.tok[c] ? '<b class="mstok" title="' + TOKN[s.tok[c]] + '">' + tokTxt(s.tok[c]) + '</b>' : '';
-        const tasksOf = p => s.tasks.filter(t => t.p === p).map(t => '<span class="mstask' + (t.done ? ' done' : '') + '" title="Auftrag ' + cname(t.c) + (t.k ? ' – ' + TOKN[t.k] : '') + (t.done ? ' (erfüllt)' : '') + '">' + card(t.c, X, { cls: 'tiny' }) + (t.k ? '<b class="mstok">' + tokTxt(t.k) + '</b>' : '') + '</span>').join('');
-        const sigOf = p => s.sig[p] && !s.sig[p].used ? '<span class="mssig" title="gezeigt' + (s.sig[p].how === '?' ? ' (Funkloch)' : ': ' + s.sig[p].how + ' ' + SN[su(s.sig[p].c)]) + '">' + card(s.sig[p].c, X, { cls: 'tiny' }) + '<small>' + (s.sig[p].how === '?' ? '?' : s.sig[p].how) + '</small></span>' : '';
+
+        const zg = (c, t) => ' wsz" data-zc="' + c + '" data-zg="' + K + '" data-zt="' + esc(t || '');
+        const tasksOf = p => s.tasks.filter(t => t.p === p).map(t => '<span class="mstask' + (t.done ? ' done' : '') + zg(t.c, (t.done ? 'erfüllt' : 'Auftrag') + (t.k ? ' ' + tokTxt(t.k) : '')) + '" title="Auftrag ' + cname(t.c) + (t.k ? ' – ' + TOKN[t.k] : '') + (t.done ? ' (erfüllt)' : '') + '">' + card(t.c, X, { cls: 'tiny' }) + (t.k ? '<b class="mstok">' + tokTxt(t.k) + '</b>' : '') + '</span>').join('');
+
+        const HOW = { 'höchste': '▲ höchste', 'niedrigste': '▼ niedrigste', 'einzige': '● einzige', '?': '? Funkloch' };
+        const sigOf = (p, gr) => s.sig[p] && !s.sig[p].used ? '<span class="mssig' + (gr ? ' gr' : '') + zg(s.sig[p].c, HOW[s.sig[p].how] || s.sig[p].how) + '" title="gezeigt' + (s.sig[p].how === '?' ? ' (Funkloch)' : ': ' + s.sig[p].how + ' ' + SN[su(s.sig[p].c)]) + '">' + card(s.sig[p].c, X, gr ? {} : { cls: 'tiny' }) + '<small>' + (HOW[s.sig[p].how] || s.sig[p].how) + '</small></span>' : '';
         const tags = p => (p === s.mute ? '<span class="mstag" title="Funkstille">🔇</span>' : '') + (s.sp === p && m.x ? '<span class="mstag" title="Sonderaufgabe">⭐</span>' : '') + (s.sp2 === p ? '<span class="mstag" title="Sonderaufgabe">🌙</span>' : '') + (s.ask && s.ask.a[p] && s.phase !== 'play' ? '<span class="mstag">' + (s.ask.q === 'gut' ? (s.ask.a[p] === 1 ? 'gut' : 'schlecht') : (s.ask.a[p] === 1 ? 'ja' : 'nein')) + '</span>' : '');
-        const seats = aroundMe(s.order).map(p => xSeat(p, !s.over && (s.phase === 'ask' ? p !== s.cmd && !s.ask.a[p] : s.phase === 'sos' ? !(s.sosP || {})[p] : cur === p), minisHTML((s.hands[p] || []).length) + (p === s.cmd && !(UI.dz && UI.dz.st === p) ? '<span class="mscmd" title="Kommandant">🚀</span>' : '') + tags(p) + '<span class="msts">' + tasksOf(p) + sigOf(p) + '</span>' + (s.tw && s.phase === 'play' && m.x ? '<span class="mstw" title="gewonnene Stiche">' + (s.tw[p] || 0) + '</span>' : ''))).join('');
+        const seats = aroundMe(s.order).map(p => xSeat(p, !s.over && (s.phase === 'ask' ? p !== s.cmd && !s.ask.a[p] : s.phase === 'sos' ? !(s.sosP || {})[p] : cur === p), (p === s.cmd && !(UI.dz && UI.dz.st === p) ? '<span class="mscmd" title="Kommandant">🚀</span>' : '') + tags(p) + '<span class="msts' + (s.tasks.filter(t => t.p === p).length > 2 ? ' viele' : '') + '">' + tasksOf(p) + '</span>' + (s.tw && s.phase === 'play' && m.x ? '<span class="mstw" title="gewonnene Stiche">' + (s.tw[p] || 0) + '</span>' : ''), sigOf(p, true))).join('');
         const desc = '<p class="msdesc">' + esc(mDesc(s)) + '</p>';
         const openT = (s.phase === 'ask' || s.phase === 'choose') && s.open.length ? '<div class="mstasks">' + s.open.map(c => '<span class="mspick">' + card(c, X) + tokB(c) + '</span>').join('') + '</div>' : '';
         const others = s.order.filter(q => q !== me);
@@ -26850,14 +26903,15 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
           const tkOk = me === s.cmd && (m.swap || m.move) && !s.mod && !s.tasks.length, tkMode = !!UI.x.tk;
           center = desc + '<div class="mstasks">' + s.open.map(c => (myTurn || (tkOk && tkMode)) ? '<button class="mspick' + (UI.x.tk === c ? ' sel' : '') + '" data-act="xg" data-a="task" data-c="' + c + '" title="' + (tkMode ? 'Marker' : 'Auftrag ' + cname(c) + ' übernehmen') + '">' + card(c, X) + tokB(c) + '</button>' : '<span class="mspick">' + card(c, X) + tokB(c) + '</span>').join('') + '</div>' + (tkOk ? '<div class="picks">' + xBtn('tkm', tkMode ? 'Abbrechen' : (m.swap ? 'Zwei Marker tauschen' : 'Einen Marker versetzen'), '', 'small ghost') + '</div>' : '');
         } else {
-          center = (s.trick.length || s.last ? '' : desc) + xTrick(s, c => card(c, X), P);
+
+          center = xTrick(s, c => card(c, X), P); if (!s.trick.length && !s.last) center = center.replace(/<\/div>$/, desc.replace('msdesc', 'msdesc drin') + '</div>');
           const giveMode = UI.x.give && giveOk(s);
           if (giveMode) { const mineT = s.tasks.filter(t => t.p === me && !t.done); center += xPick(UI.x.gc ? '<b>An wen geht ' + cname(UI.x.gc) + '?</b>' : '<b>Welchen Auftrag gibst du weiter?</b>', UI.x.gc ? others.map(q => xBtn('givep', esc(pname(q)), ' data-p="' + esc(q) + '"', 'primary')).join('') : mineT.map(t => xBtn('givec', cname(t.c), ' data-c="' + t.c + '"')).join('')); }
         }
         let mine;
         if (seated) {
           const hand = s.hands[me] || [], lg = myTurn && s.phase === 'play' ? legal(s, me) : [], sigOk = sigAllowed(s, me), gOk = giveOk(s) && s.tasks.some(t => t.p === me && !t.done);
-          mine = xMe(me, myTurn, (me === s.cmd && !(UI.dz && UI.dz.st === me) ? '<span class="mscmd" title="Kommandant">🚀 Kommandant</span>' : '') + tags(me) + '<span class="msts">' + tasksOf(me) + sigOf(me) + '</span>' + (sigOk ? xBtn('sigm', UI.x.sig ? 'Zeigen abbrechen' : 'Karte zeigen', '', 'small ghost') : '') + (sosMay(s, me) ? (UI.x.sos ? xBtn('sos', 'Alle nach links', ' data-v="l"', 'small primary') + xBtn('sos', 'Alle nach rechts', ' data-v="r"', 'small primary') + xBtn('sosm', 'Abbrechen', '', 'small ghost') : xBtn('sosm', 'Notsignal', ' title="Jeder gibt eine Karte weiter. Kostet je Mission einmal einen Versuch."', 'small ghost')) : '') + (gOk ? xBtn('givem', UI.x.give ? 'Weitergeben abbrechen' : 'Auftrag weitergeben', '', 'small ghost') : '')) +
+          mine = xMe(me, myTurn, (me === s.cmd && !(UI.dz && UI.dz.st === me) ? '<span class="mscmd" title="Kommandant">🚀 Kommandant</span>' : '') + tags(me) + '<span class="msts' + (s.tasks.filter(t => t.p === me).length > 2 ? ' viele' : '') + '">' + tasksOf(me) + '</span>' + (sigOk ? xBtn('sigm', UI.x.sig ? 'Zeigen abbrechen' : 'Karte zeigen', '', 'small ghost') : '') + (sosMay(s, me) ? (UI.x.sos ? xBtn('sos', 'Alle nach links', ' data-v="l"', 'small primary') + xBtn('sos', 'Alle nach rechts', ' data-v="r"', 'small primary') + xBtn('sosm', 'Abbrechen', '', 'small ghost') : xBtn('sosm', 'Notsignal', ' title="Jeder gibt eine Karte weiter. Kostet je Mission einmal einen Versuch."', 'small ghost')) : '') + (gOk ? xBtn('givem', UI.x.give ? 'Weitergeben abbrechen' : 'Auftrag weitergeben', '', 'small ghost') : ''), sigOf(me)) +
             xFan(hand.length, cw, k => ({ c: UI.x.sig ? 'ok' : myTurn && s.phase === 'play' ? (lg.indexOf(hand[k]) >= 0 ? 'ok' : 'no') + (s.tn === 0 && (s.sosG || {})[me] === hand[k] ? ' got' : '') : myTurn && s.phase === 'sos' ? (su(hand[k]) === 'r' ? 'no' : 'ok') + (UI.x.so === hand[k] ? ' sel' : '') : '', a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) }));
         } else mine = specBar(s.order);
         const nT = s.tasks.length + s.open.length;
@@ -27922,4 +27976,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:gntQZ+ZEMnBWI79gg3HTkLoEK6xv6I5ksIoUcTwYszh1KGGX/pFLUbyjAYUPr2kv14YxtDQiZEo2f3yOAPDSmA== -->
+<!-- unterschrift:Fl6FC48//TyehXHpP71Ud0wfEAxzmF1Zzxu59POC40ZQMBwKNErGPgStV8McEhRuLom2xK/gG6PFSNIwQKg+Yg== -->
