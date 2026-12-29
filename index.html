@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0453 -->
+<!-- 230Rund3 v.0456 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="719b9a52">
+<meta name="rund3-version" content="671c12c5">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-6NFIpAzHHNw83e2fWFWl0OnZx5vf6ZnufKtkICVHu4Q=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-KUm0vTm27GLtQ4I9dL8qG640J4ajcAmBFPMnPRo+IEs=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -2734,11 +2734,29 @@ main.game.gm-werwolf:not(.hatsum) .center > * { top: 0; }
 .oxc .card.slot.sixth{opacity:.55;border-color:#a2433b;color:#e57b72;display:flex;align-items:center;justify-content:center;font-weight:700}
 .oxc.six{margin-left:4px}
  
-.oxk{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:3;--cw:40px;display:block}
-.seat:has(> .oxk) .minis{visibility:hidden}
-.mebar .oxk{--cw:52px;right:auto;left:50%;top:4px;transform:translateX(-50%)}
-.oxz{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);padding:1px 8px;border-radius:var(--rund-pille);background:#1f1a3a;color:var(--brass-2);font-size:var(--s-text);line-height:1.3}
-@media (max-width:420px){.mebar .oxk{left:40%}}    
+.oxrows.zwei{display:grid;grid-template-columns:auto auto;gap:3px 14px;justify-content:center}
+
+
+.oxk{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:1;--cw:var(--kmit);display:block}
+.oxk .card.slot{opacity:.6}
+.gm-ochsen .wsz{cursor:zoom-in}
+body main.game.gm-ochsen .seats > .seat.seat{padding-right:calc(var(--kmit) + 12px);min-height:calc(var(--kmit) * 1.5625 + 10px);box-sizing:border-box}
+main.game.gm-ochsen.round .seats > .seat{width:var(--ositz)}
+.gm-ochsen .seat .ss,body.compact .gm-ochsen:not(.oxneben) .mebar .ss{flex-direction:column;align-items:flex-start;gap:0;line-height:1.3}
+body.compact main.game.gm-ochsen .seats > .seat.seat{flex:0 0 calc((100% - (var(--osp) - 1) * 5px) / var(--osp));max-width:none;min-width:0}
+body.compact main.game.gm-ochsen.knopfin .seats .seat .ss{line-height:1.1}
+body.compact main.game.gm-ochsen.knopfin .seats .seat .ss b{display:block}
+main.game.gm-ochsen .mebar{min-height:calc(var(--kich) * 1.5625 + 18px)}
+.mebar .oxk{--cw:var(--kich);right:auto;left:50%;top:calc(50% + 3px);transform:translate(-50%,-50%)}
+.oxz{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);padding:1px 8px;border-radius:var(--rund-pille);background:#1f1a3a;color:var(--brass-2);font-size:var(--s-text);line-height:1.3}
+ 
+main.game.gm-ochsen.knopfin .mebar{padding-right:54px}
+ 
+main.game.gm-ochsen.oxneben .mebar{min-height:0}
+.oxneben .mebar .oxk{left:calc(50% + var(--olinks));top:calc(100% + 10px);transform:none}
+ 
+.oxflach section.mine .hand{margin-left:48px}
+body.compact .gm-ochsen.oxflach .mebar .ss{flex-direction:column;align-items:flex-end;gap:0;line-height:1.15}
  
 .fwsheet th[scope=row]{text-align:left;font-weight:600}
 .fwsheet tr.sub td,.fwsheet tr.sub th{border-top:1px solid var(--line);font-weight:700;color:var(--brass-2);background:color-mix(in srgb, var(--brass) 16%, transparent)}
@@ -3146,7 +3164,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '719b9a52';
+var APP_V = '671c12c5';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6085,7 +6103,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0453' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0456' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -9323,7 +9341,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     if (ht) { if (r && S.joined && !handyKlein()) { ht.hidden = false; const hr = b.classList.contains('open') && pos === 'l'; ht.style.left = (hr ? (side ? Math.min(window.innerWidth - 44, r.right + 6) : Math.max(6, r.right - 40)) : side ? Math.max(4, r.left - 46) : Math.max(6, r.left)) + 'px'; ht.style.bottom = (side ? mid : Math.max(6, window.innerHeight - r.top + 6)) + 'px'; ht.querySelector('button').title = 'Kartenreihenfolge: ' + HAND_MODES[handMode()] + ' (antippen zum Wechseln)'; } else ht.hidden = true; }
 
-    if (me && handyTisch()) { const m = me.getBoundingClientRect(), u = Math.round(window.innerHeight - (m.top + m.height / 2) - 17) + 'px'; b.style.right = Math.round(window.innerWidth - m.right + 6) + 'px'; b.style.bottom = u; }
+
+    if (me && (handyTisch() || me.closest('.knopfin'))) { const m = me.getBoundingClientRect(), u = Math.round(window.innerHeight - (m.top + m.height / 2) - 17) + 'px'; b.style.right = Math.round(window.innerWidth - m.right + 6) + 'px'; b.style.bottom = u; }
   }
 
   const edgeOn = () => LS.get('wiz.edge') === '1';
@@ -12353,9 +12372,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   function czShow(el) {
     const c = el && el.dataset.zc; if (!c) return;
     let z = $('#czoom'); if (!z) { z = document.createElement('div'); z.id = 'czoom'; document.body.appendChild(z); }
-    z.className = 'dzT' + scopeCls(tableX().D) + ' gm-hexstich';
-    const cw = Math.min(150, Math.round(window.innerWidth * 0.3));
-    z.style.setProperty('--cw', cw + 'px'); z.innerHTML = witCardHTML(c, tableX());
+    z.className = 'dzT' + scopeCls(tableX().D) + ' gm-' + (el.dataset.zg || 'hexstich');
+    const cw = Math.min(150, Math.round(window.innerWidth * 0.36));
+    z.style.setProperty('--cw', cw + 'px'); z.innerHTML = el.dataset.zg ? XG[el.dataset.zg].card(c, tableX()) : witCardHTML(c, tableX());
     const r = el.getBoundingClientRect(), h = cw * 1.55 + 10, w = cw + 10;
     let top = r.bottom + 8; if (top + h > window.innerHeight - 4) top = Math.max(4, r.top - h - 8);
     const left = Math.max(4, Math.min(window.innerWidth - w - 4, r.left + r.width / 2 - w / 2));
@@ -12368,7 +12387,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   document.addEventListener('pointerover', ev => { if (ev.pointerType !== 'mouse') return; const el = ev.target.closest && ev.target.closest('.wsz[data-zc]'); if (el) czShow(el); else if (UI.czEl) czHide(); });
 
   document.addEventListener('click', ev => {
-    const zc = ev.target.closest && ev.target.closest('.wsz[data-zc]');
+
+    const zc = ev.target.closest && !ev.target.closest('.pick') && ev.target.closest('.wsz[data-zc]');
     if (zc) { if (UI.czEl === zc && $('#czoom.on')) czHide(); else { czShow(zc); UI.czT = setTimeout(czHide, 2500); } ev.stopPropagation(); return; }
     if (UI.czEl) czHide();
   }, true);
@@ -15587,9 +15607,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     return plainCard(c[0], v, X, o);
   }
 
-  function fanHTML(n, cw, btn) {
+  function fanHTML(n, cw, btn, weg) {
     cw = handW(cw);
-    const W = Math.min((LW() / appZ()) - 24, 1000);
+    const W = Math.min((LW() / appZ()) - 24 - (weg || 0), 1000);
     
     const maxPer = (LW() / appZ()) <= 600 ? 10 : Math.max(15, Math.floor((W - cw) / (cw * 0.45)) + 1);
     let per = n > maxPer ? Math.ceil(n / Math.ceil(n / maxPer)) : n, step = Math.min(cw + 6, (W - cw) / Math.max(1, per - 1));
@@ -19808,6 +19828,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const xNm = p => p === S.pid ? 'Du' : esc(pname(p));
 
+  const xNmD = p => p === S.pid ? 'dir' : xNm(p);
+
 
   const xPickSeats = (html, ps, a) => html.replace(/<div class="seat([^"]*)" data-p="([^"]+)"/g, (m, c, p) => ps.indexOf(p) >= 0 || ps.map(esc).indexOf(p) >= 0 ? '<div class="seat' + c + ' tgt" data-p="' + p + '" data-act="xg" data-a="' + a + '" role="button" tabindex="0" title="Diese Person wählen"' : m);
 
@@ -19833,7 +19855,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   const xSet = (cards, cw, fn) => { const n = cards.length, arc = typeof pileOn === 'function' && pileOn();
     return '<div class="dmset' + (arc ? ' arc' : '') + '" style="--cw:' + cw + 'px">' + cards.map((c, i) => { const o = i - (n - 1) / 2, st = arc && n > 1 ? ' style="transform:translateY(' + (o * o * cw * 0.05).toFixed(1) + 'px) rotate(' + (o * 7).toFixed(1) + 'deg)"' : ''; return '<div class="tc"' + st + '>' + fn(c) + '</div>'; }).join('') + '</div>'; };
 
-  const xFan = (n, cw, fn) => n ? fanHTML(n, cw, (k, ml) => { const b = fn(k); return '<button class="hc' + (b.c ? ' ' + b.c : '') + '" style="margin-left:' + ml + 'px" data-act="xg" ' + b.a + '>' + b.h + '</button>'; }) : emptyHand();
+  const xFan = (n, cw, fn, weg) => n ? fanHTML(n, cw, (k, ml) => { const b = fn(k); return '<button class="hc' + (b.c ? ' ' + b.c : '') + '" style="margin-left:' + ml + 'px" data-act="xg" ' + b.a + '>' + b.h + '</button>'; }, weg) : emptyHand();
 
   const xTable = (head, rows) => '<div class="tablewrap"><table><thead><tr>' + head.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr class="' + (r.p === S.pid ? 'me' : '') + (r.win ? ' win' : '') + '"><th scope="row">' + r.cells[0] + '</th>' + r.cells.slice(1).map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
 
@@ -22885,8 +22907,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
         if (sumOn) {
           const o = s.over, rows = o.list.map((r, i) => ({ p: r.p, win: r.p === o.best, cells: [(i + 1) + '. ' + esc(pname(r.p)), '<span class="sdice sm">' + r.d.map(v => die(v, 'sm')).join('') + '</span>', evR(r).nm, String(r.n)] }));
-          let msg = '<p class="scmsg"><b>' + xNm(o.worst) + '</b> ' + (o.worst === me ? 'bekommst ' : 'bekommt ') + o.give + ' Deckel ' + (o.from === 'best' ? 'von ' + xNm(o.best) : o.from === 'all' ? '– Schock aus, alle Deckel!' : 'aus der Mitte') + '.</p>';
-          if (o.halfEnd) msg += '<p class="scmsg">' + (s.winner ? '' : '<b>' + xNm(o.worst) + '</b> ' + (o.worst === me ? 'verlierst' : 'verliert') + (o.halfDone === 3 ? ' das Finale.' : ' die ' + o.halfDone + '. Hälfte' + (o.halfDone === 1 ? ' und bekommt den Halbzeitdeckel.' : '.'))) + '</p>';
+          let msg = '<p class="scmsg"><b>' + xNm(o.worst) + '</b> ' + (o.worst === me ? 'bekommst ' : 'bekommt ') + o.give + ' Deckel ' + (o.from === 'best' ? 'von ' + xNmD(o.best) : o.from === 'all' ? '– Schock aus, alle Deckel!' : 'aus der Mitte') + '.</p>';
+          if (o.halfEnd) msg += '<p class="scmsg">' + (s.winner ? '' : '<b>' + xNm(o.worst) + '</b> ' + (o.worst === me ? 'verlierst' : 'verliert') + (o.halfDone === 3 ? ' das Finale.' : ' die ' + o.halfDone + '. Hälfte' + (o.halfDone === 1 ? (o.worst === me ? ' und bekommst' : ' und bekommt') + ' den Halbzeitdeckel.' : '.'))) + '</p>';
           const title = s.winner ? (s.loser === me ? 'Du verlierst das Spiel' : esc(pname(s.loser)) + ' verliert das Spiel') : o.halfEnd ? (o.halfDone === 3 ? 'Finale entschieden' : o.halfDone + '. Hälfte entschieden') : 'Runde ' + s.round + ' (' + phase + ')';
           const nl = !o.halfEnd ? 'Nächste Runde' : o.halfDone === 1 ? '2. Hälfte starten' : 'Finale starten';
           center = xSum(s, title, msg + xTable(['Platz', 'Wurf', '', 'Würfe'], rows) + scoreHTML(s) + (s.winner ? dhChart(s) : ''), nl);
@@ -24584,21 +24606,35 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
         const hRunde = p => rowHeads(s.got[p] || []) - (A.noch[p] || 0), hGes = p => s.scores[p] - (s.over && !A.fertig ? s.over.pen[p] : 0);
 
-        const offenK = p => A.offen[p] || waitSel && s.sel[p] != null ? '<span class="oxk" data-mk="oxs-' + esc(p) + '">' + (A.offen[p] && !A.zu ? card(A.offen[p], X) : backHTML(X, K)) + (p === me ? '<b class="oxz">' + (A.offen[p] || s.sel[p]) + '</b>' : '') + '</span>' : '';
-        const seats = aroundMe(s.order).map(p => xSeat(p, waitSel ? s.sel[p] == null : A.fertig && s.pick === p, minisHTML((s.hands[p] || []).length) + (waitSel && s.sel[p] != null ? '<span class="tag gold geb">✓ gewählt</span>' : A.offen[p] ? '<span class="tag gold geb">' + (A.zu ? '✓ gewählt' : A.offen[p]) + '</span>' : '') + '<span>Runde: <b>🐂 ' + hRunde(p) + '</b></span><span class="pts">Gesamt: <b>' + hGes(p) + '</b></span>', offenK(p))).join('');
+
+        const gross = c => ' data-zc="' + c + '" data-zg="' + K + '"';
+        const offenK = p => A.offen[p] || waitSel && s.sel[p] != null ? '<span class="oxk' + (p === me || A.offen[p] && !A.zu ? ' wsz"' + gross(A.offen[p] || s.sel[p]) : '"') + ' data-mk="oxs-' + esc(p) + '">' + (A.offen[p] && !A.zu ? card(A.offen[p], X) : backHTML(X, K)) + (p === me ? '<b class="oxz">' + (A.offen[p] || s.sel[p]) + '</b>' : '') + '</span>' : '<span class="oxk"><span class="card slot"></span></span>';
+
+        const zf = appZ(), W = LW() / zf, H = LH() / zf, n = aroundMe(s.order).length, klein = handyKlein(), quer = klein && W > H, rund = !klein && viewRound() && W >= 720 && H >= 520, kh = carH(K), hw = handW(cw), sitz = W < 1000 ? 168 : 178;
+
+        const flach = klein && !quer && H < 760;
+
+        const neben = !klein && W / 2 - 5 * (hw + 6) - hw - 24 > 0 || quer || flach;
+        const kMit = quer ? 34 : klein ? (n > 6 || flach ? 38 : 48) : W < 1000 ? 52 : 60, kIch = quer ? 42 : klein ? (flach ? 40 : 46) : neben ? hw : 62, spalten = klein ? Math.min(n, quer ? 6 : 3) : Math.min(n, Math.floor((W - 20) / (sitz + 8)));
+        const oben = (kMit * kh + 22) * (rund ? 1 : Math.ceil(n / spalten)) + 10, unten = (neben ? 40 : kIch * kh + 20) + hw * kh + (quer ? 34 : flach ? 92 : klein ? 58 : 56);
+
+        const innen = Math.min(...Array.from({ length: n }, (x, i) => Math.abs(Math.sin(Math.PI * 2 * (i + 1) / (n + 1)))).filter(v => v > .35), 1) * (W / 2 - sitz / 2 - 10) - sitz / 2 - 14;
+        const seats = aroundMe(s.order).map(p => xSeat(p, waitSel ? s.sel[p] == null : A.fertig && s.pick === p, (waitSel && s.sel[p] != null ? '<span class="tag gold geb">✓ gewählt</span>' : A.offen[p] ? '<span class="tag gold geb">' + (A.zu ? '✓ gewählt' : A.offen[p]) + '</span>' : '') + '<span>Runde: <b>🐂 ' + hRunde(p) + '</b></span><span class="pts">Gesamt: <b>' + hGes(p) + '</b></span>', offenK(p))).join('');
         let center, status = '';
         if (s.over && A.fertig && !sumWait(s)) center = xSum(s, s.winner ? (s.winners.length > 1 ? 'Es gewinnen ' + s.winners.map(xNm).join(' und ') : xWin(s, me)) : 'Runde ' + s.round + ' ist gespielt', xTable(['', 'Diese Runde', 'Gesamt'], s.order.slice().sort((a, b) => s.scores[a] - s.scores[b]).map(p => ({ p: p, win: (s.winners || []).indexOf(p) >= 0, cells: [xNm(p), '🐂 ' + s.over.pen[p], String(s.scores[p])] }))));
         else {
-          const zf = typeof appZ === 'function' ? appZ() : 1, rcw = Math.max(34, Math.min(cw, Math.floor((window.innerWidth / zf - (viewRound() && LW() / zf >= 720 ? 2 * ((UI.fixSeat && UI.fixSeat.all || [205])[0] + 20) + 70 : 120)) / 7), Math.floor(((window.innerHeight / zf) * 0.42 - 56) / 4 / 1.56)));
+
+          const frei = H - 48 - oben - unten, breit = (rund ? 2 * innen : W - 10) / (quer ? 2 : 1) - 34 - 12 - 28;
+          const rcw = Math.max(quer || flach ? 25 : 34, Math.min(Math.round(cw * 1.25), Math.floor(breit / 6), Math.floor((frei / (quer ? 2 : 4) - 9) / kh)));
           const canPick = s.pick === me && A.fertig;
-          center = '<div class="oxrows" style="--cw:' + rcw + 'px">' + A.rows.map((r, i) => '<div class="oxrow' + (canPick ? ' pick' : '') + '"' + (canPick ? ' data-act="xg" data-a="row" data-r="' + i + '" role="button" tabindex="0"' : '') + '><span class="oxn">' + (i + 1) + '<small>🐂' + rowHeads(r) + '</small></span>' + r.map(c => '<span class="oxc" data-mk="oxc-' + c + '">' + card(c, X) + '</span>').join('') + Array.from({ length: 5 - r.length }, (x, k) => '<span class="oxc"><span class="card slot' + (k === 4 - r.length ? ' sixth' : '') + '"></span></span>').join('') + (A.sechs && A.sechs.r === i ? '<span class="oxc six" data-mk="oxc-' + A.sechs.c + '">' + card(A.sechs.c, X) + '</span>' : '<span class="oxc six"><span class="card slot sixth">6</span></span>') + '</div>').join('') + '</div>';
+          center = '<div class="oxrows' + (quer ? ' zwei' : '') + '" style="--cw:' + rcw + 'px">' + A.rows.map((r, i) => '<div class="oxrow' + (canPick ? ' pick' : '') + '"' + (canPick ? ' data-act="xg" data-a="row" data-r="' + i + '" role="button" tabindex="0"' : '') + '><span class="oxn">' + (i + 1) + '<small>🐂' + rowHeads(r) + '</small></span>' + r.map(c => '<span class="oxc wsz"' + gross(c) + ' data-mk="oxc-' + c + '">' + card(c, X) + '</span>').join('') + Array.from({ length: 5 - r.length }, (x, k) => '<span class="oxc"><span class="card slot' + (k === 4 - r.length ? ' sixth' : '') + '"></span></span>').join('') + (A.sechs && A.sechs.r === i ? '<span class="oxc six wsz"' + gross(A.sechs.c) + ' data-mk="oxc-' + A.sechs.c + '">' + card(A.sechs.c, X) + '</span>' : '<span class="oxc six"><span class="card slot sixth">6</span></span>') + '</div>').join('') + '</div>';
         }
         let mine;
         if (seated) {
           const hand = s.hands[me] || [], can = waitSel && s.sel[me] == null;
-          mine = xMe(me, can || (s.pick === me && A.fertig), '<span>Runde: <b>🐂 ' + hRunde(me) + '</b></span><span class="pts">Gesamt: <b>' + hGes(me) + '</b></span>', offenK(me)) + xFan(hand.length, cw, k => ({ c: can ? 'ok' : '', a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) }));
+          mine = xMe(me, can || (s.pick === me && A.fertig), '<span>Runde: <b>🐂 ' + hRunde(me) + '</b></span><span class="pts">Gesamt: <b>' + hGes(me) + '</b></span>', offenK(me)) + xFan(hand.length, cw, k => ({ c: can ? 'ok' : '', a: 'data-a="c" data-i="' + k + '"', h: card(hand[k], X) }), flach ? kIch + 8 : 0);
         } else mine = specBar(s.order);
-        return xMain(K, { cls: A.fertig ? '' : 'zeigt', chips: '<span class="chip">Runde ' + s.round + '</span><span class="chip">Zug ' + Math.min(10, (s.trickNo || 1) - (A.fertig || s.rev || s.over ? 0 : 1)) + '/10</span><span class="chip">bis ' + s.goal + ' 🐂</span>', seats: seats, center: center, status: status, mine: mine });
+        return xMain(K, { cls: (A.fertig ? '' : 'zeigt ') + (neben ? 'oxneben' : '') + (klein && !quer ? ' knopfin' : '') + (flach ? ' oxflach' : '') + '" style="--kmit:' + kMit + 'px;--kich:' + kIch + 'px;--osp:' + spalten + ';--ositz:' + sitz + 'px;--olinks:' + (flach ? Math.round(12 - W / 2) : Math.round(-5 * (hw + 6) - kIch - 14)) + 'px', chips: '<span class="chip">Runde ' + s.round + '</span><span class="chip">Zug ' + Math.min(10, (s.trickNo || 1) - (A.fertig || s.rev || s.over ? 0 : 1)) + '/10</span><span class="chip">bis ' + s.goal + ' 🐂</span>', seats: seats, center: center, status: status, mine: mine });
       },
       rules: '<h3>Ziel</h3><p>Möglichst wenige Hornochsen sammeln. Hat jemand am Rundenende mehr als die eingestellte Zahl (üblich 66), gewinnt, wer die wenigsten hat.</p><h3 data-sz="karten">Die Karten</h3><p>104 Karten, jede Zahl einmal. Die Hornochsen auf einer Karte zählen Minuspunkte. So viele Karten gibt es davon:</p><ul class="rg-anz"><li><b>1×</b> 7 Minuspunkte (die 55)</li><li><b>8×</b> 5 (Schnapszahlen: 11, 22 …)</li><li><b>10×</b> 3 (Zehner: 10, 20 …)</li><li><b>9×</b> 2 (Fünfer: 5, 15 …)</li><li><b>76×</b> 1 (alle anderen)</li></ul><h3 data-sz="ablauf">Ablauf</h3><p>Jeder bekommt 10 Karten, in der Mitte liegen 4 Reihen mit je einer Karte. In jedem Zug wählen alle gleichzeitig eine Karte. Dann werden sie aufgedeckt und von der kleinsten zur größten einsortiert. Nach 10 Zügen werden die Hornochsen der genommenen Karten gezählt.</p><h4 data-sz="einsortieren">Einsortieren</h4><p>Jede Karte kommt an die Reihe, deren letzte Karte am nächsten darunter liegt.</p><h4 data-sz="sechste">Die sechste Karte</h4><p>Wäre sie die sechste einer Reihe, nimmst du die fünf Karten und deine beginnt die Reihe neu.</p><h4 data-sz="zuklein">Kleiner als alle Reihenenden</h4><p>Du wählst eine Reihe, nimmst sie und beginnst sie mit deiner Karte neu.</p>'
     });
@@ -24982,7 +25018,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
           const qd = die(0, wob) + die(0, wob);
           const cup = auf ? '<div class="mxcup open">' + s.rev.d.map(v => die(v, wob)).join('') + '</div><p class="xlog">Angesagt war <b>' + nm(s.rev.ann) + '</b>, unter dem Becher: <b>' + nm(valOf(s.rev.d)) + '</b> – ' + xNm(s.rev.loser) + (s.rev.loser === me ? ' verlierst ' : ' verliert ') + (s.rev.n > 1 ? '2 Leben.' : 'ein Leben.') + '</p>'
             : s.cup ? '<div class="mxcup mxq' + (cupMine ? ' open' : '') + '">' + (cupMine ? s.cup.d.map(v => die(v, wob)).join('') : qd) + '</div>' : '<div class="mxcup mxq">' + die(0) + die(0) + '</div>';
-          center = cup + (s.ann != null && !auf ? '<p class="mxann">Ansage: <b>' + nm(s.ann) + '</b>' + (s.annBy ? ' <small>von ' + xNm(s.annBy) + '</small>' : '') + '</p>' : '');
+          center = cup + (s.ann != null && !auf ? '<p class="mxann">Ansage: <b>' + nm(s.ann) + '</b>' + (s.annBy ? ' <small>von ' + xNmD(s.annBy) + '</small>' : '') + '</p>' : '');
           if (my && s.phase === 'roll') center += '<div class="fwbtns">' + xBtn('roll', 'Würfeln', '', 'primary') + (s.cup && s.ann != null ? xBtn('pass', 'Ungesehen weitergeben', '', '') : '') + '</div>';
           if (my && s.phase === 'announce' && s.cup.by !== me) { const lo = s.ann == null ? -1 : rk(s.ann); center += xPick('Du hast nicht unter den Becher geschaut. Was sagst du an? <small>(höher als ' + nm(s.ann) + ')</small>', RANK.filter(v => rk(v) > lo).map(v => xBtn('ann', nm(v), ' data-v="' + v + '"', '')).join('')); }
           else if (my && s.phase === 'announce') { const real = valOf(s.cup.d), lo = s.ann == null ? -1 : rk(s.ann); center += xPick('Du hast <b>' + nm(real) + '</b>. Was sagst du an?' + (rk(real) <= lo ? ' <small>(Das reicht nicht – du musst flunkern.)</small>' : ''), RANK.filter(v => rk(v) > lo).map(v => xBtn('ann', nm(v), ' data-v="' + v + '"', v === real ? 'primary' : '')).join('')); }
@@ -27657,4 +27693,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:wFfkWf9z5BEw6t/FTx8qCjkC1jVdscyx848hQqQmdpLjrMkPSBT6xm4zPRNeyoGmQzH8q4FfhMadtMIIr9WeSg== -->
+<!-- unterschrift:hFOaZALf84rTEzdZHOdjYh4zzQL1zIGhoWKTq6JloNkoDt53IC3IWhmahxmcAu3YKZI3T1jAu36qEX2m1lo0gA== -->
