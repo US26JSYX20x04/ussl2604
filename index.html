@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0432 -->
+<!-- 230Rund3 v.0434 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="c784c990">
+<meta name="rund3-version" content="4cefc606">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-xN7hY3u/qrOkt1oi8x6nbfkLyspnTTmtS4nxCYUF5vY=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-U2l30xg9Bcz6g//Un+VOnUpjSwI87JUki8z8Jp/7jqs=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -1060,6 +1060,17 @@ main.game .center.haspile > .status { position: absolute; left: 0; right: 0; bot
  
 .sbcenter { display: flex; gap: 10px; justify-content: center; align-items: flex-start; position: relative; }
  
+.llinfo { box-sizing: border-box; margin: 6px auto 0; padding: 0 4px; width: 100%; max-width: 420px; min-height: 5.4em; line-height: 1.3; font-size: var(--s-fein); text-align: center; color: var(--parch); overflow-wrap: anywhere; }
+.llinfo small { display: block; margin-top: 2px; font-size: var(--s-klein); color: var(--brass-2); }
+.llinfo.weg { visibility: hidden; }
+ 
+.kinfo { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--brass); background: var(--flaeche); color: var(--brass-2); font: 700 var(--s-text) var(--body); cursor: pointer; }
+.kliste { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.kliste li { display: flex; gap: 12px; align-items: flex-start; }
+.kliste li > .card { flex: none; }
+.kliste small { color: var(--mist); }
+.kliste p { margin: 2px 0 0; font-size: var(--s-fein); }
+ 
  
 main.game.felt{position:relative}
 main.game.felt::before{content:"";position:absolute;z-index:0;pointer-events:none;left:calc(50% - (50% - max(12px,9%)) * var(--tsc,1));right:calc(50% - (50% - max(12px,9%)) * var(--tsc,1));top:calc(50% - (50% - 120px) * var(--tsc,1));bottom:calc(50% - (50% - 150px) * var(--tsc,1));border-radius:50%/45%;background:radial-gradient(ellipse at 50% 42%,#2f8a55 0%,#1f6b40 55%,#16512f 100%);border:14px solid #6b3f22;box-shadow:inset 0 0 0 3px rgba(255,220,160,.35),inset 0 0 40px rgba(0,0,0,.45),0 10px 30px rgba(0,0,0,.55),0 0 0 4px #3f2414}
@@ -1300,7 +1311,10 @@ body.htisch main.game.round .seats > .seat > .st > .minis.zahl { position: stati
 }
 .mebar > .tag.geb { font-size: var(--s-klein); padding: 1px 6px; }
  
-.metg { position: absolute; top: -.5px; right: 12px; transform: translateY(-50%); z-index: 2; display: flex; gap: 4px; }
+.metg { position: absolute; top: -.5px; right: 12px; transform: translateY(-50%); z-index: 2; display: flex; align-items: center; gap: 4px; }
+.mebar > .metg > .ordn { background: #1f1a3a; box-shadow: 0 0 0 2px #15122a; }
+body.compact .mebar > .metg > .ordn { min-width: 16px; height: 16px; padding: 2px 3px 0; font-size: var(--s-mini); }
+body.htisch main.game.round .mebar > .metg > .ordn { display: inline-flex; }
 .mebar > .metg > .tag { font-size: var(--s-klein); padding: 2px 6px 0; background: #1f1a3a; box-shadow: 0 0 0 2px #15122a; white-space: nowrap; }
 body.compact .metg { right: auto; left: 50%; transform: translate(-50%, -50%); }
 body.compact .mebar > .metg > .tag { font-size: var(--s-mini); padding: 2px 5px 0; }
@@ -2164,6 +2178,12 @@ main.game.gm-phasen .mebar .blindnote { order: 10; }
 }
  
 .seat .st .lltok { margin-left: auto; white-space: nowrap; font-size: var(--s-fein); }
+ 
+.gm-brief .sbcenter > .bp { width: calc(var(--cw, 60px) + 28px); }
+body .gm-brief .xhelp { min-height: 3.9em; line-height: 1.3; }
+@media (min-height: 760px) { body.compact .gm-brief .xhelp { min-height: 7.8em; } }
+ 
+@media (max-height: 700px) { body.compact .llinfo { min-height: 2.8em; margin-top: 2px; } }
  
  
 .card .cm.msym { font-weight: 900; -webkit-text-stroke: .05em currentColor; font-size: calc(var(--cw, 72px) * .5 * var(--cmid, 1)); line-height: 1; }
@@ -3105,7 +3125,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = 'c784c990';
+var APP_V = '4cefc606';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5668,8 +5688,44 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return 'Version ' + APP_V + ' · WLAN-Hilfe: ' + lan + ' · ' + br + ' auf ' + os + net;
   }
 
-  function dg(st) { if (!DIAG.t0) DIAG.t0 = Date.now(); if (!DIAG.log.length && st.indexOf('Version ') !== 0) DIAG.log.push('0.0 s  ' + dgHead()); DIAG.st = st; DIAG.log.push(((Date.now() - DIAG.t0) / 1000).toFixed(1) + ' s  ' + st); while (DIAG.log.length > 300) DIAG.log.shift(); try { console.info('[Verbindung] ' + st); } catch (e) { } if (typeof DIAG.cb === 'function') DIAG.cb(); }
+  function dg(st) { if (!DIAG.t0) DIAG.t0 = Date.now(); if (!DIAG.log.length && st.indexOf('Version ') !== 0) DIAG.log.push('0.0 s  ' + dgHead()); DIAG.st = st; DIAG.log.push(((Date.now() - DIAG.t0) / 1000).toFixed(1) + ' s  ' + st); while (DIAG.log.length > 300) DIAG.log.shift(); try { console.info('[Verbindung] ' + st); } catch (e) { } if (typeof DIAG.cb === 'function') DIAG.cb(); const a = BUCH_ART.find(x => x[0].test(st)); if (a) buch(a[1], st); }
   DIAG.dg = dg;
+
+
+
+  const BUCH_K = 'wiz.vbuch', BUCH_ART = [[/^Beim Vermittlungsdienst angemeldet/, 'dienst+'], [/^Vermittlungsdienst antwortet nicht/, 'dienst-'], [/angemeldet und bereit/, 'gast+'], [/^Gast kommt über eine Ersatz|^Ersatzverbindung steht/, 'ers+'], [/^Versuche Ersatz/, 'ers'], [/per QR-Code/, 'qr'],
+    [/^Spielleitung antwortet nicht mehr|^Verbindung fehlgeschlagen/, 'leit-'], [/^Fertig verbunden/, 'leit+'], [/KEIN Weg gefunden/, 'kein'], [/^Gast.*antwortet nicht mehr/, 'gast-'], [/^Beitritt zu Raum/, 'raum']];
+  let buchL = null;
+
+  function buchLesen() { if (!buchL) { try { buchL = JSON.parse(localStorage.getItem(BUCH_K) || '[]'); } catch (e) { buchL = []; } if (!Array.isArray(buchL)) buchL = []; const alt = Date.now() - 864e5; buchL = buchL.filter(e => Array.isArray(e) && e[0] > alt); } return buchL; }
+
+  function buch(art, text) {
+    const l = buchLesen(), n = l[l.length - 1], t = Date.now();
+    if (n && n[1] === art && n[2] === text) { n[3] = (n[3] || 1) + 1; n[4] = t; } else l.push([t, art, String(text).slice(0, 160)]);
+    while (l.length > 80) l.shift();
+    try { localStorage.setItem(BUCH_K, JSON.stringify(l)); } catch (e) { }
+  }
+  DIAG.buch = buch; DIAG.buchLesen = buchLesen;
+
+  if (typeof document !== 'undefined' && typeof addEventListener === 'function') {
+
+    const lage = () => { const r = DIAG.role ? DIAG.role() : '', n = DIAG.peers ? DIAG.peers().filter(p => p.open).length : 0; return !r ? '' : r === 'host' ? ' (Spielleitung, ' + n + (n === 1 ? ' Gerät' : ' Geräte') + ' verbunden)' : ' (Mitspieler' + (n ? ', verbunden' : ', ohne Verbindung') + ')'; };
+
+    const dauer = ms => ms < 90000 ? Math.round(ms / 1000) + ' s' : Math.round(ms / 60000) + ' min';
+    { const v = buchLesen()[buchLesen().length - 1]; let nav = ''; try { nav = performance.getEntriesByType('navigation')[0].type; } catch (e) { }
+
+      const tot = document.wasDiscarded || (v && v[1] === 'weg');
+      buch(tot ? 'start-tot' : nav === 'reload' ? 'start-neu' : 'start-auf', tot ? 'Seite neu gestartet: Das Gerät hatte sie im Hintergrund beendet' + (v && v[1] === 'weg' ? ' (' + dauer(Date.now() - v[0]) + ' nach dem Verlassen)' : '') : nav === 'reload' ? 'Seite von Hand oder vom Spiel neu geladen' : 'Seite geöffnet'); }
+    let zu = false, wegAt = 0;
+    addEventListener('pagehide', () => { if (!zu) { zu = true; buch('zu', 'Seite geschlossen oder neu geladen' + lage()); } });
+    addEventListener('pageshow', e => { if (e.persisted) buch('da', 'Seite wieder da (nicht neu geladen)'); zu = false; });
+    document.addEventListener('visibilitychange', () => {
+      if (zu) return;
+      if (document.hidden) { wegAt = Date.now(); buch('weg', 'App verlassen oder Bildschirm aus' + lage()); }
+      else if (wegAt) { buch('da', 'Zurück nach ' + dauer(Date.now() - wegAt)); wegAt = 0; }
+    });
+    addEventListener('offline', () => buch('netz-', 'Gerät meldet: kein Netz')); addEventListener('online', () => buch('netz+', 'Gerät meldet: Netz wieder da'));
+  }
 
   const candKind = c => { const m = / typ (\w+)/.exec(c || ''); const t = m ? m[1] : '?'; return t === 'host' ? (/ [0-9a-f-]+\.local /i.test(c) ? 'WLAN (verschlüsselt)' : 'WLAN') : t === 'srflx' || t === 'prflx' ? 'Internet' : t === 'relay' ? 'Umleitung' : t; };
 
@@ -6404,7 +6460,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
       const drop = () => {
         clearTimeout(c._helloT);
-        if (conns.delete(c)) pushPresence();
+        if (conns.delete(c)) { buch('gast-', gLab(c) + 'getrennt'); pushPresence(); }
         if (c._after) { c._after = null; hoBusy = false; if (hooks.onHandoverFail) hooks.onHandoverFail(); else if (hooks.onNotice) hooks.onNotice('Die Übergabe wurde abgebrochen, weil die Verbindung getrennt wurde.'); }
       };
       c._drop = drop; c.on('close', drop); c.on('error', drop);
@@ -6413,6 +6469,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     function host(roomCode, resume) {
       code = roomCode; role = 'host'; closed = false; hoBusy = false;
+      buch('raum', (resume ? 'Raum ' + roomCode + ' wieder aufgenommen' : 'Raum ' + roomCode + ' eröffnet') + ' als Spielleitung');
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem(HOST_KEY) || 'null'); } catch (e) { __kw(e); }
       mem.docs.clear(); cold.clear(); loading.clear(); delWhile.clear(); desSets.clear(); desMain = false; desOwn = true; coldOK = false;
@@ -6447,7 +6504,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       }).then(() => {
 
         if (root.navigator && root.navigator.onLine === false) return goOffline();
-        return openHostPeer(roomCode).catch(e => { if (e && e.type === 'unavailable-id') throw e; return goOffline(); });
+        return openHostPeer(roomCode).then(r => { buch('dienst+', 'Raum ist über den Vermittlungsdienst erreichbar'); return r; }).catch(e => { if (e && e.type === 'unavailable-id') throw e; return goOffline(); });
       });
     }
 
@@ -6476,6 +6533,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let offMode = false;
 
     function goOffline() {
+      buch('dienst-', 'Als Spielleitung ohne Internet: Vermittlungsdienst nicht erreichbar, Gäste können den Raum nicht finden');
       offMode = true; peer = null; linkUp = true;
       hooks.onLink(true); hooks.onPresence(presenceList());
       if (hooks.onOffline) hooks.onOffline(true);
@@ -6484,7 +6542,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     function tryOnline() {
       if (!offMode || role !== 'host' || closed || tryOnline.busy) return;
       tryOnline.busy = true;
-      openHostPeer(code).then(() => { offMode = false; tryOnline.busy = false; if (hooks.onOffline) hooks.onOffline(false); }, () => { tryOnline.busy = false; });
+      openHostPeer(code).then(() => { buch('dienst+', 'Internet wieder da: Raum ist über den Vermittlungsdienst erreichbar'); offMode = false; tryOnline.busy = false; if (hooks.onOffline) hooks.onOffline(false); }, () => { tryOnline.busy = false; });
     }
     if (typeof addEventListener === 'function') addEventListener('online', () => setTimeout(tryOnline, 1500));
 
@@ -6559,12 +6617,12 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     const netzPruef = () => { const ab = new AbortController(), t = setTimeout(() => ab.abort(), 5000); return fetch('https://0.peerjs.com/peerjs/id?ts=' + Date.now(), { cache: 'no-store', signal: ab.signal }).then(r => r.ok, () => false).then(ok => { clearTimeout(t); return ok; }); };
 
-    let netzAt = 0, netzFehl = 0;
+    let netzAt = 0, netzFehl = 0, netzAus = false;
 
     function netzLeitung() {
       if (!(hooks.netzWichtig && hooks.netzWichtig()) || Date.now() - netzAt < (netzFehl === 1 ? 4000 : 20000)) return;
       netzAt = Date.now();
-      netzPruef().then(ok => { if (role !== 'host' || closed) return; netzFehl = ok ? 0 : netzFehl + 1; if (netzFehl !== 1) hooks.onNetz(ok); });
+      netzPruef().then(ok => { if (role !== 'host' || closed) return; netzFehl = ok ? 0 : netzFehl + 1; if (netzFehl !== 1) hooks.onNetz(ok); if (netzFehl === 2 || (ok && netzAus)) { netzAus = !ok; buch(ok ? 'dienst+' : 'dienst-', ok ? 'Internet wieder da' : 'Kein Internet: Vermittlungsdienst nicht erreichbar'); } });
     }
 
     let tickAt = 0, ohneN = 0;
@@ -6573,7 +6631,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (closed || role !== 'client' || !lostAt || taking || Date.now() - piT > PI_MS * 2) return;
 
       const jetzt = Date.now(), seit = jetzt - Math.max(tickAt, lostAt); tickAt = jetzt;
-      if (!(peer && peer.open && !peer.disconnected)) { ohneN++; lostAt = Math.min(jetzt, lostAt + seit); return; }
+      if (!(peer && peer.open && !peer.disconnected)) { ohneN++; if (ohneN === 2) buch('dienst-', 'Kein Internet: Vermittlungsdienst nicht erreichbar'); lostAt = Math.min(jetzt, lostAt + seit); return; }
       ohneN = 0;
       const spare = !!(bkBlob && bkMine && !bkMine.h);
       const rank = spare ? 0 : hooks.takeoverRank ? hooks.takeoverRank() : -1;
@@ -6695,7 +6753,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           if (c === cand) { const alt = conn; cand = null; conn = c; try { if (alt) alt.close(); } catch (e) { __kw(e); } }
           wackel(false);
           ERS.verbunden(); dienstRuhe(); if (typeof hooks.onLeitungWeg === 'function') hooks.onLeitungWeg(false);
-          gotReady = true; clearTimeout(to); linkUp = true; lostAt = null; clearInterval(takeT); takeT = null; hooks.onLink(true); if (first.pending) dg('Fertig verbunden');
+          gotReady = true; clearTimeout(to); linkUp = true; lostAt = null; clearInterval(takeT); takeT = null; hooks.onLink(true); if (first.pending) dg('Fertig verbunden'); else buch('leit+', 'Wieder mit der Spielleitung verbunden');
           const q = queue; queue = [];
           q.forEach(op => { mem.apply(op); sendTo(c, { t: 'op', op }); });
           if (lastWant) sendTo(c, { t: 'want', l: lastWant });
@@ -13381,6 +13439,34 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (S.modal === 'perf' || S.modal === 'fehler') renderModal(true);
   }
 
+  function buchWarum() {
+    const l = DIAG.buchLesen ? DIAG.buchLesen() : []; let s = -1;
+    for (let i = l.length - 1; i >= 0 && s < 0; i--) if (l[i][1].indexOf('start') === 0) s = i;
+
+    const uhr = t => new Date(t).toLocaleTimeString('de-DE'), ab = l.slice(Math.max(0, s)), hat = (...a) => ab.some(e => a.indexOf(e[1]) >= 0), rolle = DIAG.role ? DIAG.role() : '', st = l[s];
+
+    const letzt = (...a) => { for (let i = ab.length - 1; i >= 0; i--) if (a.indexOf(ab[i][1]) >= 0) return ab[i]; return null; };
+
+    const vor = s > 0 ? +((/Spielleitung, (\d+) Ger/.exec(l[s - 1][2]) || [])[1] || 0) : 0, netz = letzt('dienst+', 'dienst-'), ohne = !!netz && netz[1] === 'dienst-';
+    const jetzt = (DIAG.peers ? DIAG.peers() : []).filter(p => p.open).length, z = [];
+    if (st) z.push(['Seite läuft seit', uhr(st[0]) + ' · ' + st[2]]);
+    if (netz) z.push(['Vermittlungsdienst (Internet)', (ohne ? 'nicht erreichbar' : 'erreichbar') + ' (Stand ' + uhr(netz[4] || netz[0]) + ')']);
+    if (rolle === 'host') {
+      z.push(['Verbundene Geräte', jetzt + (vor ? ' · vor dem Neustart ' + vor : '')]);
+      const g = letzt('gast-');
+      if (vor && st[1] !== 'start-auf' || vor && !hat('gast+')) z.push(['Grund', (st[1] === 'start-tot' ? 'Das Gerät hat die Seite im Hintergrund beendet.' : 'Die Seite der Spielleitung wurde neu geladen.') + ' Damit waren alle Verbindungen zu den Gästen weg, auch die Ersatzverbindungen.' +
+        (jetzt >= vor ? ' Inzwischen sind wieder alle da.' : ohne ? ' Ohne Internet finden die Gäste die Spielleitung danach nicht von selbst wieder. Es hilft nur „Per QR-Code verbinden“ oder Internet.' : ' Das Internet ist da, die Gäste sollten in wenigen Sekunden von selbst zurückkommen.')]);
+      else if (g) z.push(['Grund', 'Zuletzt getrennt um ' + uhr(g[4] || g[0]) + ': ' + g[2] + '. Die Spielleitung lief dabei weiter, das Gerät des Gasts war weg oder außer Reichweite.']);
+    } else if (rolle === 'client') {
+      const weg = letzt('leit-'), da = letzt('leit+', 'ers+');
+      if (weg && !(jetzt && da && (da[4] || da[0]) > weg[0])) z.push(['Grund', 'Die Spielleitung antwortet seit ' + uhr(weg[0]) + ' nicht.' + (hat('ers') ? ' Ersatzverbindungen ohne Internet wurden versucht, die Leitung nimmt sie nicht an – sie ist gesperrt, außer Reichweite oder hat die Seite neu geladen.' : '') + (ohne ? ' Der Weg über das Internet fehlt auch. Hat die Leitung neu geladen, hilft nur „Per QR-Code verbinden“.' : '')]);
+      else if (weg) z.push(['Grund', 'War getrennt ab ' + uhr(weg[0]) + ', wieder verbunden um ' + uhr(da[4] || da[0]) + (da[1] === 'ers+' ? ' über eine Ersatzverbindung (ohne Internet)' : '') + '.']);
+    }
+    return z.length ? z : [['–', 'noch nichts aufgezeichnet']];
+  }
+
+  const buchZeilen = n => { const l = DIAG.buchLesen ? DIAG.buchLesen().slice(-n) : [], uhr = t => new Date(t).toLocaleTimeString('de-DE'); return l.length ? l.map(e => [uhr(e[0]), e[2] + (e[3] > 1 ? ' (' + e[3] + '×, zuletzt ' + uhr(e[4]) + ')' : '')]) : [['–', 'leer']]; };
+
   function errReport() {
     if (S.modal === 'perf' || S.modal === 'fehler') hwLesen().catch(e => { HW.an = false; HW.at = Date.now(); __kw(e); });
     const ua = navigator.userAgent, br = (ua.match(/(Edg|OPR|Firefox|Chrome|CriOS|FxiOS|Version)\/([\d.]+)/g) || []).join(' ');
@@ -13395,14 +13481,18 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     const pm = q => { try { return matchMedia(q).matches; } catch (e) { return false; } };
     const appR = app ? app.getBoundingClientRect() : null;
+
+    const rund = viewRound() && (!handyKlein() || handyTischOk(m && m.status === 'playing' ? m.game : st.game || 'stich'));
     return [
       ['Seite', [['Version', APP_V], ['Adresse', location.protocol + '//' + location.host + location.pathname], ['Geöffnet als', pm('(display-mode: standalone)') ? 'App (Home-Bildschirm)' : 'Browser-Tab'], ['Zeit', new Date().toLocaleString('de-DE')]]],
       ['Gerät und Browser', [['Browser', br || ua], ['System', os], ['Sprache', navigator.language], ['Bildschirm', ((sw, sh) => ((window.innerWidth > window.innerHeight) !== (sw > sh) ? sh + ' × ' + sw : sw + ' × ' + sh))(screen.width, screen.height) + ' (Pixeldichte ' + window.devicePixelRatio + (/Windows/.test(os) ? ', Windows-Skalierung ca. ' + Math.round(window.devicePixelRatio * 100) + ' %' : '') + ')'], ['Fenster', window.innerWidth + ' × ' + window.innerHeight + (vv ? ' · Browser-Zoom/Pinch ' + Math.round(vv.scale * 100) + ' %' : '')], ['Bedienung', (pm('(pointer: coarse)') ? 'Touch' : 'Maus') + (navigator.maxTouchPoints ? ' · ' + navigator.maxTouchPoints + ' Touchpunkte' : '')], ['Wenig Bewegung gewünscht', pm('(prefers-reduced-motion: reduce)') ? 'ja' : 'nein'], ['Speicher (Seite)', mem], ['Browser-Speicher belegt', lsBytes >= 0 ? Math.round(lsBytes / 1024) + ' KB' : 'nicht verfügbar']]],
       ['Prozessor und Grafik', HW.z],
-      ['Darstellung', [['Zoom gesamt', sz('zoom')], ['gemessener Zoom-Faktor', (typeof rectZ === 'function' ? rectZ() : 1).toFixed(3) + ' (eingestellt ' + appZ().toFixed(2) + ')'], ['Handkarten', sz('hscale')], ['Karten in der Mitte', sz('cscale')], ['Tischgröße', sz('tscale')], ['Ansicht', (handyKlein() ? handyTisch() : viewRound()) ? 'um den Tisch' : 'alle oben'], ['Gespielte Karten', pileOn() ? 'im Kreis' : 'nebeneinander'], ['Leistungsmodus', UI.lite ? 'an' : 'aus'], ['Vollbild', document.fullscreenElement ? 'an' : 'aus'], ['Spielbereich', appR ? Math.round(appR.width) + ' × ' + Math.round(appR.height) : '–']]],
+      ['Darstellung', [['Zoom gesamt', sz('zoom')], ['gemessener Zoom-Faktor', (typeof rectZ === 'function' ? rectZ() : 1).toFixed(3) + ' (eingestellt ' + appZ().toFixed(2) + ')'], ['Handkarten', sz('hscale')], ['Karten in der Mitte', sz('cscale')], ['Tischgröße', sz('tscale')], ['Ansicht', rund ? 'um den Tisch' : 'alle oben'], ['Gespielte Karten', (handyKlein() ? rund : pileOn()) ? 'im Kreis' : 'nebeneinander'], ['Leistungsmodus', UI.lite ? 'an' : 'aus'], ['Vollbild', document.fullscreenElement ? 'an' : 'aus'], ['Spielbereich', appR ? Math.round(appR.width) + ' × ' + Math.round(appR.height) : '–']]],
       ['Raum und Spiel', [['Raum', S.code || '–'], ['Rolle', !S.code ? '–' : isHost() ? 'Spielleitung' : S.joined ? 'Mitspieler' : 'Zuschauer'], ['Verbindungsart', S.mode || '–'], ['Online', navigator.onLine ? 'ja' : 'nein'], ['Spiel', m ? (GAMES[m.status === 'playing' ? m.game : st.game] || {}).name || m.game || '–' : '–'], ['Status', m ? m.status : '–'], ['Personen', players.length + (bots ? ' (davon ' + bots + ' Computer)' : '')], ['Zuschauer', m && m.watchers ? Object.keys(m.watchers).length : 0], ['Computer spielt für mich', m && m.players && m.players[S.pid] && m.players[S.pid].auto ? 'ja' : 'nein'], ['Versionen der anderen', vers || '–'], ['Übungsmodus', st.tips ? 'an' : 'aus'], ['Originalnamen', brandOn() ? 'an' : 'aus']]],
       ['Letzte Spielaktionen', (() => { let l = []; try { l = histLines(); } catch (e) { l = []; } l = l.map(t => typeof t === 'string' ? t : t && (t.t || t.s) || '').map(t => logTxt(t).replace(/<[^>]+>/g, '')).filter(t => t && t[0] !== '\u0002' && t[0] !== '\u0003').slice(-10); return l.length ? l.map((t, i) => [String(i + 1), t]) : [['–', 'noch keine']]; })()],
       ['Letzte Fehler', __errs.length ? __errs.slice(-10).map((e, i) => [String(i + 1), e]) : [['–', 'keine Fehler aufgezeichnet']]],
+      ['Warum getrennt?', buchWarum()],
+      ['Verbindungsverlauf (auch vor dem Neuladen)', buchZeilen(40)],
       ['Verbindungsprotokoll (letzte Einträge)', (DIAG.log || []).slice(-8).map((l, i) => [String(i + 1), l]).concat((DIAG.log || []).length ? [] : [['–', 'leer']])]
     ];
   }
@@ -13656,7 +13746,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
       const stp = ps && ps.length === 5 ? [ps[1] - ps[0], ps[2] - ps[1], ps[3] - ps[2], ps[4] - ps[3], tE - ps[4]] : null;
       const d = tE - t, k = (S.meta && S.meta.status === 'playing' ? S.meta.game : S.code ? 'Warteraum' : 'Startseite') || '?', skip = UI.lastSig === ls && RSK.renders === sk + 1;
-      const role = !S.code ? '' : isHost() ? 'Spielleitung' : S.joined ? 'Mitspieler' : 'Zuschauer';
+      const role = !S.code || !S.meta ? '' : isHost() ? 'Spielleitung' : S.joined ? 'Mitspieler' : 'Zuschauer';
       st.forEach(x => {
         const r = x.r[k] || (x.r[k] = { n: 0, ms: 0, max: 0, sk: 0, b: [0, 0, 0, 0, 0, 0] });
         r.n++; r.ms += d; if (d > r.max) r.max = Math.round(d);
@@ -13958,7 +14048,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (PF_ON) pfSave();
     const d = PF || (() => { try { return JSON.parse(LS.get(PERF_D) || 'null'); } catch (e) { return null; } })();
     if (!d) return null;
-    return errReport().filter(g => ['Seite', 'Gerät und Browser', 'Prozessor und Grafik', 'Darstellung'].indexOf(g[0]) >= 0).concat(pfRows(d, PF_ON));
+    return errReport().filter(g => ['Seite', 'Gerät und Browser', 'Prozessor und Grafik', 'Darstellung', 'Warum getrennt?', 'Verbindungsverlauf (auch vor dem Neuladen)'].indexOf(g[0]) >= 0).concat(pfRows(d, PF_ON));
   }
 
   const devName = dv => (dv.self ? (dv.name || '?') + ' (Spielleitung, dieses Gerät)' : dv.name || '?') + (dv.names && dv.names.length > 1 ? ' – auch als ' + dv.names.filter(n => n !== dv.name).join(', ') : '');
@@ -15303,8 +15393,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     });
 
     root.querySelectorAll('section.mine .mebar').forEach(m => {
-      const l = m.querySelectorAll(':scope > .tag.geb, :scope > .gebs > .tag.geb'); if (!l.length) return;
+      const l = m.querySelectorAll(':scope > .tag.geb, :scope > .gebs > .tag.geb'), nr = m.querySelector('.ordn'); if (!l.length && (!nr || nr.parentNode.className === 'metg')) return;
       let g = m.querySelector(':scope > .metg'); if (!g) { g = document.createElement('span'); g.className = 'metg'; m.prepend(g); }
+      if (nr) g.prepend(nr);
       l.forEach(t => g.appendChild(t)); m.querySelectorAll(':scope > .gebs').forEach(x => { if (!x.firstChild) x.remove(); });
     });
     root.querySelectorAll('main.game:not(.gm-stapel) .seat > .st > .minis, main.game:not(.gm-stapel) .seat > .ss > .minis').forEach(mi => {
@@ -15492,6 +15583,15 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const pileH = (G, P, sy) => sy === 1 ? G.h : Math.max(1.9, 2 * Math.max.apply(null, G.slots.slice(0, P).map(sl => Math.abs(pileDy(sl, sy)) + .5)));
 
+
+  function pileLage(k, wert) {
+    if (!UI.pileLg) { try { UI.pileLg = new Map(JSON.parse(LS.get('wiz.pilelage') || '[]')); } catch (e) { UI.pileLg = new Map(); } }
+    if (!wert) return UI.pileLg.get(k);
+    if (UI.pileLg.size >= 40) UI.pileLg.delete(UI.pileLg.keys().next().value);
+    UI.pileLg.set(k, wert); clearTimeout(UI.pileLgT); UI.pileLgT = setTimeout(() => LS.set('wiz.pilelage', JSON.stringify([...UI.pileLg])), 1500);
+    return wert;
+  }
+
   function layoutPile() {
     const main = $('main.game'); if (!main) return;
     const tr = main.querySelector('.center .trick:not(.lasttrick)'); if (!tr) return;
@@ -15539,6 +15639,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
       if (pf && pf.k === fk) { G = pileGeo(P, pf.v); keep = pf; }
+
+      const lgK = !keep && handyTisch() ? [P, cwb, tb, meTop, mr.left, mr.right].concat(...seatsR.map(r => [r.left, r.top, r.right, r.bottom])).map(x => Math.round(x * 10) / 10).join(',') : '';
+      if (lgK) { const a = pileLage(lgK); if (a) { keep = { k: fk, v: a[0], f: a[1], cy: a[2], sx: a[3], sy: a[4] }; G = pileGeo(P, keep.v); pm.set(fk, keep); } }
       if (!keep) UI.pileSX = 1;
       if (!keep) for (const sx of coarse ? [1, 0.85, 0.7] : [1]) for (const v of [0]) { SX = sx;
         G = pileGeo(P, v);
@@ -15559,7 +15662,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (keep) { best = keep.f; bcy = keep.cy; bG = pileGeo(P, keep.v); }
       if (!coarse) { UI.pileSX = 1; UI.pileSY = 1; }
       else UI.pileFit = { k: fk, v: [0, 1, 2].find(v => pileGeo(P, v) === bG) || 0, f: best, cy: bcy, sx: UI.pileSX, sy: UI.pileSY };
-      if (coarse && !keep) { if (pm.size > 60) pm.clear(); pm.set(fk, UI.pileFit); }
+      if (coarse && !keep) { if (pm.size > 60) pm.clear(); pm.set(fk, UI.pileFit); if (lgK) pileLage(lgK, [UI.pileFit.v, best, bcy, UI.pileSX, UI.pileSY]); }
       G = bG;
       const auto = Math.round(best * 100), eff = Math.min(auto, midRule(auto));
       cw = Math.max(34, Math.floor(cwb * Math.max(eff / 100, 0.3) * (!coarse && S.meta && S.meta.game === 'hexstich' ? 1.05 : 1)));
@@ -15626,7 +15729,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const hs = bx.map(b => R0(b).height), tot = hs.reduce((a, b) => a + b + 10, 0) - 10;
     const ws = bx.map(b => R0(b).width), bw = Math.max.apply(null, ws), cx = (cr.left + cr.right) / 2, L = cx - bw / 2 - 4, R = cx + bw / 2 + 4;
     const inner = [...ce.querySelectorAll('.card, .bp, .who')].filter(e => e.offsetHeight && !e.closest('.pkfl'));
-    const obs = inner.concat(rest.filter(k => !k.querySelector('.card, .bp')), [...main.querySelectorAll('.seat, section.mine')])
+    const obs = inner.concat(rest.filter(k => !k.querySelector('.card, .bp') && !k.classList.contains('llinfo')), [...main.querySelectorAll('.seat, section.mine')])
       .map(R0).filter(q => q.width && q.height && q.right > L && q.left < R);
     const ac = [...an.querySelectorAll('.card, .bp')].filter(e => e.offsetHeight).map(R0), aT = ac.length ? Math.min.apply(null, ac.map(q => q.top)) : ar.top, aB = ac.length ? Math.max.apply(null, ac.map(q => q.bottom)) : ar.bottom;
     const bot = cr.bottom - (parseFloat(cs.paddingBottom) || 0) - 4, top = cr.top + 4;
@@ -15651,7 +15754,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const cl = cr.left + (parseFloat(cs.paddingLeft) || 0), crr = cr.right - (parseFloat(cs.paddingRight) || 0);
 
     const box = ac.length ? { l: Math.min.apply(null, ac.map(q => q.left)), r: Math.max.apply(null, ac.map(q => q.right)), t: Math.min.apply(null, ac.map(q => q.top)), b: Math.max.apply(null, ac.map(q => q.bottom)) } : (q => ({ l: q.left, r: q.right, t: q.top, b: q.bottom }))(an.getBoundingClientRect().zz);
-    const all = inner.concat(rest.filter(k => !k.querySelector('.card, .bp')), [...main.querySelectorAll('.seat, section.mine')]).map(R0).filter(q => q.width && q.height);
+    const all = inner.concat(rest.filter(k => !k.querySelector('.card, .bp') && !k.classList.contains('llinfo')), [...main.querySelectorAll('.seat, section.mine')]).map(R0).filter(q => q.width && q.height);
     const top = cr.top + 4, bot = cr.bottom - (parseFloat(cs.paddingBottom) || 0) - 4;
     for (const side of ['r', 'l']) {
       const x0 = side === 'r' ? box.r + 14 : cl, x1 = side === 'r' ? crr : box.l - 14, w = Math.min(340, x1 - x0);
@@ -15669,7 +15772,13 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     return false;
   }
 
+  function mitteFest() {
+    const ce = UI.pileCy && document.querySelector('main.game.round .center'); if (!ce || ce.classList.contains('pkhost')) return false;
+    const k = [...ce.children], an = pinAnchor(k); return !!an && an.classList.contains('pile') && !!an.style.height && !k.some(isFloatK) && !ce.querySelector('.summary');
+  }
+
   function pinCenter() {
+    if (mitteFest()) { wkz('nachMitte'); return; }
     floatPick(); pinCenter0(); floatPick();
     wkz('nachMitte');
   }
@@ -18392,6 +18501,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const neu = root.querySelector('.rg-inhalt'); if (neu) neu.scrollTop = oben;
   }
 
+
+  function rgBilder(sz) {
+    const l = sz.schritte.map((s, i) => i).filter(i => sz.schritte[i][0] >= 1900 || i === sz.still);
+    return l.length ? l : [sz.schritte.length - 1];
+  }
+
   function rgSzene(fig, sz, box) {
     const buehne = fig.querySelector('.rg-buehne'), satz = fig.querySelector('.rg-satz'), lauf = RG.lauf, el = {};
     buehne.innerHTML = '';
@@ -18415,7 +18530,6 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const mass = () => buehne.style.setProperty('--u', (buehne.clientWidth / 100) + 'px');
     mass(); const ro = new ResizeObserver(mass); ro.observe(buehne); RG.waechter.push(ro);
     anfang();
-    if (rgRuhig()) { const bis = sz.still === undefined ? sz.schritte.length - 1 : sz.still; for (let i = 0; i <= bis; i++) schritt(i); return; }
     let sicht = false, wartet = null;
 
     const nach = (ms, f) => { RG.zeit.push(setTimeout(() => { if (lauf !== RG.lauf || !buehne.isConnected) return; if (sicht) f(); else wartet = f; }, ms)); if (RG.zeit.length > 400) RG.zeit.splice(0, 200); };
@@ -18425,7 +18539,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       buehne.classList.add('weg');
       nach(450, () => { buehne.classList.add('ruck'); anfang(); void buehne.offsetWidth; buehne.classList.remove('ruck', 'weg'); nach(500, () => spiel(0)); });
     };
-    wartet = () => spiel(0);
+
+    const bilder = rgRuhig() ? rgBilder(sz) : null;
+
+    const zeige = n => {
+      anfang(); for (let i = 0; i <= bilder[n]; i++) schritt(i);
+      if (bilder.length > 1) nach(Math.max(3500, satz.textContent.length * 75), () => zeige((n + 1) % bilder.length));
+    };
+    if (bilder) { buehne.classList.add('ruck'); zeige(0); } else wartet = () => spiel(0);
     const io = new IntersectionObserver(l => { sicht = l[l.length - 1].isIntersecting; if (sicht && wartet) { const f = wartet; wartet = null; f(); } }, { root: box, threshold: .35 });
     io.observe(buehne); RG.waechter.push(io);
   }
@@ -18563,6 +18684,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     else if (S.modal === 'theme') { title = 'Farben anpassen'; body = themeHTML(); }
     else if (S.modal === 'lasttrick') { title = 'Letzter Stich'; body = lastTrickHTML(); cls += ' mid'; }
     else if (S.modal === 'pkhands') { title = 'Poker-Blätter (stärkstes oben)'; body = XG.poker && XG.poker.hands ? XG.poker.hands(designX((S.meta && S.meta.designId) || 'default'), S.pid) : ''; cls += ' mid'; }
+    else if (S.modal === 'karten') { const g = S.meta && S.meta.status === 'playing' && XG[S.meta.game], X = tableX(); title = 'Alle Karten'; body = g && g.kartenHTML ? '<div class="dzT' + scopeCls(X.D) + ' gm-' + S.meta.game + '">' + g.kartenHTML(X) + '</div>' : ''; cls += ' mid'; }
     else if (S.modal === 'hist') { title = 'Spielverlauf'; body = histHTML(); cls += ' mid'; }
     else if (S.modal === 'lb') { title = 'Rangliste der Sitzung'; body = lbHTML(true); cls += ' mid'; }
     else if (S.modal === 'lbset') { title = 'Punkte der Rangliste'; body = lbSetHTML(); cls += ' narrow'; }
@@ -18886,7 +19008,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     function deal(s, first) {
       const d = xShuffle(s.ext ? EXT : BASE);
       s.reserve = d.pop(); s.open = s.order.length === 2 ? d.splice(0, 3) : [];
-      s.hand = {}; s.disc = {}; s.out = {}; s.prot = {}; s.seen = {}; s.heap = []; s.jester = null; s.force = null; s.chan = null; s.over = null;
+      s.hand = {}; s.disc = {}; s.out = {}; s.prot = {}; s.seen = {}; s.heap = []; s.info = ''; s.jester = null; s.force = null; s.chan = null; s.over = null;
       s.order.forEach(p => { s.hand[p] = [d.pop()]; s.disc[p] = []; s.out[p] = false; s.prot[p] = false; });
       s.deck = d; s.turn = first; s.hand[s.order[first]].push(s.deck.pop());
     }
@@ -18942,7 +19064,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const el = targets(s, p, c), forced = s.force;
       s.force = null; s.seen[p] = null;
       tg = (tg || []).filter((t, n, a) => el.indexOf(t) >= 0 && a.indexOf(t) === n);
-      let msg = nm + ' spielt ' + NAMES[c];
+
+      let msg = nm + ' spielt ' + NAMES[c], info = '';
 
       const t = tg[0], need = !needs(c) ? 0 : c === '2k' ? 2 : 1;
       if (need && el.length < need) msg += ' – ohne Wirkung.';
@@ -18956,15 +19079,17 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
           if (c === '1' && th === '0a') { put(s, t, '0a'); s.hand[t] = []; const n = draw(s); if (n) s.hand[t].push(n); kick(s, p); msg += tn + ' hatte den Assassinen, ' + nm + ' scheidet aus.'; }
           else if (val(th) === guess) { if (c === '1') { kick(s, t); msg += 'richtig, ' + tn + ' scheidet aus.'; } else { s.tokens[p]++; if (th !== '8') redraw(s, t); msg += 'richtig, ein Herz für ' + nm + '.' + (th !== '8' ? ' ' + tn + ' zieht neu.' : ''); } }
           else msg += 'falsch.';
-        } else if (c === '2') { s.seen[p] = [{ p: t, c: th }]; msg += ' und sieht die Karte von ' + tn + '.'; }
-        else if (c === '3b') { s.seen[p] = tg.slice(0, 2).map(q => ({ p: q, c: s.hand[q][0] })); msg += ' und sieht die Karte von ' + tg.slice(0, 2).map(pname).join(' und ') + '.'; }
+          info = nm + ' hat bei ' + tn + ' ' + (s.ext ? 'eine ' + guess : BVAL[guess]) + ' geraten: ' + msg.slice(msg.lastIndexOf(': ') + 2);
+        } else if (c === '2') { info = nm + ' hat die Karte von ' + tn + ' gesehen.'; s.seen[p] = [{ p: t, c: th }]; msg += ' und sieht die Karte von ' + tn + '.'; }
+        else if (c === '3b') { info = nm + ' hat die Karte von ' + tg.slice(0, 2).map(pname).join(' und ') + ' gesehen.'; s.seen[p] = tg.slice(0, 2).map(q => ({ p: q, c: s.hand[q][0] })); msg += ' und sieht die Karte von ' + tg.slice(0, 2).map(pname).join(' und ') + '.'; }
         else if (c === '3' || c === '7w') {
           const a = val(s.hand[p][0]), b = val(th), lose = a === b ? null : (a < b) === (c === '3') ? p : t;
           s.seen[p] = [{ p: t, c: th }]; s.seen[t] = [{ p: p, c: s.hand[p][0] }];
           msg += ' und vergleicht mit ' + tn + ': ' + (lose ? pname(lose) + ' scheidet aus.' : 'Gleichstand.');
+          info = nm + ' hat die Karte mit ' + tn + ' verglichen: ' + (lose ? pname(lose) + ' scheidet aus.' : 'Gleichstand.');
           if (lose) kick(s, lose);
         } else if (c === '5') { msg += ': ' + (t === p ? nm : tn) + ' legt die Handkarte ab' + (kind(th) === '8' ? ' – die Prinzessin! Ausgeschieden.' : ' und zieht neu.'); redraw(s, t); }
-        else if (k === '6') { const mine = s.hand[p][0]; s.hand[p] = [th]; s.hand[t] = [mine]; msg += ' und tauscht mit ' + tn + '.'; }
+        else if (k === '6') { const mine = s.hand[p][0]; s.hand[p] = [th]; s.hand[t] = [mine]; msg += ' und tauscht mit ' + tn + '.'; info = nm + ' hat die Karte mit ' + tn + ' getauscht.'; }
         else if (c === '4s') { s.force = t; msg += ': Die nächste Karte mit Ziel muss ' + tn + ' treffen.'; }
         else if (c === '2k') { const u = tg[1], hu = s.hand[u][0]; s.hand[u] = [th]; s.hand[t] = [hu]; s.seen[p] = [{ p: t, c: hu }]; msg += ': ' + tn + ' und ' + pname(u) + ' tauschen.'; }
         else if (c === '0n') { s.jester = { by: p, on: t }; msg += ' und tippt auf ' + tn + '.'; }
@@ -18974,10 +19099,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       else if (c === 'b6') {
         const n = Math.min(2, s.deck.length);
         if (!n) msg += ' – ohne Wirkung, der Stapel ist leer.';
-        else { for (let j = 0; j < n; j++) s.hand[p].push(s.deck.pop()); s.chan = p; xLog(s, msg + ' und zieht ' + (n === 1 ? 'eine Karte.' : 'zwei Karten.')); return s; }
+        else { for (let j = 0; j < n; j++) s.hand[p].push(s.deck.pop()); s.chan = p; s.info = nm + ' spielt ' + NAMES[c] + ' und wählt eine Karte.'; xLog(s, msg + ' und zieht ' + (n === 1 ? 'eine Karte.' : 'zwei Karten.')); return s; }
       }
       else msg += '.';
-      xLog(s, msg);
+      xLog(s, msg); s.info = info || msg;
 
       const now = s.ext ? s.order.filter(q => s.tokens[q] > s0.tokens[q] && s.tokens[q] >= s.goal) : [];
       if (now.length) { s.winners = now; s.winner = now[0]; s.over = { win: now, spy: null }; xLog(s, now.map(pname).join(' und ') + (now.length > 1 ? ' haben' : ' hat') + ' genug Herzen – das Spiel ist entschieden.'); return s; }
@@ -19129,11 +19254,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       html(X, s, me) {
         const U = UI.x, seated = s.order.indexOf(me) >= 0, cur = s.chan || s.order[s.turn], myTurn = seated && !s.over && !s.chan && cur === me, cw = cardW(), tok = s.ext ? '♥' : '◆';
         const tiny = c => card(c, X, { cls: 'tiny' });
-        const tags = p => (s.out[p] ? '<span class="tag dim geb">ausgeschieden</span>' : s.prot[p] ? '<span class="tag gold geb">geschützt</span>' : '') + (s.jester && s.jester.on === p ? '<span class="tag geb">Tipp des Hofnarren</span>' : '') + (s.force === p ? '<span class="tag geb">Ziel des Schmeichlers</span>' : '') + (s.disc[p].indexOf('b0') >= 0 ? '<span class="tag geb">Spionin gespielt</span>' : '') + (s.disc[p].indexOf('5g') >= 0 ? '<span class="tag geb">Graf</span>' : '') + (s.disc[p].indexOf('6m') >= 0 ? '<span class="tag geb">Marschall</span>' : '');
+
+        const tags = p => (s.out[p] ? '<span class="tag dim geb">ausgeschieden</span>' : s.prot[p] ? '<span class="tag gold geb">geschützt</span>' : '');
         
         const seats = aroundMe(s.order).map(p => xSeat(p, cur === p && !s.over, tags(p)).replace('</div><div class="ss">', '<span class="lltok">' + tok + ' <b>' + s.tokens[p] + '</b></span></div><div class="ss">')).join('');
         const ws = s.winners || (s.winner ? [s.winner] : []);
-        let center, status = '';
+        let center;
         if (s.over && !sumWait(s)) center = xSum(s, s.winner ? (ws.length > 1 ? 'Es gewinnen ' + ws.map(xNm).join(' und ') : xWin(s, me)) : 'Runde ' + s.round + ': ' + s.over.win.map(xNm).join(' und ') + (s.over.win.length > 1 || s.over.win[0] === me ? ' gewinnen' : ' gewinnt'), xTable(['', 'Handkarte', s.ext ? 'Herzen' : 'Steine'], s.order.map(p => ({ p: p, win: s.over.win.indexOf(p) >= 0, cells: [esc(pname(p)), s.out[p] ? 'ausgeschieden' : esc(nv(s.hand[p][0])), '<b>' + s.tokens[p] + '</b>' + (s.over.spy === p ? ' (Spionin +1)' : '')] }))), 'Nächste Runde');
         else {
           let ask = '';
@@ -19142,19 +19268,25 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
             if (U.tg.length < need || (c === '3b' && !U.done && U.tg.length < 2)) ask = xPick(NAMES[c] + ': ' + (c === '2k' ? 'Wähle zwei Personen (' + U.tg.length + ' von 2).' : c === '3b' && U.tg.length ? 'Noch eine zweite Person?' : 'Wähle eine Person.'), el.filter(q => U.tg.indexOf(q) < 0 && (!s.force || el.indexOf(s.force) < 0 || U.tg.length || q === s.force)).map(q => xBtn('t', q === me ? 'Mich selbst' : esc(pname(q)), ' data-p="' + esc(q) + '"')).join('') + (c === '3b' && U.tg.length ? xBtn('ok', 'Nur diese eine', '', 'primary') : '') + cancel);
             else ask = xPick(NAMES[c] + ': Welche Karte hat ' + esc(pname(U.tg[0])) + '?', allVals.map(v => xBtn('g', s.ext ? String(v) : v + ' ' + BVAL[v], ' data-v="' + v + '"')).join('') + cancel);
           }
+
+          const seen = seated && s.seen[me] ? s.seen[me].map(k => esc(pname(k.p)) + ' hält ' + esc(nv(k.c)) + '.').join(' ') : '';
+          const info = '<p class="llinfo' + (ask ? ' weg' : '') + '" aria-live="polite">' + esc(s.info || '') + (seen ? '<small>Nur für dich: ' + seen + '</small>' : '') + '</p>';
           const heap = s.heap || [], top = heap[heap.length - 1];
-          center = '<div class="sbcenter" style="--cw:' + Math.round(cw * .8) + 'px"><div class="bp drawp">' + backHTML(X, K) + '<span class="who">Stapel · ' + s.deck.length + '</span></div><div class="bp drawp">' + (top !== undefined ? card(top, X) : '<span class="card slot"></span>') + '<span class="who">Ablage · ' + heap.length + '</span></div>' + (s.open.length ? '<div class="bp drawp"><span class="pgc">' + s.open.map(tiny).join('') + '</span><span class="who">nicht im Spiel</span></div>' : '') + '</div>' + ask;
-          const seen = seated && s.seen[me] ? s.seen[me].map(k => 'Du hast gesehen: ' + esc(pname(k.p)) + ' hält ' + esc(nv(k.c)) + '.').join(' ') : '';
-          status = seen ? '<small>' + seen + '</small>' : '';
+          center = '<div class="sbcenter" style="--cw:' + Math.round(cw * .8) + 'px"><div class="bp drawp">' + backHTML(X, K) + '<span class="who">Stapel · ' + s.deck.length + '</span></div><div class="bp drawp">' + (top !== undefined ? card(top, X) : '<span class="card slot"></span>') + '<span class="who">Ablage · ' + heap.length + '</span></div>' + (s.open.length ? '<div class="bp drawp"><span class="pgc">' + s.open.map(tiny).join('') + '</span><span class="who">nicht im Spiel</span></div>' : '') + '</div>' + info + ask;
         }
         let mine;
         if (seated) {
           const hand = s.hand[me] || [], pickKeep = s.chan === me;
-          mine = xMe(me, myTurn || pickKeep, '<span>' + tok + ' <b>' + s.tokens[me] + '</b> von ' + s.goal + '</span>', tags(me)) +
+          mine = xMe(me, myTurn || pickKeep, '<span>' + tok + ' <b>' + s.tokens[me] + '</b> von ' + s.goal + '</span>', tags(me) + '<button class="kinfo" data-act="modal" data-m="karten" aria-label="Alle Karten erklären" title="Alle Karten erklären">i</button>') +
             xFan(hand.length, cw, k => ({ c: (pickKeep || (myTurn && !mustCountess(hand, k)) ? 'ok' : myTurn ? 'no' : '') + (U.ci === k ? ' sel' : ''), a: 'data-a="' + (pickKeep ? 'keep' : 'c') + '" data-i="' + k + '"', h: card(hand[k], X) })) +
             '<p class="xhelp">' + hand.map(c => '<b>' + nv(c) + '</b>: ' + tx(c)).join('<br>') + '</p>';
         } else mine = specBar(s.order);
-        return xMain(K, { chips: '<span class="chip">Runde ' + s.round + '</span><span class="chip">' + s.goal + (s.ext ? ' Herzen' : ' Steine') + '</span>' + (s.ext ? '<span class="chip">erweitert</span>' : ''), seats: seats, center: center, status: status, mine: mine });
+        return xMain(K, { chips: '<span class="chip">Runde ' + s.round + '</span><span class="chip">' + s.goal + (s.ext ? ' Herzen' : ' Steine') + '</span>' + (s.ext ? '<span class="chip">erweitert</span>' : ''), seats: seats, center: center, mine: mine });
+      },
+
+      kartenHTML(X) {
+        const s = xState(K), l = s && s.ext ? EXT : BASE;
+        return '<ul class="kliste">' + l.filter((c, i) => l.indexOf(c) === i).sort((a, b) => val(a) - val(b)).map(c => '<li>' + card(c, X, { cls: 'tiny' }) + '<div><b>' + esc(nv(c)) + '</b> <small>' + oft(l, c) + '× im Stapel</small><p>' + tx(c) + '</p></div></li>').join('') + '</ul>';
       },
 
       stapel: erw => (erw ? EXT : BASE).slice(),
