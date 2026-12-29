@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0442 -->
+<!-- 230Rund3 v.0443 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="f448177e">
+<meta name="rund3-version" content="4937c4ae">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-iy1/TOT9ks6FG2YX0QY4F0DDE+SPTdJASnLyx9zoVTU=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-++ORiJ2kwN5rTZYbxPhmLfnqQwi+NIsmvOdECuU7X6E=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -3139,7 +3139,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = 'f448177e';
+var APP_V = '4937c4ae';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6066,7 +6066,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0442' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0443' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -7029,7 +7029,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     let tickAt = 0, ohneN = 0;
 
 
-    let leitOhne = false, leitOhneAb = 0; const LEIT_WARTE = 600000;
+
+    let leitOhne = false, leitOhneAb = 0; const LEIT_WARTE = root.__leitWarte || 600000;
 
     function takeTick() {
       if (closed || role !== 'client' || !lostAt || taking || Date.now() - piT > PI_MS * 2) return;
@@ -7037,8 +7038,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const jetzt = Date.now(), seit = jetzt - Math.max(tickAt, lostAt); tickAt = jetzt;
       if (!(peer && peer.open && !peer.disconnected)) { ohneN++; if (ohneN === 2) buch('dienst-', 'Kein Internet: Vermittlungsdienst nicht erreichbar'); lostAt = Math.min(jetzt, lostAt + seit); return; }
       if (leitOhne) {
-        if (!leitOhneAb) { leitOhneAb = jetzt; dg('Spielleitung fehlt und hatte kein Internet: 10 min keine Übernahme'); }
-        if (jetzt - leitOhneAb < LEIT_WARTE) { ohneN = 2; lostAt = Math.min(jetzt, lostAt + seit); return; }
+        if (!leitOhneAb) { leitOhneAb = jetzt; dg('Spielleitung fehlt und hatte kein Internet: keine automatische Übernahme'); }
+        ohneN = 2; lostAt = Math.min(jetzt, lostAt + seit); return;
       }
       ohneN = 0;
       const spare = !!(bkBlob && bkMine && !bkMine.h);
@@ -7326,6 +7327,10 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       want(list) { lastWant = list; if (role === 'client' && linkUp && conn && conn.open) sendTo(conn, { t: 'want', l: list }); },
       bkRestore,
       restoring: () => RS.on,
+
+      darfUebernehmen: () => role === 'client' && !closed && !taking && !!lostAt && leitOhne && !!leitOhneAb && Date.now() - leitOhneAb >= LEIT_WARTE && !!(peer && peer.open && !peer.disconnected),
+
+      async uebernehmen() { if (!(await netzPruef()) || role !== 'client' || !lostAt || taking || closed) return false; leitOhne = false; promote(); return true; },
       isSpare: () => !!(bkBlob && bkMine && !bkMine.h),
 
       peek(p) { return mem.get(p); },
@@ -10357,9 +10362,13 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
 
 
+  const AKT = { t: Date.now(), r: null, m: null, max: window.__aktMax || 2 * 3600e3 };
+
 
   function raumStufe() {
     const m = S.meta; if (!S.code || !m || S.mode !== 'peer') return 0;
+    if (S.rounds !== AKT.r || m !== AKT.m) { AKT.r = S.rounds; AKT.m = m; AKT.t = Date.now(); }
+    if (Date.now() - Math.max(AKT.t, UI.wkAct) > AKT.max) return 1;
     const ich = UI.hsBase || S.pid, fremd = id => id !== ich && !isRealBot(id) && !isLocal(id);
     return (m.host && m.host !== ich) || Object.keys(m.players || {}).some(fremd) || Object.keys(m.watchers || {}).some(id => id !== ich) ? 2 : 1;
   }
@@ -11744,6 +11753,13 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (n > 1 && i === UI.qmLast[q[0]]) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
       UI.qmLast[q[0]] = i; UI.qmAt = now; emoCool(cdOf('qmCd'));
       wkz('gesendet', 'Spruch', null, now); w(backend.update(gamePath(), { emo: { [S.pid]: Object.assign({ to: null, fx: null, fy: null, x: null, a: null, k: null, e: null, q: q[0], i: i, c: null, t: now }, i >= q[3].length ? { to: to } : {}) } }));
+    },
+
+
+    leitNehmen() {
+      const sicher = backend.isSpare && backend.isSpare();
+      confirmBox('Nur übernehmen, wenn das Handy der Spielleitung nicht zurückkommt. Danach findet es nicht mehr in diese Runde, und Mitspieler ohne eigenes Internet auch nicht.' + (sicher || !(S.meta && S.meta.status === 'playing') ? '' : ' Auf diesem Gerät liegt keine Sicherung: Die laufende Partie kann verloren gehen.'),
+        'Übernehmen', () => backend.uebernehmen().then(ok => { if (!ok) toast('Übernehmen geht gerade nicht: kein Internet, oder die Spielleitung ist wieder da.'); }), null, 'Spielleitung übernehmen?');
     },
 
     takeHost() { confirmBox('Spielleitung übernehmen? Du teilst dann die Karten aus und änderst die Einstellungen.', 'Übernehmen', () => w(backend.update(gamePath(), { host: S.pid }))); },
@@ -13983,11 +13999,11 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (S.mode === 'peer' && backend.lostFor && S.meta && S.meta.host !== S.pid) {
         const cand = takeCand(), first = cand[0], wn = id => { const p = (S.meta.players || {})[id] || (S.meta.watchers || {})[id]; return (p && p.name) || 'ein anderes Gerät'; };
         const ersatz = S.meta.status === 'playing' && settings().backup !== false, ab = hooks.takeoverMs(), left = Math.ceil(((ersatz ? Math.min(ab, 40000) : ab) - backend.lostFor()) / 1000);
-        extra = backend.ohneNetz && backend.ohneNetz() ? ' Ohne Internet wird die Leitung nicht weitergegeben. Die Partie wartet, bis sie wieder da ist.' : !first ? ' Kommt die Spielleitung nicht zurück, übernimmt nach etwa einer Minute ein anderes Gerät.' : left > 0 ? ' Kommt die Spielleitung nicht zurück, ' + (first === S.pid ? 'übernimmst du' : 'übernimmt ' + esc(wn(first))) + ' den Raum in etwa ' + left + ' s' + (first === S.pid ? '' : ' (sonst das nächste Gerät)') + '.' : ' Raum wird übernommen …';
+        extra = backend.ohneNetz && backend.ohneNetz() ? ' Ohne Internet wird die Leitung nicht weitergegeben. Die Partie wartet, bis sie wieder da ist.' + (backend.darfUebernehmen && backend.darfUebernehmen() ? ' <button class="btn small" data-act="leitNehmen">Spielleitung übernehmen</button>' : '') : !first ? ' Kommt die Spielleitung nicht zurück, übernimmt nach etwa einer Minute ein anderes Gerät.' : left > 0 ? ' Kommt die Spielleitung nicht zurück, ' + (first === S.pid ? 'übernimmst du' : 'übernimmt ' + esc(wn(first))) + ' den Raum in etwa ' + left + ' s' + (first === S.pid ? '' : ' (sonst das nächste Gerät)') + '.' : ' Raum wird übernommen …';
         clearTimeout(UI.lostT); UI.lostT = setTimeout(requestRender, 1000);
       }
       const ohne = !!(backend.ohneNetz && backend.ohneNetz()), lang = S.mode === 'peer' && backend.lostFor && backend.lostFor() > 30000;
-      if (S.hgL && S.meta) b += '<div class="banner">' + wegText(S.meta.host) + LEITUNG_ZURUECK + (ohne ? '' : extra) + (lang || ohne ? ' <button class="btn small" data-act="qrNeu">Per QR-Code verbinden</button>' : '') + '</div>';
+      if (S.hgL && S.meta) b += '<div class="banner">' + wegText(S.meta.host) + LEITUNG_ZURUECK + (ohne && !/leitNehmen/.test(extra) ? '' : extra) + (lang || ohne ? ' <button class="btn small" data-act="qrNeu">Per QR-Code verbinden</button>' : '') + '</div>';
       else b += '<div class="banner warn">Verbindung zur Spielleitung unterbrochen. Dein Gerät verbindet sich von selbst neu – bitte die Seite offen lassen.' + extra + (lang || ohne ? (ohne ? '' : ' <button class="btn small" data-act="hardReload">Neu laden</button>') + ' <button class="btn small" data-act="qrNeu">Per QR-Code verbinden</button> Dein Platz und deine Karten bleiben.' : '') + '</div>';
     } else if (S.hakt && S.hgL && S.meta) b += '<div class="banner">' + wegText(S.meta.host) + LEITUNG_ZURUECK + '</div>';
     else if (S.hakt) b += '<div class="banner warn">Die Verbindung hakt gerade. Dein Gerät versucht es von selbst weiter, du musst nichts tun.</div>';
@@ -27365,4 +27381,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:ukLttWnAJOJ1PuvUfVNkqLyqXsI/C8XqntAUbGs40uJK2Y82czWx9lIM/WQNYrCp0hENMBjZYMyWPNTrpJOSYA== -->
+<!-- unterschrift:QiGd5l2aIYM7PhFmpLTx8E/lqqkOrc66pqHal1fE9/JGtvMPkxtUNaLOVkNlGLxffOlMWnliwCuq8/IM1/sawA== -->
