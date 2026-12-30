@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0495 -->
+<!-- 230Rund3 v.0496 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="e208634d">
+<meta name="rund3-version" content="9b099558">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-ObDZq4GOb3stEW1KRpbQgbJWQzAPMoSVgStvgtGM0xA=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-b9CR3jePHvE0wW0kGJxtml4owmN+Ax2ncszywHdBzl8=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -2659,6 +2659,72 @@ main.game.gm-poker .summary .pksumc.big .pkmini .tc .card{height:203px!important
 small.pkwould{font-size:.75em;margin-left:4px}
  
  
+.bjk { display: inline-flex; }
+.bjk .tc { width: var(--cw); isolation: isolate; }
+.bjk .tc + .tc { margin-left: calc(var(--cw) * -.58); }
+.bjk .card { --cw: inherit; }
+ 
+.bjhs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
+.bjh { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px; border-radius: var(--rund-m); }
+.bjh.akt { outline: 2px solid var(--brass-2); outline-offset: 2px; }
+.bjh.weg .bjk { opacity: .45; }
+.bju { display: inline-flex; align-items: center; gap: 6px; min-height: 22px; white-space: nowrap; }
+ 
+.bjw { padding: 0 8px; border-radius: var(--rund-pille); background: var(--flaeche-2); font-size: var(--s-fein); font-weight: 700; line-height: 1.6; white-space: nowrap; }
+.bjw.top { background: var(--brass-2); color: var(--ink); }
+.bjw.tot { background: var(--bad); color: var(--ink); }
+ 
+.bjt { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: calc(var(--cw) * .45); }
+.bjb { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: calc(var(--cw) * 2.3); }
+.bjs { width: var(--cw); }
+ 
+.bjbar .bbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.bjn { min-width: 64px; text-align: center; font-size: var(--s-gross); font-weight: 700; }
+.bjfrage { font-weight: 700; }
+ 
+.bjmein { display: flex; justify-content: center; margin-top: 6px; }
+.gm-blackjack .seat .bjhs { margin-top: 4px; min-height: calc(var(--cw) * 1.5625 + 27px); }
+.gm-blackjack .seat .bju { gap: 4px; }
+.gm-blackjack .seat .bjw { font-size: var(--s-klein); padding: 0 6px; }
+ 
+.bjsum { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 4px 0 8px; }
+.bjz { display: block; }
+.bjplus { color: var(--good); }
+.bjminus { color: var(--bad); }
+ 
+body.compact .gm-blackjack .center { padding-bottom: 76px; }
+ 
+.gm-blackjack:not(.bjtv) .bjt { width: max-content; margin: 0 auto; padding: 12px 22px 16px; border: 5px solid #5c3a20; border-radius: 12px 12px 50% 50% / 12px 12px 46% 46%; background: radial-gradient(90% 90% at 50% 20%, #1f7a4d, #0d4229); }
+ 
+.gm-blackjack.bjtv section.center { position: relative; padding: 0 !important; justify-content: flex-start !important; }
+.gm-blackjack.bjtv section.center > * { top: 0 !important; }
+.bjfeld { position: relative; flex: none; margin: 6px auto 0; }
+.bjplatte { position: absolute; left: 0; top: 0; }
+.bjkreis { fill: rgba(0, 0, 0, .12); stroke: rgba(240, 214, 140, .55); stroke-width: 2; }
+ 
+.bjdr { fill: rgba(240, 214, 140, .62); font: 700 var(--s-titel) var(--display); letter-spacing: .06em; }
+.bjdr.bjd2 { fill: rgba(240, 235, 215, .45); font: 500 var(--s-fein) var(--body); letter-spacing: .03em; }
+ 
+.bjoben { position: absolute; left: 0; right: 0; top: 26px; display: flex; justify-content: center; }
+.bjoben .bjs { position: absolute; left: calc(50% - var(--bl)); --cw: var(--bs); }
+ 
+.bjspot { position: absolute; transform: translate(-50%, -50%); }
+.bjspot .bjhs { flex-wrap: nowrap; }
+.bjspot.dran { z-index: 2; }
+.bjspot .bjw { background: rgba(8, 24, 16, .8); }
+.bjspot .bjw.top { background: var(--brass-2); }
+.bjspot .bjw.tot { background: var(--bad); }
+ 
+.bjplatz { position: absolute; transform: translate(-50%, -50%); z-index: 1; }
+.gm-blackjack.bjtv .bjplatz .seat { width: 164px; min-width: 164px; max-width: 164px; padding: 5px 10px; box-sizing: border-box; background: var(--velvet); }
+.gm-blackjack.bjtv .bjplatz .seat .pkchips { display: none; }
+ 
+.bjunten { min-height: 56px; display: flex; align-items: center; justify-content: center; }
+.bjunten .bidbar { border: 0; background: none; margin: 0; padding: 4px; width: auto; max-width: none; }
+ 
+.gm-blackjack.bjtv section.center > .bjfeld ~ .summary { position: absolute; left: 50%; top: 10px !important; transform: translateX(-50%); z-index: 30; margin: 0; max-height: calc(100% - 20px); overflow: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+ 
+ 
 .gm-wortspion .seats{display:none}
 .cnhead{text-align:center;font-family:var(--display);font-size:clamp(1.1rem,2.2vw,1.7rem);font-weight:800;letter-spacing:.02em;margin:2px 0 10px;color:var(--parch)}
 @media (max-width:600px) { .cnhead{line-height:1.2;min-height:2.4em} }    
@@ -3438,7 +3504,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = 'e208634d';
+var APP_V = '9b099558';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6503,7 +6569,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0495' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0496' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -8211,7 +8277,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, wzMax: 1, wzXs: 1, wzXe: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, specEq: 1, outSee: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, lbAbort: 1, tfOn: 1, flipOff: 1, p10HitLate: 1, mauStack: 1, mauSkipEnd: 1, witNoNeg: 1 };
 
-  const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'tiefsee', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'kreuz', 'schlau', 'maexchen', 'huckepack', 'poker', 'werwolf', 'wortspion'];
+  const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'tiefsee', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'kreuz', 'schlau', 'maexchen', 'huckepack', 'poker', 'blackjack', 'werwolf', 'wortspion'];
 
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
 
@@ -8322,6 +8388,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
 
   function backHTML(X, game, o) {
+    if (game === 'blackjack' && XG.arschloch) game = 'arschloch';
     if (WUERFELSPIEL[game]) return xDie(0, 'wback' + (o && o.cls ? ' ' + o.cls : ''), '<b class="dq">?</b>', game);
     const G = X.D.games[game] || X.D.games.stich, key = BACK_KEY[game] || 'back', cls = ['card', 'back', 'pt-' + G.back.pattern], im = !!X.imgs[key];
     if (o && o.cls) cls.push(o.cls);
@@ -10712,7 +10779,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     return (s.hist || []).map(r => { if (r.tot) return r; const t = {}; (s.order || []).forEach(p => { acc[p] = (acc[p] || 0) + (+(r.pts || {})[p] || 0); t[p] = acc[p]; }); return { n: r.n, tot: t }; });
   }
 
-  const CHART_X = { piraten: 1, tausch: 1, poker: 1, fuenf: 1 };
+  const CHART_X = { piraten: 1, tausch: 1, poker: 1, blackjack: 1, fuenf: 1 };
 
   function ptRowsNow() {
     const gk = (S.meta && S.meta.game) || 'stich';
@@ -10751,7 +10818,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (gk === 'stich') { const c = ctx(); if (!c) return ''; const o = c.m.order; return ptChart(o, c.table.rows.filter(r => r.done).map(r => { const t = {}; o.forEach(p => { t[p] = r.cells[p].total; }); return { n: r.n, tot: t }; }), 'Punkteverlauf'); }
       if (gk === 'hexstich') { const c = wctx(); if (!c) return ''; const o = c.m.order; return ptChart(o, c.tot.rows.filter(r => r.done).map(r => ({ n: r.n, tot: r.tot })), 'Feuerpunkte im Verlauf (wenige sind gut)'); }
       if (gk === 'phasen') { const s = xState('phasen'); return s && !s.nopts ? ptChart(s.order, s.hist, 'Strafpunkte im Verlauf') : ''; }
-      if (XG[gk]) { const s = xState(gk); return s && s.hist ? ptChart(s.order || [], xChartRows(s), gk === 'tausch' ? 'Punkte im Verlauf (wenige sind gut)' : gk === 'poker' ? 'Chipverlauf' : 'Punkteverlauf') : ''; }
+      if (XG[gk]) { const s = xState(gk); return s && s.hist ? ptChart(s.order || [], xChartRows(s), gk === 'tausch' ? 'Punkte im Verlauf (wenige sind gut)' : /^(poker|blackjack)$/.test(gk) ? 'Chipverlauf' : 'Punkteverlauf') : ''; }
     } catch (e) { __kw(e); }
     return '';
   }
@@ -11268,7 +11335,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       (isHost() ? '<div class="lbbtns">' + edit + '<button class="btn small" data-act="lbReset">Rangliste zurücksetzen</button></div>' : '') + close;
   }
 
-  const PV_NO = /^(brief|werwolf|tausch|farbduell|schocken|poker)$/;
+  const PV_NO = /^(brief|werwolf|tausch|farbduell|schocken|poker|blackjack)$/;
 
   function phCount(d, me) {
     let n = 0;
@@ -16401,8 +16468,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     
 
     UI.hideMk = (UI.hideMk || []).filter(x => x.t > now);
-    document.querySelectorAll('main.game [data-mk]').forEach(el => {
-      const h = UI.hideMk.some(x => x.mk === el.dataset.mk);
+    document.querySelectorAll('main.game [data-mk], main.game [data-mkz]').forEach(el => {
+      const h = UI.hideMk.some(x => x.mk === (el.dataset.mk || el.dataset.mkz));
       if (h) { el.style.visibility = 'hidden'; el.dataset.mkh = '1'; } else if (el.dataset.mkh) { el.style.visibility = ''; delete el.dataset.mkh; }
     });
     
@@ -16537,8 +16604,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   function flyMk(list, old, now, k, st) {
     const layer = flyLayer();
-    const per = Math.max(80, Math.min(2000, st.animMs || 350)) * (UI.lite ? 0.6 : 1) * 1.4, X = tableX();
-    list.slice(0, 6).forEach((e, i) => {
+    const per = Math.max(80, Math.min(2000, st.animMs || 350)) * (UI.lite ? 0.6 : 1) * 1.4, X = tableX(), max = (XG[k] && XG[k].flugMax) || 6;
+    list.slice(0, max).forEach((e, i) => {
       const a = old[e.f] || now[e.f]; let b = now[e.t] || old[e.t];
       if (!a || !b) return;
       const w = b.w || a.w, box = document.createElement('div');
@@ -16547,7 +16614,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const cl = box.firstChild; if (cl && cl.style) { cl.style.setProperty('--cw', w + 'px'); cl.style.margin = '0'; }
       layer.appendChild(box);
       const warte = (q, n) => (q.d === undefined ? n * 0.3 : q.d) * per, delay = warte(e, i), sc = (a.w || w) / w;
-      const ende = list.slice(0, 6).reduce((x, q, n) => q.t === e.t ? Math.max(x, warte(q, n)) : x, delay) + per, land = Date.now() + ende;
+      const ende = list.slice(0, max).reduce((x, q, n) => q.t === e.t ? Math.max(x, warte(q, n)) : x, delay) + per, land = Date.now() + ende;
       
       const ob = old[e.t];
       if (ob && ob.html && e.t === 'pile') {
@@ -17816,7 +17883,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const armed = v => !!(UI.arm && UI.arm.v === v && UI.arm.k === S.code + ':' + (S.meta && S.meta.g) && Date.now() < UI.arm.t);
 
-  const abortBtn = () => '<button class="btn" data-act="modal" data-m="chart">' + (S.meta && S.meta.game === 'poker' ? 'Chipverlauf' : 'Punkteverlauf') + '</button>' + (isHost() ? '<span class="abortgrp">' +
+  const abortBtn = () => '<button class="btn" data-act="modal" data-m="chart">' + (S.meta && /^(poker|blackjack)$/.test(S.meta.game) ? 'Chipverlauf' : 'Punkteverlauf') + '</button>' + (isHost() ? '<span class="abortgrp">' +
     [['new', 'Spiel neu starten'], ['lobby', 'Spiel abbrechen']].map(o => '<button class="btn abortb' + (armed(o[0]) ? ' armed' : '') + '" data-act="abortArm" data-v="' + o[0] + '"' + (armed(o[0]) ? ' title="Zum Bestätigen noch einmal klicken"' : '') + '>' + o[1] + '</button>').join('') + '</span>' : '');
 
   const dealBtn = (tag, html) => dealBtn0(tag, html) + abortBtn();
@@ -20211,6 +20278,36 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   };
 
 
+  function rgJack(X, bank, hand, zu) {
+    const B = rgBau(X, 'blackjack');
+    bank.forEach((c, i) => B.karte('b' + i, c, { x: 44 + i * 12, y: 24, b: 11, o: i < 2 ? 1 : 0, offen: i === 1 && zu ? 0 : 1 }));
+    hand.forEach((c, i) => B.karte('h' + i, c, { x: 44 + i * 12, y: 74, b: 11, o: i < 2 ? 1 : 0 }));
+    B.marke('bn', 'Bank', { x: 22, y: 24, o: 1 }); B.marke('hn', 'Du', { x: 22, y: 74, o: 1 }); return B;
+  }
+  RGSZ.blackjack = {
+
+    karten: X => rgZeige(X, 'blackjack', ['a7', 'c11', 'b12', 'd13', 'a14'], [[[0], 'Zahlen zählen ihren Wert: hier 7'], [[1, 2, 3], 'Bube, Dame und König zählen 10'], [[4], 'Das Ass zählt 11 oder 1']]),
+
+    blackjack(X) { const B = rgJack(X, ['b9', 'c8'], ['a14', 'd13'], 1); B.marke('m', '+15', { x: 84, y: 74, s: .4 }, 'gut'); B.tu(1700, {}, 'Dein Einsatz ist 10'); B.tu(1700, { h0: { glanz: 1 }, h1: { glanz: 1 } }, 'Ass und Zehnerkarte: Black Jack!'); B.tu(2300, { m: RG_DA }, 'Du gewinnst das Anderthalbfache'); return B.fertig(); },
+
+    setzen(X) { const B = rgBau(X, 'blackjack'); B.marke('e', 'Einsatz 50', { x: 80, y: 76, s: .4 }); B.karte('h0', 'c6', { x: 44, y: 74, b: 11 }); B.karte('h1', 'a10', { x: 56, y: 74, b: 11 }); B.karte('b0', 'd9', { x: 44, y: 24, b: 11 }); B.karte('b1', 'a5', { x: 56, y: 24, b: 11, offen: 0 }); B.marke('bn', 'Bank', { x: 22, y: 24, o: 1 }); B.tu(1700, { e: RG_DA }, 'Zuerst setzt du'); B.tu(700, { h0: { o: 1 } }, 'Dann gibt es Karten'); B.tu(700, { b0: { o: 1 } }); B.tu(700, { h1: { o: 1 } }); B.tu(2300, { b1: { o: 1 } }, 'Eine Karte der Bank bleibt verdeckt'); return B.fertig(); },
+
+    zug(X) { const B = rgJack(X, ['b10', 'c7'], ['a8', 'c4', 'd7'], 1); B.marke('m', '19', { x: 84, y: 74, s: .4 }, 'zahl'); B.tu(1700, {}, 'Du hast 8 und 4, zusammen 12'); B.tu(1700, { h2: { o: 1, glanz: 1 } }, 'Du nimmst eine Karte: 7 dazu'); B.tu(2300, { m: RG_DA, h2: { glanz: 0 } }, 'Mit 19 bleibst du stehen'); return B.fertig(); },
+
+    verdoppeln(X) { const B = rgJack(X, ['c6', 'a10'], ['d6', 'b5', 'a9'], 1); B.marke('e', 'Einsatz 50', { x: 84, y: 50, o: 1 }); B.marke('f', 'Einsatz 100', { x: 84, y: 50, s: .4 }, 'gut'); B.tu(1700, {}, 'Mit 11 stehen die Chancen gut'); B.tu(1700, { e: { o: 0 }, f: RG_DA }, 'Du verdoppelst deinen Einsatz'); B.tu(2300, { h2: { o: 1, glanz: 1 } }, 'Dafür bekommst du genau eine Karte'); return B.fertig(); },
+
+    teilen(X) { const B = rgBau(X, 'blackjack'); B.karte('h0', 'a8', { x: 44, y: 60, b: 11, o: 1 }); B.karte('h1', 'c8', { x: 56, y: 60, b: 11, o: 1 }); B.karte('n0', 'd10', { x: 36, y: 60, b: 11 }); B.karte('n1', 'b3', { x: 78, y: 60, b: 11 }); B.marke('e', '50', { x: 30, y: 24, s: .4 }, 'zahl'); B.marke('f', '50', { x: 72, y: 24, s: .4 }, 'zahl'); B.tu(1600, {}, 'Zwei Karten mit gleichem Wert'); B.tu(1800, { h0: { x: 24 }, h1: { x: 66 }, e: RG_DA, f: RG_DA }, 'Zwei Hände, jede mit vollem Einsatz'); B.tu(2400, { n0: { o: 1 }, n1: { o: 1 } }, 'Jede Hand bekommt eine neue Karte'); return B.fertig(); },
+
+    aufgeben(X) { const B = rgJack(X, ['b14', 'c9'], ['a10', 'd6'], 1); B.marke('m', '25 von 50 zurück', { x: 78, y: 50, s: .4 }); B.tu(1800, {}, '16 gegen ein Ass: Das sieht schlecht aus'); B.tu(2400, { h0: { matt: 1 }, h1: { matt: 1 }, m: RG_DA }, 'Du gibst auf und rettest den halben Einsatz'); return B.fertig(); },
+
+    versicherung(X) { const B = rgJack(X, ['d14', 'a13'], ['c10', 'b9'], 1); B.marke('v', 'Versicherung 25', { x: 78, y: 50, s: .4 }); B.marke('g', '+50', { x: 84, y: 24, s: .4 }, 'gut'); B.marke('n', '−50', { x: 84, y: 74, s: .4 }, 'schlecht'); B.tu(1600, { b0: { glanz: 1 } }, 'Die Bank zeigt ein Ass'); B.tu(1700, { v: RG_DA }, 'Du versicherst dich für 25'); B.tu(1600, { b1: { offen: 1 } }, 'Sie hat Black Jack'); B.tu(2400, { g: RG_DA, n: RG_DA }, 'Der Gewinn gleicht deinen Verlust aus'); return B.fertig(); },
+
+    bank(X) { const B = rgJack(X, ['c10', 'd5', 'a9'], ['b10', 'c8'], 1); B.marke('m', '24', { x: 86, y: 24, s: .4 }, 'schlecht'); B.tu(1700, { b1: { offen: 1 } }, 'Die Bank deckt auf: 15'); B.tu(1700, { b2: { o: 1 } }, 'Unter 17 muss sie ziehen'); B.tu(2300, { m: RG_DA, h0: { glanz: 1 }, h1: { glanz: 1 } }, 'Über 21: Du gewinnst'); return B.fertig(); },
+
+    reihum(X) { const B = rgBau(X, 'blackjack'); RG_PLATZ.forEach((q, i) => B.marke('p' + i, i ? ['', 'Anna', 'Ben', 'Cleo'][i] : 'Du', { x: q[0] === 10 ? 14 : q[0] === 90 ? 86 : 50, y: q[1], o: 1 })); B.marke('b', 'Bank', { x: 32, y: 50, o: 1 }, 'gut'); B.tu(1700, {}, 'Runde 1: Anna ist die Bank'); B.tu(1700, { b: { x: 50, y: 34 } }, 'Runde 2: Ben'); B.tu(2300, { b: { x: 50, y: 66 } }, 'Irgendwann bist du die Bank'); return B.fertig(); }
+  };
+
+
 
 
 
@@ -20553,7 +20650,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     let title = '', kopf = '', kqr = '', body = '', cls = 'sheet', hbtn = '<button class="btn small" data-act="closeModal">Schließen</button>';
     if (S.modal === 'score') { title = 'Punktetafel'; body = scoreHTML(); const ch = S.meta && S.meta.status === 'playing' && body.indexOf('ptchart') < 0 ? curChart() : ''; if (ch) body = ch + body; }
     else if (S.modal === 'chart') {
-      title = (S.meta && S.meta.game === 'poker' ? 'Chipverlauf' : 'Punkteverlauf'); cls += ' mid';
+      title = (S.meta && /^(poker|blackjack)$/.test(S.meta.game) ? 'Chipverlauf' : 'Punkteverlauf'); cls += ' mid';
       const ch = curChart();
       body = (ch ? '<div class="summary endstats">' + ch + '</div>' : '<p class="fine">Der Verlauf erscheint ab der zweiten gespielten Runde.</p>' + scoreHTML()) + '<div class="sumfoot"><button class="btn primary" data-act="closeModal">Schließen</button></div>';
     }
@@ -20606,6 +20703,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   function localId() { let id = LS.get('wiz.id'); if (!id) { id = 'p_' + genId() + genId(); LS.set('wiz.id', id); } return id; }
   
+
 
 
 
@@ -20809,7 +20907,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const xTable = (head, rows) => '<div class="tablewrap"><table><thead><tr>' + head.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr class="' + (r.p === S.pid ? 'me' : '') + (r.win ? ' win' : '') + '"><th scope="row">' + r.cells[0] + '</th>' + r.cells.slice(1).map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
 
-  const xSum = (s, title, body, nextLabel) => (s.winner ? endGate : (x => x))('<div class="summary"><h2>' + title + '</h2>' + body + (s.winner && CHART_X[S.meta && S.meta.game] ? ptChart(s.order || [], xChartRows(s), S.meta.game === 'tausch' ? 'Punkte im Verlauf (wenige sind gut)' : S.meta.game === 'poker' ? 'Chipverlauf' : 'Punkteverlauf') : '') + '<div class="sumfoot">' + (s.winner ? lobbyFoot() : dealBtn('x' + s.round, xBtn('next', nextLabel || 'Nächste Runde', '', 'primary'))) + '</div></div>');
+  const xSum = (s, title, body, nextLabel) => (s.winner ? endGate : (x => x))('<div class="summary"><h2>' + title + '</h2>' + body + (s.winner && CHART_X[S.meta && S.meta.game] ? ptChart(s.order || [], xChartRows(s), S.meta.game === 'tausch' ? 'Punkte im Verlauf (wenige sind gut)' : /^(poker|blackjack)$/.test(S.meta.game) ? 'Chipverlauf' : 'Punkteverlauf') : '') + '<div class="sumfoot">' + (s.winner ? lobbyFoot() : dealBtn('x' + s.round, xBtn('next', nextLabel || 'Nächste Runde', '', 'primary'))) + '</div></div>');
 
 
   const xRest = (s, k, card, me) => {
@@ -24750,6 +24848,366 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     r.onerror = () => toast('Die Datei konnte nicht gelesen werden.');
     r.readAsText(file, 'utf-8');
   }
+
+
+
+
+
+
+
+
+  (function () {
+
+    const K = 'blackjack', SPIELE = 6, MAXH = 4, MIN = 10, STUFE = 5;
+    const SU = ['a', 'b', 'c', 'd'], KURZ = { 11: 'B', 12: 'D', 13: 'K', 14: 'A' }, LANG = { 11: 'Bube', 12: 'Dame', 13: 'König', 14: 'Ass' };
+
+    const rang = c => +String(c).slice(1), farbNr = c => Math.max(0, SU.indexOf(String(c)[0]));
+
+    const ALLE = [].concat.apply([], SU.map(q => [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(r => q + r)));
+
+    const punkt = c => { const r = rang(c); return !r ? 0 : r === 14 ? 11 : Math.min(10, r); };
+
+    function wert(cs) { let n = 0, a = 0; cs.forEach(c => { n += punkt(c); if (rang(c) === 14) a++; }); while (n > 21 && a) { n -= 10; a--; } return { n: n, w: a > 0 }; }
+
+    const istBJ = cs => cs.length === 2 && wert(cs).n === 21;
+
+    const schlitten = () => { let d = []; for (let i = 0; i < SPIELE; i++) d = d.concat(ALLE); return xShuffle(d); };
+
+    function zieh(s) { if (!s.draw.length) s.draw = schlitten(); return s.draw.pop(); }
+
+    const lebt = s => s.order.filter(p => s.chips[p] > 0);
+
+    const jetzt = (s, p) => (s.box[p] || []).find(h => !h.fertig) || null;
+
+    const dran = (s, p) => s.phase === 'play' && !!jetzt(s, p) && (s.regel.alle || s.order[s.turn] === p);
+
+    const minVon = (s, p) => Math.min(s.min, s.chips[p]);
+
+    const maxVon = (s, p) => s.bank.p ? Math.max(minVon(s, p), Math.min(s.chips[p], Math.floor(s.chips[s.bank.p] / Math.max(1, s.dabei.length) / 10) * 10)) : s.chips[p];
+
+    const setzt = (s, p) => s.phase === 'bet' && s.dabei.indexOf(p) >= 0 && s.bets[p] === undefined;
+
+    const fragt = (s, p) => s.phase === 'ins' && s.dabei.indexOf(p) >= 0 && s.ins[p] === undefined;
+
+    function darf(s, p, a) {
+      if (!dran(s, p)) return false;
+      const h = jetzt(s, p), R = s.regel, zwei = h.c.length === 2;
+      if (a === 'hit' || a === 'stand') return true;
+      if (a === 'dbl') return R.dbl && zwei && s.chips[p] >= h.bet;
+      if (a === 'split') return R.split && zwei && punkt(h.c[0]) === punkt(h.c[1]) && punkt(h.c[0]) > 0 && s.box[p].length < MAXH && s.chips[p] >= h.bet;
+      return a === 'sur' && R.sur && zwei && !h.geteilt;
+    }
+
+
+
+    function runde(s) {
+      s.round++; s.phase = 'bet'; s.over = false; s.bets = {}; s.box = {}; s.ins = {}; s.mv = { id: s.round + ':0', l: [] };
+      let b = null;
+      if (s.regel.bank === 'reihum') { s.bankI = xNext(s, s.bankI, p => s.chips[p] > 0); b = s.order[s.bankI]; }
+      s.bank = { p: b, c: [], auf: false }; s.dabei = lebt(s).filter(p => p !== b);
+      if (s.regel.ende === 'letzter') { s.min = MIN * Math.pow(2, Math.floor((s.round - 1) / STUFE)); }
+      if (s.draw.length < Math.max(78, s.order.length * 14)) { s.draw = schlitten(); if (s.round > 1) xLog(s, 'Die Karten werden neu gemischt.'); }
+      s.turn = s.order.indexOf(s.dabei[(s.round - 1) % s.dabei.length]);
+      s.start = s.turn; s.seq++;
+    }
+
+    function flug(s, l) { s.seq++; s.mv = { id: s.round + ':' + s.seq, l: l.map(x => Object.assign({ f: 'bjs' }, x)) }; }
+
+    const ort = (p, h, i) => 'bj:' + p + ':' + h.id + ':' + i;
+
+    function geben(s) {
+      const O = s.order.slice(s.start).concat(s.order.slice(0, s.start)).filter(p => s.dabei.indexOf(p) >= 0), l = [];
+      O.forEach(p => { s.box[p] = [{ id: 0, c: [], bet: s.bets[p] }]; });
+      for (let k = 0; k < 2; k++) { O.forEach(p => { const h = s.box[p][0], c = zieh(s); h.c.push(c); l.push({ t: ort(p, h, k), v: c }); }); const c = zieh(s); s.bank.c.push(c); l.push({ t: 'bjb:' + k, v: k ? null : c }); }
+      flug(s, l.map((x, i) => Object.assign(x, { d: i * Math.min(.45, 5 / l.length) })));
+      O.forEach(p => { const h = s.box[p][0]; if (istBJ(h.c)) { h.x = 'bj'; h.fertig = true; xLog(s, xc(pname(p) + ' hat Black Jack!', h.c)); } });
+      if (s.regel.ins && rang(s.bank.c[0]) === 14) {
+        s.phase = 'ins'; s.dabei.forEach(p => { if (s.chips[p] < Math.floor(s.bets[p] / 2) || s.bets[p] < 2) s.ins[p] = 0; });
+        if (s.dabei.some(p => s.ins[p] === undefined)) return;
+      }
+      spielen(s);
+    }
+
+    function spielen(s) {
+      if (istBJ(s.bank.c)) { s.dabei.forEach(p => s.box[p].forEach(h => { h.fertig = true; })); s.phase = 'bank'; return; }
+      s.phase = 'play'; weiter(s, true);
+    }
+
+    function weiter(s, erst) {
+      const p = s.order[s.turn]; if (jetzt(s, p)) return;
+      const n = xNext(s, s.turn, q => !!jetzt(s, q)); if (jetzt(s, s.order[n])) { s.turn = n; return; }
+      s.phase = 'bank';
+    }
+
+    const noetig = s => s.dabei.some(p => s.box[p].some(h => h.x !== 'sur' && h.x !== 'bj' && wert(h.c).n <= 21));
+
+    function bankSchritt(s0) {
+      const s = xClone(s0);
+      if (!s.bank.auf) { s.bank.auf = true; s.seq++; xLog(s, xc('Die Bank deckt auf: ' + wert(s.bank.c).n + '.', s.bank.c)); return s; }
+      if (noetig(s) && !istBJ(s.bank.c) && wert(s.bank.c).n < 17) { const c = zieh(s); s.bank.c.push(c); flug(s, [{ t: 'bjb:' + (s.bank.c.length - 1), v: c, d: 0 }]); xLog(s, xc('Die Bank zieht: ' + wert(s.bank.c).n + '.', c)); return s; }
+      abrechnen(s); return s;
+    }
+
+    function ergebnis(h, B) {
+      const n = wert(h.c).n, b = wert(B).n, bj = istBJ(B);
+      if (h.x === 'sur') return { erg: 'aufgegeben', f: -.5 };
+      if (n > 21) return { erg: 'über 21', f: -1 };
+      if (h.x === 'bj') return bj ? { erg: 'unentschieden', f: 0 } : { erg: 'Black Jack', f: 1.5 };
+      if (bj) return { erg: 'verloren', f: -1 };
+      return b > 21 || n > b ? { erg: 'gewonnen', f: 1 } : n === b ? { erg: 'unentschieden', f: 0 } : { erg: 'verloren', f: -1 };
+    }
+
+    function abrechnen(s) {
+      const bj = istBJ(s.bank.c), posten = []; let rein = 0, raus = 0;
+      s.dabei.forEach(p => {
+        s.box[p].forEach(h => { const e = ergebnis(h, s.bank.c), g = e.f < 0 ? -Math.ceil(h.bet * -e.f) : Math.floor(h.bet * e.f); h.erg = e.erg; h.plus = g; posten.push({ p: p, o: h, k: 'plus', b: h.bet, g: g }); });
+        if (s.ins[p]) { const v = { b: s.ins[p], plus: bj ? 2 * s.ins[p] : -s.ins[p] }; s.ins[p] = v; posten.push({ p: p, o: v, k: 'plus', b: v.b, g: v.plus }); }
+      });
+      posten.forEach(q => { if (q.g < 0) rein -= q.g; else raus += q.g; });
+      const B = s.bank.p, kasse = B ? s.chips[B] + rein : 0;
+      if (B && raus > kasse) { raus = 0; const voll = posten.reduce((a, q) => a + Math.max(0, q.g), 0); posten.forEach(q => { if (q.g > 0) { q.g = Math.floor(q.g * kasse / voll); q.o[q.k] = q.g; raus += q.g; } }); s.knapp = s.round; xLog(s, 'Die Bank kann nicht alles zahlen: Die Gewinne werden geteilt.'); }
+      posten.forEach(q => { s.chips[q.p] += q.b + q.g; }); if (B) s.chips[B] = kasse - raus;
+      s.netto = {}; s.order.forEach(p => { s.netto[p] = p === B ? rein - raus : posten.filter(q => q.p === p).reduce((a, q) => a + q.g, 0); });
+      s.order.forEach(p => { if (s.chips[p] <= 0 && !s.outAt[p]) { s.outAt[p] = s.round; xLog(s, pname(p) + ' hat keine Chips mehr.'); } });
+      s.hist.push({ n: s.round, tot: Object.assign({}, s.chips) }); s.phase = 'over'; s.over = true; s.seq++;
+      const L = lebt(s).length;
+
+      if (!L || L === 1 && (B || s.regel.ende !== 'offen') || s.regel.ende === 'runden' && s.round >= s.regel.runden) schluss(s);
+    }
+
+    function schluss(s) {
+      const v = (a, b) => s.chips[b] - s.chips[a] || (s.outAt[b] || 0) - (s.outAt[a] || 0);
+      s.ranks = s.order.slice().sort(v); s.winner = s.ranks[0]; s.winners = s.ranks.filter(p => !v(p, s.winner));
+      xLog(s, 'Ende nach ' + s.round + (s.round === 1 ? ' Runde.' : ' Runden.'));
+    }
+
+    function setzen(s0, p, n) {
+      n = Math.floor(+n); if (!setzt(s0, p) || !(n >= minVon(s0, p) && n <= maxVon(s0, p))) return null;
+      const s = xClone(s0); s.bets[p] = n; s.chips[p] -= n; s.seq++; xLog(s, pname(p) + ' setzt ' + n + '.');
+      if (s.dabei.every(q => s.bets[q] !== undefined)) geben(s);
+      return s;
+    }
+
+    function versichern(s0, p, ja) {
+      if (!fragt(s0, p)) return null;
+      const s = xClone(s0), n = ja ? Math.floor(s.bets[p] / 2) : 0; s.ins[p] = n; s.chips[p] -= n; s.seq++;
+      if (ja) xLog(s, pname(p) + ' versichert sich mit ' + n + '.');
+      if (s.dabei.every(q => s.ins[q] !== undefined)) spielen(s);
+      return s;
+    }
+
+    function zug(s0, p, a) {
+      if (!darf(s0, p, a)) return null;
+      const s = xClone(s0), h = jetzt(s, p), nm = pname(p);
+
+      const nimm = (q, d) => { const c = zieh(s); q.c.push(c); return { t: ort(p, q, q.c.length - 1), v: c, d: d || 0 }; };
+      if (a === 'hit' || a === 'dbl') {
+        if (a === 'dbl') { s.chips[p] -= h.bet; h.bet *= 2; h.x = 'dbl'; h.fertig = true; }
+        flug(s, [nimm(h)]); const n = wert(h.c).n; if (n >= 21) h.fertig = true;
+        xLog(s, xc(nm + (a === 'dbl' ? ' verdoppelt und zieht: ' : ' zieht: ') + n + (n > 21 ? ', über 21!' : '.'), h.c[h.c.length - 1]));
+      } else if (a === 'split') {
+        const L = s.box[p], ass = rang(h.c[0]) === 14, neu = { id: Math.max.apply(null, L.map(x => x.id)) + 1, c: [h.c.pop()], bet: h.bet, geteilt: true }; h.geteilt = true; s.chips[p] -= h.bet; L.splice(L.indexOf(h) + 1, 0, neu);
+        flug(s, [nimm(h), nimm(neu, .5)]);
+
+        [h, neu].forEach(q => { if (ass) { q.ass = true; q.fertig = true; } else if (wert(q.c).n === 21) q.fertig = true; });
+        xLog(s, nm + ' teilt.');
+      } else if (a === 'sur') { h.x = 'sur'; h.fertig = true; s.seq++; xLog(s, nm + ' gibt auf und bekommt den halben Einsatz zurück.'); }
+      else { h.fertig = true; s.seq++; xLog(s, nm + ' bleibt bei ' + wert(h.c).n + ' stehen.'); }
+      weiter(s); return s;
+    }
+
+
+
+    function rat(s, p) {
+      const h = jetzt(s, p), v = wert(h.c), n = v.n, b = punkt(s.bank.c[0]), D = darf(s, p, 'dbl'), zw = (x, y) => b >= x && b <= y;
+      if (darf(s, p, 'split')) {
+        const r = punkt(h.c[0]);
+        if (r === 11 || r === 8 || (r === 9 && b !== 7 && b < 10) || (r === 7 && b <= 7) || (r === 6 && b <= 6) || (r <= 3 && b <= 7) || (r === 4 && zw(5, 6))) return 'split';
+      }
+      if (darf(s, p, 'sur') && !v.w && (n === 16 && b >= 9 || n === 15 && b === 10)) return 'sur';
+      if (v.w) {
+        if (D && (n === 18 && zw(3, 6) || n === 17 && zw(3, 6) || (n === 15 || n === 16) && zw(4, 6) || (n === 13 || n === 14) && zw(5, 6))) return 'dbl';
+        return n >= 19 || n === 18 && b <= 8 ? 'stand' : 'hit';
+      }
+      if (D && (n === 11 && b <= 10 || n === 10 && b <= 9 || n === 9 && zw(3, 6))) return 'dbl';
+      return n >= 17 || n >= 13 && b <= 6 || n === 12 && zw(4, 6) ? 'stand' : 'hit';
+    }
+
+    function einsatz(s, p, L) {
+      const lo = minVon(s, p), hi = maxVon(s, p), hat = s.chips[p], rest = s.regel.ende === 'runden' ? s.regel.runden - s.round : 99; let n = L <= 1 ? hat * (.03 + rnd() * .22) : hat * (.05 + rnd() * .07);
+      if (L >= 3 && rest < 2) { const vorn = Math.max.apply(null, s.order.filter(q => q !== p).map(q => s.chips[q] + (s.bets[q] || 0))); if (vorn >= hat) n = Math.min(hat, vorn - hat + s.min); }
+      return Math.max(lo, Math.min(hi, Math.round(n / 10) * 10));
+    }
+
+    function computerZug(s, p, L) {
+      if (setzt(s, p)) return setzen(s, p, einsatz(s, p, L));
+      if (fragt(s, p)) return versichern(s, p, L <= 1 && rnd() < .35);
+      if (!dran(s, p)) return null;
+      const n = wert(jetzt(s, p).c).n, einfach = n < 15 + Math.floor(rnd() * 3) ? 'hit' : 'stand';
+      return zug(s, p, L <= 1 || L === 2 && rnd() < .12 ? einfach : rat(s, p));
+    }
+
+
+
+    const card = (id, X, o) => XG.arschloch ? XG.arschloch.card(id, X, o) : xCard(K, String(id), farbNr(id), KURZ[rang(id)] || String(rang(id)), X, Object.assign({ midSym: true }, o || {}));
+
+    const back = X => backHTML(X, XG.arschloch ? 'arschloch' : K);
+
+    const CHIPS = [[1000, 'pkc-y'], [500, 'pkc-k'], [100, 'pkc-g'], [25, 'pkc-r'], [5, 'pkc-b'], [1, 'pkc-w']];
+
+    function stapel(n) {
+      let r = n, t = ''; CHIPS.forEach(q => { const k = Math.floor(r / q[0]); r -= k * q[0]; if (k) t = '<span class="pkcol">' + Array.from({ length: Math.min(5, k) }, (x, i) => '<i class="' + q[1] + '" style="bottom:' + i * 3 + 'px"></i>').join('') + '</span>' + t; });
+      return '<span class="pkchips">' + t + '<b>' + n + '</b></span>';
+    }
+
+    function wertSchild(cs, mit) { const v = wert(cs); return '<span' + (mit ? ' data-mkz="' + esc(mit) + '"' : '') + ' class="bjw' + (v.n > 21 ? ' tot' : v.n === 21 ? ' top' : '') + '">' + (istBJ(cs) ? 'Black Jack' : v.w && v.n < 21 ? v.n - 10 + '/' + v.n : v.n) + '</span>'; }
+
+    function haende(s, p, X, cw, akt) {
+      return '<div class="bjhs" style="--cw:' + cw + 'px">' + (s.box[p] || []).map(h => '<div class="bjh' + (akt && akt.id === h.id && s.box[p].length > 1 ? ' akt' : '') + (h.x === 'sur' || wert(h.c).n > 21 ? ' weg' : '') + '"><span class="bjk">' + h.c.map((c, i) => '<span class="tc" data-mk="' + esc(ort(p, h, i)) + '">' + card(c, X) + '</span>').join('') + '</span><span class="bju">' +
+        (istBJ(h.c) && h.geteilt ? '<span class="bjw top">21</span>' : wertSchild(h.c, ort(p, h, h.c.length - 1))) + (h.x === 'dbl' ? '<span class="tag">doppelt</span>' : h.x === 'sur' ? '<span class="tag">aufgegeben</span>' : '') + stapel(h.bet) + '</span></div>').join('') + '</div>';
+    }
+
+    function leiste(s, me) {
+      const L = (x, mit) => '<div class="bidbar bjbar"' + (mit ? ' data-mkz="' + esc(mit) + '"' : '') + '><div class="bbs">' + x + '</div></div>', b = (a, t, c, at) => xBtn(a, t, at || '', 'small' + (c ? ' ' + c : ''));
+      if (setzt(s, me)) {
+        const lo = minVon(s, me), hi = maxVon(s, me), n = betrag(s, me);
+        return L(b('amt', 'Min', '', ' data-v="min"' + (n <= lo ? ' disabled' : '')) + '<button class="rb" data-act="xg" data-a="amt" data-v="-1" aria-label="Weniger"' + (n <= lo ? ' disabled' : '') + '>−</button><output class="bjn">' + n + '</output><button class="rb" data-act="xg" data-a="amt" data-v="1" aria-label="Mehr"' + (n >= hi ? ' disabled' : '') + '>+</button>' + b('amt', 'Max', '', ' data-v="max"' + (n >= hi ? ' disabled' : '')) + b('bet', 'Setzen', 'primary', ' data-n="' + n + '"'));
+      }
+      if (fragt(s, me)) return L('<span class="bjfrage">Versichern für ' + Math.floor(s.bets[me] / 2) + '?</span>' + b('ins', 'Ja', '', ' data-v="1"') + b('ins', 'Nein', 'primary', ' data-v="0"'));
+      if (!dran(s, me)) return '';
+      const h = jetzt(s, me);
+      return L([['hit', 'Karte', 'primary'], ['stand', 'Stehen', 'primary'], ['dbl', 'Verdoppeln', ''], ['split', 'Teilen', ''], ['sur', 'Aufgeben', 'ghost']].filter(q => darf(s, me, q[0])).map(q => b(q[0], q[1], q[2])).join(''), ort(me, h, h.c.length - 1));
+    }
+
+    function betrag(s, p) { const m = UI.bjLetzt || {}, v = UI.x && UI.x.bj || (m.g === s.g && m.p === p ? m.n : 0) || s.min; return Math.max(minVon(s, p), Math.min(maxVon(s, p), v)); }
+
+    const RAT = { hit: 'Nimm eine Karte', stand: 'Bleib stehen', dbl: 'Verdopple', split: 'Teile das Paar', sur: 'Gib auf' };
+
+    const pm = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
+
+
+    const gross = () => LW() / appZ() >= 900 && LH() / appZ() >= 600;
+
+    function masse() { const w = LW() / appZ(), h = LH() / appZ(), H = Math.round(Math.max(330, Math.min(1000, h - 205))), W = Math.round(Math.min(w - 270, H * 2.25)), g = Math.round(H * .1); return { W: W, H: H, s: g, rx: W / 2, ry: H - g, frei: (w - W) / 2 }; }
+
+    function winkel(n, ich) {
+      if (!ich) return Array.from({ length: n }, (x, i) => 90 + (i - (n - 1) / 2) * -Math.min(34, 156 / n));
+
+      const L = Math.ceil(n / 2), seite = k => k === 1 ? [145] : Array.from({ length: k }, (x, i) => 123 + i * 46 / (k - 1));
+      return seite(L).concat(n > L ? seite(n - L).map(a => 180 - a).reverse() : []);
+    }
+
+    function punktAm(M, a, d) { const b = a * Math.PI / 180, x = Math.cos(b), y = Math.sin(b), nx = x / M.rx, ny = y / M.ry, l = Math.hypot(nx, ny); return { x: M.W / 2 + M.rx * x - nx / l * d, y: M.s + M.ry * y - ny / l * d }; }
+
+    function platte(M, plaetze, k) {
+      const W = M.W, H = M.H, form = i => 'M' + (i + 14) + ' ' + i + 'H' + (W - i - 14) + 'Q' + (W - i) + ' ' + i + ' ' + (W - i) + ' ' + (i + 14) + 'V' + M.s + 'A' + (M.rx - i) + ' ' + (M.ry - i) + ' 0 0 1 ' + i + ' ' + M.s + 'V' + (i + 14) + 'Q' + i + ' ' + i + ' ' + (i + 14) + ' ' + i + 'Z';
+      const bogen = (id, y, t) => '<path id="' + id + '" fill="none" d="M' + (W * .2).toFixed(1) + ' ' + (y - H * .1).toFixed(1) + 'Q' + W / 2 + ' ' + (y + H * .1).toFixed(1) + ' ' + (W * .8).toFixed(1) + ' ' + (y - H * .1).toFixed(1) + '"/><text class="bjdr ' + id + '"><textPath href="#' + id + '" startOffset="50%" text-anchor="middle">' + t + '</textPath></text>';
+      return '<svg class="bjplatte" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><radialGradient id="bjfilz" cx="50%" cy="20%" r="85%"><stop offset="0" stop-color="#1f7a4d"/><stop offset="1" stop-color="#0d4229"/></radialGradient><linearGradient id="bjholz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a26"/><stop offset="1" stop-color="#40230f"/></linearGradient></defs>' +
+        '<path d="' + form(0) + '" fill="url(#bjholz)"/><path d="' + form(15) + '" fill="url(#bjfilz)" stroke="#d9b465" stroke-width="1.5"/>' +
+        bogen('bjd1', H * .46, 'BLACK JACK ZAHLT 3 ZU 2') + bogen('bjd2', H * .52, 'Die Bank zieht bis 16 und bleibt ab 17 stehen') +
+        plaetze.map(q => '<circle class="bjkreis" cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + k + '"/>').join('') + '</svg>';
+    }
+
+    function tisch(s, me, X, cw, fenster, bankTisch) {
+      const M = masse(), ich = s.order.indexOf(me) >= 0, L = aroundMe(s.order), A = winkel(L.length, ich), os = Math.round(Math.max(34, Math.min(84, M.H * .1)) * (L.length > 5 ? .85 : 1)), mw = Math.round(Math.min(cw, M.H * .17)), bw = Math.round(Math.min(130, M.H * .165));
+
+      const spots = L.map((p, i) => ({ p: p, q: punktAm(M, A[i], 40 + os * 1.1), cw: os })).concat(ich ? [{ p: me, q: punktAm(M, 90, 34 + mw * .95), cw: mw }] : []);
+      const karten = spots.map(o => { const n = (s.box[o.p] || []).length, akt = dran(s, o.p) ? jetzt(s, o.p) : null;
+        return '<div class="bjspot' + (akt ? ' dran' : '') + '" style="left:' + Math.round(o.q.x) + 'px;top:' + Math.round(o.q.y) + 'px">' + (n ? haende(s, o.p, X, Math.round(o.cw * (n > 2 ? .62 : n > 1 ? .8 : 1)), akt) : s.phase === 'bet' && s.bets[o.p] !== undefined ? stapel(s.bets[o.p]) : '') + '</div>'; }).join('');
+      const f = L.map((p, i) => { const q = punktAm(M, A[i], -14), c = Math.cos(A[i] * Math.PI / 180); return '<div class="bjplatz" style="left:' + Math.round(Math.max(88 - M.frei, Math.min(M.W + M.frei - 88, q.x + c * 62))) + 'px;top:' + Math.round(q.y) + 'px">' + fenster[i] + '</div>'; }).join('');
+      return '<div class="bjfeld" style="width:' + M.W + 'px;height:' + M.H + 'px">' + platte(M, spots.map(o => o.q), Math.round(os * .62)) + '<div class="bjoben" style="--cw:' + bw + 'px;--bs:' + Math.round(bw * .75) + 'px;--bl:' + Math.round(bw * 2.5) + 'px">' + bankTisch + '</div>' + karten + f + '</div>';
+    }
+
+    if (typeof VIEWS !== 'undefined') VIEWS[K] = s => {
+      if (!s) return s; const v = hideDeck(s);
+      if (!s.bank.auf && s.bank.c.length > 1) v.bank = Object.assign({}, s.bank, { c: [s.bank.c[0], '?'] });
+      return v;
+    };
+
+    xgReg(K, {
+      name: 'Black Jack', text: 'Näher an 21 als die Bank, aber nie darüber. Mit Setzen, Verdoppeln und Teilen.', min: 2, max: 8, rec: '2 bis 7', pre: 'bj',
+      cols: [['Kreuz', '#22202e', '♣'], ['Pik', '#22202e', '♠'], ['Herz', '#c8402f', '♥'], ['Karo', '#d9682b', '♦']],
+      cards: ALLE, sample: ['a14', 'b13', 'c12', 'd11', 'a10'], colOf: farbNr, card: card,
+      label: (id, D) => ((D && D.games && D.games[K] && D.games[K].cols[farbNr(id)] || {}).name || '') + ' ' + (LANG[rang(id)] || rang(id)),
+      def: { bjBank: 'pc', bjEnde: 'runden', bjZug: 'reihum', bjRunden: 10, bjChips: 1000, bjDbl: true, bjSplit: true, bjIns: true, bjSur: true },
+      nums: ['bjRunden', 'bjChips'], togs: ['bjDbl', 'bjSplit', 'bjIns', 'bjSur'], vals: { bjBank: ['pc', 'reihum'], bjEnde: ['runden', 'letzter', 'offen'], bjZug: ['reihum', 'alle'] },
+      lobby: (st, h) => { const e = st.bjEnde || 'runden'; return '<h3>Bank</h3>' + h.choice('bjBank', st.bjBank || 'pc', [['pc', 'Computer', 'Alle spielen gegen die Bank'], ['reihum', 'Reihum', 'Jede Runde ist jemand anderes die Bank, mit eigenen Chips']]) +
+        '<h3>Ziehen</h3>' + h.choice('bjZug', st.bjZug || 'reihum', [['reihum', 'Reihum', 'Einer nach dem anderen, wie im Casino'], ['alle', 'Alle gleichzeitig', 'Geht schneller']]) +
+        '<h3>Spielende</h3>' + h.choice('bjEnde', e, [['runden', 'Feste Rundenzahl', 'Die meisten Chips gewinnen'], ['letzter', 'Bis einer übrig ist', 'Der kleinste Einsatz steigt alle ' + STUFE + ' Runden'], ['offen', 'Offen', 'Die Spielleitung beendet die Partie']]) +
+        (e === 'runden' ? h.stepper('Runden', 'bjRunden', Math.max(3, Math.min(50, st.bjRunden || 10)), 1, 3, 50) : '') + h.stepper('Startchips', 'bjChips', Math.max(100, Math.min(10000, st.bjChips || 1000)), 100, 100, 10000) +
+        '<h3>Spielzüge</h3>' + h.toggle('Verdoppeln', 'Einsatz verdoppeln und genau eine Karte nehmen.', 'bjDbl', st.bjDbl !== false) + h.toggle('Teilen', 'Aus zwei gleichwertigen Karten zwei Hände machen.', 'bjSplit', st.bjSplit !== false) +
+        h.toggle('Versicherung', 'Nebenwette, wenn die Bank ein Ass zeigt.', 'bjIns', st.bjIns !== false) + h.toggle('Aufgeben', 'Aussteigen und den halben Einsatz zurückbekommen.', 'bjSur', st.bjSur !== false); },
+
+      create(seats, st) {
+        st = st || {}; const c = Math.max(100, Math.min(10000, +st.bjChips || 1000)), s = { order: seats.slice(), chips: {}, outAt: {}, round: 0, min: MIN, draw: schlitten(), turn: 0, bankI: Math.floor(rnd() * seats.length), winner: null, over: false, log: [], seq: 0,
+          regel: { bank: st.bjBank === 'reihum' ? 'reihum' : 'pc', ende: ['letzter', 'offen'].indexOf(st.bjEnde) >= 0 ? st.bjEnde : 'runden', runden: Math.max(3, Math.min(50, +st.bjRunden || 10)), alle: st.bjZug === 'alle', dbl: st.bjDbl !== false, split: st.bjSplit !== false, ins: st.bjIns !== false, sur: st.bjSur !== false } };
+        seats.forEach(p => { s.chips[p] = c; }); s.hist = [{ n: 'Start', tot: Object.assign({}, s.chips) }]; runde(s); return s;
+      },
+
+      act(a, d, s, me) {
+        if (a === 'next') { if (s.phase !== 'over' || s.winner || !canDeal('x' + s.round)) return; const n = xClone(s); runde(n); return n; }
+        if (a === 'ende') { if (s.phase !== 'over' || s.winner || s.regel.ende !== 'offen' || !xLeitet(me)) return; const n = xClone(s); schluss(n); return n; }
+        if (a === 'amt') { if (!setzt(s, me)) return; const n = betrag(s, me), v = d.v; UI.x.bj = v === 'min' ? minVon(s, me) : v === 'max' ? maxVon(s, me) : Math.max(minVon(s, me), Math.min(maxVon(s, me), (v === '-1' ? Math.ceil(n / 10) - 1 : Math.floor(n / 10) + 1) * 10)); return; }
+        if (a === 'bet') { const n = setzen(s, me, d.n); if (n) UI.x = {}; return n; }
+        if (a === 'ins') return versichern(s, me, d.v === '1');
+        if (['hit', 'stand', 'dbl', 'split', 'sur'].indexOf(a) >= 0) return zug(s, me, a);
+      },
+
+      bot(s, isB, lvl) {
+        if (s.winner || s.phase === 'over') return null;
+        if (s.phase === 'bank') return bankSchritt(s);
+        const p = s.order.find(q => isB(q) && (setzt(s, q) || fragt(s, q) || dran(s, q))); return p ? computerZug(s, p, lvl(p)) : null;
+      },
+
+      delay: s => s.phase === 'bet' ? 450 : s.mv.l.length > 2 ? 2600 : s.phase === 'bank' ? 1100 : 1000,
+
+      tip: (s, me) => dran(s, me) ? { cards: [], txt: RAT[rat(s, me)] } : fragt(s, me) ? { cards: [], txt: 'Die Versicherung lohnt sich meist nicht' } : null,
+      ownAnim: true, flugMax: 20,
+      score: s => (s.hist.length > 1 && typeof ptChart === 'function' ? ptChart(s.order, s.hist.map((r, i) => ({ tot: r.tot, n: i ? r.n : 'Start' })), 'Chipverlauf', true) : '') +
+        xTable(['Platz', 'Chips'], (s.ranks || s.order.slice().sort((a, b) => s.chips[b] - s.chips[a] || (s.outAt[b] || 0) - (s.outAt[a] || 0))).map((p, i) => ({ p: p, win: xGew(s, p), cells: [(i + 1) + '. ' + xNm(p), s.chips[p] || !s.outAt[p] ? '<b>' + s.chips[p] + '</b>' : 'raus (Runde ' + s.outAt[p] + ')'] }))),
+
+      html(X, s, me) {
+        if (s.bets[me] !== undefined) UI.bjLetzt = { g: s.g, p: me, n: s.bets[me] };
+        const seated = s.order.indexOf(me) >= 0, klein = handyKlein(), cw = cardW(), B = s.bank, os = Math.max(26, Math.min(klein ? 30 : 46, Math.round(cw * .55)));
+        const an = p => !s.winner && (setzt(s, p) || fragt(s, p) || dran(s, p)), bank = p => B.p === p ? '<span class="tag gold">Bank</span>' : '';
+        const info = p => '<span class="pts">Chips: <b>' + s.chips[p] + '</b></span>' + bank(p) + (s.outAt[p] ? '<span class="tag">raus</span>' : s.phase === 'bet' && s.bets[p] !== undefined ? stapel(s.bets[p]) : '');
+        const tv = gross(), fenster = aroundMe(s.order).map(p => xSeat(p, an(p), info(p), !tv && (s.box[p] || []).length ? haende(s, p, X, os, dran(s, p) ? jetzt(s, p) : null) : ''));
+
+        const auf = B.auf || s.phase === 'over', bankTisch = '<span class="bjs" data-mk="bjs">' + back(X) + '</span><div class="bjb"><span class="bjk">' + (B.c.length ? B.c.map((c, i) => '<span class="tc" data-mk="bjb:' + i + '">' + (i !== 1 || auf ? card(c, X) : back(X)) + '</span>').join('') : '<span class="tc"><span class="card slot"></span></span>') + '</span><span class="bju"><span class="tag">Bank' + (B.p ? ': ' + xNm(B.p) : '') + '</span>' + (B.c.length ? wertSchild(auf ? B.c : B.c.slice(0, 1), 'bjb:' + (auf ? B.c.length - 1 : 0)) : '') + '</span></div>';
+        let center;
+        if (s.phase === 'over' && !sumWait(s)) {
+          const zeilen = s.dabei.map(p => ({ p: p, win: s.winner ? xGew(s, p) : s.netto[p] > 0, cells: [xNm(p), s.box[p].map(h => '<span class="bjz">' + wert(h.c).n + ' · ' + h.erg + '</span>').join('') + (s.ins[p] ? '<span class="bjz">Versicherung ' + pm(s.ins[p].plus) + '</span>' : ''), '<b class="' + (s.netto[p] > 0 ? 'bjplus' : s.netto[p] < 0 ? 'bjminus' : '') + '">' + pm(s.netto[p]) + '</b>', String(s.chips[p])] }));
+          if (B.p) zeilen.push({ p: B.p, win: s.winner ? xGew(s, B.p) : s.netto[B.p] > 0, cells: [xNm(B.p) + ' (Bank)', wert(B.c).n + (wert(B.c).n > 21 ? ' · über 21' : ''), '<b class="' + (s.netto[B.p] > 0 ? 'bjplus' : s.netto[B.p] < 0 ? 'bjminus' : '') + '">' + pm(s.netto[B.p]) + '</b>', String(s.chips[B.p])] });
+          const kopf = '<div class="bjsum" style="--cw:' + Math.min(56, cw) + 'px"><span class="bjk">' + B.c.map(c => '<span class="tc">' + card(c, X) + '</span>').join('') + '</span>' + wertSchild(B.c) + '</div>';
+          center = xSum(s, s.winner ? xWin(s, me) : 'Runde ' + s.round + (s.regel.ende === 'runden' ? ' von ' + s.regel.runden : ''), kopf + xTable(['', 'Hand', 'Gewinn', 'Chips'], zeilen) + (s.knapp === s.round ? '<p class="fine">Die Bank konnte nicht alles zahlen, die Gewinne wurden geteilt.</p>' : ''));
+
+          if (!s.winner && s.regel.ende === 'offen' && xLeitet(me)) center = center.replace('<div class="sumfoot">', '<div class="sumfoot">' + xBtn('ende', 'Partie auswerten', '', ''));
+        } else {
+          const bw = Math.max(44, Math.min(klein ? 62 : 110, cw * 1.15));
+          center = tv ? '' : '<div class="bjt" style="--cw:' + Math.round(bw) + 'px">' + bankTisch + '</div>';
+        }
+        if (tv) center = tisch(s, me, X, cw, fenster, bankTisch) + center;
+        const mine = seated && tv ? xMe(me, an(me), info(me)) + '<div class="bjunten">' + (s.over ? '' : leiste(s, me)) + '</div>' : seated ? (s.over ? '' : leiste(s, me)) + xMe(me, an(me), info(me)) + '<div class="bjmein" style="min-height:' + Math.round(cw * 1.5625 + 34) + 'px">' + haende(s, me, X, (s.box[me] || []).length > 2 && klein ? Math.round(cw * .7) : cw, dran(s, me) ? jetzt(s, me) : null) + '</div>' : specBar(s.order);
+        return xMain(K, { cls: tv ? 'bjtv' : '', chips: '<span class="chip">Runde ' + s.round + (s.regel.ende === 'runden' ? ' von ' + s.regel.runden : '') + '</span><span class="chip">Einsatz ab ' + s.min + '</span>', seats: tv ? '' : fenster.join(''), center: center, mine: mine });
+      },
+
+      rules() {
+        const s = xState(K), st = settings(), R = s ? s.regel : { bank: st.bjBank, ende: st.bjEnde || 'runden', runden: st.bjRunden || 10, alle: st.bjZug === 'alle', dbl: st.bjDbl !== false, split: st.bjSplit !== false, ins: st.bjIns !== false, sur: st.bjSur !== false }, an = x => x ? ' data-an="1"' : '';
+        return '<h3>Ziel</h3><p>Komm mit deinen Karten näher an 21 als die Bank, aber nie darüber. ' + (R.ende === 'runden' ? 'Nach ' + R.runden + ' Runden gewinnt, wer die meisten Chips hat.' : R.ende === 'letzter' ? 'Wer zuletzt noch Chips hat, gewinnt.' : 'Die Spielleitung beendet die Partie, dann gewinnen die meisten Chips.') + '</p>' +
+          '<h3 data-sz="karten">Die Karten</h3><p>Gespielt wird mit ' + SPIELE + ' Kartenspielen zu 52 Karten. Zahlen zählen ihren Wert, Bube, Dame und König 10. Das Ass zählt 11, oder 1, wenn du sonst über 21 wärst.</p>' +
+          '<h4 data-sz="blackjack">Black Jack</h4><p>Ein Ass und eine Zehnerkarte als erste zwei Karten. Du gewinnst das Anderthalbfache deines Einsatzes.</p>' +
+          '<h3 data-sz="setzen">Setzen</h3><p>Alle setzen gleichzeitig. Dann bekommt jeder zwei offene Karten, die Bank eine offene und eine verdeckte.</p>' +
+          '<h3 data-sz="zug">Dein Zug</h3><p>Nimm Karten, so viele du willst, oder bleib stehen. Über 21 hast du sofort verloren. ' + (R.alle ? 'Alle ziehen gleichzeitig.' : 'Gezogen wird reihum.') + '</p>' +
+          '<h4 data-sz="verdoppeln"' + an(R.dbl) + '>Verdoppeln</h4><p>Mit deinen ersten zwei Karten: doppelter Einsatz, dafür genau eine Karte.</p>' +
+          '<h4 data-sz="teilen"' + an(R.split) + '>Teilen</h4><p>Sind deine zwei Karten gleich viel wert, machst du zwei Hände daraus, jede mit vollem Einsatz. Bis zu ' + MAXH + ' Hände gehen. Geteilte Asse bekommen nur je eine Karte, und 21 zählt dann nicht als Black Jack.</p>' +
+          '<h4 data-sz="aufgeben"' + an(R.sur) + '>Aufgeben</h4><p>Mit deinen ersten zwei Karten: Du steigst aus und bekommst den halben Einsatz zurück.</p>' +
+          '<h4 data-sz="versicherung"' + an(R.ins) + '>Versicherung</h4><p>Zeigt die Bank ein Ass, kannst du den halben Einsatz darauf setzen, dass sie Black Jack hat. Stimmt es, bekommst du das Doppelte dazu.</p>' +
+          '<h3 data-sz="bank">Die Bank</h3><p>Sie zieht bis 16 und bleibt ab 17 stehen. Kommt sie über 21, gewinnen alle, die noch dabei sind. Bei Gleichstand bekommst du deinen Einsatz zurück.</p>' +
+          '<h4 data-sz="reihum"' + an(R.bank === 'reihum') + '>Bank reihum</h4><p>Jede Runde ist jemand anderes die Bank und zahlt mit eigenen Chips. Die Einsätze sind so begrenzt, dass sie meist reichen. Reichen sie nicht, werden die Gewinne geteilt.</p>' +
+          '<h3>So ist es hier umgesetzt</h3><p>Zeigt die Bank ein Ass oder eine Zehnerkarte, schaut sie zuerst nach. Hat sie Black Jack, ist die Runde gleich vorbei. Auch als Bank reihum zieht sie von selbst. Halbe Chips werden zugunsten der Bank gerundet. Bei „Bis einer übrig ist“ verdoppelt sich der kleinste Einsatz alle ' + STUFE + ' Runden.</p>';
+      }
+    });
+  })();
 
 
   (function () {
@@ -30175,4 +30633,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:NXw+eNLpHe0Uty7wpzhNP1Qj/AovLiTuDw2lMzO1mWKs/hmRm9H/jN/tkFIMfPgRBeeHzhChHFNyUi8nQdTDZQ== -->
+<!-- unterschrift:Y3CUtutNDc12oaFPy7/v53JgIlRu51flXJHAFvsMfknVyg2nHLBnehRC7RQkLUNYRHM1krnYPOdbBqH6hAAZZQ== -->
