@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0494 -->
+<!-- 230Rund3 v.0495 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="f1087de5">
+<meta name="rund3-version" content="e208634d">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-fOJ2/Y5U3fRioFtNU+Ws5c7XMc+rFSbpLdeiE7qYqmM=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-ObDZq4GOb3stEW1KRpbQgbJWQzAPMoSVgStvgtGM0xA=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -1523,11 +1523,15 @@ body.dealing.deckon main.game .center > :not(.dealdeck), body.dealing.deckon mai
 }
  
 .turnflash.tfblink { animation: mauin .2s ease-out; }
- 
-#turnedge{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .3s}
-@media (prefers-reduced-motion: reduce) {
-  body.myedge #turnedge{animation:none}
-}
+
+
+#turnedge { display: none; }
+body.myedge #turnedge { display: block; }
+#turnedge i { position: fixed; z-index: 9; pointer-events: none; background: color-mix(in srgb, var(--dran) 90%, transparent); }
+#turnedge i:nth-child(1) { left: 0; right: 0; top: 0; height: 3px; }
+#turnedge i:nth-child(2) { left: 0; right: 0; bottom: 0; height: 3px; }
+#turnedge i:nth-child(3) { left: 0; top: 3px; bottom: 3px; width: 3px; }
+#turnedge i:nth-child(4) { right: 0; top: 3px; bottom: 3px; width: 3px; }
  
 .ptfly{position:fixed;z-index:18;pointer-events:none;transform:translate(-50%,-50%);font-weight:800;font-size:var(--s-titel);text-shadow:0 2px 6px rgba(0,0,0,.7);animation:ptfly 2.6s ease-out forwards}
 .ptfly.good{color:#7ee08a}
@@ -1554,8 +1558,6 @@ body.dealing.deckon main.game .center > :not(.dealdeck), body.dealing.deckon mai
 #nmtip{position:fixed;z-index:200;pointer-events:none;max-width:80vw;padding:4px 9px;border-radius:var(--rund-s);background:var(--parch);color:var(--ink);font-size:var(--s-fein);font-weight:600;box-shadow:0 3px 12px rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nmtip[hidden]{display:none}
 #tipbox{position:fixed;z-index:60;transform:translateX(-50%);max-width:min(92vw,560px);padding:6px 14px;border-radius:var(--rund-m);background:rgba(20,60,40,.92);border:1px solid var(--tipp);color:#e9fff1;font-weight:600;font-size:var(--s-fein);pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
- 
-body.myedge #turnedge { opacity: 1; animation: none; box-shadow: none !important; border: 3px solid color-mix(in srgb, var(--dran) 90%, transparent); }
  
 main.game > .banner{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:60;width:max-content;max-width:min(92vw,760px);box-sizing:border-box;border:1px solid var(--bad);border-radius:var(--rund-m);background:#2a1b24;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 main.game > .banner.reqs{background:#2a2f45;border-color:var(--brass)}
@@ -3436,7 +3438,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = 'f1087de5';
+var APP_V = 'e208634d';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6501,7 +6503,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0494' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0495' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -14631,12 +14633,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     { const m = root.querySelector('main.gm-mission'), wahl = m ? (m.querySelector('.mstasks') ? 'w' : '') + (m.querySelector('section.seats .mssig, section.seats .mssigw') ? 's' : '') : ''; if (wahl !== (UI.msWahl || '')) { UI.msWahl = wahl; seatOnly = false; if (!geoNeed) { geoNeed = true; why = 'Auftragswahl'; } } }
     if (tcSig() !== preTc) { seatOnly = false; if (!geoNeed) { geoNeed = true; why = 'gelegte Karten'; } }
 
+    if (UI.sumX && !root.querySelector('main.game .center .summary')) { seatOnly = false; if (!geoNeed) { geoNeed = true; why = 'Auswertung vorbei'; } }
+
     if (root.querySelector('main.game section.center .trick.pile:not([style*="height"]), main.game section.center .trick.pile > .tc[data-p]:not([style*="--px"])')) { seatOnly = false; if (!geoNeed) { geoNeed = true; why = 'Kreis-Lage verloren'; } }
     if (geoNeed && PFU) PFU[11] = why === 'Fenstergröße/Zoom' ? 1 : why === 'erstes Zeichnen' ? 2 : why === 'Zahl der Bereiche' ? 3 : /^Größe: div\.seat/.test(why) ? 4 : /^Größe: section\.center/.test(why) ? 5 : why === 'gelegte Karten' ? 6 : 7;
     if (geoNeed && PFU) { const k = why.replace(/ \S+→\S+$/, ''); UI.geoWhy = UI.geoWhy || {}; UI.geoWhy[k] = (UI.geoWhy[k] || 0) + 1; UI.geoWhyEx = UI.geoWhyEx || {}; if (!UI.geoWhyEx[k]) UI.geoWhyEx[k] = why; }
     pfU(2);
 
-    const cardOnly = geoNeed && (why === 'gelegte Karten' || why === 'Kreis-Lage verloren') && !!UI.pileFit && !!root.querySelector('main.game section.center .trick.pile');
+    const cardOnly = geoNeed && !UI.sumX && (why === 'gelegte Karten' || why === 'Kreis-Lage verloren') && !!UI.pileFit && !!root.querySelector('main.game section.center .trick.pile');
     if (cardOnly) { if (PFU) { PFU[10] = 1; PFU[12] = 1; } RSK.geoCard = (RSK.geoCard || 0) + 1; layoutPile(); pfU(4); pinCenter(); pfU(5); }
     else if (geoNeed) {
     if (PFU) PFU[10] = 1;
@@ -17540,6 +17544,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const seats = Array.from(main.querySelectorAll('.seats > .seat'));
     const hand = handyTisch(), on = viewRound() && seats.length && (hand || ((LW() / appZ()) >= 720 && (LH() / appZ()) >= 520));
     main.classList.toggle('round', !!on);
+
+    if (UI.sumX && !main.querySelector('.center .summary')) { seats.forEach(el => { const x = UI.sumX[el.dataset.p]; if (x && el.style.left) el.style.left = x; }); UI.sumX = null; }
     fixSizes(main, seats, on);
 
     const minhClr = () => { const st = document.getElementById('meminh'); if (st && st.textContent) st.textContent = ''; };
@@ -17597,7 +17603,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const ct00 = ce00 ? ce00.offsetTop : 0, kw00 = ce00 ? Math.max(120, ...kids00.filter(k => k.offsetWidth && k.tagName !== 'P').map(k => k.offsetWidth)) : 120;
 
     let dm = UI.lrDims && UI.lrDims.length === seats.length ? UI.lrDims : dims;
-    if (!seatsOk) { UI.lrOld = {}; if (sameWin) seats.forEach((el, i) => { if (el.style.left) UI.lrOld[el.dataset.p || i] = [parseFloat(el.style.left), parseFloat(el.style.top)]; }); seats.forEach(el => { el.style.left = el.style.top = ''; }); dm = seats.map((el, i) => { const k = el.dataset.p || i, m = UI.lrMax[k], d = [Math.max(el.offsetWidth, m ? m[0] : 0), Math.max(el.offsetHeight, m ? m[1] : 0)]; UI.lrMax[k] = d; return d; }); UI.lrDims = dm; UI.lrSeen = null; }
+    if (!seatsOk) { UI.sumX = null; UI.lrOld = {}; if (sameWin) seats.forEach((el, i) => { if (el.style.left) UI.lrOld[el.dataset.p || i] = [parseFloat(el.style.left), parseFloat(el.style.top)]; }); seats.forEach(el => { el.style.left = el.style.top = ''; }); dm = seats.map((el, i) => { const k = el.dataset.p || i, m = UI.lrMax[k], d = [Math.max(el.offsetWidth, m ? m[0] : 0), Math.max(el.offsetHeight, m ? m[1] : 0)]; UI.lrMax[k] = d; return d; }); UI.lrDims = dm; UI.lrSeen = null; }
 
     const top = tb0 ? tb0.getBoundingClientRect().zz.top + UI.lrTbH : main.getBoundingClientRect().zz.top, bot = mine0 ? Math.min(mine0.getBoundingClientRect().zz.top, LH() / appZ() - UI.lrMeH) : (LH() / appZ()), mr = main.getBoundingClientRect().zz;
     const sw = Math.max(hand ? 0 : 200, Math.max.apply(null, dm.map(d => d[0])) || 200), sh = Math.max.apply(null, dm.map(d => d[1])) || 70;
@@ -17648,6 +17654,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       { const isSide = b => b.y + b.h > ct && (b.x + b.w < mr.width * 0.3 || b.x > mr.width * 0.7), sb = bs.filter(isSide);
         if (sb.length >= 2 && sb.some(b => b.x + b.w / 2 < mr.width / 2) && sb.some(b => b.x + b.w / 2 > mr.width / 2)) {
           const wM = Math.max.apply(null, sb.map(b => b.w)), m = Math.max(8, Math.min.apply(null, sb.map(b => b.x + b.w / 2 < mr.width / 2 ? b.x : mr.width - b.x - b.w)));
+
+
+          if (!UI.sumX) { UI.sumX = {}; sb.forEach(b => { UI.sumX[b.el.dataset.p] = b.el.style.left; }); }
           sb.forEach(b => { const left = b.x + b.w / 2 < mr.width / 2; if (Math.abs(b.w - wM) > 0.5) { b.el.style.setProperty('width', wM + 'px', 'important'); b.el.dataset.sumw = '1'; } b.w = wM; b.x = left ? m : mr.width - m - wM; b.el.style.left = b.x + 'px'; });
         } }
 
@@ -30117,7 +30126,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     const ht = document.createElement('div'); ht.id = 'handtools'; ht.hidden = true; ht.innerHTML = '<button data-act="hsortCycle" aria-label="Kartenreihenfolge wechseln">' + ico('sortieren') + '</button>'; document.body.appendChild(ht);
 
-    const edge = document.createElement('div'); edge.id = 'turnedge'; edge.setAttribute('aria-hidden', 'true'); document.body.appendChild(edge);
+    const edge = document.createElement('div'); edge.id = 'turnedge'; edge.setAttribute('aria-hidden', 'true'); edge.innerHTML = '<i></i><i></i><i></i><i></i>';
+    document.body.appendChild(edge);
 
     ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { fsWechsel(); document.body.classList.toggle('isfs', !!fsEl()); requestRender(); if (S.modal) renderModal(true); }));
 
@@ -30165,4 +30175,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:bvSSqU2Efu+IJ06fnElyOgz4InlT/ic5VnZIASv57eXFGSHxf5FVacBzKVJyWK1NSC/RkLGQCr3cdGOg3V2yJw== -->
+<!-- unterschrift:NXw+eNLpHe0Uty7wpzhNP1Qj/AovLiTuDw2lMzO1mWKs/hmRm9H/jN/tkFIMfPgRBeeHzhChHFNyUi8nQdTDZQ== -->
