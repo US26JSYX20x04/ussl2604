@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0487 -->
+<!-- 230Rund3 v.0488 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="bb661ece">
+<meta name="rund3-version" content="b5dddd58">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-PEOJ93zvOmV8jsL+V1R8t4Py7UsYK2eOaXfBnjiqqG8=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-6BS3kFwlIzYmWdE2ix5k5QJZPBkw7ADjb0XvEVQN6As=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -2848,6 +2848,70 @@ main.game.gm-fuenf .ss .pts b{color:var(--brass-2);font-weight:700}
 .seat .st .mxl{margin-left:6px;margin-right:auto;font-size:.8em;white-space:nowrap}
  
  
+.srt { display: inline-block; width: var(--tw, 46px); line-height: 0; }
+.srt svg, .srkb svg { width: 100%; height: auto; display: block; overflow: visible; }
+.srt.klein { width: 34px; vertical-align: middle; }
+.srh { fill: #cdb981; stroke: #3b3020; stroke-width: 1.6; }
+.sra { fill: #1b1730; }
+.srp { fill: var(--cbg); stroke: #1b1730; stroke-width: 1.8; }
+.srr { fill: color-mix(in srgb, var(--cbg) 62%, #1b1730); stroke: #1b1730; stroke-width: 1.4; }
+.srz { font: 700 24px var(--body); text-anchor: middle; fill: var(--cfg); }
+ 
+.srb { position: relative; }
+ 
+.srwiese { position: absolute; overflow: hidden; border-radius: var(--rund-l); background: linear-gradient(#a9cf7c, #86b85a 60%, #75a84b); box-shadow: inset 0 0 0 2px #5d8f3c, 0 4px 14px rgba(0, 0, 0, .35); }
+.srwiese::before { content: ""; position: absolute; left: calc(var(--a) * .25); right: calc(var(--a) * .25); bottom: calc(var(--a) * .04); height: calc(var(--a) * .38); border-radius: calc(var(--a) * .19); background: linear-gradient(#ecd6a2, #d9bd82); box-shadow: 0 0 0 2px #bb9c62; }
+.srwiese.weiter::before { right: -20px; }
+.srwiese.von::before { left: -20px; }
+ 
+.srf { position: absolute; }
+.srf > b { position: absolute; left: 7%; right: 7%; bottom: calc(var(--a) * .08); height: calc(var(--a) * .28); border-radius: 50%; background: radial-gradient(ellipse at 45% 30%, #f6f3ea, #cfc9b8 70%); box-shadow: 0 2px 0 #a59c86; }
+.srf > i { position: absolute; width: 30%; }
+.srf > i svg { display: block; width: 100%; }
+ 
+.srf.start::before { content: ""; position: absolute; inset: 6px calc(var(--a) * .06) 4px 6px; border-radius: var(--rund-m); background: linear-gradient(#ecd6a2, #d9bd82); border-right: 5px dashed #fbf6e8; box-shadow: 0 0 0 2px #bb9c62; }
+.srf.ziel { box-sizing: border-box; display: grid; grid-template-columns: repeat(3, 1fr); align-content: space-evenly; gap: 0 calc(var(--a) * .1); padding: 0 calc(var(--a) * .16) 0 calc(var(--a) * .2); }
+.srf.ziel::before { content: ""; position: absolute; inset: 6px 6px 4px calc(var(--a) * .06); border-radius: var(--rund-m); background: repeating-linear-gradient(#7a5533 0 9px, #6a4829 9px 18px); box-shadow: 0 0 0 2px #4f351d; }
+.srf.ziel svg { position: relative; width: 100%; max-height: 100%; }
+.srb > .srt { position: absolute; transition: left .7s cubic-bezier(.45, .05, .4, 1) .35s, top .7s cubic-bezier(.3, -.5, .5, 1) .35s, opacity .2s; }
+ 
+.srb > .srt.wahl { cursor: pointer; }
+.srb > .srt.blass { opacity: .4; }
+ 
+.srm { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.srm.quer { flex-direction: row; }
+.srs { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; align-items: center; }
+.srm.quer .srs.w { width: 150px; gap: 4px; }
+.btn.srw { padding: 0 8px; }
+.srw .srt { width: 44px; }
+ 
+.hrklein .srs.w { gap: 6px 5px; }
+.hrklein .btn.srw { padding: 0 4px; }
+ 
+.srkb { position: absolute; left: 13%; right: 13%; top: 57%; transform: translateY(-50%); line-height: 0; }
+.srw2 { position: absolute; left: 0; right: 0; top: 15%; text-align: center; font: 700 calc(var(--cw, 72px) * .44)/.8 var(--body); }
+ 
+.srwort { position: absolute; left: 0; right: 0; bottom: 7%; text-align: center; font: 700 calc(var(--cw, 72px) * .19)/1 var(--body); color: inherit; }
+.card.gm-huckepack .cm.art { display: block; }
+.card.gm-huckepack .cm.sm1 { display: none; }
+.card.gm-huckepack.s-x10 .ci.br { display: none; }
+.card.gm-huckepack .ci b { visibility: hidden; height: 0; }
+.card.tiny .srkb { left: 5%; right: 5%; }
+ 
+.srich, .srn, .gm-huckepack .seat .ss { display: inline-flex; align-items: center; gap: 6px; }
+ 
+.hrnamen .hrs { position: absolute; left: 50%; top: 60%; width: 24px; height: 1px; }
+.hrnamen .seats > .seat.seat { min-height: 0; padding-top: 7px; padding-bottom: 7px; }
+.hrnamen .seat .ss:not(:has(.srt)) { display: contents; }
+body.compact main.game.hrklein .seats > .seat.seat { flex: 0 0 calc((100% - (var(--hrsp) - 1) * 6px) / var(--hrsp)); max-width: none; min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .srb > .srt { transition: none; } }
+ 
+.srt.rg { width: calc(var(--u, 4px) * 13); }
+.srrf { display: block; width: calc(var(--u, 4px) * 15); height: calc(var(--u, 4px) * 2.6); border-radius: var(--rund-s); background: #6fa04c; }
+.srrf.start { background: #b39a63; }
+.srrf.ziel { background: #4c7a37; outline: 2px solid var(--brass); }
+ 
+ 
 .mstasks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;--cw:64px}
 body:not(.compact) .mstasks{width:var(--reihe,auto);margin-left:calc((100% - var(--reihe))/2);margin-right:calc((100% - var(--reihe))/2)}
  
@@ -3319,7 +3383,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = 'bb661ece';
+var APP_V = 'b5dddd58';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6374,7 +6438,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0487' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0488' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -8082,7 +8146,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, wzMax: 1, wzXs: 1, wzXe: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, specEq: 1, outSee: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, lbAbort: 1, tfOn: 1, flipOff: 1, p10HitLate: 1, mauStack: 1, mauSkipEnd: 1, witNoNeg: 1 };
 
-  const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'tiefsee', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'kreuz', 'schlau', 'maexchen', 'poker', 'werwolf', 'wortspion'];
+  const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'tiefsee', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'kreuz', 'schlau', 'maexchen', 'huckepack', 'poker', 'werwolf', 'wortspion'];
 
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
 
@@ -8751,6 +8815,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       tausch: { stil: 'verlauf', font: 'playfair', cols: co(['#5a5aa0', '#2f7f8f', '#b04a3a']), back: bk('#6b5a3a', '#c8b070', 'punkte', '◆') },
       farbduell: { stil: 'papier', font: 'cinzel', ar: '59:91', cols: co(['#2b2b33', '#b5281f', '#1f5f94', '#7a4a2a', '#2a7a3a', '#b87010', '#6b3a7a', '#66666e'], ['✦', '♥', '●', '■', '▲', '★', '♣', '◆']), back: bk('#6a4218', '#f0c878', 'streifen', '★') },
       ochsen: { stil: 'hell', font: 'oswald', back: bk('#35566a', '#f0d9a8', 'streifen', '6') },
+      huckepack: { stil: 'papier', font: 'oswald', back: bk('#3f6b2f', '#cfe6a0', 'punkte', '❧') },
       werwolf: { stil: 'dunkel', back: bk('#a86a3a', '#2a1a18', 'uni', '☾') },
       wortspion: { stil: 'dunkel', back: bk('#3a3a48', '#d8c9a0', 'punkte', '?') },
       mission: { stil: 'nacht', font: 'oswald', back: bk('#14163a', '#8fc0ff', 'punkte', '✦') },
@@ -12290,7 +12355,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     tblView(el) { const t = el.dataset.v === 'table', g = (S.meta && (S.meta.status === 'playing' ? S.meta.game : settings().game)) || ''; if (g === 'poker') LS.set('wiz.pkView', t ? 'table' : 'classic'); else LS.set('wiz.scView', t ? 'table' : 'classic'); renderModal(true); render(); },
 
-    viewTog(el) { LS.set('wiz.view', el.dataset.v === 'row' ? 'row' : 'round'); renderModal(true); render(); },
+    viewTog(el) { LS.set(obenSpiel() ? 'wiz.viewo' : 'wiz.view', el.dataset.v === 'row' ? 'row' : 'round'); renderModal(true); render(); },
 
     specView(el) { const v = el.dataset.v; LS.set('wiz.specview', v === 'seat' || v === 'bottom' ? v : specAtSeat() ? 'bottom' : 'seat'); renderModal(true); render(); },
 
@@ -16842,7 +16907,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   if (isPhone() && LS.get('wiz.viewneu') !== '1') { LS.set('wiz.viewneu', '1'); if (LS.get('wiz.view') === 'row') LS.del('wiz.view'); }
 
-  const viewRound = () => LS.get('wiz.view') !== 'row';
+
+  const OBEN_SPIELE = { huckepack: 1 };
+
+  const obenSpiel = () => !!(S.meta && S.meta.status === 'playing' && OBEN_SPIELE[S.meta.game]);
+
+  const viewRound = () => obenSpiel() ? LS.get('wiz.viewo') === 'round' : LS.get('wiz.view') !== 'row';
 
   const specAtSeat = () => LS.get('wiz.specview') === 'seat';
   
@@ -20023,6 +20093,41 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     stich(X) { const B = rgBau(X, 'tiefsee'); B.stich('p', ['b7', 'b9', 'r1', 'b2'], [B.farbe(1) + ' wird angespielt', undefined, 'Kein ' + B.farbe(1) + ' auf der Hand: U-Boot möglich'], 2, 'U-Boote sind Trumpf'); B.fort('p', 2); return B.fertig(4); },
 
     zweiuboote: X => rgFall(X, 'tiefsee', [[['b7', 'r1', 'b9', 'r3'], [undefined, 'Ein U-Boot', undefined, 'Ein höheres U-Boot'], 3, 'Das höchste U-Boot gewinnt']])
+  };
+
+
+  function rgRennen(X, n, tiere, start) {
+    const B = rgBau(X, 'huckepack'), ab = Math.min(17, 88 / n), x = i => 50 + (i - (n - 1) / 2) * ab, ort = (i, k) => ({ x: x(i), y: 70 - (k || 0) * 9.5, z: 3 + (k || 0) });
+    for (let i = 0; i < n; i++) B.roh('f' + i, '<span class="srrf' + (i === 0 && start ? ' start' : i === n - 1 && start === 2 ? ' ziel' : '') + '"></span>', { x: x(i), y: 80, o: 1, z: 1 });
+    Object.keys(tiere).forEach(f => B.roh('t' + f, XG.huckepack.tier(f, X, 'rg'), Object.assign({ o: 1 }, ort(tiere[f][0], tiere[f][1]))));
+    return { B, ort };
+  }
+  RGSZ.huckepack = {
+
+    karten: X => rgZeige(X, 'huckepack', ['b2', 'e1', 'dM', 'x1', 'l1', 'l2'], [[[0], 'Zwei Pluszeichen: zwei Felder vor'], [[1], 'Ein Plus: ein Feld vor'], [[2], 'Minus: ein Feld zurück'], [[3], 'Bunt: Du suchst die Schildkröte aus'], [[4, 5], 'Letzte: eine auf dem hintersten Feld']]),
+
+    zug(X) {
+      const { B, ort } = rgRennen(X, 5, { b: [1, 0], e: [2, 0] }); B.karte('k', 'b2', { x: 34, y: 16, b: 10, o: 1 }); B.karte('n', null, { x: 66, y: 16, b: 10, o: 1 });
+      B.tu(1500, { k: { glanz: 1 } }, 'Du spielst: ' + B.farbe(1) + ' zwei vor'); B.tu(1900, { tb: ort(3) }, B.farbe(1) + ' geht zwei Felder vor'); B.tu(1900, { k: { o: 0, y: 5 }, n: { x: 34 } }, 'Dann ziehst du eine neue Karte'); return B.fertig(1);
+    },
+
+    beliebig(X) { const { B, ort } = rgRennen(X, 5, { a: [1, 0], c: [2, 0], e: [0, 0] }); B.karte('k', 'x1', { x: 50, y: 16, b: 10, o: 1 }); B.tu(1700, { k: { glanz: 1 } }, 'Diese Karte gilt für jede Schildkröte'); B.tu(1300, { tc: { s: 1.2 } }, 'Du nimmst ' + B.farbe(2)); B.tu(2200, { tc: Object.assign({ s: 1 }, ort(3)) }, 'Sie geht ein Feld vor'); return B.fertig(); },
+
+    letzte(X) { const { B, ort } = rgRennen(X, 5, { a: [0, 0], d: [0, 1], b: [2, 0] }); B.karte('k', 'l2', { x: 50, y: 16, b: 10, o: 1 }); B.tu(1600, { k: { glanz: 1 } }, 'Eine der Letzten geht zwei Felder vor'); B.tu(1700, { ta: { s: 1.12 }, td: { s: 1.12 } }, 'Zwei sind hinten: Du suchst aus'); B.tu(2200, { ta: { s: 1 }, td: Object.assign({ s: 1 }, ort(2, 1)) }, B.farbe(3) + ' landet auf ' + B.farbe(1)); return B.fertig(); },
+
+    zurueck(X) { const { B, ort } = rgRennen(X, 5, { b: [2, 0], e: [0, 0] }, 1); B.karte('k', 'bM', { x: 38, y: 16, b: 10, o: 1 }); B.karte('m', 'eM', { x: 62, y: 16, b: 10, o: 1 }); B.tu(1300, { k: { glanz: 1 } }, 'Ein Feld zurück'); B.tu(1700, { tb: ort(1) }); B.tu(2300, { k: { glanz: 0 }, m: { matt: 1 } }, B.farbe(4) + ' steht am Start: Diese Karte geht nicht'); return B.fertig(); },
+
+    huckepack(X) { const { B, ort } = rgRennen(X, 5, { a: [1, 0], e: [2, 0] }); B.tu(1300, {}, 'Das Feld vor ' + B.farbe(0) + ' ist besetzt'); B.tu(2400, { ta: ort(2, 1) }, B.farbe(0) + ' setzt sich obendrauf'); return B.fertig(); },
+
+    mitnehmen(X) { const { B, ort } = rgRennen(X, 5, { d: [1, 0], b: [1, 1], a: [1, 2] }); B.karte('k', 'b1', { x: 50, y: 14, b: 10, o: 1 }); B.tu(1500, { k: { glanz: 1 } }, B.farbe(1) + ' soll ein Feld vor'); B.tu(1900, { tb: ort(2), ta: ort(2, 1) }, B.farbe(0) + ' sitzt darauf und reist mit'); B.tu(2200, { td: { s: 1.1 } }, B.farbe(3) + ' war darunter und bleibt stehen'); return B.fertig(); },
+
+    start(X) { const { B, ort } = rgRennen(X, 5, {}, 1); ['a', 'b', 'e'].forEach((f, i) => B.roh('t' + f, XG.huckepack.tier(f, X, 'rg'), { x: ort(0).x, y: 72 - i * 17, z: 3, o: 1 })); B.tu(1600, {}, 'Am Start sitzt niemand auf einem anderen'); B.tu(2300, { te: ort(1) }, B.farbe(4) + ' geht allein los'); return B.fertig(); },
+
+    geheim(X) { const B = rgBau(X, 'huckepack'); [1, 2, 3].forEach(i => B.marke('p' + i, '?', { x: RG_PLATZ[i][0], y: RG_PLATZ[i][1], o: 1 }, 'zahl')); B.roh('ich', XG.huckepack.tier('c', X, 'rg'), { x: 50, y: 78 }); B.tu(1700, { ich: { o: 1, s: 1.3 } }, 'Deine Schildkröte siehst nur du'); B.tu(2300, { p1: { s: 1.2 }, p2: { s: 1.2 }, p3: { s: 1.2 } }, 'Die Farben der anderen musst du erraten'); return B.fertig(); },
+
+    sieg(X) { const { B, ort } = rgRennen(X, 5, { e: [3, 0], a: [3, 1], b: [2, 0] }, 2); B.tu(1500, { te: ort(4), ta: ort(4, 1) }, 'Zwei kommen gemeinsam ins Ziel'); B.marke('m', '1.', { x: 88, y: 30, s: .4 }, 'zahl'); B.tu(2400, { m: RG_DA, te: { s: 1.1 } }, B.farbe(4) + ' sitzt unten und gewinnt'); return B.fertig(); },
+
+    niemand(X) { const { B, ort } = rgRennen(X, 5, { d: [3, 0], b: [2, 0], a: [1, 0] }, 2); B.marke('m', 'gehört niemandem', { x: 78, y: 40, s: .4 }); B.marke('n', '1.', { x: ort(2).x, y: 46, s: .4 }, 'zahl'); B.tu(1500, { td: ort(4) }, B.farbe(3) + ' ist im Ziel'); B.tu(1500, { m: RG_DA }, 'Sie gehört aber niemandem'); B.tu(2300, { n: RG_DA }, 'Also gewinnt, wer ' + B.farbe(1) + ' hat'); return B.fertig(); }
   };
 
 
@@ -25819,6 +25924,321 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
 
+
+
+  (function () {
+
+    const K = 'huckepack', MAX = 10, ABC = 'abcdefghij';
+
+    const HAND = 5, JE_FARBE = { 2: 1, 1: 5, M: 2 }, BUNT = { x1: 5, xM: 2, l1: 3, l2: 2 };
+
+    const istBunt = c => c[0] === 'x' || c[0] === 'l';
+
+    const schritte = c => c[1] === 'M' ? -1 : +c[1];
+
+    function stapel(n) {
+      const d = [];
+      for (let i = 0; i < n; i++) Object.keys(JE_FARBE).forEach(k => { for (let j = 0; j < JE_FARBE[k]; j++) d.push(ABC[i] + k); });
+      Object.keys(BUNT).forEach(k => { for (let j = Math.round(BUNT[k] * n / 5); j > 0; j--) d.push(k); });
+      return d;
+    }
+
+    const tiere = (st, P) => Math.max(5, Math.min(MAX, Math.max(P, +(st && st.srTiere) || 5)));
+
+    const strecke = st => Math.max(8, Math.min(14, +(st && st.srFelder) || 10));
+
+    const feldVon = (F, f) => F.findIndex(x => x.indexOf(f) >= 0);
+
+    const letzte = F => F.find(x => x) || '';
+
+    function ziele(F, c) {
+      if (c[0] === 'l') return letzte(F);
+      const alle = F.join(''), vor = c[1] === 'M' ? alle.slice(F[0].length) : alle;
+      return c[0] === 'x' ? vor : vor.indexOf(c[0]) >= 0 ? c[0] : '';
+    }
+
+
+    function bewege(F, f, n) {
+      const von = feldVon(F, f), nach = Math.max(0, Math.min(F.length - 1, von + n)), gr = von ? F[von].slice(F[von].indexOf(f)) : f, N = F.slice();
+      N[von] = F[von].split('').filter(x => gr.indexOf(x) < 0).join(''); N[nach] += gr;
+      return { F: N, von: von, nach: nach, gr: gr };
+    }
+
+    const reihung = F => F.slice().reverse().join('');
+
+    const kann = (s, p) => s.hands[p].some(c => ziele(s.felder, c));
+
+    function nachziehen(s) {
+      if (!s.draw.length) { const t = s.pile.pop(); s.draw = xShuffle(s.pile); s.pile = t ? [t] : []; }
+      return s.draw.pop();
+    }
+
+    function austeilen(s) {
+      const d = xShuffle(stapel(s.n)); s.hands = {}; s.order.forEach(p => { s.hands[p] = d.splice(0, HAND); }); s.draw = d; s.pile = [];
+    }
+
+    function aussetzen(s) {
+      for (let k = 0; !kann(s, s.order[s.turn]); k++) {
+        if (k >= s.order.length) { austeilen(s); xLog(s, 'Niemand kann eine Karte spielen: Es wird neu ausgeteilt.'); k = -1; continue; }
+        xLog(s, pname(s.order[s.turn]) + ' kann keine Karte spielen und setzt aus.'); s.turn = (s.turn + 1) % s.order.length;
+      }
+    }
+
+    function werten(s) {
+      const wer = {}; s.order.forEach(p => { wer[s.role[p]] = p; });
+      s.ranks = reihung(s.felder).split('').map(f => wer[f]).filter(p => p); s.winner = s.ranks[0];
+      s.winners = feldVon(s.felder, s.role[s.winner]) ? [s.winner] : s.ranks.slice();
+    }
+
+    function spiele(s0, p, i, f) {
+      const c = (s0.hands[p] || [])[i];
+      if (s0.winner || s0.order[s0.turn] !== p || c === undefined) return null;
+      const Z = ziele(s0.felder, c); if (!istBunt(c) || Z.length === 1) f = Z;
+      if (typeof f !== 'string' || f.length !== 1 || Z.indexOf(f) < 0) return null;
+      const s = xClone(s0), z = bewege(s.felder, f, schritte(c));
+      s.hands[p].splice(i, 1); s.pile.push(c); s.felder = z.F; s.zug++;
+      s.last = { p: p, c: c, i: i, f: f, gr: z.gr, von: z.von, nach: z.nach };
+
+      z.gr.split('').forEach(x => { s.gunst[p][x] = (s.gunst[p][x] || 0) + (z.nach - z.von) * (x === f && istBunt(c) ? 1.5 : 1); });
+      xLog(s, xc(pname(p) + ': ' + farbe(f) + (z.nach < z.von ? ' zurück' : ' vor') + (z.gr.length > 1 ? ', ' + (z.gr.length - 1) + ' huckepack' : '') + '.', c));
+      if (s.felder[s.len]) { werten(s); return s; }
+      s.hands[p].push(nachziehen(s)); s.turn = (s.turn + 1) % s.order.length; aussetzen(s);
+      return s;
+    }
+
+
+
+    function zuege(s, p) {
+      const l = [], da = {};
+      s.hands[p].forEach((c, i) => { if (!da[c]) { da[c] = 1; ziele(s.felder, c).split('').forEach(f => l.push({ i: i, f: f, c: c })); } });
+      return l;
+    }
+
+    function wert(F, ich, n) {
+      const T = reihung(F), q = T.indexOf(ich), feld = feldVon(F, ich);
+
+      if (F[F.length - 1]) return 1000 * (2 * Math.pow((T.length - n) / (T.length - 1), q) - 1);
+      let max = 0, sum = 0; for (let i = 0; i < T.length; i++) if (T[i] !== ich) { const x = feldVon(F, T[i]); sum += x; if (x > max) max = x; }
+      return feld + (feld ? F[feld].indexOf(ich) * 0.25 : 0) - max * 0.6 - sum / (T.length - 1) * 0.3 - q * 0.1;
+    }
+
+    function besterZug(s, p, ich, streu) {
+      let b = null, bw = -1e9;
+      zuege(s, p).forEach(z => { const w = wert(bewege(s.felder, z.f, schritte(z.c)).F, ich, s.order.length) + rnd() * streu; if (w > bw) { bw = w; b = z; } });
+      return b;
+    }
+
+    function vermute(s, p) {
+      const frei = ABC.slice(0, s.n).split('').filter(f => f !== s.role[p]), role = { [p]: s.role[p] };
+      xShuffle(s.order.filter(q => q !== p)).forEach(q => {
+        const g = frei.map(f => Math.exp(Math.min(3, (s.gunst[q][f] || 0) * 0.4))); let r = rnd() * g.reduce((a, x) => a + x, 0), k = 0;
+        while (k < g.length - 1 && (r -= g[k]) > 0) k++;
+        role[q] = frei.splice(k, 1)[0];
+      });
+      return role;
+    }
+
+    function starkerZug(s, p) {
+      const l = zuege(s, p); if (l.length < 2) return l[0];
+      const rest = stapel(s.n), weg = c => { const k = rest.indexOf(c); if (k >= 0) rest.splice(k, 1); }; s.hands[p].forEach(weg); s.pile.forEach(weg);
+      const pkt = l.map(() => 0), ende = Math.min(globalThis.__mcEnd || 1e15, Date.now() + 900);
+      for (let k = 0; k < 80 && (k < 6 || Date.now() < ende); k++) {
+        const d = xShuffle(rest), role = vermute(s, p), hands = {}; s.order.forEach(q => { hands[q] = q === p ? s.hands[p] : d.splice(0, HAND); });
+        l.forEach((z, j) => {
+          const t = { felder: s.felder, hands: {}, order: s.order, turn: s.turn }, dd = d.slice(); s.order.forEach(q => { t.hands[q] = hands[q].slice(); });
+          let zz = z;
+          for (let g = 0; g < 120; g++) {
+            const q = s.order[t.turn];
+            if (zz) { t.felder = bewege(t.felder, zz.f, schritte(zz.c)).F; if (t.felder[s.len]) break; t.hands[q].splice(zz.i, 1); if (dd.length) t.hands[q].push(dd.pop()); }
+            t.turn = (t.turn + 1) % s.order.length; zz = besterZug(t, s.order[t.turn], role[s.order[t.turn]], 0.6);
+          }
+          const wer = {}; s.order.forEach(q => { wer[role[q]] = q; }); const erster = reihung(t.felder).split('').map(f => wer[f]).find(q => q);
+          pkt[j] += (erster === p ? 1 : 0) + wert(bewege(s.felder, z.f, schritte(z.c)).F, s.role[p], s.order.length) * 0.001;
+        });
+      }
+      return l[pkt.indexOf(Math.max.apply(null, pkt))];
+    }
+
+    function computerZug(s, p, L) {
+      const l = zuege(s, p); if (!l.length) return null;
+      const z = L >= 3 ? starkerZug(s, p) : L <= 1 && rnd() < 0.55 ? l[Math.floor(rnd() * l.length)] : besterZug(s, p, s.role[p], L <= 1 ? 2 : 0.4);
+      return spiele(s, p, z.i, z.f);
+    }
+
+
+
+    const nr = f => { const i = ABC.indexOf(f); return i < 0 ? MAX : i; };
+
+    const farbe = (f, D) => (D || tableX().D).games[K].cols[nr(f)].name;
+
+    const label = (c, D) => (c[0] === 'l' ? 'Letzte' : c[0] === 'x' ? 'Beliebige' : farbe(c, D)) + ' Schildkröte, ' + ({ 2: 'zwei Felder vor', 1: 'ein Feld vor', M: 'ein Feld zurück' })[c[1]];
+
+    const panzer = g => 'M' + (47 - 34 * g) + ' 44Q' + (47 - 34 * g) + ' ' + (44 - 38 * g) + ' 47 ' + (44 - 38 * g) + 'Q' + (47 + 34 * g) + ' ' + (44 - 38 * g) + ' ' + (47 + 34 * g) + ' 44Z';
+
+    const bild = (f, D) => '<svg viewBox="0 0 100 60" aria-hidden="true"><g class="srh"><path d="M14 41L3 47L15 48Z"/><rect x="20" y="42" width="13" height="15" rx="5"/><rect x="61" y="42" width="13" height="15" rx="5"/><path d="M74 44Q79 41 79 32A10.5 10.5 0 1 1 93 39Q88 41 86 47Z"/></g><circle cx="90" cy="28" r="2.2" class="sra"/>' +
+      (f === 'x' ? [1, .82, .64, .46, .28].map((g, i) => '<path class="srp s-x' + i + '" d="' + panzer(g) + '"/>').join('') : '<path class="srp" d="' + panzer(1) + '"/><text class="srz" x="47" y="35">' + sym(D.games[K].cols[nr(f)].sym) + '</text>') +
+      '<rect class="srr" x="9" y="41" width="76" height="6" rx="3"/></svg>';
+
+    const tier = (f, X, cls, rest) => '<span class="srt gm-' + K + ' s-x' + nr(f) + (cls ? ' ' + cls : '') + '"' + (rest || '') + '>' + bild(f, X.D) + '</span>';
+
+    const ZEI = { 2: '++', 1: '+', M: '−' };
+
+    const card = (id, X, o) => xCard(K, id, istBunt(id) ? MAX : nr(id[0]), ZEI[id[1]], X, Object.assign({ art: '<b class="srw2">' + ZEI[id[1]] + '</b><span class="srkb s-x' + (istBunt(id) ? MAX : nr(id[0])) + '">' + bild(istBunt(id) ? 'x' : id[0], X.D) + '</span>' + (istBunt(id) ? '<small class="srwort">' + (id[0] === 'l' ? 'Letzte' : 'Wahl') + '</small>' : '') }, o || {}));
+
+
+
+    function lage(s, B, H) {
+      const L = s.len, u1 = L + 3, u2 = Math.ceil(u1 / 2);
+
+      const gr = (u, n) => Math.min(104, B / u, ((H - 8 * (n - 1)) / n - 10) / 1.9), zwei = gr(u2, 2) > gr(u1, 1), u = zwei ? u2 : u1, reihen = zwei ? 2 : 1;
+
+      const a = Math.floor(Math.max(30, gr(u, reihen))), tw = Math.round(a * .92), th = Math.round(tw * .6), fuss = Math.round(a * .2), frei = (H - 8 * (reihen - 1)) / reihen;
+      const stufe = Math.max(th * .52, Math.min(th * .74, (frei - th - fuss - 10) / 4)), hf = Math.round(th + stufe * 4 + fuss + 10);
+      const felder = [], oben = zwei ? u - 2 : L - 1;
+      felder.push({ x: 0, y: 0, w: 2 * a });
+      for (let i = 1; i < L; i++) felder.push(i <= oben ? { x: (i + 1) * a, y: 0, w: a } : { x: (i - oben - 1) * a, y: hf + 8, w: a });
+      { const x = zwei ? (L - 1 - oben) * a : (L + 1) * a; felder.push({ x: x, y: zwei ? hf + 8 : 0, w: u * a - x }); }
+      const tiere = {}, rh = Math.ceil(s.n / 2), ab = Math.min(th + 4, (hf - th - fuss - 4) / Math.max(1, rh - 1));
+      s.felder.forEach((t, i) => t.split('').forEach((f, k) => {
+        const q = felder[i], st = Math.min(stufe, stufe * 4 / Math.max(1, t.length - 1)), n = nr(f);
+
+        tiere[f] = i ? { x: q.x + (q.w - tw) / 2, y: q.y + hf - th - fuss - k * st, z: k + 2 } : { x: (n % 2) * a + (a - tw) / 2, y: hf - th - fuss - (rh - 1 - Math.floor(n / 2)) * ab, z: n + 2 };
+      }));
+      return { b: u * a, h: hf * reihen + 8 * (reihen - 1), a: a, reihen: reihen, felder: felder, hf: hf, tw: tw, tiere: tiere };
+    }
+
+    const SALAT = '<svg viewBox="0 0 40 34" aria-hidden="true"><path fill="#4f9a3a" d="M20 3C28 0 37 6 36 14C42 20 36 32 27 31C22 35 14 34 12 31C3 32-1 21 4 14C2 6 12 0 20 3Z"/><path fill="#7cc255" d="M20 8C27 6 32 11 31 17C34 24 27 29 20 28C13 30 6 24 9 17C8 10 14 6 20 8Z"/><path fill="#b4e082" d="M20 13C25 12 27 16 26 20C25 25 16 25 14 20C13 15 16 12 20 13Z"/></svg>';
+    const GRUEN = ['<path fill="none" stroke="#5d8f3c" stroke-width="2.4" stroke-linecap="round" d="M8 28Q8 18 4 12M14 28V8M20 28Q20 18 25 13"/>',
+      '<path fill="none" stroke="#5d8f3c" stroke-width="2" d="M14 28V14"/><g fill="#fbf4e2"><circle cx="14" cy="6" r="3.6"/><circle cx="19" cy="10" r="3.6"/><circle cx="17" cy="16" r="3.6"/><circle cx="11" cy="16" r="3.6"/><circle cx="9" cy="10" r="3.6"/></g><circle cx="14" cy="11.5" r="3" fill="#e8b51c"/>',
+      '<path fill="#5a9440" d="M2 28Q0 18 8 17Q10 8 17 12Q26 11 25 20Q30 22 27 28Z"/><g fill="#d9665c"><circle cx="10" cy="22" r="1.8"/><circle cx="17" cy="18" r="1.8"/><circle cx="21" cy="24" r="1.8"/></g>'].map(x => '<svg class="srg" viewBox="0 0 30 30" aria-hidden="true">' + x + '</svg>');
+
+
+    function brett(s, X, G, wahl) {
+      const px = (x, y, w, h) => 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px';
+      return '<div class="srb" style="width:' + G.b + 'px;height:' + G.h + 'px;--tw:' + G.tw + 'px;--a:' + G.a + 'px">' +
+        Array.from({ length: G.reihen }, (x, i) => '<span class="srwiese' + (G.reihen > 1 ? i ? ' von' : ' weiter' : '') + '" style="' + px(0, i * (G.hf + 8), G.b, G.hf) + '"></span>').join('') +
+        G.felder.map((q, i) => '<span class="srf' + (i ? i === s.len ? ' ziel' : '' : ' start') + '" style="' + px(q.x, q.y, q.w, G.hf) + '">' + (i === s.len ? SALAT.repeat(9) : i ? (i % 3 ? '<i style="left:' + (i * 37 % 50) + '%;top:' + (8 + i * 23 % 34) + '%">' + GRUEN[i * 5 % 7 % 3] + '</i>' : '') + '<b></b>' : '') + '</span>').join('') +
+        ABC.slice(0, s.n).split('').map(f => { const t = G.tiere[f], w = wahl.indexOf(f) >= 0;
+          return tier(f, X, w ? 'wahl' : wahl ? 'blass' : '', ' id="srt-' + f + '" title="' + esc(farbe(f, X.D)) + '" style="left:' + t.x.toFixed(1) + 'px;top:' + t.y.toFixed(1) + 'px;z-index:' + t.z + '"' + (w ? ' role="button" tabindex="0" data-act="xg" data-a="t" data-f="' + f + '"' : '')); }).join('') + '</div>';
+    }
+
+    function rangliste(s, auf) {
+      const X = tableX(), wer = {}; if (auf) s.order.forEach(p => { wer[s.role[p]] = p; });
+      return xTable(['Schildkröte', auf ? 'Gehört' : '', 'Feld'], reihung(s.felder).split('').map(f => { const i = feldVon(s.felder, f); return { p: wer[f], win: !!wer[f] && xGew(s, wer[f]), cells: ['<span class="srn">' + tier(f, X, 'klein') + esc(farbe(f, X.D)) + '</span>', auf ? wer[f] ? xNm(wer[f]) : '<span class="fine">niemandem</span>' : '', i === s.len ? 'Ziel' : i ? String(i) : 'Start'] }; }));
+    }
+
+    if (typeof VIEWS !== 'undefined') VIEWS[K] = (s, me) => {
+      if (!s || s.winner) return s;
+      const v = hideDeck(s); v.hands = maskOthers(s.hands, me);
+      if (!s.offen) v.role = onlyMine(s.role, me, '?');
+      return v;
+    };
+
+    xgReg(K, {
+      name: '⁅hr⁆', text: 'Bring deine geheime Schildkröte zuerst zum Salat – am besten huckepack auf den anderen.', min: 2, max: MAX, rec: '2 bis 5', pre: 'hr',
+      cols: [['Gelb', '#e8b51c', '●'], ['Rot', '#c8302a', '◆'], ['Lila', '#7f479c', '✦'], ['Grün', '#3d8a35', '▼'], ['Blau', '#2262b0', '■'], ['Orange', '#e8762a', '▲'], ['Türkis', '#1f9d9a', '✚'], ['Rosa', '#e58ab0', '♥'], ['Braun', '#7a5230', '♣'], ['Weiß', '#eceadf', '♠'], ['Bunt', '#22202e', '★']],
+      cards: [].concat.apply([], ABC.split('').map(f => [f + '2', f + '1', f + 'M'])).concat(['x1', 'xM', 'l1', 'l2']), sample: ['a2', 'b1', 'eM', 'x1', 'l2'],
+      colOf: id => istBunt(id) ? MAX : nr(id[0]), label: label, card: card, tier: tier,
+      def: { srTiere: 5, srFelder: 10, srOffen: false }, nums: ['srTiere', 'srFelder'], togs: ['srOffen'],
+      lobby: (st, h) => { const P = Math.max(2, h.ps.length), n = tiere(st, P); return '<h3>Schildkröten</h3>' + h.stepper('Schildkröten im Rennen', 'srTiere', n, 1, Math.max(5, P), MAX) + '<p class="fine">Üblich sind 5 für 2 bis 5 Personen. Ab 6 Personen kommt für jede eine dazu, mit eigenen Karten. ' + (n > P ? (n - P === 1 ? 'Eine gehört' : n - P + ' gehören') + ' gerade niemandem.' : 'Jede gehört gerade jemandem.') + '</p>' +
+        '<h3>Strecke</h3>' + h.stepper('Felder mit Start und Ziel', 'srFelder', strecke(st), 1, 8, 14) + '<p class="fine">Üblich sind 10. Mehr Felder dauern länger.</p>' +
+        '<h3>Farben</h3>' + h.toggle('Offene Farben', st.srOffen ? 'An: Alle sehen, wem welche Schildkröte gehört. Einfacher, auch für Kinder.' : 'Aus: Jeder kennt nur seine eigene Schildkröte.', 'srOffen', !!st.srOffen); },
+
+      create(seats, st) {
+        const n = tiere(st, seats.length), len = strecke(st) - 1, s = { order: seats.slice(), round: 1, n: n, len: len, felder: [ABC.slice(0, n)].concat(Array(len).fill('')), role: {}, gunst: {}, offen: !!(st && st.srOffen), turn: Math.floor(rnd() * seats.length), zug: 0, last: null, winner: null, log: [], seq: 0 };
+        const f = xShuffle(s.felder[0].split('')); seats.forEach((p, i) => { s.role[p] = f[i]; s.gunst[p] = {}; });
+        austeilen(s); aussetzen(s); return s;
+      },
+
+      act(a, d, s, me) {
+        if (s.winner || s.order[s.turn] !== me) return;
+        if (a === 'c') {
+          const i = +d.i, c = s.hands[me][i]; if (c === undefined) return;
+          const Z = ziele(s.felder, c);
+          if (!Z) { toast('Diese Karte geht gerade nicht: Vom Start aus kann niemand zurück.'); return; }
+          if (istBunt(c) && Z.length > 1) { UI.x = UI.x.c === i ? {} : { c: i }; return; }
+          UI.x = {}; return spiele(s, me, i);
+        }
+        if (a === 't' && UI.x.c !== undefined) { const n = spiele(s, me, UI.x.c, d.f); if (n) UI.x = {}; return n; }
+      },
+
+      bot(s, isB, lvl) { if (s.winner) return null; const p = s.order[s.turn]; return isB(p) ? computerZug(s, p, lvl(p)) : null; },
+
+      delay: 1700,
+
+      tip(s, me) {
+        if (s.winner || s.order[s.turn] !== me) return null;
+        const z = besterZug(s, me, s.role[me], 0); return z ? { cards: [z.c], txt: farbe(z.f) + (z.c[1] === 'M' ? ' zurück' : z.c[1] === '2' ? ' zwei Felder vor' : ' vor') } : null;
+      },
+      ownAnim: true,
+
+      mv(s) {
+        const l = s.last; if (!l) return { id: 0, l: [] };
+        const ich = l.p === S.pid; return { id: s.zug, l: [{ f: ich ? 'hrh-' + l.i : 'hrs-' + l.p, t: 'pile', v: l.c }].concat(ich && !s.winner ? [{ f: 'hrz', t: 'hrh-' + (HAND - 1), v: null, d: .8 }] : []) };
+      },
+      score: s => (s.winner ? xTable(['Platz', 'Schildkröte'], s.ranks.map((p, i) => ({ p: p, win: xGew(s, p), cells: [(i + 1) + '. ' + xNm(p), esc(farbe(s.role[p]))] }))) : '<p class="fine">Stand im Rennen. Auf demselben Feld liegt die untere Schildkröte vorn.</p>' + rangliste(s, s.offen)),
+
+      html(X, s, me) {
+        const U = UI.x, seated = s.order.indexOf(me) >= 0, cur = s.order[s.turn], dran = seated && !s.winner && cur === me, cw = cardW(), hand = s.hands[me] || [];
+        if (!dran && U.c !== undefined) UI.x = {};
+        const wahl = dran && U.c !== undefined && hand[U.c] ? ziele(s.felder, hand[U.c]) : '';
+
+        const sehe = p => s.winner || s.offen || p === me || !seated && settings().spec === true, zeige = p => sehe(p) && nr(s.role[p]) < MAX ? tier(s.role[p], X, 'klein', ' title="' + esc(farbe(s.role[p], X.D)) + '"') : '';
+        const seats = aroundMe(s.order).map(p => xSeat(p, !s.winner && cur === p,   '<span class="hrs" data-mk="hrs-' + esc(p) + '">' + '</span>' + zeige(p))).join('');
+        let center;
+        if (s.winner && !sumWait(s)) center = xSum(s, xWin(s, me), rangliste(s, true));
+        else {
+
+          const W = LW() / appZ(), H = LH() / appZ(), n = s.order.length - (seated ? 1 : 0), klein = handyKlein(), quer = klein && W > H, rund = !klein && viewRound() && W >= 720 && H >= 520, kh = carH(K), pw = quer ? 40 : Math.min(cw, klein ? 50 : 68);
+
+          const spalten = klein ? quer ? 6 : 3 : Math.max(1, Math.floor((W - 20) / 170));
+
+          const innen = Math.min(...Array.from({ length: n }, (x, i) => Math.abs(Math.sin(Math.PI * 2 * (i + 1) / (n + 1)))).filter(v => v > .35), 1) * (W / 2 - 100) - 105;
+          const oben = rund ? 60 : 44 * Math.ceil(n / spalten), unten = handW(cw) * kh + 74;
+          const hoch = H - 48 - oben - unten - (quer ? 0 : pw * kh + 44);
+          let G = lage(s, rund ? Math.max(360, 2 * innen) : W - 16 - (quer ? 170 : 0), hoch);
+
+          if (rund) { const ry = (H - 48 - unten) / 2 - 45, frei = Math.min(...Array.from({ length: n }, (x, i) => 2 * Math.PI * (i + 1) / (n + 1)).filter(w => Math.abs(Math.sin(w)) > .35).map(w => Math.abs(Math.cos(w)) * ry), ry), q = 2 * (frei - 55) - pw * kh - 40; if (q > 70) { const G2 = lage(s, W - 40, Math.min(hoch, q)); if (G2.tw > G.tw) G = G2; } }
+          const t = s.pile[s.pile.length - 1];
+
+          const unterm = wahl ? wahl.split('').map(f => '<button class="btn srw" data-act="xg" data-a="t" data-f="' + f + '" aria-label="' + esc(farbe(f, X.D)) + ' bewegen" title="' + esc(farbe(f, X.D)) + '">' + tier(f, X) + '</button>').join('')
+            : '<div class="bp"><span data-mk="hrz">' + backHTML(X, K) + '</span><span class="who">' + s.draw.length + '</span></div><div class="bp drawp"><span data-mk="pile">' + (t ? card(t, X) : '<span class="card slot"></span>') + '</span><span class="who">Ablage</span></div>';
+          center = '<div class="srm' + (quer ? ' quer' : '') + '">' + brett(s, X, G, wahl) + '<div class="srs' + (wahl ? ' w' : '') + '" style="--cw:' + pw + 'px;min-height:' + Math.round(pw * kh + 22) + 'px">' + unterm + '</div></div>';
+        }
+        let mine;
+        if (seated) {
+          const hs = hand.map((c, i) => ({ c: c, i: i })), farb = c => c[0] === 'l' ? MAX + 1 : nr(c[0]), w = c => -schritte(c);
+          handSort(hs, (a, b) => farb(a.c) - farb(b.c) || w(a.c) - w(b.c), c => [istBunt(c) ? 1 : 0, farb(c), w(c)], x => x.c);
+          mine = xMe(me, dran, '<span class="srich">Deine Schildkröte: ' + zeige(me) + '<b>' + esc(farbe(s.role[me], X.D)) + '</b></span>') +
+            xFan(hs.length, cw, k => { const q = hs[k], ok = dran && ziele(s.felder, q.c); return { c: (dran ? ok ? 'ok' : 'no' : '') + (dran && UI.x.c === q.i ? ' sel' : ''), a: 'data-a="c" data-i="' + q.i + '" data-mk="hrh-' + q.i + '"', h: card(q.c, X) }; });
+        } else mine = specBar(s.order);
+        return xMain(K, { cls: 'hrnamen' + (handyKlein() ? ' hrklein" style="--hrsp:' + (LW() > LH() ? 6 : 3) : ''), chips: '<span class="chip">' + s.n + ' Schildkröten</span>' + (s.offen ? '<span class="chip">offene Farben</span>' : ''), seats: seats, center: center, mine: mine });
+      },
+
+      kartenTitel: 'Alle Karten',
+
+      kartenHTML(X) {
+        const s = xState(K), n = s ? s.n : tiere(settings(), players().length), d = stapel(n), z = c => d.filter(x => x === c).length;
+        return klListe(X, K, [[['b2'], 'Eine Farbe, zwei vor', z('b2') + '× je Farbe', 'Die Schildkröte dieser Farbe geht zwei Felder vor.'], [['b1'], 'Eine Farbe, eins vor', z('b1') + '× je Farbe'], [['bM'], 'Eine Farbe, eins zurück', z('bM') + '× je Farbe', 'Geht nicht, solange sie am Start steht.'], [['x1'], 'Beliebige, eins vor', z('x1') + '×', 'Du suchst die Schildkröte aus.'], [['xM'], 'Beliebige, eins zurück', z('xM') + '×'], [['l1'], 'Letzte, eins vor', z('l1') + '×', 'Nur eine Schildkröte auf dem hintersten Feld. Bei mehreren suchst du aus.'], [['l2'], 'Letzte, zwei vor', z('l2') + '×']]);
+      },
+
+      rules() {
+        const s = xState(K), st = settings(), n = s ? s.n : tiere(st, players().length), F = s ? s.len + 1 : strecke(st), offen = s ? s.offen : !!st.srOffen, d = stapel(n), z = c => d.filter(x => x === c).length;
+        return '<h3>Ziel</h3><p>Deine Schildkröte soll als Erste beim Salat sein. Erreicht eine das Ziel, ist sofort Schluss.</p>' +
+          '<h3 data-sz="karten">Die Karten</h3><p>' + d.length + ' Karten für ' + n + ' Schildkröten:</p>' + rgAnzahl([[z('a2'), 'je Farbe: zwei Felder vor'], [z('a1'), 'je Farbe: ein Feld vor'], [z('aM'), 'je Farbe: ein Feld zurück'], [z('x1'), 'beliebige: eins vor'], [z('xM'), 'beliebige: eins zurück'], [z('l1'), 'letzte: eins vor'], [z('l2'), 'letzte: zwei vor']]) +
+          '<h3 data-sz="zug">Dein Zug</h3><p>Du hast immer 5 Karten. Spiel eine, beweg die Schildkröte darauf und zieh eine neue Karte. Du darfst jede Farbe spielen, auch eine fremde.</p>' +
+          '<h4 data-sz="beliebig">Beliebige Schildkröte</h4><p>Du suchst aus, welche sich bewegt.</p><h4 data-sz="letzte">Letzte Schildkröte</h4><p>Es bewegt sich eine auf dem hintersten Feld. Stehen dort mehrere, suchst du aus.</p><h4 data-sz="zurueck">Zurück</h4><p>Vom Start aus geht es nicht zurück. Hast du keine Karte, die geht, setzt du von selbst aus.</p>' +
+          '<h3 data-sz="huckepack">Huckepack</h3><p>Kommt eine Schildkröte auf ein besetztes Feld, setzt sie sich oben auf die anderen.</p><h4 data-sz="mitnehmen">Mitnehmen</h4><p>Bewegt sich eine Schildkröte, reisen alle mit, die auf ihr sitzen. Die unter ihr bleiben stehen.</p><h4 data-sz="start">Am Start</h4><p>Dort stehen alle nebeneinander, niemand sitzt auf einem anderen.</p>' +
+          '<h3 data-sz="geheim">Geheime Farben</h3><p>' + (offen ? 'Hier sind die Farben offen: Alle sehen, wem welche Schildkröte gehört.' : 'Nur du kennst deine Farbe. Beweg ruhig auch andere, damit niemand sie errät.') + '</p>' +
+          '<h3 data-sz="sieg">Wer ist vorn?</h3><p>Die Schildkröte, die am weitesten ist. Auf demselben Feld gewinnt die untere, denn sie hat die anderen getragen.</p><h4 data-sz="niemand">Eine ohne Besitzer gewinnt</h4><p>Dann zählt die nächste Schildkröte, die jemandem gehört.</p>' +
+          '<h3>So ist es hier umgesetzt</h3><p>Die Strecke hat ' + F + ' Felder mit Start und Ziel. Ab 6 Personen kommt für jede eine Schildkröte mit eigenen Karten dazu. Wer anfängt, wird ausgelost. Kann niemand eine Karte spielen, wird neu ausgeteilt.</p>';
+      }
+    });
+  })();
+
+
+
+
   (function () {
 
     const K = 'kreuz';
@@ -29497,7 +29917,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   WKZ.menue = () => '<button class="btn" data-act="devTog">Entwicklermodus: ' + (DEV.on ? 'an (ausschalten)' : 'aus (Oberfläche verschieben und anpassen)') + '</button>' + '<button class="btn" data-act="modal" data-m="perf">Leistung messen' + (perfUntil() ? ': läuft (Bericht ansehen)' : ' (für einen Abend)') + '</button>' + '<button class="btn" data-act="recTog">Spielprotokoll: ' + (recSelf() ? 'an (ausschalten)' : recOn() ? 'läuft mit „Leistung messen“ (zusätzlich einzeln einschalten)' : 'aus (einzeln einschalten)') + '</button>' + (S.code && isHost() && S.meta && S.meta.status !== 'playing' ? '<button class="btn" data-act="modal" data-m="testmode">Testmodus (Spiele automatisch durchspielen)</button>' : '');
 
 
-  const BRT = {wiz: ['Stichraten', 'ZHJhemlX'], skb: ['Stapelbau', 'b0ItcGlrUw=='], mau: ['Mau-Mau Bunt', 'b25V'], um: ['Mau-Mau', 'b25V'], uc: ['MAU', 'T05V'], ut: ['Mau', 'b25V'], nm: ['Mau-Mau Gnadenlos', 'eWNyZU0gb04gb25V'], aw: ['Mau-Mau Joker', 'ZGxpVyBsbEEgb25V'], awc: ['Alle Joker', 'ZGxpVyBsbEE='], p10: ['10 Phasen', 'MDEgZXNhaFA='], wit: ['Hexenstiche', 'c2VoY3RpVw=='], dru: ['Druidenstiche', 'c2RpdXJE'], sk: ['Piratenstiche', 'Z25pSyBsbHVrUw=='], skc: ['Piratenkönig', 'Z25pSyBsbHVrUw=='], tausch: ['Tauschkarten', 'b2JhQw=='], cc: ['Schluss', 'b2JhQw=='], dal: ['Der große Herrscher', 'aXR1bWxhRCBlw59vcmcgcmVE'], dl: ['Herrscher', 'aXR1bWxhRA=='], ll: ['Liebesbrief', 'cmV0dGVMIGV2b0w='], tx: ['Farbduell', 'bndvZHdvaFMgc2F4ZVQ='], cn: ['Wortspione', 'c2VtYW5lZG9D'], pn: ['Zahlenreihen', 'IXRoY2luIHRzc2FQ'], ox: ['Hornochsen', 'IXRtbWluIDY='], fw: ['Fünf Würfel', 'bGVmZmluSw=='], sg: ['Schlau gewürfelt', 'cmV2ZWxjIG7DtmhjcyB6bmFH'], qx: ['Kreuzreihen', 'eHhpd1E='], ms: ['Gemeinsame Mission', 'd2VyQyBlaUQ='], mt: ['Gemeinsame Mission: Tiefsee', 'ZWVzZmVpVCBub2lzc2lNIDp3ZXJDIGVpRA=='], pc: ['Daneben!', 'IXRoY2luIHRzc2FQ'], dw: ['', 'ZGxhd3JldHPDvEQgbm92IA==']};
+  const BRT = {wiz: ['Stichraten', 'ZHJhemlX'], skb: ['Stapelbau', 'b0ItcGlrUw=='], mau: ['Mau-Mau Bunt', 'b25V'], um: ['Mau-Mau', 'b25V'], uc: ['MAU', 'T05V'], ut: ['Mau', 'b25V'], nm: ['Mau-Mau Gnadenlos', 'eWNyZU0gb04gb25V'], aw: ['Mau-Mau Joker', 'ZGxpVyBsbEEgb25V'], awc: ['Alle Joker', 'ZGxpVyBsbEE='], p10: ['10 Phasen', 'MDEgZXNhaFA='], wit: ['Hexenstiche', 'c2VoY3RpVw=='], dru: ['Druidenstiche', 'c2RpdXJE'], sk: ['Piratenstiche', 'Z25pSyBsbHVrUw=='], skc: ['Piratenkönig', 'Z25pSyBsbHVrUw=='], tausch: ['Tauschkarten', 'b2JhQw=='], cc: ['Schluss', 'b2JhQw=='], dal: ['Der große Herrscher', 'aXR1bWxhRCBlw59vcmcgcmVE'], dl: ['Herrscher', 'aXR1bWxhRA=='], ll: ['Liebesbrief', 'cmV0dGVMIGV2b0w='], tx: ['Farbduell', 'bndvZHdvaFMgc2F4ZVQ='], cn: ['Wortspione', 'c2VtYW5lZG9D'], pn: ['Zahlenreihen', 'IXRoY2luIHRzc2FQ'], ox: ['Hornochsen', 'IXRtbWluIDY='], fw: ['Fünf Würfel', 'bGVmZmluSw=='], sg: ['Schlau gewürfelt', 'cmV2ZWxjIG7DtmhjcyB6bmFH'], qx: ['Kreuzreihen', 'eHhpd1E='], ms: ['Gemeinsame Mission', 'd2VyQyBlaUQ='], mt: ['Gemeinsame Mission: Tiefsee', 'ZWVzZmVpVCBub2lzc2lNIDp3ZXJDIGVpRA=='], pc: ['Daneben!', 'IXRoY2luIHRzc2FQ'], hr: ['Huckepack-Rennen', 'bmVubmVybmV0w7Zya2RsaWhjUw=='], dw: ['', 'ZGxhd3JldHPDvEQgbm92IA==']};
 
   let brC = null;
 
@@ -29569,4 +29989,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:7HJOXJj9ORPRA5l4dDoE9D/hOKyQ+w3zJB/0jvupRwqNWzqApkUOWMCWQrd+Fa98S30YUQ/KE8Sb0lIu6WDz0w== -->
+<!-- unterschrift:0sFZLmxZAkVrRyros0eXNV/8kume/aS4XIy+BPBwbqo0WAa6V2OBeArPM2zaIVDJUV5QaFQlc9YoGRZ7bmhh7A== -->
