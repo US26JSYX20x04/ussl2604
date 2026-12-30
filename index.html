@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0475 -->
+<!-- 230Rund3 v.0480 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="d634f1b1">
+<meta name="rund3-version" content="25ef2e8f">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-fYJR1+VdqY7F2Y+w5Gw3UpBfZvvNrClIyx6jRy4rs74=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-XkQZapGMiBWpplVHA9UmNpyakibMXLsphCqDUx2iLhc=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -1889,6 +1889,10 @@ body.lite #bg { display: none !important; }
  
 .grid60.rowsN { gap: 5px; }
 .grid60.rowsN .gc { min-width: 0; }
+ 
+.grid60.edbrief { grid-template-columns: repeat(10, minmax(0, 96px)); }
+@media (max-width: 600px) { .grid60.edbrief { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.edbrief + .edsp { margin-top: 12px; }
 .grid60 .gpad { visibility: hidden; pointer-events: none; }
  
 .edpbox { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px; background: var(--flaeche); border-radius: var(--rund-m); }
@@ -2905,6 +2909,44 @@ body.compact .mseng .msdesc:not(.drin),body.compact .mseng .mstasks{max-width:ca
 .gm-mission .mebar .mstw{margin:0 8px 0 0;min-width:24px;padding:2px 6px;font-size:var(--s-text);font-weight:700}
  
  
+.tsa{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;padding:4px 7px;border-radius:var(--rund-m);background:#14404d;color:#eaf6f4;font-size:var(--s-klein);line-height:1.15;box-sizing:border-box}
+.tsa b,.tsgross b{font-weight:700;white-space:nowrap}
+.tsa small{font-size:.85em;opacity:.8}
+ 
+.tsk{display:inline-flex;align-items:center;justify-content:center;gap:1px;min-width:1.25em;height:1.6em;padding:0 .22em;box-sizing:border-box;border-radius:.3em;background:var(--tf,#20323c);color:#fff;font-style:normal;font-weight:800;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);text-shadow:0 0 2px #000,0 1px 2px #000}
+.tsk svg{height:.8em;width:1.15em;fill:#dfe9ec}
+.tsn{color:#ffb4a4}
+ 
+main.game.gm-tiefsee.gm-mission .seats .msts,main.gm-tiefsee .mebar .msts{flex-direction:column;align-items:stretch;gap:3px}
+main.gm-tiefsee .mebar .msts{flex-direction:row;flex-wrap:wrap;align-items:center}
+main.gm-tiefsee .mebar .tsa{font-size:var(--s-fein)}
+body.compact main.gm-tiefsee .tsa{padding:3px 5px;font-size:var(--s-mini)}
+body.compact main.gm-tiefsee .mebar .tsa{font-size:var(--s-klein)}
+.gm-tiefsee .tsmehr{flex-direction:row!important;gap:5px}
+ 
+.gm-tiefsee .tsliste{width:auto!important;max-width:760px;margin:0 auto 8px!important}
+.gm-tiefsee .tswahl{position:relative;flex-direction:column;flex-wrap:nowrap;gap:5px;width:176px;padding:9px 12px;background:#14404d;color:#eaf6f4;font:inherit;font-size:var(--s-fein);line-height:1.25}
+.gm-tiefsee .tswahl:hover{transform:none}
+.gm-tiefsee .tswahl.sel{outline:var(--wahl-rand)}
+.gm-tiefsee .tswahl.weg{opacity:.55}
+.tsz{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px}
+.gm-tiefsee .tswahl .tsz{font-size:var(--s-text);padding:0 12px}
+.gm-tiefsee .tswahl em{font-style:normal;font-weight:700;color:var(--brass-2)}
+.gm-tiefsee .tswahl em.tsd{position:absolute;top:6px;right:9px}
+body.compact .gm-tiefsee .tswahl{width:auto;padding:7px 9px;flex-direction:row}
+body.compact .gm-tiefsee .tswahl .tst{display:none}
+body.compact .gm-tiefsee .tswahl .tsz{font-size:var(--s-fein);padding:0}
+body.compact .gm-tiefsee .tswahl em.tsd{position:static}
+ 
+.card.tsgross{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--cw)*.09);padding:calc(var(--cw)*.07);box-sizing:border-box;background:linear-gradient(#1d6072,#0c2733);color:#eaf6f4;text-align:center;font-size:calc(var(--cw)*.115);line-height:1.25}
+.card.tsgross p{margin:0;font-size:1em}
+.card.tsgross .tsz b{white-space:normal}
+.card.tsgross .tsz{font-size:1.2em;gap:.2em}
+.card.tsgross .tsd{position:absolute;top:calc(var(--cw)*.05);right:calc(var(--cw)*.08);color:var(--brass-2)}
+ 
+#tszeit.tsknapp{background:#a5322a;color:#fff}
+ 
+ 
 .qxd.qx-w{background:#f6f2e8}
 .qxd.qx-r{background:#d93a3a}
 .qxd.qx-y{background:#f2c230}
@@ -3255,7 +3297,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = 'd634f1b1';
+var APP_V = '25ef2e8f';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5995,6 +6037,78 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
+
+
+(function (root) {
+  'use strict';
+
+  const MAX_SETS = 3, MAX_SZ = 60e6, WARTE = 1500;
+
+  const merk = new WeakMap();
+
+  function summe(s) {
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+  }
+
+  function sig(d) {
+    if (!d || typeof d !== 'object' || typeof d.d !== 'string') return '';
+    let x = merk.get(d); if (!x) { x = summe(d.d + '|' + JSON.stringify([d.m || 0, d.f || 0])) + '.' + d.d.length.toString(36); merk.set(d, x); }
+    return x;
+  }
+  let dbp = null, aus = false;
+
+  const auf = () => dbp || (dbp = new Promise((res, rej) => {
+    try { const r = indexedDB.open('stich-bilder', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const d = r.result; d.onclose = () => { dbp = null; }; d.onversionchange = () => { dbp = null; d.close(); }; res(d); }; r.onerror = () => rej(r.error); } catch (e) { rej(e); }
+  }));
+
+  const zugriff = (art, f, nochmal) => auf().then(d => new Promise((res, rej) => { const t = d.transaction('kv', art), r = f(t.objectStore('kv')); t.oncomplete = () => res(r); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }))
+    .catch(e => { dbp = null; if (nochmal === false || (e && e.name === 'QuotaExceededError')) throw e; return zugriff(art, f, false); });
+
+  function bekannt(id) {
+    if (aus) return Promise.resolve({});
+    const o = {}; return zugriff('readonly', s => { const q = s.get('idx'); q.onsuccess = () => { const e = q.result && q.result[id]; if (e && e.ks) Object.assign(o, e.ks); }; }).then(() => o, () => ({}));
+  }
+
+  function holen(id, ks) {
+    const m = new Map(); if (aus || !ks.length) return Promise.resolve(m);
+    return zugriff('readonly', s => { ks.forEach(k => { const q = s.get('b/' + id + '/' + k); q.onsuccess = () => { if (q.result && typeof q.result.d === 'string') m.set(k, q.result); }; }); }).then(() => m, () => m);
+  }
+
+  let offen = new Map(), uhr = 0;
+
+  function merken(id, k, d) { if (aus) return; offen.set(id + '/' + k, [id, k, d || null]); if (!uhr) uhr = setTimeout(schreiben, WARTE); }
+
+  function schreiben() {
+    clearTimeout(uhr); uhr = 0; const l = [...offen.values()]; offen = new Map(); if (!l.length || aus) return Promise.resolve();
+    const neu = l.map(x => [x[0], x[1], x[2], sig(x[2])]);
+    return zugriff('readwrite', s => {
+      const q = s.get('idx');
+      q.onsuccess = () => {
+        const idx = q.result && typeof q.result === 'object' ? q.result : {}, jetzt = Date.now();
+        neu.forEach(([id, k, d, p]) => {
+          const e = idx[id] || (idx[id] = { at: jetzt, sz: 0, ks: {} }); e.at = jetzt;
+          if (e.ks[k]) { e.sz -= parseInt(e.ks[k].split('.')[1], 36) || 0; delete e.ks[k]; }
+          if (d && p) { e.ks[k] = p; e.sz += d.d.length; s.put(d, 'b/' + id + '/' + k); } else s.delete('b/' + id + '/' + k);
+        });
+
+        const alt = Object.keys(idx).sort((a, b) => idx[a].at - idx[b].at), voll = () => alt.length > MAX_SETS || alt.reduce((n, id) => n + idx[id].sz, 0) > MAX_SZ;
+        while (alt.length > 1 && voll()) { const id = alt.shift(); Object.keys(idx[id].ks).forEach(k => s.delete('b/' + id + '/' + k)); delete idx[id]; }
+        s.put(idx, 'idx');
+      };
+    }).catch(() => { aus = true; });
+  }
+  if (typeof addEventListener === 'function') addEventListener('pagehide', () => { if (offen.size) schreiben(); });
+  root.WizBilder = { sig, bekannt, holen, merken, schreiben };
+})(typeof window !== 'undefined' ? window : globalThis);
+;
+
+
+
+
 (function (root) {
   'use strict';
 
@@ -6238,7 +6352,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0475' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0480' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -6666,10 +6780,110 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const add = [];
       c._want.forEach(x => {
         if (cold.has(x[0])) { loadSet(x[0]); return; }
-        const pre = 'designs/' + x[0] + '/img/';
-        for (const p of mem.docs.keys()) if (p.startsWith(pre) && !c._sent.has(p) && hooks.imgFor(p.slice(pre.length), x[1])) { c._sent.add(p); add.push(p); }
+        const pre = 'designs/' + x[0] + '/img/', hat = c._hat && c._hat.get(x[0]), gleich = [];
+        for (const [p, d] of mem.docs) if (p.startsWith(pre) && !c._sent.has(p) && hooks.imgFor(p.slice(pre.length), x[1])) {
+          c._sent.add(p);
+
+          if (hat && hat.get(p.slice(pre.length)) === BILD.sig(d)) gleich.push(p.slice(pre.length)); else add.push(p);
+        }
+        const weg = hat ? [...hat.keys()].filter(k => hooks.imgFor(k, x[1]) && !mem.docs.has(pre + k)) : [];
+        if (gleich.length || weg.length) sendTo(c, { t: 'bh', id: x[0], ks: gleich, weg });
       });
       if (add.length) { c._q = c._q.concat(add); pumpTo(c); }
+    }
+
+
+
+    const BILD = root.WizBilder;
+
+    const hoechstens = (pr, ms, ersatz) => Promise.race([pr, new Promise(r => setTimeout(() => r(ersatz), ms))]).catch(() => ersatz);
+
+    const gewollt = p => { const m = IMG_P.exec(p); return !!m && !!lastWant && lazyImg() && lastWant.some(x => x[0] === m[1] && hooks.imgFor(m[2], x[1])); };
+
+    let eigenBild = null;
+
+    async function eigenesSet(id) {
+      if (eigenBild && eigenBild.id === id) return eigenBild.m;
+      const m = new Map(), l = IDB.ok() ? await IDB.get(DES_SET(id)).catch(() => null) : null;
+      if (Array.isArray(l)) l.forEach(e => { const b = Array.isArray(e) && IMG_P.exec(e[0]); if (b && b[1] === id && e[1]) m.set(b[2], e[1]); });
+      eigenBild = { id, m }; setTimeout(() => { eigenBild = null; }, 30000); return m;
+    }
+
+    async function summen(l, o) { let n = 0; for (const [k, d] of l) { o[k] = BILD.sig(d); if (++n % 25 === 0) await new Promise(r => setTimeout(r, 0)); } return o; }
+
+    async function habe(id, f, alle) {
+      const pre = 'designs/' + id + '/img/', o = await summen([...mem.docs].filter(e => e[0].startsWith(pre) && f(e[0].slice(pre.length))).map(e => [e[0].slice(pre.length), e[1]]), {});
+      const b = await BILD.bekannt(id); Object.keys(b).forEach(k => { if (!(k in o) && f(k)) o[k] = b[k]; });
+      if (alle || !Object.keys(o).length) await summen([...await eigenesSet(id)].filter(e => !(e[0] in o) && f(e[0])), o);
+      return o;
+    }
+
+    async function hatSenden(c, id, f, frage) {
+      const o = await hoechstens(habe(id, f, frage), frage ? 8000 : 2000, {}), ks = Object.keys(o); if (c !== conn || !c.open) return;
+      for (let i = 0; i < ks.length || (frage && !i); i += 1000) { const h = {}; ks.slice(i, i + 1000).forEach(k => { h[k] = o[k]; }); sendTo(c, Object.assign({ t: 'hat', id, h }, frage ? { q: 1, e: i + 1000 >= ks.length ? 1 : 0 } : {})); }
+    }
+
+    async function wantSenden(c) {
+      const l = lastWant; if (c._lv === APP_V && lazyImg()) for (const [id, g] of l) await hatSenden(c, id, k => hooks.imgFor(k, g));
+      if (c === conn && c.open && l === lastWant) sendTo(c, { t: 'want', l });
+    }
+
+
+    async function bildBestaetigt(c, msg) {
+      const id = String(msg.id || ''), pre = 'designs/' + id + '/img/', ks = (Array.isArray(msg.ks) ? msg.ks : []).filter(k => typeof k === 'string');
+      (Array.isArray(msg.weg) ? msg.weg : []).forEach(k => { if (mem.docs.has(pre + k)) mem.put(pre + k, null); BILD.merken(id, k, null); });
+      let rest = ks.filter(k => !mem.docs.has(pre + k));
+
+      const ein = m => { rest = rest.filter(k => { const d = m.get(k); if (!d) return true; if (!mem.docs.has(pre + k)) mem.put(pre + k, d); return false; }); };
+      if (rest.length) { const m = await BILD.holen(id, rest); if (c !== conn) return; ein(m); }
+      if (rest.length) { const m = await eigenesSet(id); if (c !== conn) return; ein(m); }
+      if (rest.length || msg.q) sendTo(c, Object.assign({ t: 'bf', id, ks: rest }, msg.q ? { q: 1 } : {}));
+    }
+
+    async function bilderAbgleichen(c, id) {
+
+      const warte = (feld, ms, los) => new Promise(r => { const t = setTimeout(() => { c[feld] = null; r(false); }, ms); c[feld] = x => { clearTimeout(t); c[feld] = null; r(x); }; los(); });
+      if (!(await warte('_hatF', 9000, () => sendTo(c, { t: 'hatq', id })))) return;
+      const hat = c._hat && c._hat.get(id), pre = 'designs/' + id + '/img/', l = [...mem.docs].filter(e => e[0].startsWith(pre) && !c._sent.has(e[0])); if (!hat || !hat.size || !l.length) return;
+      const o = await summen(l, {}), gleich = l.filter(e => hat.get(e[0].slice(pre.length)) === o[e[0]]).map(e => e[0]); if (!gleich.length) return;
+      gleich.forEach(p => c._sent.add(p));
+      if (!(await warte('_bfF', 15000, () => sendTo(c, { t: 'bh', id, ks: gleich.map(p => p.slice(pre.length)), q: 1 })))) gleich.forEach(p => c._sent.delete(p));
+    }
+
+
+
+    const LB_MAX = 40e6; let lbNr = 0, lbE = null;
+
+    async function berichtSenden(c, text) {
+      const id = Date.now() % 1e9 + (++lbNr); let n = 0;
+
+      const warte = ms => new Promise(r => { const t = setTimeout(() => { c._lbF = null; r(null); }, ms); c._lbF = m => { if (m.id !== id) return; clearTimeout(t); c._lbF = null; r(m); }; });
+      let u8 = new TextEncoder().encode(text); if (u8.length > LB_MAX) return { r: null, bytes: 0 };
+      const a = warte(5000); sendTo(c, { t: 'lb0', id, gr: u8.length }); const b = await a; if (!b || b.nein) return { r: null, bytes: 0 };
+      const z = b.z === 1 && typeof CompressionStream === 'function' ? 1 : 0; if (z) u8 = await durch(u8, new CompressionStream('gzip'), LB_MAX);
+      const l = svText(u8), fertig = warte(30000);
+      for (let i = 0; i < l.length; i++) {
+        while (c.open && c.dataChannel && c.dataChannel.bufferedAmount > 96000) await new Promise(r => setTimeout(r, 30));
+        if (!c.open || role !== 'host' || closed) return { r: null, bytes: n };
+        n += l[i].length; sendTo(c, { t: 'lb', id, i, n: l.length, z, d: l[i] });
+      }
+      const f = await fertig; return { r: f && f.r && typeof f.r === 'object' ? f.r : null, bytes: n };
+    }
+
+    function berichtPaket(c, msg) {
+      if (msg.t === 'lb0') {
+        const ja = (metaDoc() || {}).host === myPid && typeof hooks.onBerichtAn === 'function' && msg.gr > 0 && msg.gr <= LB_MAX; lbE = ja ? { c, id: msg.id, l: [], n: 0 } : null;
+        sendTo(c, ja ? { t: 'lba', id: msg.id, z: typeof DecompressionStream === 'function' ? 1 : 0 } : { t: 'lba', id: msg.id, nein: 1 }); return;
+      }
+      const e = lbE; if (!e || e.c !== c || e.id !== msg.id) return;
+      if (msg.i !== e.l.length || typeof msg.d !== 'string' || msg.d.length > SV_STUECK || !(msg.n > 0)) { lbE = null; return; }
+      e.l.push(msg.d); e.n += msg.d.length; if (e.n > LB_MAX * 1.4) { lbE = null; return; } if (e.l.length < msg.n) return;
+      lbE = null;
+      (async () => {
+        const t = e.l.map(b64d); let u8 = new Uint8Array(t.reduce((a, b) => a + b.length, 0)), i = 0; t.forEach(b => { u8.set(b, i); i += b.length; });
+        if (msg.z) u8 = await durch(u8, new DecompressionStream('gzip'), LB_MAX);
+        return hooks.onBerichtAn(new TextDecoder().decode(u8), e.n);
+      })().catch(x => { __kw(x); return null; }).then(r => { if (c.open) sendTo(c, { t: 'lbok', id: e.id, r: r || null }); });
     }
 
 
@@ -6820,7 +7034,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
 
     const tooBig = (v, max) => { let n = 0; const st = [v]; while (st.length) { const x = st.pop(); n += 8; if (typeof x === 'string') n += x.length; else if (x && typeof x === 'object') { if (x.byteLength) n += x.byteLength; for (const k in x) { n += k.length; st.push(x[k]); if (n > max) return true; } } if (n > max) return true; } return false; };
-    const MAX_B = { op: 60000, act: 30000, desq: 60000, pf: 2000000 };
+    const MAX_B = { op: 60000, act: 30000, desq: 60000, pf: 2000000, hat: 90000, bf: 60000 };
 
     const HELLO_OK = typeof Symbol === 'function' ? Symbol('helloOk') : '__helloOk' + Math.random();
     let gastNr = 0, desP = null;
@@ -6993,6 +7207,21 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (msg.t === 'desq' && typeof msg.id === 'string' && Array.isArray(msg.ks) && ((metaDoc() || {}).sok || {})[c._pid] === msg.id) {
           const id = msg.id; loadSet(id).then(() => sendTo(c, { t: 'desr', id, miss: msg.ks.slice(0, 2000).filter(k => typeof k === 'string' && k.length < 60 && !mem.docs.has('designs/' + id + '/' + k)) }));
         }
+
+        else if (msg.t === 'hat' && typeof msg.id === 'string' && msg.h && typeof msg.h === 'object') {
+          if (!c._hat) c._hat = new Map(); if (c._hat.size > 8) c._hat.clear();
+          const m = c._hat.get(msg.id) || new Map(); c._hat.set(msg.id, m);
+          Object.keys(msg.h).slice(0, 1500).forEach(k => { if (m.size < 5000 && k.length < 40 && typeof msg.h[k] === 'string' && msg.h[k].length < 30) m.set(k, msg.h[k]); });
+          if (msg.q && msg.e && c._hatF) c._hatF(true);
+        }
+
+        else if (msg.t === 'bf' && typeof msg.id === 'string' && Array.isArray(msg.ks)) {
+          const add = msg.ks.slice(0, 5000).map(k => 'designs/' + msg.id + '/img/' + k).filter(p => c._sent.has(p) && mem.docs.has(p));
+          if (add.length) { c._q = c._q.concat(add); if (!msg.q) pumpTo(c); }
+          if (msg.q && c._bfF) c._bfF(true);
+        }
+
+        else if ((msg.t === 'lba' || msg.t === 'lbok') && c._lbF) c._lbF(msg);
         else if (msg.t === 'want' && Array.isArray(msg.l) && lazyImg()) {
           c._want = msg.l.filter(x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string').slice(0, 4).map(x => [x[0], x[1]]);
           if (!c._gated) wantFill(c);
@@ -7022,7 +7251,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const drop = () => {
         clearTimeout(c._helloT);
         if (conns.delete(c)) { buch('gast-', gLab(c) + 'getrennt'); pushPresence(); }
-        if (c._after) { c._after = null; hoBusy = false; if (hooks.onHandoverFail) hooks.onHandoverFail(); else if (hooks.onNotice) hooks.onNotice('Die Übergabe wurde abgebrochen, weil die Verbindung getrennt wurde.'); }
+        if (c._after || c._hoLaeuft) { c._after = null; c._hoLaeuft = false; hoBusy = false; if (hooks.onHandoverFail) hooks.onHandoverFail(); else if (hooks.onNotice) hooks.onNotice('Die Übergabe wurde abgebrochen, weil die Verbindung getrennt wurde.'); }
       };
       c._drop = drop; c.on('close', drop); c.on('error', drop);
     }
@@ -7162,6 +7391,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         ok = true; takeAb = null; ERS.leeren(); WK.leeren(); clearTimeout(to); taking = false; frage = false; peer = p2; role = 'host'; WK.gastWeg(); if (hooks.onRolle) hooks.onRolle(true); lostAt = null; clearInterval(takeT); takeT = null; linkUp = true;
         pv.forEach((b, p) => mem.put(p, b)); pv.clear();
         queue.forEach(op => mem.apply(op)); queue = [];
+        pfSeq = Math.max(pfSeq, Math.floor(Date.now() / 1000) * 1000);
         hooks.onLink(true); hooks.onPresence(presenceList()); persistNow();
         if (hooks.onPromote) hooks.onPromote(!!ho);
       });
@@ -7286,7 +7516,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (msg.t === 'pi') { c._pi = true; return; }
         if (typeof msg.hs === 'number' && typeof hooks.onPerfRecv === 'function') { try { hooks.onPerfRecv(msg.hs, msg.ht); } catch (e) { __kw(e); } }
         if (msg.t === 'reset') { seen = new Set(); pv.clear(); }
-        else if (msg.t === 'd') { if (typeof msg.p === 'string' && msg.p.indexOf('games/') === 0 && typeof hooks.onActT === 'function') hooks.onActT(2); if (seen) seen.add(msg.p); pv.delete(msg.p); if (typeof msg.v === 'number') cver.set(msg.p, msg.v); mem.put(msg.p, isGame(msg.p) ? netClean(msg.d, isMeta(msg.p)) : msg.d); }
+        else if (msg.t === 'd') { if (typeof msg.p === 'string' && msg.p.indexOf('games/') === 0 && typeof hooks.onActT === 'function') hooks.onActT(2); if (seen) seen.add(msg.p); pv.delete(msg.p); if (typeof msg.v === 'number') cver.set(msg.p, msg.v); mem.put(msg.p, isGame(msg.p) ? netClean(msg.d, isMeta(msg.p)) : msg.d); const bi = IMG_P.exec(msg.p); if (bi) BILD.merken(bi[1], bi[2], msg.d); }
         else if (msg.t === 'x') {
           if (typeof msg.p === 'string' && msg.p.indexOf('games/') === 0 && typeof hooks.onActT === 'function') hooks.onActT(2);
           if (cver.get(msg.p) !== msg.b || !Array.isArray(msg.o)) { cver.delete(msg.p); pv.delete(msg.p); sendTo(c, { t: 'need', p: msg.p }); return; }
@@ -7306,7 +7536,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         }
         else if (msg.t === 'hg') { if (typeof hooks.onLeitungWeg === 'function') hooks.onLeitungWeg(msg.h === 1); }
         else if (msg.t === 'pres') { hooks.onPresence(msg.l, msg.hg); if (typeof msg.ts === 'number' && typeof hooks.onClock === 'function') hooks.onClock(msg.ts - Date.now()); }
-        else if (msg.t === 'clk') { if (typeof msg.ts === 'number' && typeof hooks.onClock === 'function') hooks.onClock(msg.ts - Date.now()); if (typeof hooks.onRaumNr === 'function') { hooks.onRaumNr(nrVon(msg.nr), true); hooks.onRaumNr(nrVon(msg.rn), false); } if (typeof hooks.onHostVer === 'function') hooks.onHostVer(typeof msg.v === 'string' ? msg.v : ''); c._fr = msg.q === 1; setTimeout(vorratJetzt, 150); }
+        else if (msg.t === 'clk') { if (typeof msg.ts === 'number' && typeof hooks.onClock === 'function') hooks.onClock(msg.ts - Date.now()); if (typeof hooks.onRaumNr === 'function') { hooks.onRaumNr(nrVon(msg.nr), true); hooks.onRaumNr(nrVon(msg.rn), false); } if (typeof hooks.onHostVer === 'function') hooks.onHostVer(typeof msg.v === 'string' ? msg.v : ''); c._fr = msg.q === 1; c._lv = msg.v; setTimeout(vorratJetzt, 150); }
         else if (msg.t === 'nv') { if (typeof hooks.onRaumNr === 'function') hooks.onRaumNr(nrVon(msg.nr), false); }
         else if (msg.t === 'sv' || msg.t === 'sv0' || msg.t === 'svn') svPaket(c, msg);
         else if (msg.t === 'rv') ERS.angebot(c, msg);
@@ -7318,6 +7548,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (msg.t === 'who') { c._nonce = typeof msg.n === 'string' ? msg.n : ''; dg('Spielleitung fragt nach Anmeldung'); sendTo(c, { t: 'pi' }); sayHello(c); }
         else if (msg.t === 'deny') { if (typeof hooks.onDeny === 'function') hooks.onDeny(msg.pid); }
         else if (msg.t === 'ban') { if (typeof hooks.onBan === 'function') hooks.onBan(); }
+        else if (msg.t === 'bh') bildBestaetigt(c, msg);
+        else if (msg.t === 'hatq' && typeof msg.id === 'string') hatSenden(c, msg.id, () => true, true);
+        else if (msg.t === 'lb0' || msg.t === 'lb') berichtPaket(c, msg);
         else if (msg.t === 'desr') { const f = desP; desP = null; if (f && Array.isArray(msg.miss)) f(msg.miss); }
         else if (msg.t === 'pfq') { if (typeof hooks.onPerfPong === 'function') hooks.onPerfPong(msg.c0, msg.ts, msg.ns === 1); }
         else if (msg.t === 'bks' && msg.kid && Array.isArray(msg.s)) { bkMine = { kid: msg.kid, s: msg.s.slice(0, 2).map(String), h: !!msg.h }; bkBlob = null; }
@@ -7340,7 +7573,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           }
         }
         else if (msg.t === 'ready2') {
-          if (seen) { [...mem.docs.keys()].forEach(p => { if (p.indexOf('designs/') === 0 && !seen.has(p)) mem.put(p, null); }); seen = null; }
+
+          if (seen) { [...mem.docs.keys()].forEach(p => { if (p.indexOf('designs/') === 0 && !seen.has(p) && !(c._lv === APP_V && gewollt(p))) mem.put(p, null); }); seen = null; }
         }
         else if (msg.t === 'ready') {
           if (seen) { [...mem.docs.keys()].forEach(p => { if (p.indexOf('designs/') !== 0 && !seen.has(p)) mem.put(p, null); }); }
@@ -7350,7 +7584,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
           gotReady = true; clearTimeout(to); linkUp = true; setTimeout(vorratJetzt, 150); lostAt = null; frageStand(false); clearInterval(takeT); takeT = null; hooks.onLink(true); if (first.pending) dg('Fertig verbunden'); else buch('leit+', 'Wieder mit der Spielleitung verbunden');
           const q = queue; queue = [];
           q.forEach(op => { mem.apply(op); sendTo(c, { t: 'op', op }); });
-          if (lastWant) sendTo(c, { t: 'want', l: lastWant });
+          if (lastWant) wantSenden(c);
           if (c._fr) actP.forEach((f, id) => sendTo(c, { t: 'act', id, m: f.m, n: 1, k: f.k }));
           if (first.pending) { first.pending = false; first.res(); }
         }
@@ -7502,7 +7736,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
       desMiss(id, ks) { return new Promise(res => { if (role !== 'client' || !linkUp || !conn || !conn.open) { res(null); return; } const t = setTimeout(() => { desP = null; res(null); }, 6000); desP = l => { clearTimeout(t); res(l); }; sendTo(conn, { t: 'desq', id, ks }); }); },
 
-      want(list) { lastWant = list; if (role === 'client' && linkUp && conn && conn.open) sendTo(conn, { t: 'want', l: list }); },
+      want(list) { lastWant = list; if (role === 'client' && linkUp && conn && conn.open) wantSenden(conn); },
       bkRestore,
       restoring: () => RS.on,
 
@@ -7537,8 +7771,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (role !== 'host' || !pid) return false;
         if (hoBusy) return true;
         hoBusy = true;
-        const go = () => {
+        const c = [...conns].reverse().find(x => x._pid === pid && x.open && x._sent), neu = !!c && c._v === APP_V;
+
+        if (c) c._hoLaeuft = true;
+        const laeuft = () => role === 'host' && !closed && (!c || (c._hoLaeuft && c.open));
+
+        const go = async () => {
           if (role !== 'host' || closed) { hoBusy = false; return; }
+          if (neu && typeof hooks.onBerichtAb === 'function') {
+            try { const text = await hooks.onBerichtAb(pid); if (!laeuft()) return; if (text) { const t0 = Date.now(), e = await berichtSenden(c, text); if (typeof hooks.onBerichtWeg === 'function') hooks.onBerichtWeg(e.r, e.bytes, Date.now() - t0); } } catch (e) { __kw(e); }
+            if (!laeuft()) return;
+          }
+          if (c) c._hoLaeuft = false;
           broadcast({ t: 'ho', pid });
           setTimeout(() => {
             if (role !== 'host' || closed) return;
@@ -7549,25 +7793,30 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         };
 
 
-        const c = [...conns].reverse().find(x => x._pid === pid && x.open && x._sent);
         if (!c || !lazyImg()) { go(); return true; }
 
         c._heir = true;
         for (const [p] of mem.docs) if (p.indexOf('games/') === 0) sendDocTo(c, p, mem.get(p), true);
         const gm = metaDoc(), tid = gm && gm.designId && gm.designId !== 'default' ? gm.designId : null, pre = tid ? 'designs/' + tid + '/img/' : null;
-        if (tid && cold.has(tid)) { loadSet(tid).then(() => { c._heir = false; hoBusy = false; this.handover(pid); }); return true; }
-        const add = [];
-        let bytes = 0;
-        if (pre) for (const [p, d] of mem.docs) {
-          if (p.indexOf(pre) !== 0 || c._sent.has(p)) continue;
-          c._sent.add(p); add.push(p); bytes += d && typeof d.d === 'string' ? d.d.length : 0;
-        }
-        if (!add.length) { go(); return true; }
-        if (hooks.onNotice) hooks.onNotice('Das Kartenset wird übertragen (' + add.length + ' Bilder, ca. ' + Math.max(1, Math.round(bytes / 1e6)) + ' MB). Bitte lass die Seite offen, bis die Übergabe fertig ist.');
-        c._after = () => { if (hooks.onNotice) hooks.onNotice('Kartenset übertragen. Die Spielleitung wechselt jetzt, danach kannst du die Seite schließen.'); go(); };
-        c._q = c._q.concat(add);
-        pumpTo(c);
-        if (!c._pump && c._after) { const f = c._after; c._after = null; f(); }
+
+        const bilder = () => {
+          const add = [];
+          let bytes = 0;
+          if (pre) for (const [p, d] of mem.docs) {
+            if (p.indexOf(pre) !== 0 || c._sent.has(p)) continue;
+            c._sent.add(p); add.push(p); bytes += d && typeof d.d === 'string' ? d.d.length : 0;
+          }
+          if (!add.length && !c._q.length) { go(); return; }
+          if (add.length && hooks.onNotice) hooks.onNotice('Das Kartenset wird übertragen (' + add.length + (add.length === 1 ? ' Bild' : ' Bilder') + ', ca. ' + Math.max(1, Math.round(bytes / 1e6)) + ' MB). Bitte lass die Seite offen, bis die Übergabe fertig ist.');
+          c._after = () => { if (add.length && hooks.onNotice) hooks.onNotice('Kartenset übertragen. Die Spielleitung wechselt jetzt, danach kannst du die Seite schließen.'); go(); };
+          c._q = c._q.concat(add);
+          pumpTo(c);
+          if (!c._pump && c._after) { const f = c._after; c._after = null; f(); }
+        };
+
+        (tid && cold.has(tid) ? loadSet(tid) : Promise.resolve())
+          .then(() => tid && neu && [...mem.docs.keys()].some(p => p.startsWith(pre) && !c._sent.has(p)) ? bilderAbgleichen(c, tid) : null)
+          .catch(e => { __kw(e); }).then(() => { if (laeuft()) bilder(); });
         return true;
       },
       lostFor: () => lostAt ? Date.now() - lostAt : 0,
@@ -7810,7 +8059,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, mauPVote: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, wzMax: 1, wzXs: 1, wzXe: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, specEq: 1, outSee: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, lbAbort: 1, tfOn: 1, flipOff: 1, p10HitLate: 1, mauStack: 1, mauSkipEnd: 1, witNoNeg: 1 };
 
-  const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'kreuz', 'schlau', 'maexchen', 'poker', 'werwolf', 'wortspion'];
+  const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'tiefsee', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'kreuz', 'schlau', 'maexchen', 'poker', 'werwolf', 'wortspion'];
 
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
 
@@ -8166,7 +8415,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     vorSenden() { if (UI.twT) hostNow(); },
 
-    onLink(up) { S.connected = up; requestRender(); syncWake(); if (up) setTimeout(bindSelf, 300); if (up && S.code) setTimeout(() => { if (runsGame()) { botTick(); hostSched(); } }, 80); },
+    onLink(up) { S.connected = up; if (up) wkz('verbunden'); requestRender(); syncWake(); if (up) setTimeout(bindSelf, 300); if (up && S.code) setTimeout(() => { if (runsGame()) { botTick(); hostSched(); } }, 80); },
 
     identity: () => identity(),
 
@@ -8244,6 +8493,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     onPromote(ho) {
       if (!S.code) return;
+      wkz('leitungNeu', ho);
       if (ho) {
         if (S.meta && S.meta.host !== S.pid) w(backend.update(gamePath(), { host: S.pid }));
         LS.set('wiz.last', JSON.stringify({ code: S.code, host: true, at: Date.now() }));
@@ -8477,6 +8727,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       werwolf: { stil: 'dunkel', back: bk('#a86a3a', '#2a1a18', 'uni', '☾') },
       wortspion: { stil: 'dunkel', back: bk('#3a3a48', '#d8c9a0', 'punkte', '?') },
       mission: { stil: 'nacht', font: 'oswald', back: bk('#14163a', '#8fc0ff', 'punkte', '✦') },
+      tiefsee: { stil: 'dunkel', font: 'oswald', back: bk('#0c3444', '#7fd0c8', 'streifen', '⚓') },
       druiden: { stil: 'dunkel', back: bk('#234a35', '#c5dc8a', 'rauten', '❧') },
       piraten: { stil: 'dunkel', font: 'cinzel', back: bk('#173a55', '#e8c878', 'streifen', '☠') }
     };
@@ -10264,7 +10515,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (UI.ptK !== k) { UI.ptK = k; UI.ptN = n; return; }
     if (n <= (UI.ptN || 0)) { UI.ptN = n; return; }
     UI.ptN = n;
-    if (UI.lite || S.meta.game === 'mission') return;
+    if (UI.lite || S.meta.game === 'mission' || S.meta.game === 'tiefsee') return;
     const cur = R0.rows[n - 1].tot || {}, prev = n > 1 ? R0.rows[n - 2].tot || {} : {};
 
     setTimeout(() => R0.o.forEach(p => {
@@ -14157,7 +14408,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     let seatOnly = false;
     { const now = root.querySelectorAll(RGN), nm = new Map(); now.forEach(el => nm.set(el, szOf(el))); if (!geoNeed) { if (now.length !== pre.size) { geoNeed = true; why = 'Zahl der Bereiche'; } else { let other = false, fitsOld = true; for (const el of now) { if (pre.get(el) === nm.get(el)) continue; if (!geoNeed) why = 'Größe: ' + rgnName(el) + ' ' + pre.get(el) + '→' + nm.get(el); geoNeed = true; if (el.matches('section.center')) { if (!(!el.querySelector('.summary') && (pre.get(el) || '').split('x')[0] === nm.get(el).split('x')[0])) other = true; } else if (!el.classList.contains('seat')) other = true; else { const o = (UI.pileSeatSz || {})[el.dataset.p || ''], n = nm.get(el).split('x'); if (!o || +n[0] > o[0] + 6 || +n[1] > o[1] + 6) fitsOld = false; } } seatOnly = geoNeed && !other && fitsOld; } } UI.rgnSz = nm; }
 
-    { const wahl = !!root.querySelector('main.gm-mission .mstasks'); if (wahl !== !!UI.msWahl) { UI.msWahl = wahl; seatOnly = false; if (!geoNeed) { geoNeed = true; why = 'Auftragswahl'; } } }
+
+    { const m = root.querySelector('main.gm-mission'), wahl = m ? (m.querySelector('.mstasks') ? 'w' : '') + (m.querySelector('section.seats .mssig, section.seats .mssigw') ? 's' : '') : ''; if (wahl !== (UI.msWahl || '')) { UI.msWahl = wahl; seatOnly = false; if (!geoNeed) { geoNeed = true; why = 'Auftragswahl'; } } }
     if (tcSig() !== preTc) { seatOnly = false; if (!geoNeed) { geoNeed = true; why = 'gelegte Karten'; } }
 
     if (root.querySelector('main.game section.center .trick.pile:not([style*="height"]), main.game section.center .trick.pile > .tc[data-p]:not([style*="--px"])')) { seatOnly = false; if (!geoNeed) { geoNeed = true; why = 'Kreis-Lage verloren'; } }
@@ -14592,7 +14844,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const prNow = () => Date.now() + (PR ? PR.off : 0);
 
-  const pfEv = (k, a, b) => { if (PR && PR.ev.length < 5000) PR.ev.push([prNow(), k, a == null ? null : a, b == null ? null : b]); };
+  const pfEv = (k, a, b) => { if (PR && PR.ev.length < 5000) PR.ev.push([Date.now(), k, a == null ? null : a, b == null ? null : b]); };
 
 
   let JPS = null, jpT = 0;
@@ -14742,7 +14994,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
 
   function pfLag() {
-    clearTimeout(pfLagT); if (!pfStores().length) return;
+    pfUrAn(); clearTimeout(pfLagT); if (!pfStores().length) return;
     const t = performance.now();
     pfLagT = setTimeout(() => {
       const st = pfStores(); if (!st.length) return;
@@ -14750,6 +15002,37 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (!document.hidden && !pfHid && d < 60000) { st.forEach(x => { if (d > 100) x.lag.n100++; if (d > 500) x.lag.n500++; if (d > 2000) x.lag.n2000++; if (d > x.lag.max) x.lag.max = Math.round(d); }); if (d > 500) pfEv('h', Math.round(d)); }
       pfLag();
     }, 500);
+  }
+
+
+
+
+
+
+  let pfUrO = null;
+
+  function pfUrsache(e) {
+
+    const f = v => Math.round(v || 0);
+    const sk = (e.scripts || []).slice().sort((a, b) => b.duration - a.duration), prog = sk.reduce((a, s) => a + s.duration, 0);
+    const mal = e.styleAndLayoutStart ? Math.max(0, e.startTime + e.duration - e.styleAndLayoutStart) : 0, rest = Math.max(0, e.duration - prog - mal), s0 = sk[0];
+    const wer = s0 ? (String(s0.invoker || s0.invokerType || '?').replace(/^https?:.*/, 'Seite laden') + (s0.sourceFunctionName ? ' ' + s0.sourceFunctionName : '') + (s0.sourceCharPosition > 0 ? ' @' + s0.sourceCharPosition : '')).slice(0, 70) : '';
+    const g = rest >= prog && rest >= mal ? 'Gerät oder Browser (kein Programmteil)' : mal >= prog ? 'Anordnen/Malen' : 'Programm: ' + wer;
+    return [g, 'Programm ' + f(prog) + ' ms' + (wer ? ' (' + wer + ', davon Nachmessen ' + f(s0.forcedStyleAndLayoutDuration) + ')' : '') + ' · Anordnen/Malen ' + f(mal) + ' ms · Gerät oder Browser ' + f(rest) + ' ms' + (performance.memory ? ' · Speicher ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : '')];
+  }
+
+  function pfUrAn() {
+    const an = pfStores().length > 0; if (an === !!pfUrO) return;
+    if (!an) { pfUrO.disconnect(); pfUrO = null; return; }
+    if (typeof PerformanceObserver !== 'function' || (PerformanceObserver.supportedEntryTypes || []).indexOf('long-animation-frame') < 0) return;
+    try {
+      pfUrO = new PerformanceObserver(l => l.getEntries().forEach(e => {
+        if (e.duration < 150 || document.hidden || pfHid) return; const [g, t] = pfUrsache(e), d = Math.round(e.duration);
+        pfStores().forEach(x => { const u = x.ur || (x.ur = {}), k = u[g] || Object.keys(u).length < 30 ? g : 'Programm: weitere', a = u[k] || (u[k] = [0, 0, 0]); a[0]++; a[1] += d; if (d > a[2]) a[2] = d; });
+        if (d >= 300) pfEv('u', t, d);
+      }));
+      pfUrO.observe({ type: 'long-animation-frame' });
+    } catch (e) { pfUrO = null; __kw(e); }
   }
 
 
@@ -14856,7 +15139,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (pfHid) { const d = Date.now() - pfHid, hb = !!(S.meta && S.meta.status === 'playing' && isHost()); st.forEach(x => { x.vis.n++; x.vis.ms += d; if (d > x.vis.max) x.vis.max = d; if (hb) x.vis.host++; }); pfEv('v', d); pfHid = 0; }
     pfLag();
   });
-  window.addEventListener('pagehide', () => { if (PF_ON) pfSave(); prSend(); });
+  window.addEventListener('pagehide', () => { if (PF_ON) pfSave(); prSend(true); });
 
   function perfTog() {
     if (perfUntil()) { pfSave(); LS.set(PERF_K, '0'); PF_ON = false; toast('Eigene Leistungsmessung beendet. Der Bericht bleibt, bis du ihn löschst.'); }
@@ -14864,12 +15147,16 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (S.modal) renderModal(true);
   }
 
+
+  const prLeit = () => !!(S.code && backend && backend.isHost && backend.isHost());
+
   const prUntil = () => { const v = S.meta && S.meta.settings ? +S.meta.settings.perfAll || 0 : 0; return v > Date.now() ? v : 0; };
 
   function prSync() {
     const u = S.code && S.mode === 'peer' ? prUntil() : 0;
+    if (S.meta && S.meta.host !== S.pid) UI.leitAlt = pname(S.meta.host);
     if (u && (!PR || PR.until !== u)) {
-      const host = isHost();
+      const host = prLeit();
       PR = { until: u, sid: genId(), spec: false, d: pfNew(u), ev: [], off: host ? 0 : (UI.clkOff || 0), offOk: host, rttBest: host ? 0 : 1e9, pend: null, emo: {}, t0: Date.now() - 2000, host };
       if (host && backend && backend.perfStamp) backend.perfStamp(true);
       pfEv('n', APP_V); pfLag();
@@ -14879,24 +15166,28 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (PR && u) PR.zero = 0;
 
     if (PR && PR.host && S.meta && S.meta.status === 'playing') { const pl = S.meta.players || {}, lv = { 1: 'leicht', 2: 'mittel', 3: 'stark' };
-      const bs = Object.keys(pl).filter(q => isBot(q)).map(q => pname(q) + ' ' + (lv[botLevel0(q)] || '?')), g = S.meta.game || '?', gn = XG[g] && XG[g].name ? rb(XG[g].name) : g;
+      const bs = Object.keys(pl).filter(q => isBot(q)).map(q => pname(q) + ' ' + (lv[botLevel0(q)] || '?')), g = S.meta.game || '?', gn = rb((GAMES[g] || {}).name || g);
       const k = gn + (bs.length ? ' · Computer: ' + bs.join(', ') : ' · ohne Computer'); if (PR.gk !== k) { PR.gk = k; pfEv('k', k); } }
 
-    if (PR && PR.host !== isHost()) { const host = isHost(); PR.host = host; if (host) { PR.off = 0; PR.offOk = true; PR.rttBest = 0; } if (backend && backend.perfStamp) backend.perfStamp(host); }
+    if (PR && PR.host !== prLeit()) { const host = prLeit(); PR.host = host; if (host) { PR.off = 0; PR.offOk = true; PR.rttBest = 0; } else { PR.off = 0; PR.offOk = false; PR.rttBest = 1e9; PR.spec = false; } if (backend && backend.perfStamp) backend.perfStamp(host); }
   }
   setInterval(() => { try { prSync(); } catch (e) { } }, 5000);
 
   function prLoop() { clearTimeout(prSendT); if (!PR) return; prSync(); if (!PR) return; prSend(); prSendT = setTimeout(prLoop, 10000); }
 
-  function prSend() {
+  function prSend(weg) {
     if (!PR) return;
     pfSnap(PR.d);
-    const m = { sid: PR.sid, d: PR.d, ev: PR.ev.splice(0, 600), c0: Date.now(), cn: PR.host ? '' : String(DIAG.sel || '') };
+    const m = { sid: PR.sid, d: PR.d, ev: [], c0: Date.now(), cn: PR.host ? '' : String(DIAG.sel || '') };
     if (!PR.spec && (!PR.host || prUntil())) m.spec = errReport().filter(g => g[0] === 'Seite' || g[0] === 'Gerät und Browser' || g[0] === 'Darstellung');
+
+    const roh = PR.offOk || weg ? PR.ev.splice(0, 600) : []; m.ev = roh.map(e => [e[0] + PR.off, e[1], e[2], e[3]]);
     if (PR.host) { if (prUntil()) PR.spec = onPerf(S.pid, m, 'self') !== true; return; }
     if (backend && typeof backend.perf === 'function' && backend.perf(m)) PR.spec = true;
-    else PR.ev = m.ev.concat(PR.ev).slice(0, 600);
+    else PR.ev = roh.concat(PR.ev).slice(0, 5000);
   }
+
+  function prVerbunden() { if (!PR || PR.host) return; PR.offOk = false; PR.rttBest = 1e9; setTimeout(() => { if (PR && !PR.host) prSend(); }, 300); }
 
   function onPerfPong(c0, ts, ns) {
     if (!PR || PR.host || typeof c0 !== 'number' || typeof ts !== 'number') return;
@@ -14919,11 +15210,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     o.jp = (Array.isArray(d.jp) ? d.jp : []).slice(-30).filter(e => Array.isArray(e)).map(e => [pfNum(e[0], 4e12), String(e[1] || '').slice(0, 300)]); o.jpn = pfNum(d.jpn); o.jpc = {}; if (d.jpc && typeof d.jpc === 'object') Object.keys(d.jpc).slice(0, 80).forEach(k => { o.jpc[String(k).slice(0, 80)] = pfNum(d.jpc[k]); });
     o.ls = (Array.isArray(d.ls) ? d.ls : []).slice(-20).filter(e => Array.isArray(e)).map(e => [pfNum(e[0], 4e12), String(e[1] || '').slice(0, 300)]); o.lsn = pfNum(d.lsn);
     o.dom = pfNum(d.dom); o.mem = pfNum(d.mem); o.errs = pfNum(d.errs); o.errL = Array.isArray(d.errL) ? d.errL.filter(x => typeof x === 'string').slice(-5).map(x => x.slice(0, 200)) : []; o.zb = pfNum(d.zb);
+    if (d.ur && typeof d.ur === 'object') { o.ur = {}; Object.keys(d.ur).slice(0, 40).forEach(k => { const u = Array.isArray(d.ur[k]) ? d.ur[k] : []; o.ur[String(k).slice(0, 80)] = [pfNum(u[0]), pfNum(u[1]), pfNum(u[2], 1e7)]; }); }
     const ro = d.roles && typeof d.roles === 'object' ? d.roles : {}; ['Spielleitung', 'Mitspieler', 'Zuschauer'].forEach(k => { if (ro[k]) o.roles[k] = 1; });
     delete o.net0; delete o.nb0; return o;
   }
 
-  const pfEvClean = l => (Array.isArray(l) ? l : []).slice(0, 5000).filter(e => Array.isArray(e) && typeof e[0] === 'number' && /^[znesblhvygkx]$/.test(e[1])).map(e => [pfNum(e[0], 4e12), e[1], typeof e[2] === 'number' ? e[2] : e[2] == null ? null : String(e[2]).slice(0, e[1] === 'g' || e[1] === 'k' || e[1] === 'x' ? 200 : 40), typeof e[3] === 'number' ? e[3] : e[3] == null ? null : String(e[3]).slice(0, e[1] === 'g' ? 40 : 24)]);
+  const pfEvClean = (l, max) => (Array.isArray(l) ? l : []).slice(0, max || 5000).filter(e => Array.isArray(e) && typeof e[0] === 'number' && /^[znesblhvygkxu]$/.test(e[1])).map(e => [pfNum(e[0], 4e12), e[1], typeof e[2] === 'number' ? e[2] : e[2] == null ? null : String(e[2]).slice(0, /[gkxu]/.test(e[1]) ? 200 : 40), typeof e[3] === 'number' ? e[3] : e[3] == null ? null : String(e[3]).slice(0, e[1] === 'g' ? 40 : 24)]);
 
 
   const PCH = 2000;
@@ -15019,29 +15311,34 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const c = Math.floor(hs / PCH);
 
     if (txt && txt === R.mvLast) txt = ''; else R.mvLast = txt;
-    R.mv[hs] = [ht, pfDu(txt), S.meta.game]; R.mvC[c] = 1; R.mvD[c] = 1;
+    R.mv[hs] = [ht + (R.uo || 0), pfDu(txt), S.meta.game]; R.mvC[c] = 1; R.mvD[c] = 1;
 
     const cs = Object.keys(R.mvC).map(Number).sort((a, b) => a - b);
     if (cs.length > 30) { const c0 = cs[0]; delete R.mvC[c0]; Object.keys(R.mv).forEach(k => { if (Math.floor(k / PCH) === c0) delete R.mv[k]; }); (R.gone = R.gone || []).push(pkM(c0)); }
     prPut();
   }
 
+
+  const prNeu = () => ({ until: prUntil(), t0: Date.now(), rid: genId(), uo: 0, erst: pname(S.pid) || '?', ueb: [], dev: {}, mv: {}, mvC: {}, mvD: {} });
+
+  const specClean = l => l.slice(0, 4).map(g => [String(g[0]).slice(0, 40), (Array.isArray(g[1]) ? g[1] : []).slice(0, 25).map(r => [String(r[0]).slice(0, 60), String(r[1]).slice(0, 300)])]);
+
   function onPerf(pid, m, dev) {
     if (!prReady) { prQ.push(() => onPerf(pid, m, dev)); return; }
-    if (!isHost() || !prUntil()) return true;
+    if (!prLeit() || !prUntil()) return true;
     if (!m || typeof m !== 'object' || typeof m.sid !== 'string' || m.sid.length > 40) return;
     const d = pfClean(m.d); if (!d) return;
-    let R = prGet(); if (!R || (R.until !== prUntil() && Math.abs((R.until || 0) - prUntil()) > 3600e3)) { if (R) prDelAll(); prR = R = { until: prUntil(), t0: Date.now(), dev: {}, mv: {}, mvC: {}, mvD: {} }; } R.until = prUntil();
+    let R = prGet(); if (!R || (R.until !== prUntil() && Math.abs((R.until || 0) - prUntil()) > 3600e3)) { if (R) prDelAll(); prR = R = prNeu(); } R.until = prUntil();
     const key = dev === 'self' ? 'self' : dev ? String(dev).slice(0, 40) : 'p:' + pid;
     const dv = R.dev[key] || (R.dev[key] = { ss: {}, names: [], ev: [], evB: 0, evS: 0 });
     const nm = String(pname(pid) || '?').slice(0, 30);
     if (dv.names.indexOf(nm) < 0) dv.names.push(nm);
     dv.name = nm; dv.pid = pid; dv.t1 = R.t1 = Date.now(); dv.self = key === 'self';
-    if (Array.isArray(m.spec)) dv.spec = m.spec.slice(0, 4).map(g => [String(g[0]).slice(0, 40), (Array.isArray(g[1]) ? g[1] : []).slice(0, 25).map(r => [String(r[0]).slice(0, 60), String(r[1]).slice(0, 300)])]);
+    if (Array.isArray(m.spec)) dv.spec = specClean(m.spec);
     dv.ss[m.sid] = d;
     { const ks = Object.keys(dv.ss); if (ks.length > 20) delete dv.ss[ks[0]]; }
     if (typeof m.cn === 'string' && m.cn) { dv.cn = m.cn.slice(0, 40); dv.cns = dv.cns || []; if (dv.cns.indexOf(dv.cn) < 0 && dv.cns.length < 10) dv.cns.push(dv.cn); }
-    dv.ev = dv.ev.concat(pfEvClean(m.ev));
+    const ev = pfEvClean(m.ev); if (R.uo) ev.forEach(e => { e[0] += R.uo; }); dv.ev = dv.ev.concat(ev);
 
     while (dv.ev.length > 60000) { (R.gone = R.gone || []).push(pkE(key, dv.evB || 0)); dv.evB = (dv.evB || 0) + 1; dv.ev = dv.ev.slice(PCH); dv.evS = Math.max(0, (dv.evS || 0) - PCH); }
     prPut();
@@ -15055,6 +15352,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       Object.keys(d.r).forEach(k => { const a = o.r[k] || (o.r[k] = { n: 0, ms: 0, max: 0, sk: 0, b: [0, 0, 0, 0, 0, 0] }), r = d.r[k]; a.n += r.n; a.ms += r.ms; a.sk += r.sk; a.max = Math.max(a.max, r.max); r.b.forEach((x, i) => { a.b[i] += x; }); if (r.st) { a.st = a.st || [0, 0, 0, 0, 0]; a.sn = (a.sn || 0) + (r.sn || 0); r.st.forEach((x, i) => { a.st[i] += x; }); } if (r.su) { a.su = a.su || [0, 0, 0, 0, 0, 0, 0, 0]; a.sg = (a.sg || 0) + (r.sg || 0); r.su.forEach((x, i) => { a.su[i] += x; }); } if (r.gr) { a.gr = a.gr || [0, 0, 0, 0, 0, 0, 0, 0]; r.gr.forEach((x, i) => { a.gr[i] += x; }); } if (r.no) { a.no = a.no || [0, 0, 0, 0, 0, 0, 0, 0]; r.no.forEach((x, i) => { a.no[i] += x; }); } if (r.fl) { a.fl = a.fl || {}; Object.keys(r.fl).forEach(l => { a.fl[l] = (a.fl[l] || 0) + r.fl[l]; }); } });
       o.slow = o.slow.concat(d.slow || []).sort((a, b) => b[0] - a[0]).slice(0, 5);
       o.ls = (o.ls || []).concat(d.ls || []).sort((a, b) => a[0] - b[0]).slice(-30); o.jp = (o.jp || []).concat(d.jp || []).sort((a, b) => a[0] - b[0]).slice(-40); o.jpn = (o.jpn || 0) + (d.jpn || 0); o.jpc = o.jpc || {}; Object.keys(d.jpc || {}).forEach(k => { o.jpc[k] = (o.jpc[k] || 0) + d.jpc[k]; }); o.lsn = (o.lsn || 0) + (d.lsn || 0);
+      if (d.ur) { o.ur = o.ur || {}; Object.keys(d.ur).forEach(k => { const a = o.ur[k] || (o.ur[k] = [0, 0, 0]), u = d.ur[k]; a[0] += u[0]; a[1] += u[1]; a[2] = Math.max(a[2], u[2]); }); }
       PF_G.forEach(g => Object.keys(o[g]).forEach(k => { const v = (d[g] || {})[k] || 0; o[g][k] = k === 'max' ? Math.max(o[g][k], v) : o[g][k] + v; }));
       o.dom = Math.max(o.dom, d.dom); o.mem = Math.max(o.mem, d.mem); o.errs += d.errs; o.errL = (o.errL || []).concat(d.errL || []).slice(-8); o.zb = (o.zb || 0) + (d.zb || 0); Object.assign(o.roles, d.roles);
     });
@@ -15092,6 +15390,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       ['Im Hintergrund', [['wie oft', String(d.vis.n)], ['davon als Spielleitung im laufenden Spiel', String(d.vis.host)], ['insgesamt', pfMs(d.vis.ms)], ['längstes Mal', pfMs(d.vis.max)]]],
       ['Verbindung und Speicher', [['Nachrichten empfangen / gesendet', d.net.i + ' / ' + d.net.o], ['meiste Seitenelemente', String(d.dom)], ['Arbeitsspeicher (höchster Wert)', d.mem ? d.mem + ' MB' : 'zeigt dieser Browser nicht']]]
     ];
+    if (d.ur && Object.keys(d.ur).length) out.push(['Lange Bilder: was hat gebremst? (ab 0,15 s)', Object.keys(d.ur).sort((a, b) => d.ur[b][1] - d.ur[a][1]).slice(0, 12).map(k => [k, d.ur[k][0] + '× · zusammen ' + pfMs(d.ur[k][1]) + ' · längstes ' + pfMs(d.ur[k][2])])]);
 
     const pfK = x => String(x).replace('.', ',');
 
@@ -15122,7 +15421,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   function prTimeline(max) {
     const R = prGet(); if (!R) return [];
-    const devs = Object.values(R.dev), nm = dv => dv.self ? 'Spielleitung' : dv.name || '?', mv = R.mv || {};
+    const ueb = prUeb(R), devs = Object.values(R.dev), nm = dv => dv.self && !ueb.length ? 'Spielleitung' : dv.name || '?', mv = R.mv || {};
     const zug = {}, sent = {}, seen = {}, other = [];
     devs.forEach(dv => dv.ev.forEach(e => {
       if (e[1] === 'z') (zug[e[2]] = zug[e[2]] || []).push([nm(dv), e[3], 0, e[0]]);
@@ -15147,15 +15446,17 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       let ex = typeof o[3] === 'number' ? ' ' + pfMs(o[3]) : '';
       if (o[2] === 'n' && typeof o[3] === 'string' && o[3]) { ex = ' · Version ' + o[3] + (lastV[o[1]] && lastV[o[1]] !== o[3] ? ' (neue Version, vorher ' + lastV[o[1]] + ')' : ''); lastV[o[1]] = o[3]; }
       if (o[2] === 'x') { L.push([o[0], hh(o[0]) + '  ' + o[1] + ': ' + OT.x + ' ' + o[3]]); return; }
+      if (o[2] === 'u') { L.push([o[0], hh(o[0]) + '  ' + o[1] + ': langes Bild' + (typeof o[4] === 'number' ? ' ' + pfMs(o[4]) : '') + ', Ursache: ' + o[3]]); return; }
       if (o[2] === 'k') { L.push([o[0], hh(o[0]) + '  ' + o[1] + ': Spiel ' + o[3]]); return; }
       if (o[2] === 'g') { L.push([o[0], hh(o[0]) + '  ' + o[1] + ': ausgerichtet' + (o[4] ? ' (' + o[4] + ')' : '') + ': ' + o[3]]); return; }
       L.push([o[0], hh(o[0]) + '  ' + o[1] + ': ' + OT[o[2]] + ex]);
     });
+    ueb.forEach(u => L.push([u.t, hh(u.t) + '  ⇄ Spielleitung wechselt: ' + uebTxt(u)]));
     L.sort((a, b) => a[0] - b[0]);
     return (max ? L.slice(-max) : L).map(x => x[1]);
   }
 
-  function prText() { const r = prReport(); if (!r) return ''; const tl = prTimeline(0); return '# Leistungsbericht aller Geräte\n\n' + (r.some(x => / \(Spielleitung/.test(x.name)) ? '' : '**Hinweis: Daten der Spielleitung fehlen.** ' + (isHost() ? 'Dieses Gerät ist zwar Spielleitung, hat aber keine eigene Messung gespeichert.' : 'Den Bericht am besten auf dem Gerät der Spielleitung erstellen.') + '\n\n') + r.map(x => '# Gerät: ' + x.name + '\n\n' + pfTxt(x.groups)).join('\n\n') + (tl.length ? '\n\n# Zeitachse (Uhrzeit der Spielleitung, ' + tl.length + ' Einträge)\n' + tl.join('\n') : '') + '\n\n# Momentaufnahme der Lage (dieses Gerät, beim Erstellen des Berichts)\n' + geoSnapTxt(); }
+  function prText() { const r = prReport(); if (!r) return ''; const tl = prTimeline(0); return '# Leistungsbericht aller Geräte\n\n' + (r.some(x => / \(Spielleitung/.test(x.name)) ? '' : '**Hinweis: Daten der Spielleitung fehlen.** ' + (isHost() ? 'Dieses Gerät ist zwar Spielleitung, hat aber keine eigene Messung gespeichert.' : 'Den Bericht am besten auf dem Gerät der Spielleitung erstellen.') + '\n\n') + uebBericht() + r.map(x => '# Gerät: ' + x.name + '\n\n' + pfTxt(x.groups)).join('\n\n') + (tl.length ? '\n\n# Zeitachse (Uhrzeit ' + (prUeb(prGet()).length ? 'von ' + (prGet().erst || '?') + ', der ersten Spielleitung' : 'der Spielleitung') + ', ' + tl.length + ' Einträge)\n' + tl.join('\n') : '') + '\n\n# Momentaufnahme der Lage (dieses Gerät, beim Erstellen des Berichts)\n' + geoSnapTxt(); }
 
   const pfTxt = gs => gs.map(g => '## ' + g[0] + '\n' + g[1].map(x => x[0] + ': ' + x[1]).join('\n')).join('\n\n');
 
@@ -15175,6 +15476,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         '<p><button class="btn' + (pu ? '' : ' primary') + '" data-act="prTog">' + (pu ? '⏹ Bei allen beenden (läuft bis ' + hhmm(pu) + ' Uhr)' : '▶ Bei allen starten') + '</button>' +
         (pr ? ' <button class="btn primary" data-act="prCopy">Bericht aller Geräte kopieren</button> <button class="btn" data-act="prFile">als Datei speichern</button> <button class="btn" data-act="prDel">löschen</button>' : '') + '</p>' +
         (UI.prTxt ? '<textarea class="errtxt" readonly rows="8">' + esc(UI.prTxt) + '</textarea><p class="fine">Kopieren war nicht möglich – markiere den Text oben und kopiere ihn selbst.</p>' : '') +
+        (pr && prUeb(prGet()).length ? '<details class="pfdev" open><summary><b>Übergaben der Spielleitung</b></summary><pre class="diaglog">' + esc(uebZeilen(prGet()).join('\n')) + '</pre></details>' : '') +
         (pr ? pr.map(x => '<details class="pfdev"><summary><b>' + esc(x.name) + '</b></summary>' + pfTab(x.groups) + '</details>').join('') : pu ? '<p class="fine">Noch keine Werte angekommen (die Geräte schicken alle 10 Sekunden).</p>' : '') +
         (tl.length ? '<details class="pfdev"><summary><b>Zeitachse</b> (letzte Einträge, vollständig im kopierten Bericht)</summary><pre class="diaglog">' + esc(tl.join('\n')) + '</pre></details>' : '');
       const playing = S.meta && S.meta.status === 'playing', sim = simOn();
@@ -15244,7 +15546,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     prCopy() { const t = prText(); if (!t) return; copyTxt(t, 'Bericht aller Geräte kopiert.', () => { UI.prTxt = t; renderModal(true); }); },
   });
   Object.assign(WKZ, {
-    zeichnen: render0, vorZeichnen: jpSched, ausgerichtet: geoLog, hostZug: pfHostAct, gesendet: pfSent, blase: pfEmo, perfHTML,
+    zeichnen: render0, vorZeichnen: jpSched, verbunden: prVerbunden, ausgerichtet: geoLog, hostZug: pfHostAct, gesendet: pfSent, blase: pfEmo, perfHTML,
 
     nachMitte: () => { try { lsCheck(); } catch (e) { __kw(e); } }
   });
@@ -16712,7 +17014,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
       const T = 1.8, m0 = S.meta || {};
-      const fk = P + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()) + ':' + cwb + ':' + (m0.game || '') + ':' + (m0.g || '') + (handyTisch() || m0.game === 'mission' ? ':' + Math.round(meTop) + ':' + Math.round(seatsR.reduce((a, r) => a + r.bottom, 0)) : ''), pm = UI.pileMerk = UI.pileMerk || new Map(), pf = UI.pileFit && UI.pileFit.k === fk ? UI.pileFit : pm.get(fk);
+      const fk = P + ':' + (LW() / appZ()) + 'x' + (LH() / appZ()) + ':' + cwb + ':' + (m0.game || '') + ':' + (m0.g || '') + (handyTisch() || m0.game === 'mission' || m0.game === 'tiefsee' ? ':' + Math.round(meTop) + ':' + Math.round(seatsR.reduce((a, r) => a + r.bottom, 0)) : ''), pm = UI.pileMerk = UI.pileMerk || new Map(), pf = UI.pileFit && UI.pileFit.k === fk ? UI.pileFit : pm.get(fk);
       let keep = null;
 
 
@@ -16971,7 +17273,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
 
-    const wahl = !!main.querySelector('.mstasks'), ck = (wahl ? 'w' : '') + (seats.some(el => el.querySelector('.mssig')) ? 's' : seats.some(el => el.querySelector('.card')) ? 'c' : 'n');
+
+    const wahl = !!main.querySelector('.mstasks'), ck = (wahl ? 'w' : '') + (seats.some(el => el.querySelector('.mssig, .mssigw')) ? 's' : seats.some(el => el.querySelector('.card')) ? 'c' : 'n');
     if (UI.fixSeat.ck !== ck) { if (/^w/.test(ck) !== /^w/.test(UI.fixSeat.ck || '')) seats.forEach(el => { if (el.style.minWidth) el.style.minWidth = ''; }); UI.fixSeat.ck = ck; seats.forEach(el => { if (el.style.minHeight) el.style.minHeight = ''; }); }
     const mk = wahl ? 'allw' : 'all', m = UI.fixSeat[mk] || (UI.fixSeat[mk] = [0, 0]), mh = UI.fixSeat['h' + ck] || 0; let hh = mh;
     seats.forEach(el => { const w = el.offsetWidth, h = el.offsetHeight; if (w > m[0]) m[0] = w; if (h > hh) hh = h; }); UI.fixSeat['h' + ck] = hh;
@@ -16979,7 +17282,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
 
 
-  const HANDY_TISCH = { stich: 1, hexstich: 1, piraten: 1, farbduell: 1, mission: 1, mau: 1, gnadenlos: 1, alljoker: 1, herrscher: 1, arschloch: 1, brief: 1, maexchen: 1 };
+  const HANDY_TISCH = { stich: 1, hexstich: 1, piraten: 1, farbduell: 1, mission: 1, tiefsee: 1, mau: 1, gnadenlos: 1, alljoker: 1, herrscher: 1, arschloch: 1, brief: 1, maexchen: 1 };
 
   const handyKlein = () => (LW() / appZ()) <= 600 || isPhone();
 
@@ -17784,7 +18087,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       h += '<div class="mtop">' + l.join('') + '</div>';
     }
 
-    const noPlay = game === 'schocken' || game === 'poker', noCards = ['schocken', 'werwolf', 'wortspion'].indexOf(game) >= 0, noTrick = ['stich', 'hexstich', 'druiden', 'piraten', 'farbduell', 'mission'].indexOf(game) < 0;
+    const noPlay = game === 'schocken' || game === 'poker', noCards = ['schocken', 'werwolf', 'wortspion'].indexOf(game) >= 0, noTrick = ['stich', 'hexstich', 'druiden', 'piraten', 'farbduell', 'mission', 'tiefsee'].indexOf(game) < 0;
     const tblG = game === 'poker' || game === 'schocken', tblNow = game === 'poker' ? LS.get('wiz.pkView') !== 'classic' : LS.get('wiz.scView') === 'table';
     const pkHand = !(game === 'poker' && LS.get('wiz.pkView') !== 'classic' && LS.get('wiz.pkUnder') !== '1' && LS.get('wiz.pkUnder') !== '2'), MT = 'Größe der Karten in der Mitte';
 
@@ -17903,7 +18206,6 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const keys = edCards(tab);
 
     if (tab === 'ochsen') return Array.from({ length: Math.ceil(keys.length / 10) }, (_, i) => keys.slice(i * 10, i * 10 + 10));
-    if (tab === 'brief') { const ext = ['0a', '0n', '2k', '3b', '4s', '5g', '6m', '7w', '9'].map(id => XG[tab].pre + '_' + id); return [keys.filter(k => ext.indexOf(k) < 0), ext.filter(k => keys.indexOf(k) >= 0)]; }
     const rows = [], idx = {}, rest = [];
     keys.forEach(k => {
       const id = k.slice(k.indexOf('_') + 1);
@@ -17919,14 +18221,17 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
   
 
+  const ED_BRIEF = [['Grundspiel (Werte 0 bis 9)', ['b0', '1', '2', '3', '4', '5', 'b6', ['6', 'b7'], ['7', 'b8'], ['8', 'b9']]], ['Erweiterte Version', ['0a', '0n', '1', '2', '2k', '3', '3b', '4', '4s', '5', '5g', '6', '6m', '7', '7w', '8', '9']]];
+
   function edGrid(tab, cell) {
+    if (tab === 'brief') return ED_BRIEF.map(([t, l]) => '<p class="fine edsp">' + t + '</p><div class="grid60 gm-brief rowsN edbrief">' + l.map(x => Array.isArray(x) ? cell('ll_' + x[0], 'll_' + x[1]) : cell('ll_' + x)).join('') + '</div>').join('');
     const rows = edRows(tab), base = 'grid60 gm-' + tab;
 
-    if (!rows && tab === 'stich') { const all = edCards(tab), sp = all.filter(k => /^c_(X|Z[5-8])/.test(k)); return '<div class="' + base + ' rows15">' + all.filter(k => !/^c_(X|Z[5-8])/.test(k)).map(cell).join('') + '</div><p class="fine edsp">Sonderkarten und Weihnachtszauberer (wahlweise im Spiel)</p><div class="' + base + ' rows15">' + sp.map(cell).join('') + '</div>'; }
-    if (!rows) return '<div class="' + base + (tab === 'stich' || tab === 'hexstich' ? ' rows15' : '') + '">' + edCards(tab).map(cell).join('') + '</div>';
+    if (!rows && tab === 'stich') { const all = edCards(tab), sp = all.filter(k => /^c_(X|Z[5-8])/.test(k)); return '<div class="' + base + ' rows15">' + all.filter(k => !/^c_(X|Z[5-8])/.test(k)).map(k => cell(k)).join('') + '</div><p class="fine edsp">Sonderkarten und Weihnachtszauberer (wahlweise im Spiel)</p><div class="' + base + ' rows15">' + sp.map(k => cell(k)).join('') + '</div>'; }
+    if (!rows) return '<div class="' + base + (tab === 'stich' || tab === 'hexstich' ? ' rows15' : '') + '">' + edCards(tab).map(k => cell(k)).join('') + '</div>';
     const n = Math.max.apply(null, rows.map(r => r.length));
     return '<div class="' + base + ' rowsN" style="grid-template-columns:repeat(' + n + ',minmax(0,96px));--cw:min(52px,calc((100vw - 120px) / ' + n + '))">' +
-      rows.map(r => r.map(cell).join('') + '<span class="gc gpad" aria-hidden="true"></span>'.repeat(n - r.length)).join('') + '</div>';
+      rows.map(r => r.map(k => cell(k)).join('') + '<span class="gc gpad" aria-hidden="true"></span>'.repeat(n - r.length)).join('') + '</div>';
   }
 
   function edPreviewHTML(X) {
@@ -17954,7 +18259,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       (ro ? hoch : bt('edNew', '+ Neues Set') + (custom ? bt('edMore', '⋯ Mehr', ' aria-expanded="' + !!ED.more + '"') : bt('edNew', 'Kopie anlegen', ' data-v="kopie"') + hoch)) + '</div>' +
       (custom && !ro ? ED.more ? '<div class="edpbox edmore"><div class="edinfo"><div class="field text ednm"><label for="ed-name">Name des Kartensets</label><input id="ed-name" type="text" data-ed="name" value="' + esc(D.name) + '" maxlength="24"></div>' + edSizeChip(X) + '</div>' +
         '<div class="edacts">' + bt('edNew', 'Kopie anlegen', ' data-v="kopie"') + bt('edExport', 'Kartenset herunterladen') + hoch + bt('edDelete', 'Kartenset löschen') + '</div>' + edSizeHTML(X) + '</div>' : '' : '<div class="edpbox">' + prev + '</div>');
-    const ansehen = '<section class="wide"><h3>' + (WUERFELSPIEL[tab] ? 'Würfel von ' : 'Karten von ') + GN + '</h3>' + edGrid(tab, k => '<span class="gc' + (X.imgs[k] ? ' has' : '') + '" aria-label="' + esc(slotLabel(k, D)) + '">' + slotCard(k, X, '') + '</span>') + '</section>';
+    const ansehen = '<section class="wide"><h3>' + (WUERFELSPIEL[tab] ? 'Würfel von ' : 'Karten von ') + GN + '</h3>' + edGrid(tab, (k, z) => '<span class="gc' + (X.imgs[k] ? ' has' : '') + '" aria-label="' + esc(slotLabel(k, D)) + '">' + slotCard(z || k, X, '') + '</span>') + '</section>';
     if (ro) return h + '<p class="fine">Nur ansehen: Ändern kann die Spielleitung. Mit „Kartenset hochladen“ bietest du ihr ein eigenes Set an – sobald sie annimmt, wird es übertragen.</p>' + ansehen;
     if (!custom) return h + '<p class="ednote">Dieses Kartenset gehört zum Spiel und bleibt unverändert. Mit „Kopie anlegen“ bekommst du ein eigenes Set mit demselben Aussehen, das du ändern kannst.</p>' + ansehen;
 
@@ -18012,7 +18317,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     if (part !== 'karten') return h;
     h += '<div class="edbody"><section class="wide"><h3>' + (wf ? 'Würfel von ' : 'Karten von ') + GN + '</h3><p class="fine">' + (wf ? 'Tippe einen Würfel an, um ihm ein eigenes, quadratisches Bild zu geben. Ohne Bild bleibt der gezeichnete Würfel.' : 'Tippe eine Karte an, um ihr ein eigenes Bild zu geben, ihren Text zu ändern oder die Anzeige des Werts nur für sie einzustellen.') + '</p>' +
-      edGrid(tab, k => '<button class="gc' + (has(k) ? ' has' : '') + (ED.pick === k ? ' on' : '') + '" data-act="edPick" data-k="' + k + '" aria-label="' + esc(slotLabel(k, D)) + '">' + slotCard(k, X, '') + '</button>') +
+      edGrid(tab, (k, z) => '<button class="gc' + (has(k) ? ' has' : '') + (ED.pick === k ? ' on' : '') + '" data-act="edPick" data-k="' + k + '" aria-label="' + esc(slotLabel(k, D)) + '">' + slotCard(z || k, X, '') + '</button>') +
       (tab === 'stich' || tab === 'stapel' ? '<div class="bulk"><button class="btn small" data-act="edBulk">Mehrere Bilder auf einmal zuordnen</button><span class="fine">Diese Bilder werden mittig zugeschnitten. Die Zuordnung läuft über den Dateinamen, zum Beispiel <code>rot-7.png</code>, <code>blau_13.jpg</code>, <code>zauberer-1.png</code>, <code>narr-2.png</code>, <code>stapel-7.png</code>, <code>stapel-joker.png</code>, <code>rueckseite.png</code>.</span></div>' : '') + '</section></div>';
     if (ED.pick) h += '<div class="pickpanel"><span class="pp-card">' + slotCard(ED.pick, X, '') + '</span><div class="pp-txt"><b>' + esc(slotLabel(ED.pick, D)) + '</b><span class="fine">' + (has(ED.pick) ? 'Eigenes Bild vorhanden.' : 'Noch kein eigenes Bild.') + '</span></div>' + (CARD_KEY.test(ED.pick) && !wf ? '<div class="pp-flags"><div class="field"><label for="ed-txt">Text auf der Karte</label><input id="ed-txt" type="text" maxlength="24" data-txt="1" value="' + esc(D.txt[ED.pick] !== undefined ? D.txt[ED.pick] : defText(ED.pick, X)) + '" placeholder="kein Text"></div><span class="fine">' + (D.txt[ED.pick] !== undefined ? 'Eigener Text. Leer lassen = kein Text.' : 'Standardtext. Ändern oder leeren, wie du magst.') + '</span>' + (D.txt[ED.pick] !== undefined ? '<button class="btn small ghost" data-act="edTxtReset">Standardtext</button>' : '') + '</div>' : '') + perHTML(X) + '<button class="btn small primary" data-act="edUpload">' + (has(ED.pick) ? 'Bild ersetzen' : 'Bild hochladen') + '</button>' + (has(ED.pick) ? '<button class="btn small" data-act="edEditKey">Bearbeiten</button><button class="btn small" data-act="edRemove">Bild entfernen</button>' : '') + '<button class="btn small ghost" data-act="edPickClose">Fertig</button></div>';
     return h;
@@ -19560,6 +19865,72 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   });
 
 
+  const rgAuftrag = (X, i, tip) => '<span class="tsa rg-tsa">' + TSA.zeichen(i, 4, f => X.D.games.tiefsee.cols[f].color, tip) + '</span>';
+
+  function rgTiefStich(X, i, karten, saetze, sieger, satz, ende, gut) {
+    const B = rgBau(X, 'tiefsee'); B.roh('a', rgAuftrag(X, i), { x: 25, y: 13, o: 1 }); const t = TSA.text(i, 4, null, [0, 1, 2, 3].map(B.farbe).concat('U-Boot')); B.tu(1700, { a: { s: 1.12 } }, t.length < 43 ? 'Auftrag: ' + t : 'Dein Auftrag'); B.stich('p', karten, saetze, sieger, satz);
+    B.marke('m', gut ? '✓ erfüllt' : 'gescheitert', { x: 25, y: 29, s: .4 }, gut ? 'gut' : 'schlecht'); B.tu(2400, { m: RG_DA }, ende); return B.fertig();
+  }
+  RGSZ.tiefsee = {
+
+    karten: X => rgZeige(X, 'tiefsee', ['a5', 'b9', 'c2', 'd7', 'r1', 'r4'], [[[0, 1, 2, 3], 'Vier Farben, jede von 1 bis 9'], [[4], 'Dazu U-Boote von 1 bis 4: immer Trumpf'], [[5], 'Wer die 4 hat, ist Kapitän und beginnt', 'Kapitän']]),
+
+    dritt(X) { const B = rgBau(X, 'tiefsee'); [['b3'], ['c6'], ['a5', 'd8']].forEach((q, p) => q.forEach((c, i) => B.karte('k' + p + i, c, { x: [20, 50, 77][p] + (q.length - 1 ? i * 13 - 6 : 0), y: 74, b: 12, o: 1, offen: p === 2 ? 1 : 0 }))); B.marke('t', 'Du: eine mehr', { x: 77, y: 44, o: 1 }); B.tu(1800, { k20: { glanz: 1 }, k21: { glanz: 1 } }, 'Vor dem letzten Stich hast du noch zwei Karten'); B.tu(1900, { k00: { x: 32, y: 26, offen: 1 }, k10: { x: 48, y: 26, offen: 1 }, k21: { x: 64, y: 26, glanz: 0 }, t: { o: 0 } }, 'Alle spielen eine Karte'); B.tu(2500, { k20: { glanz: 1, s: 1.15 } }, 'Eine bleibt bei dir übrig'); return B.fertig(); },
+
+    schwierigkeit(X) {
+      const B = rgBau(X, 'tiefsee'); B.marke('z', 'Schwierigkeit 5', { x: 50, y: 12, o: 1 });
+      [[7, 21, 34], [1, 50, 34], [72, 50, 74], [63, 79, 34]].forEach(([i, x, y], k) => { B.roh('a' + k, rgAuftrag(X, i), { x: x, y: y, s: .4 }); B.marke('n' + k, String(TSA.schwer(i, 4)), { x: x, y: y + 17, s: .4 }, k === 2 ? 'schlecht' : 'zahl'); });
+      B.tu(1600, { a0: RG_DA, n0: RG_DA }, 'Aufträge werden nacheinander gezogen'); B.tu(1400, { a1: RG_DA, n1: RG_DA }, 'Zusammen sind es 3'); B.tu(2000, { a2: RG_DA, n2: RG_DA }, 'Dieser wäre zu schwer und kommt weg'); B.tu(2600, { a2: { o: .25 }, n2: { o: .25 }, a3: RG_DA, n3: RG_DA }, 'Mit diesem sind es genau 5'); return B.fertig();
+    },
+
+    verteilen(X) { const B = rgPlaetze(X, 'tiefsee'), A = [2, 23, 55, 82]; A.forEach((i, k) => B.roh('a' + k, rgAuftrag(X, i), { x: 50, y: 32 + k * 12, o: 1, z: 5 })); B.tu(1600, { k0: RG_DRAN }, 'Der Kapitän wählt zuerst'); [[0, 32, 80], [1, 21, 68], [2, 70, 14], [3, 80, 68]].forEach(([k, x, y]) => B.tu(k === 3 ? 2300 : 1100, { ['a' + k]: { x: x, y: y } }, k ? (k === 1 ? 'Dann geht es im Uhrzeigersinn weiter' : undefined) : undefined)); return B.fertig(); },
+
+    passen(X) { const B = rgPlaetze(X, 'tiefsee'); [2, 55].forEach((i, k) => B.roh('a' + k, rgAuftrag(X, i), { x: 50, y: 42 + k * 15, o: 1, z: 5 })); ['Passe', 'Passe'].forEach((t, k) => B.marke('p' + k, t, { x: RG_ZAHL[k][0], y: RG_ZAHL[k][1], s: .4 })); B.tu(1700, {}, 'Zwei Aufträge für vier Personen'); B.tu(1700, { p0: RG_DA, p1: RG_DA }, 'Zwei dürfen passen'); B.tu(2500, { a0: { x: 70, y: 14 }, a1: { x: 80, y: 68 } }, 'Die letzten beiden müssen dann nehmen'); return B.fertig(); },
+
+    auftraege: X => rgTiefStich(X, 0, ['a9', 'a3', 'a2', 'a7'], [], 0, 'Deine 9 gewinnt den Stich mit der 3', 'Auftrag erfüllt', 1),
+
+    gescheitert: X => rgTiefStich(X, 0, ['a7', 'a3', 'a2', 'a9'], ['Deine 7 ist zu niedrig'], 3, 'Jemand anderes gewinnt die 3', 'Die Mission wird wiederholt', 0),
+
+    meiden: X => rgTiefStich(X, 23, ['b8', 'b9', 'b4', 'b2'], ['Du spielst nicht die höchste Karte'], 1, 'Die 9 geht an jemand anderen', 'Solange du keine 9 bekommst, ist alles gut', 1),
+
+    genau(X) { const B = rgBau(X, 'tiefsee'); [[70, 27, 'zu viele'], [69, 73, 'mehr ist erlaubt']].forEach(([i, x], k) => { B.roh('a' + k, rgAuftrag(X, i), { x: x, y: 14, o: 1 }); }); ['c4', 'c8', 'c2'].forEach((c, i) => B.karte('g' + i, c, { x: 15 + i * 12, y: 48, b: 10, z: i })); ['a1', 'a3', 'a5', 'a6', 'a8', 'a9'].forEach((c, i) => B.karte('r' + i, c, { x: 56 + i * 7, y: 48, b: 10, z: i })); B.marke('m0', 'gescheitert', { x: 27, y: 84, s: .4 }, 'schlecht'); B.marke('m1', '✓', { x: 73, y: 84, s: .4 }, 'gut');
+      B.tu(1700, { g0: { o: 1 }, g1: { o: 1 } }, '„=“: genau zwei Karten'); B.tu(1900, { g2: { o: 1, glanz: 1 }, m0: RG_DA }, 'Eine dritte wäre zu viel'); B.tu(1700, B.alle('r', 5, { o: 1 }), '„≥“: mindestens fünf Karten'); B.tu(2400, { r5: { o: 1 }, m1: RG_DA }, 'Mehr sind erlaubt'); return B.fertig(); },
+
+    stiche(X) { const B = rgBau(X, 'tiefsee'); for (let i = 0; i < 10; i++) B.marke('s' + i, String(i + 1), { x: 9 + i * 9.1, y: 56, o: .4 }); [57, 53, 59].forEach((i, k) => B.roh('a' + k, rgAuftrag(X, i), { x: 50, y: 24, s: .4 })); const an = (l, w) => { const o = {}; l.forEach(i => { o['s' + i] = { o: w, s: w === 1 ? 1.15 : 1 }; }); return o; };
+      B.tu(2000, Object.assign({ a0: RG_DA }, an([0, 1, 2], 1)), 'Diese drei Stiche musst du gewinnen'); B.tu(2000, Object.assign({ a0: { o: 0 }, a1: RG_DA }, an([0, 1, 2], .1), an([3, 4], .1)), 'Hier darfst du die ersten fünf nicht gewinnen'); B.tu(2500, Object.assign({ a1: { o: 0 }, a2: RG_DA }, an([1, 2, 3, 4, 5, 6, 7, 8], .4), an([0, 9], 1)), 'Und hier den ersten und den letzten'); return B.fertig(); },
+
+    summe: X => rgTiefStich(X, 43, ['d9', 'd8', 'd7', 'd5'], [], 0, 'Du gewinnst: 9 + 8 + 7 + 5 = 29', '29 ist mehr als 28', 1),
+
+    vergleich(X) { const B = rgPlaetze(X, 'tiefsee'); B.roh('a', rgAuftrag(X, 36), { x: 50, y: 50, o: 1, z: 5 }); B.marke('k', 'Kapitän', { x: 50, y: 31, o: 1 }); [3, 2, 2, 3].forEach((n, i) => B.marke('n' + i, n + ' Stiche', { x: RG_ZAHL[i][0], y: RG_ZAHL[i][1], s: .4 }, i ? '' : 'gut')); B.tu(1900, {}, 'Vergleich mit dem Kapitän'); B.tu(1700, { n0: RG_DA, n1: RG_DA, n2: RG_DA, n3: RG_DA }, 'Am Ende zählen die Stiche'); B.tu(2500, { n1: { o: .3 }, n3: { o: .3 }, k0: RG_DRAN }, 'Du 3, der Kapitän 2: erfüllt'); return B.fertig(); },
+
+    vorhersage(X) { const B = rgBau(X, 'tiefsee'); B.roh('a', rgAuftrag(X, 65), { x: 50, y: 14, o: 1 }); B.roh('b', rgAuftrag(X, 65, 2), { x: 50, y: 14 }); B.hand('h', ['a9', 'a4', 'b2', 'c8', 'r3'], 74); B.tu(1900, {}, 'Wie viele Stiche gewinnst du?'); B.tu(1900, { h0: { glanz: 1 }, h4: { glanz: 1 } }, 'Du schätzt deine Hand ein'); B.tu(2500, { a: { o: 0 }, b: { o: 1, s: 1.15 } }, 'Am Ende muss die Zahl genau stimmen'); return B.fertig(); },
+
+    freiwillige(X) { const B = rgPlaetze(X, 'tiefsee'); ['Nein', 'Nein', 'Ja'].forEach((t, i) => B.marke('j' + i, t, { x: RG_ZAHL[i][0], y: RG_ZAHL[i][1], s: .4 }, t === 'Ja' ? 'gut' : 'schlecht')); [2, 23, 82].forEach((i, k) => B.roh('a' + k, rgAuftrag(X, i), { x: 50, y: 39 + k * 11, o: 1, z: 5 })); B.tu(1700, { j0: RG_DA }, 'Reihum: Übernimmst du alles?'); B.tu(1100, { j1: RG_DA }); B.tu(1400, { j2: RG_DA }, 'Das erste Ja gilt'); B.tu(2400, { a0: { x: 28, y: 14 }, a1: { x: 72, y: 11 }, a2: { x: 72, y: 24 } }, 'Diese Person bekommt alle Aufträge'); return B.fertig(); },
+
+    abgeben(X) { const B = rgPlaetze(X, 'tiefsee'); [2, 23].forEach((i, k) => B.roh('a' + k, rgAuftrag(X, i), { x: 50, y: 44 + k * 12, o: 1, z: 5 })); B.marke('s', 'Sonar nur vor Stich 1', { x: 50, y: 32, s: .4 }, 'schlecht'); B.tu(1800, { k0: RG_DRAN }, 'Der Kapitän nimmt alles oder gibt alles ab'); B.tu(1700, { a0: { x: 21, y: 66 }, a1: { x: 21, y: 78 } }, 'Er gibt die Aufträge ab'); B.tu(2500, { s: RG_DA }, 'Dann wird nur noch vor dem ersten Stich gezeigt'); return B.fertig(); },
+
+    absprachefrei(X) { const B = rgPlaetze(X, 'tiefsee'); [55, 82, 23, 2].forEach((i, k) => B.roh('a' + k, rgAuftrag(X, i), { x: 50, y: 33 + k * 11, o: 1, z: 5 })); B.tu(1700, {}, 'Redet darüber, wer was nehmen möchte'); B.tu(1500, { a0: { x: 72, y: 11 }, a1: { x: 72, y: 24 } }, 'Eine Person darf auch mehrere nehmen'); B.tu(1500, { a2: { x: 20, y: 72 }, a3: { x: 70, y: 86 } }); B.tu(2400, { k3: { o: .4 } }, 'Und manche bekommen gar keinen'); return B.fertig(); },
+
+    absprache(X) { const B = rgBau(X, 'tiefsee'), h = ['a3', 'c2', 'c6', 'c8', 'r2']; B.hand('h', h, 72); B.marke('t', 'höchste', { x: 72, y: 22 }); B.tu(1700, {}, 'Einmal pro Mission zeigst du eine Karte'); B.tu(1500, { h3: { x: 50, y: 25, glanz: 1 } }, 'Zum Beispiel deine ' + B.farbe(2) + ' 8'); B.tu(2500, { t: { o: 1 } }, 'Dazu: höchste, niedrigste oder einzige'); return B.fertig(); },
+
+    stroemung(X) { const B = rgBau(X, 'tiefsee'); B.hand('h', ['a3', 'c2', 'c6', 'c8'], 74); B.marke('t', '?', { x: 72, y: 25, s: .4 }, 'zahl'); B.tu(1700, { h3: { x: 50, y: 25, glanz: 1 } }, 'Du zeigst eine Karte'); B.tu(2600, { t: RG_DA }, 'Höchste, niedrigste oder einzige? Bleibt geheim'); return B.fertig(); },
+
+    rausch(X) { const B = rgPlaetze(X, 'tiefsee'); ['p0', 'p1'].forEach((p, i) => B.marke(p, 'Sonar', { x: 41 + i * 18, y: 50, o: 1 }, 'zahl')); B.karte('c0', 'b9', { x: 27, y: 14, b: 9, s: .4 }); B.karte('c1', 'd1', { x: 73, y: 14, b: 9, s: .4 }); B.tu(1800, {}, 'Zu viert gibt es zwei Plättchen für alle'); B.tu(1800, { p0: { o: 0 }, c0: RG_DA }, 'Eine Person zeigt eine Karte'); B.tu(2400, { p1: { o: 0 }, c1: RG_DA }, 'Sie darf auch das zweite benutzen'); return B.fertig(); },
+
+    terrain(X) { const B = rgBau(X, 'tiefsee'); [['b2', 'normal', '1 bis 3: Sonar wie immer', 'gut'], ['c5', 'Strömung', '4 bis 6: ohne Angabe zeigen'], ['d8', 'Tiefenrausch', '7 bis 9: wenige Plättchen für alle', 'schlecht']].forEach(([c, m, t, a], i) => { const x = [17, 47, 79][i]; B.karte('k' + i, c, { x: x, y: 40, b: 13 }); B.marke('m' + i, m, { x: x, y: 80, s: .4 }, a); B.tu(i === 2 ? 2500 : 1700, { ['k' + i]: { o: 1 }, ['m' + i]: RG_DA }, t); }); return B.fertig(); },
+
+    zeit(X) { const B = rgPlaetze(X, 'tiefsee'); ['3:30', '3:29', '0:41'].forEach((t, i) => B.marke('u' + i, t, { x: 50, y: 50, s: 1.3, o: i ? 0 : 1 })); B.tu(1800, {}, 'Erst die Aufträge verteilen'); B.tu(1700, { u0: { o: 0 }, u1: { o: 1 } }, 'Dann startet der Kapitän die Uhr'); B.tu(2400, { u1: { o: 0 }, u2: { o: 1 } }, 'Bei 0:00 ist die Mission gescheitert'); return B.fertig(); },
+
+    notsignal(X) { const B = rgBau(X, 'tiefsee'); for (let i = 0; i < 4; i++) B.karte('w' + i, null, { x: RG_PLATZ[i][0], y: RG_PLATZ[i][1], b: 10, o: 1 }); B.tu(1500, {}, 'Vor dem ersten Stich: Notsignal'); B.tu(2500, B.alle('w', 4, i => ({ x: RG_PLATZ[(i + 1) % 4][0], y: RG_PLATZ[(i + 1) % 4][1] })), 'Jeder gibt eine Karte in dieselbe Richtung'); return B.fertig(); },
+
+    farbe: X => rgFall(X, 'tiefsee', [[['c4', 'c8', 'a9', 'c2'], [rgBau(X, 'tiefsee').farbe(2) + ' wird angespielt', undefined, 'Andere Farben gewinnen nicht'], 1, 'Die höchste Karte in ' + rgBau(X, 'tiefsee').farbe(2) + ' gewinnt']]),
+
+    stich(X) { const B = rgBau(X, 'tiefsee'); B.stich('p', ['b7', 'b9', 'r1', 'b2'], [B.farbe(1) + ' wird angespielt', undefined, 'Kein ' + B.farbe(1) + ' auf der Hand: U-Boot möglich'], 2, 'U-Boote sind Trumpf'); B.fort('p', 2); return B.fertig(4); },
+
+    zweiuboote: X => rgFall(X, 'tiefsee', [[['b7', 'r1', 'b9', 'r3'], [undefined, 'Ein U-Boot', undefined, 'Ein höheres U-Boot'], 3, 'Das höchste U-Boot gewinnt']])
+  };
+
+
 
 
 
@@ -19733,6 +20104,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   };
   KLISTE.farbduell = X => ['Welche Karte ist wie gut?', klSatz('Stiche sind schlecht. Es gewinnt die Farbe, die am häufigsten im Stich liegt, mit ihrer höchsten Karte. Bei Gleichstand entscheidet die höhere Zahl.') + klListe(X, 'farbduell', [['Grau', 71, 74], ['Violett', 61, 65], ['Gelb', 51, 56], ['Grün', 41, 47], ['Braun', 31, 38], ['Blau', 21, 29], ['Rot', 11, 20], ['Schwarz', 0, 10]].map(q => [[String(q[2]), String(q[1])], q[0], q[1] + ' bis ' + q[2] + ' · ' + (q[2] - q[1] + 1) + ' Karten']), true) + klSatz('Zu dritt wird ohne Schwarz und Grau gespielt.')];
   KLISTE.mission = X => ['Was sticht was?', klSatz('Oben steht das Stärkste.') + klListe(X, 'mission', [[['r4', 'r3', 'r2', 'r1'], 'Raketen', '4 bis 1', 'Trumpf: schlagen alle Farben, die höchste gewinnt.'], [['a9', 'a8', 'a1'], 'Angespielte Farbe', '9 bis 1', 'Die höchste gewinnt, wenn keine Rakete liegt.'], [['b9'], 'Andere Farben', '', 'Gewinnen nie.']], true)];
+  KLISTE.tiefsee = X => ['Was sticht was?', klSatz('Oben steht das Stärkste.') + klListe(X, 'tiefsee', [[['r4', 'r3', 'r2', 'r1'], 'U-Boote', '4 bis 1', 'Trumpf: schlagen alle Farben, die höchste gewinnt.'], [['a9', 'a8', 'a1'], 'Angespielte Farbe', '9 bis 1', 'Die höchste gewinnt, wenn kein U-Boot liegt.'], [['b9'], 'Andere Farben', '', 'Gewinnen nie.']], true)];
   KLISTE.mau = X => ['Alle Karten', klListe(X, 'mau', [[['F'], '+4', '4×', 'Du wählst die Farbe, der Nächste zieht 4 Karten. Darauf geht nur eine weitere +4.'], [['W'], 'Farbwahl', '4×', 'Passt immer. Du wählst die Farbe.'], [['aD'], '+2', '8×', 'Der Nächste zieht 2 Karten oder legt eine +2 oder +4 darauf.'], [['bS'], 'Aussetzen', '8×', 'Der Nächste wird übersprungen.'], [['cR'], 'Richtungswechsel', '8×', 'Die Richtung dreht sich. Zu zweit wie Aussetzen.'], [['d7', 'a3'], 'Zahlen', '76×', 'Ohne Wirkung. Farbe oder Zahl muss passen.']])];
   KLISTE.gnadenlos = X => ['Alle Karten', klSatz('Ziehkarten: Auf eine Ziehkarte darf nur eine mit gleichem oder höherem Wert, von +2 bis +10.') + klListe(X, 'gnadenlos', [[['W10'], 'Joker +10', '4×', 'Du wählst die Farbe, der Nächste zieht 10.'], [['W6'], 'Joker +6', '4×', 'Du wählst die Farbe, der Nächste zieht 6.'], [['WR'], 'Joker +4 mit Retour', '8×', 'Die Richtung dreht sich, dann zieht der Nächste 4.'], [['aE'], '+4 in einer Farbe', '8×', 'Der Nächste zieht 4.'], [['bD'], '+2', '12×', 'Der Nächste zieht 2.'], [['WC'], 'Farbroulette', '8×', 'Der Nächste nennt eine Farbe und zieht, bis er sie aufdeckt.'], [['cA'], 'Alle ablegen', '12×', 'Du legst alle Karten dieser Farbe mit ab.'], [['dX'], 'Alle aussetzen', '8×', 'Du bist sofort wieder dran.'], [['aS'], 'Aussetzen', '12×', 'Der Nächste wird übersprungen.'], [['bR'], 'Retour', '12×', 'Die Richtung dreht sich.'], [['c7'], 'Die 7', '8×', 'Du tauschst deine Hand mit einer Person deiner Wahl.'], [['d0'], 'Die 0', '8×', 'Alle geben ihre Hand in Spielrichtung weiter.'], [['a5'], 'Andere Zahlen', '64×', 'Ohne Wirkung.']])];
   KLISTE.alljoker = X => ['Alle Karten', klSatz('Jede Karte passt immer.') + klListe(X, 'alljoker', [[['D4'], '+4', '8×', 'Die nächste Person zieht 4.'], [['D2'], '+2', '14×', 'Die nächste Person zieht 2.'], [['T2'], 'Gezielte +2', '14×', 'Eine Person deiner Wahl zieht 2.'], [['X'], 'Zwangstausch', '8×', 'Du musst deine Hand mit jemandem tauschen.'], [['S2'], 'Zweimal aussetzen', '14×', 'Die nächsten beiden setzen aus.'], [['S'], 'Aussetzen', '14×', 'Die nächste Person setzt aus.'], [['R'], 'Retour', '14×', 'Die Richtung dreht sich.'], [['W'], 'Joker', '26×', 'Ohne Wirkung.']])];
@@ -26403,6 +26775,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
 
+
+  const CREW = {};
   (function () {
 
     const K = 'mission', SU = ['a', 'b', 'c', 'd'], SN = { a: 'Rosa', b: 'Blau', c: 'Grün', d: 'Gelb', r: 'Rakete' };
@@ -26866,7 +27240,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if (winNoT.length) return low(winNoT);
       return low(notOthersT(lg.filter(c => mineT.indexOf(c) < 0).length ? lg.filter(c => mineT.indexOf(c) < 0) : lg));
     }
-    if (typeof VIEWS !== 'undefined') VIEWS[K] = (s, me) => { const v = handsGame('hands')(s, me); const nur = m => { const o = {}; Object.keys(m || {}).forEach(p => { o[p] = p === me ? m[p] : '?'; }); return o; }; if (s && s.sosP) v.sosP = nur(s.sosP); if (s && s.tau) v.tau = Object.assign({}, s.tau, { w: nur(s.tau.w), g: nur(s.tau.g) }); return v; };
+
+    const sicht = (s, me) => { const v = handsGame('hands')(s, me); const nur = m => { const o = {}; Object.keys(m || {}).forEach(p => { o[p] = p === me ? m[p] : '?'; }); return o; }; if (s && s.sosP) v.sosP = nur(s.sosP); if (s && s.tau) v.tau = Object.assign({}, s.tau, { w: nur(s.tau.w), g: nur(s.tau.g) }); return v; };
+    if (typeof VIEWS !== 'undefined') VIEWS[K] = sicht;
+    Object.assign(CREW, { SU, SN, DECK, su, rv, colOf, legal, winnerOf, sortK, sortHands, tauStufe, tauRest, sosOk, sosStart, sosGive, handScore, sicht });
 
     const goalOf = st => Math.max(1, Math.min(MAXM, +(st && st.msGoal) || MAXM));
 
@@ -26957,7 +27334,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         const tasksOf = p => s.tasks.filter(t => t.p === p).map(t => '<span class="mstask' + (t.done ? ' done' : '') + zg(t.c, (t.done ? 'erfüllt' : 'Auftrag') + (t.k ? ' ' + tokTxt(t.k) : '')) + '" title="Auftrag ' + cname(t.c) + (t.k ? ' – ' + TOKN[t.k] : '') + (t.done ? ' (erfüllt)' : '') + '">' + card(t.c, X, { cls: 'tiny' }) + (t.k ? '<b class="mstok">' + tokTxt(t.k) + '</b>' : '') + '</span>').join('');
 
         const HOW = { 'höchste': '▲ höchste', 'niedrigste': '▼ niedrigste', 'einzige': '● einzige', '?': '? Funkloch' };
-        const sigOf = (p, gr) => s.sig[p] && !s.sig[p].used ? '<span class="mssig' + (gr ? ' gr' : '') + zg(s.sig[p].c, HOW[s.sig[p].how] || s.sig[p].how) + '"' + px('ms', handy ? sigH : sigW) + ' title="gezeigt' + (s.sig[p].how === '?' ? ' (Funkloch)' : ': ' + s.sig[p].how + ' ' + SN[su(s.sig[p].c)]) + '">' + card(s.sig[p].c, X, gr ? {} : { cls: 'tiny' }) + '<small>' + (HOW[s.sig[p].how] || s.sig[p].how) + '</small></span>' : '';
+        const sigOf = (p, gr) => s.sig[p] && !s.sig[p].used ? '<span class="mssig' + (gr ? ' gr' : '') + zg(s.sig[p].c, HOW[s.sig[p].how] || s.sig[p].how) + '"' + px('ms', handy ? sigH : sigW) + ' title="gezeigt' + (s.sig[p].how === '?' ? ' (Funkloch)' : ': ' + s.sig[p].how + ' ' + SN[su(s.sig[p].c)]) + '">' + card(s.sig[p].c, X, gr ? {} : { cls: 'tiny' }) + '<small>' + (HOW[s.sig[p].how] || s.sig[p].how) + '</small></span>' : s.sig[p] && gr ? '<span class="mssigw" hidden></span>' : '';
 
         const kn = p => (s.hands[p] || []).length + (s.trick.some(t => t.p === p) ? 1 : 0), mehr = P === 3 && !s.over ? s.order.find(p => s.order.every(q => q === p || kn(q) < kn(p))) : null;
         const plus = p => p === mehr && p !== me ? '<span class="tag gold msplus">+1 Karte</span>' : p === mehr ? '<span class="tag gold geb" title="Hat eine Karte mehr als die anderen, sie bleibt am Ende übrig"><span class="tgl">+1 Karte</span><span class="tgs">+1</span></span>' : '';
@@ -27007,6 +27384,902 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         return xMain(K, { cls: P > 4 ? 'mseng' : '', chips: '<span class="chip">Mission ' + s.level + '/' + s.goal + '</span>' + (nT ? '<span class="chip">' + s.tasks.filter(t => t.done).length + '/' + nT + ' Aufträge</span>' : '') + (m.dz ? '<span class="chip" title="Funkloch: beim Zeigen keine Angabe">📡 Funkloch</span>' : '') + (s.dis && s.tn + 1 < s.dis ? '<span class="chip" title="Zeigen erst ab Stich ' + s.dis + '">📵 bis Stich ' + s.dis + '</span>' : ''), seats: seats, center: center, status: status, mine: mine });
       },
       rules: '<h3>Ziel</h3><p>Gemeinsam spielen: 50 Missionen wie im Logbuch, jede mit eigener Aufgabe. Gescheiterte Missionen werden wiederholt. In der Lobby lässt sich die Start-Mission wählen.</p><h3 data-sz="karten">Die Karten</h3><p>40 Karten, jede nur einmal: vier Farben mit 1 bis 9 und vier Raketen (1 bis 4). Raketen sind Trumpf. Wer die Rakete 4 hat, ist Kommandant und spielt den ersten Stich an.</p><h4 data-sz="dritt">Zu dritt</h4><p>Eine Person hat eine Karte mehr. Sie bleibt nach dem letzten Stich übrig. Ist es eine Auftragskarte, ist die Mission gescheitert.</p><h3 data-sz="auftraege">Aufträge</h3><p>Auftragskarten werden aufgedeckt; reihum ab dem Kommandanten nimmt sich jeder einen. Wer einen Auftrag hat, muss den Stich gewinnen, in dem diese Karte liegt.</p><h4 data-sz="gescheitert">Auftrag verfehlt</h4><p>Gewinnt jemand anderes diesen Stich, ist die Mission gescheitert.</p><h3>Marker</h3><p>Manche Aufträge müssen in einer bestimmten Reihenfolge erfüllt werden.</p><h4 data-sz="marker">1, 2, 3 …</h4><p>Dieser Auftrag muss als Erstes, Zweites … von allen erfüllt werden.</p><h4 data-sz="pfeile">› ›› ›››</h4><p>In dieser Reihenfolge untereinander, andere Aufträge dürfen dazwischen.</p><h4 data-sz="omega">Ω</h4><p>Als Letztes von allen.</p><h3>Sonderregeln</h3><p>In manchen Missionen gelten besondere Regeln. Sonderaufgaben ohne Aufträge stehen jeweils oben in der Mitte.</p></p><h4 data-sz="funkloch">Funkloch</h4><p>Beim Zeigen wird nicht gesagt, ob die Karte die höchste, niedrigste oder einzige ist.</p><h4 data-sz="funkstoerung">Funkstörung</h4><p>Zeigen erst ab dem genannten Stich.</p><h4 data-sz="entscheidung">Kommandanten-Entscheidung</h4><p>Alle antworten Ja oder Nein, dann gibt der Kommandant alle Aufträge einer anderen Person.</p><h4 data-sz="verteilung">Kommandanten-Verteilung</h4><p>Der Kommandant verteilt die Aufträge einzeln, niemand darf am Ende 2 mehr haben als jemand anderes.</p><h4 data-sz="fuenfer">Fünferregel</h4><p>Zu fünft darf in manchen Missionen vor dem ersten Stich ein Auftrag einmal weitergegeben werden.</p><h3 data-sz="notsignal">Notsignal</h3><p>Vor dem ersten Stich, bevor jemand eine Karte gezeigt hat, kann der Kommandant das Notsignal senden (ist er ein Computer, jeder am Tisch). Dann gibt jeder verdeckt eine Karte, aber keine Rakete, in dieselbe Richtung weiter. Das zählt einmal als zusätzlicher Versuch und gilt dann auch für alle weiteren Versuche dieser Mission.</p><h3>Der Stich</h3><p>Die angespielte Farbe muss bedient werden; sonst darf man beliebig spielen.</p><h4 data-sz="farbe">Ohne Rakete</h4><p>Den Stich gewinnt die höchste Karte der angespielten Farbe.</p><h4 data-sz="stich">Eine Rakete liegt im Stich</h4><p>Raketen schlagen alle Farben.</p><h4 data-sz="zweiraketen">Mehrere Raketen</h4><p>Die höchste gewinnt.</p><h3 data-sz="absprache">Absprache</h3><p>Reden über die Karten ist nicht erlaubt. Einmal pro Mission darf jeder vor einem Stich eine Karte zeigen und dabei angeben, ob sie seine höchste, niedrigste oder einzige dieser Farbe ist (keine Rakete). Das erledigt der Knopf „Karte zeigen“.</p>'
+    });
+  })();
+
+
+
+
+
+  const TSA = (function () {
+
+    const FB = 'abcdr', FARB = ['Rosa', 'Blau', 'Grün', 'Gelb', 'U-Boot'], U = 4;
+
+    const nr = k => FB.indexOf(k[0]) * 9 + +k.slice(1) - 1, kn = i => FB[i / 9 | 0] + (i % 9 + 1), fa = i => i / 9 | 0, we = i => i % 9 + 1;
+
+    const li = t => t.split(' ').map(nr);
+
+    const ALLE = Array.from({ length: 40 }, (x, i) => i), vonF = f => ALLE.filter(i => fa(i) === f), vonW = w => ALLE.filter(i => i < 36 && we(i) === w);
+
+    const GROSS = [23, 28, 31], KLEIN = [8, 12, 16];
+
+
+
+
+
+
+    const B = [
+      ['k', [1, 1, 1], { c: 'a3' }], ['k', [1, 1, 1], { c: 'd1' }], ['k', [1, 1, 1], { c: 'b4' }], ['k', [1, 1, 1], { c: 'c6' }],
+      ['k', [3, 4, 5], { c: 'a3 b3 c3 d3', z: 3 }], ['k', [4, 5, 6], { c: 'a9 b9 c9 d9', z: 9 }], ['k', [2, 3, 3], { c: 'b1 b2 b3' }],
+      ['k', [2, 2, 3], { c: 'b6 d7' }], ['k', [2, 2, 3], { c: 'a5 d6' }], ['k', [2, 2, 3], { c: 'c5 b8' }], ['k', [2, 2, 3], { c: 'b5 a8' }], ['k', [2, 2, 3], { c: 'a9 d8' }],
+      ['k', [2, 2, 2], { c: 'a1 c7' }], ['k', [2, 3, 3], { c: 'd9 b7' }], ['k', [3, 4, 4], { c: 'c3 d4 d5' }], ['k', [1, 1, 1], { c: 'r3' }],
+      ['n', [2, 2, 2], { f: [0] }], ['n', [1, 1, 1], { f: [4] }], ['n', [2, 2, 2], { f: [2] }], ['n', [2, 2, 2], { f: [3] }], ['n', [3, 3, 3], { f: [0, 1] }], ['n', [3, 3, 3], { f: [3, 2] }],
+      ['n', [3, 3, 2], { v: [8, 9] }], ['n', [1, 1, 1], { v: [9] }], ['n', [1, 2, 2], { v: [5] }], ['n', [2, 2, 2], { v: [1] }], ['n', [3, 3, 3], { v: [1, 2, 3] }],
+      ['o', [4, 3, 3], { f: [0, 3, 1] }], ['o', [2, 1, 1], { f: [0, 2] }],
+      ['m', [2, 3, 3], { v: 6 }], ['m', [2, 3, 4], { v: 5 }], ['m', [3, 4, 5], { v: 3 }], ['m', [3, 4, 5], { v: 2 }], ['m', [1, 2, 2], { v: 7, z: 5 }], ['m', [3, 4, 5], { v: 4, z: 8 }], ['m', [2, 3, 4], { v: 6, z: 6 }],
+      ['v', [2, 2, 3], { r: 1 }], ['v', [4, 3, 3], { r: 0 }], ['v', [2, 2, 2], { r: -1 }],
+      ['s', [2, 3, 3], { r: 'u7' }], ['s', [2, 3, 4], { r: 'o5' }], ['s', [2, 5, 6], { r: 'gerade' }], ['s', [2, 4, 5], { r: 'ungerade' }], ['s', [3, 3, 4], { r: 'gross' }], ['s', [3, 3, 4], { r: 'klein' }], ['s', [3, 3, 4], { r: 's22' }],
+      ['s', [2, 3, 3], { r: 'gleich', f: [2, 3] }], ['s', [2, 3, 3], { r: 'gleich', f: [0, 1] }], ['s', [3, 3, 3], { r: 'uboot', c: 'a7' }], ['s', [3, 3, 3], { r: 'uboot', c: 'c9' }], ['s', [3, 4, 5], { r: 'ende', c: 'c2' }],
+      ['e', [1, 2, 2], { g: 3 }], ['e', [1, 2, 3], { g: 4 }], ['e', [2, 3, 3], { g: 5 }], ['e', [4, 3, 3], { g: 99 }],
+      ['w', [1, 1, 1], { g: [0] }], ['w', [1, 1, 2], { g: [0, 1] }], ['w', [2, 3, 4], { g: [0, 1, 2] }], ['w', [2, 3, 3], { g: [-1] }], ['w', [3, 4, 4], { g: [0, -1] }], ['w', [4, 3, 3], { g: [0], nur: 1 }], ['w', [4, 4, 4], { g: [-1], nur: 1 }],
+      ['z', [3, 2, 2], { g: 1 }], ['z', [2, 2, 2], { g: 2 }], ['z', [2, 3, 5], { g: 4 }], ['z', [3, 2, 2], { x: 1 }], ['z', [4, 3, 3], { x: 2 }],
+      ['g', [4, 4, 4], { l: [['f0', 1, 1], ['f2', 1, 1]] }], ['g', [3, 3, 3], { l: [['f3', 7]] }], ['g', [2, 3, 3], { l: [['f0', 5]] }], ['g', [3, 4, 4], { l: [['f2', 2, 1]] }], ['g', [3, 4, 4], { l: [['f1', 2, 1]] }], ['g', [3, 3, 4], { l: [['f0', 1, 1]] }],
+      ['g', [2, 3, 4], { l: [['f0', 1], ['f1', 1], ['f2', 1], ['f3', 1]] }], ['g', [3, 3, 3], { l: [['f4', 1, 1]] }], ['g', [3, 3, 4], { l: [['f4', 2, 1]] }], ['g', [3, 4, 4], { l: [['f4', 3, 1]] }],
+      ['g', [3, 4, 5], { l: [['w5', 3]] }], ['g', [3, 4, 5], { l: [['w9', 3]] }], ['g', [2, 2, 2], { l: [['w7', 2]] }], ['g', [3, 4, 4], { l: [['w6', 3, 1]] }], ['g', [2, 3, 3], { l: [['w9', 2, 1]] }],
+      ['f', [1, 1, 1], { g: 2 }], ['f', [2, 3, 4], { g: 3 }], ['f', [3, 3, 4], { g: 3, x: 1 }], ['f', [3, 3, 3], { g: 2, x: 1 }], ['f', [3, 2, 2], { nie: 1 }],
+      ['u', [3, 3, 3], { g: 1 }], ['u', [3, 3, 3], { g: 2 }], ['a', [3, 4, 5], {}],
+      ['q', [4, 4, 4], { f: [0, 3] }], ['q', [1, 1, 1], { f: [3, 1], h: 1 }], ['q', [1, 1, 1], { f: [0, 2], h: 1 }],
+      ['t', [2, 3, 3], { r: 'meiste' }], ['t', [3, 4, 5], { r: 'mehr' }], ['t', [2, 2, 3], { r: 'wenigste' }]];
+
+    const A = B.map((b, i) => {
+      const t = Object.assign({ i: i, a: b[0], d: b[1] }, b[2]);
+      if (t.a === 'k') t.C = li(t.c);
+      if (t.a === 'n') t.C = [].concat.apply([], t.f ? t.f.map(vonF) : t.v.map(vonW));
+      if (t.a === 's' && t.c) t.C = li(t.c);
+      if (t.a === 'g') t.L = t.l.map(x => [x[0][0] === 'f' ? vonF(+x[0][1]) : vonW(+x[0][1]), x[1], x[2] ? 1 : 0]);
+      return t;
+    });
+
+    const schwer = (i, P) => A[i].d[P - 3];
+
+    const leer = P => ({ P: P, N: Math.floor(40 / P), n: 0, W: new Array(40).fill(-1), TW: new Array(P).fill(0), T: [] });
+
+    function stich(V, l, w, c) { for (let i = 0; i < V.P; i++) V.W[c[i]] = w; V.TW[w]++; V.n++; V.T.push({ l: l, w: w, c: c }); }
+
+    function zahl(V, C, p) { let x = 0, r = 0; for (let i = 0; i < C.length; i++) { const w = V.W[C[i]]; if (w === p) x++; else if (w < 0) r++; } return { x: x, r: r, y: C.length - x - r }; }
+
+    function passt(t, T, p, V) {
+      const c = T.c; let sum = 0, sub = false;
+      for (let i = 0; i < c.length; i++) { if (c[i] >= 36) sub = true; else sum += we(c[i]); }
+      switch (t.r) {
+        case 'u7': return !sub && c.every(x => we(x) < 7);
+        case 'o5': return !sub && c.every(x => we(x) > 5);
+        case 'gerade': return !sub && c.every(x => we(x) % 2 === 0);
+        case 'ungerade': return !sub && c.every(x => we(x) % 2 === 1);
+        case 'gross': return !sub && sum > GROSS[V.P - 3];
+        case 'klein': return !sub && sum < KLEIN[V.P - 3];
+        case 's22': return !sub && (sum === 22 || sum === 23);
+        case 'gleich': { let a = 0, b = 0; for (let i = 0; i < c.length; i++) { const f = fa(c[i]); if (f === t.f[0]) a++; else if (f === t.f[1]) b++; } return a > 0 && a === b; }
+        case 'uboot': return sub && c.indexOf(t.C[0]) >= 0;
+      }
+      return false;
+    }
+
+
+    function stand(t, p, V, H, kap, tip) {
+      const R = V.N - V.n, ende = R === 0, tw = V.TW[p];
+
+      const fin = ok => ende ? (ok ? 1 : -1) : 0;
+      switch (t.a) {
+        case 'k': { const z = zahl(V, t.C, p); return z.y ? -1 : z.r ? (ende ? -1 : 0) : 1; }
+        case 'n': { const z = zahl(V, t.C, p); return z.x ? -1 : !z.r || ende ? 1 : 0; }
+        case 'o': {
+          for (let i = 0; i < V.T.length; i++) if (V.T[i].l === p && t.f.indexOf(fa(V.T[i].c[p])) >= 0) return -1;
+          return ende || (H && !H.some(c => t.f.indexOf(fa(c)) >= 0)) ? 1 : 0;
+        }
+        case 'm': {
+          for (let i = 0; i < V.T.length; i++) { const T = V.T[i], e = T.c[p]; if (T.w === p && e < 36 && we(e) === t.v && (!t.z || T.c.some((x, q) => q !== p && x < 36 && we(x) === t.z))) return 1; }
+          if (ende || (H && !H.some(c => c < 36 && we(c) === t.v))) return -1;
+          return t.z && t.z !== t.v && !zahl(V, vonW(t.z), p).r ? -1 : 0;
+        }
+        case 'v': {
+          const k = V.TW[kap]; if (ende) return (t.r > 0 ? tw > k : t.r < 0 ? tw < k : tw === k) ? 1 : -1;
+          if (t.r > 0) return tw > k + R ? 1 : tw + R <= k ? -1 : 0;
+          if (t.r < 0) return tw + R < k ? 1 : tw >= k + R ? -1 : 0;
+          return Math.abs(tw - k) > R ? -1 : 0;
+        }
+        case 's': {
+          if (t.r === 'ende') { const w = V.W[t.C[0]]; return w < 0 ? fin(false) : w === p && ende && V.T[V.n - 1].c.indexOf(t.C[0]) >= 0 ? 1 : -1; }
+          for (let i = 0; i < V.T.length; i++) if (V.T[i].w === p && passt(t, V.T[i], p, V)) return 1;
+          if (t.r === 'uboot') return V.W[t.C[0]] >= 0 || !zahl(V, [36, 37, 38, 39], p).r ? -1 : fin(false);
+          return fin(false);
+        }
+        case 'e': { for (let i = 0; i < V.T.length && i < t.g; i++) if (V.T[i].w === p) return -1; return V.n >= Math.min(t.g, V.N) ? 1 : 0; }
+        case 'w': {
+          for (let i = 0; i < V.T.length; i++) { const soll = t.g.indexOf(i) >= 0 || (i === V.N - 1 && t.g.indexOf(-1) >= 0); if (soll ? V.T[i].w !== p : t.nur && V.T[i].w === p) return -1; }
+          return ende || (!t.nur && t.g.indexOf(-1) < 0 && V.n >= t.g.length) ? 1 : 0;
+        }
+        case 'z': { const g = t.x ? tip : t.g; if (g == null) return 0; return tw > g || tw + R < g ? -1 : fin(tw === g); }
+        case 'g': {
+          let ok = 1;
+          for (let i = 0; i < t.L.length; i++) { const L = t.L[i], z = zahl(V, L[0], p), r = ende ? 0 : z.r; if (z.x + r < L[1] || (L[2] && z.x > L[1])) return -1; if (z.x < L[1] || (L[2] && r)) ok = 0; }
+          return ok;
+        }
+        case 'f': {
+          let best = 0, lauf = 0; for (let i = 0; i < V.T.length; i++) { if (V.T[i].w === p) { lauf++; if (lauf > best) best = lauf; } else lauf = 0; }
+          if (t.nie) return best > 1 ? -1 : ende ? 1 : 0;
+          if (!t.x) return best >= t.g ? 1 : lauf + R < t.g ? -1 : 0;
+          if (best > t.g || tw > best || (best && !lauf && best < t.g) || (best < t.g && lauf + R < t.g)) return -1;
+          return best === t.g && ende ? 1 : 0;
+        }
+        case 'u': { const S = [36, 37, 38, 39], z = zahl(V, S, p), w = V.W[35 + t.g]; if ((w >= 0 && w !== p) || z.x > (w === p ? 1 : 0)) return -1; return w === p && (!z.r || ende) ? 1 : fin(false); }
+        case 'a': { let geht = false; for (let f = 0; f < 4; f++) { const z = zahl(V, vonF(f), p); if (z.x === 9) return 1; if (!z.y) geht = true; } return !geht || ende ? -1 : 0; }
+        case 'q': {
+          const a = zahl(V, vonF(t.f[0]), p), b = zahl(V, vonF(t.f[1]), p), ra = ende ? 0 : a.r, rb = ende ? 0 : b.r;
+          if (t.h) return a.x > b.x + rb ? 1 : a.x + ra <= b.x ? -1 : 0;
+          if (a.x + ra < Math.max(1, b.x) || b.x + rb < Math.max(1, a.x)) return -1;
+          return !ra && !rb && a.x === b.x ? 1 : 0;
+        }
+        case 't': {
+          let max = 0, min = 99, sum = 0; for (let q = 0; q < V.P; q++) if (q !== p) { const x = V.TW[q]; if (x > max) max = x; if (x < min) min = x; sum += x; }
+          if (t.r === 'meiste') return tw > max + R ? 1 : tw + R <= max ? -1 : 0;
+          if (t.r === 'mehr') return tw > sum + R ? 1 : tw + R <= sum ? -1 : 0;
+          return tw + R < min ? 1 : tw >= min + R ? -1 : 0;
+        }
+      }
+      return 0;
+    }
+
+
+
+
+    const GES = {};
+
+    function bedarf(i, P) {
+      const key = i + ':' + P; if (GES[key]) return GES[key];
+      const t = A[i], N = Math.floor(40 / P), o = { need: [], no: [], lo: 0, hi: N, g: [], win: [], lose: [], art: '', folge: 0, nie: 0, kap: t.a === 'v' };
+      if (t.a === 'k') { o.need = t.C; o.lo = Math.ceil(t.C.length / P); }
+      if (t.a === 'n') o.no = t.C;
+      if (t.a === 'm') o.lo = 1;
+      if (t.a === 'v') { if (t.r > 0) o.lo = 1; if (t.r < 0) o.hi = (N - 1) >> 1; }
+      if (t.a === 's') { o.lo = 1; if (t.C) o.need = t.C; if (t.r === 'uboot') o.g.push(['f4', vonF(U), 1, 4]); if (t.r === 'ende') o.win = [N - 1]; if (t.r === 'gleich') t.f.forEach(f => o.g.push(['f' + f, vonF(f), 1, 9])); }
+      if (t.a === 'e') { for (let k = 0; k < t.g && k < N; k++) o.lose.push(k); if (t.g > N) o.hi = 0; }
+      if (t.a === 'w') { o.win = t.g.map(k => k < 0 ? N - 1 : k); o.lo = o.win.length; if (t.nur) o.hi = o.win.length; }
+      if (t.a === 'z' && !t.x) o.lo = o.hi = t.g;
+      if (t.a === 'g') { t.L.forEach((L, k) => o.g.push([t.l[k][0], L[0], L[1], L[2] ? L[1] : L[0].length])); o.lo = Math.ceil(Math.max.apply(null, t.L.map(L => L[1])) / P); }
+      if (t.a === 'f') { if (t.nie) { o.nie = 1; o.hi = (N + 1) >> 1; } else { o.lo = o.folge = t.g; if (t.x) { o.hi = t.g; o.genau = 1; } } }
+      if (t.a === 'u') { o.lo = 1; o.need = [35 + t.g]; o.g.push(['f4', vonF(U), 1, 1]); }
+      if (t.a === 'a') o.lo = 3;
+      if (t.a === 'q') { t.f.forEach((f, k) => { if (!t.h || !k) o.g.push(['f' + f, vonF(f), 1, 9]); }); o.lo = 1; }
+      if (t.a === 't') { o.art = t.r; if (t.r === 'meiste') o.lo = Math.ceil((N + P - 1) / P); else if (t.r === 'mehr') o.lo = (N >> 1) + 1; else o.hi = Math.floor((N - P + 1) / P); }
+      return (GES[key] = o);
+    }
+
+    function person(l, P) {
+      const N = Math.floor(40 / P), r = { need: new Set(), no: new Set(), lo: 0, hi: N, g: {}, win: new Set(), lose: new Set(), art: '', folge: 0, nie: 0, genau: 0 };
+      for (const i of l) {
+        const b = bedarf(i, P); b.need.forEach(c => r.need.add(c)); b.no.forEach(c => r.no.add(c)); r.lo = Math.max(r.lo, b.lo); r.hi = Math.min(r.hi, b.hi); b.win.forEach(k => r.win.add(k)); b.lose.forEach(k => r.lose.add(k));
+        b.g.forEach(g => { const x = r.g[g[0]] = r.g[g[0]] || { c: g[1], lo: 0, hi: 99 }; x.lo = Math.max(x.lo, g[2]); x.hi = Math.min(x.hi, g[3]); });
+        if (b.art) { if (r.art && r.art !== b.art && (b.art === 'wenigste' || r.art === 'wenigste')) return null; r.art = b.art; }
+        r.folge = Math.max(r.folge, b.folge); r.nie = r.nie || b.nie; r.genau = r.genau || b.genau;
+      }
+      r.lo = Math.max(r.lo, r.win.size, Math.ceil(r.need.size / P)); r.hi = Math.min(r.hi, N - r.lose.size);
+      if (r.lo > r.hi) return null;
+      for (const c of r.need) if (r.no.has(c)) return null;
+      for (const k of r.win) if (r.lose.has(k)) return null;
+      for (const k in r.g) { const g = r.g[k]; let n = 0, frei = 0; g.c.forEach(c => { if (r.need.has(c)) n++; if (!r.no.has(c)) frei++; }); if (n > g.hi || frei < g.lo || g.lo > g.hi) return null; g.lo = Math.max(g.lo, n); }
+      if (r.nie && (r.folge > 1 || (r.win.has(0) && r.win.has(1)))) return null;
+      if (r.genau && r.win.has(0) && r.win.has(N - 1)) return null;
+      return r;
+    }
+
+    function moeglich(l, o) {
+      const N = Math.floor(40 / o.P), hat = o.leute.map(() => []);
+
+      const alle = () => {
+        const R = []; for (let q = 0; q < hat.length; q++) { const r = person(hat[q], o.P); if (!r) return false; R.push(r); }
+        const need = new Set(), win = new Set(), g = {}; let lo = 0, hi = N * (o.P - hat.length), best = 0, tief = 0;
+        for (const r of R) {
+          lo += r.lo; hi += r.hi; if (r.art === 'meiste' || r.art === 'mehr') best++; if (r.art === 'wenigste') tief++;
+          for (const c of r.need) { if (need.has(c)) return false; need.add(c); } for (const k of r.win) { if (win.has(k)) return false; win.add(k); }
+          for (const k in r.g) g[k] = (g[k] || 0) + r.g[k].lo;
+        }
+        if (lo > N || hi < N || best > 1 || tief > 1) return false;
+        for (const k in g) if (g[k] > (k === 'f4' || k[0] === 'w' ? 4 : 9)) return false;
+        return true;
+      };
+
+      const setze = i => {
+        if (i >= l.length) return alle();
+        for (let q = 0; q < hat.length; q++) {
+          if (hat[q].length >= o.max || (A[l[i]].a === 'v' && o.leute[q] === o.kap)) continue;
+          hat[q].push(l[i]); if (person(hat[q], o.P) && setze(i + 1)) { hat[q].pop(); return true; } hat[q].pop();
+        }
+        return false;
+      };
+      return setze(0);
+    }
+
+    function uBootPech(l, haende) {
+      const s = haende.map(h => h.filter(c => c[0] === 'r').map(c => +c[1])), hat = (...x) => s.some(h => x.every(v => h.indexOf(v) >= 0));
+      return l.some(i => { const t = A[i]; if (t.a === 'u') return hat(1, 2, 3) || (t.g === 1 ? hat(1, 4) : hat(2, 4)); if (t.a !== 'g' || t.l[0][0] !== 'f4') return false; return t.l[0][1] === 2 ? hat(2, 3, 4) : hat(1, 2, 3, 4); });
+    }
+
+
+    const ZW = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben'];
+
+    const reihe = (l, w) => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' ' + w + ' ' + l[l.length - 1];
+
+    function text(i, P, tip, nam) {
+      const FN = nam || FARB, name = i => FN[fa(i)] + ' ' + we(i), t = A[i], st = n => ZW[n] + (n === 1 ? 'en Stich' : ' Stiche');
+      switch (t.a) {
+        case 'k': return t.z ? 'Gewinne alle vier ' + t.z + 'er.' : 'Gewinne ' + reihe(t.C.map(name), 'und') + '.';
+        case 'n': return t.f ? 'Gewinne ' + (t.f[0] === U ? 'kein U-Boot.' : 'keine Karte in ' + reihe(t.f.map(f => FN[f]), 'oder') + '.') : 'Gewinne keine ' + reihe(t.v, 'oder') + '.';
+        case 'o': return 'Spiele nie ' + reihe(t.f.map(f => FN[f]), 'oder') + ' an.';
+        case 'm': return t.z ? 'Gewinne mit deiner ' + t.v + ' einen Stich, in dem eine ' + (t.z === t.v ? 'andere ' : '') + t.z + ' liegt.' : 'Gewinne einen Stich mit einer ' + t.v + '.';
+        case 'v': return 'Gewinne ' + (t.r > 0 ? 'mehr Stiche als' : t.r < 0 ? 'weniger Stiche als' : 'genauso viele Stiche wie') + ' der Kapitän.';
+        case 's': switch (t.r) {
+          case 'u7': return 'Gewinne einen Stich, in dem alle Karten kleiner als 7 sind.'; case 'o5': return 'Gewinne einen Stich, in dem alle Karten größer als 5 sind.';
+          case 'gerade': return 'Gewinne einen Stich nur mit geraden Zahlen.'; case 'ungerade': return 'Gewinne einen Stich nur mit ungeraden Zahlen.';
+          case 'gross': return 'Gewinne einen Stich mit einer Summe über ' + GROSS[P - 3] + '.'; case 'klein': return 'Gewinne einen Stich mit einer Summe unter ' + KLEIN[P - 3] + '.'; case 's22': return 'Gewinne einen Stich mit der Summe 22 oder 23.';
+          case 'gleich': return 'Gewinne einen Stich mit gleich vielen Karten in ' + FN[t.f[0]] + ' und ' + FN[t.f[1]] + '.';
+          case 'uboot': return 'Gewinne ' + name(t.C[0]) + ' mit einem U-Boot.'; default: return 'Gewinne ' + name(t.C[0]) + ' im letzten Stich.';
+        }
+        case 'e': return t.g > 20 ? 'Gewinne keinen Stich.' : 'Gewinne keinen der ersten ' + ZW[t.g] + ' Stiche.';
+        case 'w': { const g = t.g; return 'Gewinne ' + (t.nur ? 'nur ' : '') + (g.length === 1 ? (g[0] ? 'den letzten Stich' : 'den ersten Stich') : g[1] < 0 ? 'den ersten und den letzten Stich' : 'die ersten ' + ZW[g.length] + ' Stiche') + (t.nur ? ', sonst keinen.' : '.'); }
+        case 'z': return t.x ? (tip == null ? 'Sage vorher, wie viele Stiche du gewinnst (' + (t.x > 1 ? 'geheim' : 'offen') + ').' : tip === '?' ? 'Gewinne genau so viele Stiche wie geheim vorhergesagt.' : 'Gewinne genau ' + tip + (tip === 1 ? ' Stich' : ' Stiche') + ' (' + (t.x > 1 ? 'geheime ' : '') + 'Vorhersage).') : 'Gewinne genau ' + st(t.g) + '.';
+        case 'g': {
+          if (t.l.length === 4) return 'Gewinne mindestens eine Karte jeder Farbe.';
+
+          const w = x => x[0][0] === 'w' ? ZW[x[1]] + ' ' + x[0][1] + 'er' : x[0] === 'f4' ? ZW[x[1]] + ' U-Boot' + (x[1] === 1 ? '' : 'e') : ZW[x[1]] + (x[1] === 1 ? 'e Karte' : ' Karten') + ' in ' + FN[+x[0][1]];
+          return 'Gewinne ' + (t.l[0][2] ? 'genau ' : 'mindestens ') + t.l.map(w).join(' und ') + '.';
+        }
+        case 'f': return t.nie ? 'Gewinne nie zwei Stiche hintereinander.' : 'Gewinne ' + (t.x ? 'genau ' : '') + ZW[t.g] + ' Stiche hintereinander' + (t.x ? ' und sonst keinen.' : '.');
+        case 'u': return 'Gewinne das U-Boot ' + t.g + ' und kein anderes.';
+        case 'a': return 'Gewinne alle neun Karten einer Farbe.';
+        case 'q': return t.h ? 'Gewinne mehr Karten in ' + FN[t.f[0]] + ' als in ' + FN[t.f[1]] + '.' : 'Gewinne gleich viele Karten in ' + FN[t.f[0]] + ' und ' + FN[t.f[1]] + ', mindestens eine.';
+        case 't': return t.r === 'meiste' ? 'Gewinne mehr Stiche als jeder andere.' : t.r === 'mehr' ? 'Gewinne mehr Stiche als alle anderen zusammen.' : 'Gewinne weniger Stiche als jeder andere.';
+      }
+      return '';
+    }
+
+    function zeichen(i, P, F, tip) {
+      const t = A[i], kz = '<svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 5v7l3-2.2C7 12.6 10 14 13.500 14 19 14 22.500 11.800 22.500 9.500S19.500 5.300 16 5V1.500h-1.200V0H11v1.400L10 5C8 5.300 6.300 6.200 5 7.300z"/></svg>';
+
+      const k = (v, f) => '<i class="tsk' + (f === 5 ? ' bunt' : f === U ? ' ub' : '') + '"' + (f < 4 ? ' style="--tf:' + F(f) + '"' : f === 5 ? ' style="--tf:linear-gradient(135deg,' + [0, 1, 2, 3].map(x => F(x) + ' ' + x * 25 + '% ' + (x + 1) * 25 + '%').join(',') + ')"' : '') + '>' + (f === U ? kz : '') + v + '</i>', K = c => k(we(c), fa(c)), w = x => '<b>' + x + '</b>', nein = '<b class="tsn">kein</b>';
+      switch (t.a) {
+        case 'k': return t.z ? w('alle') + k(t.z, 5) : t.C.map(K).join('');
+        case 'n': return nein + (t.f ? t.f.map(f => k('', f)).join('') : t.v.map(v => k(v, 5)).join(''));
+        case 'o': return '<b class="tsn">nie</b>' + t.f.map(f => k('', f)).join('') + w('anspielen');
+        case 'm': return t.z ? k(t.z, 5) + w('mit') + k(t.v, 5) : w('Stich mit') + k(t.v, 5);
+        case 'v': return w((t.r > 0 ? 'mehr als' : t.r < 0 ? 'weniger als' : 'so viele wie') + ' Kapitän');
+        case 's': return t.r === 'uboot' ? K(t.C[0]) + w('mit') + k('', U) : t.r === 'ende' ? K(t.C[0]) + w('im letzten') : t.r === 'gleich' ? w('Stich') + k('', t.f[0]) + w('=') + k('', t.f[1]) : w('Stich ' + ({ u7: 'alle &lt; 7', o5: 'alle &gt; 5', gerade: 'nur gerade', ungerade: 'nur ungerade', gross: 'Summe &gt; ' + GROSS[P - 3], klein: 'Summe &lt; ' + KLEIN[P - 3], s22: 'Summe 22/23' })[t.r]);
+        case 'e': return t.g > 20 ? nein + w('Stich') : '<b class="tsn">nicht</b>' + w('1.–' + t.g + '. Stich');
+        case 'w': return w((t.nur ? 'nur ' : '') + (t.g.length === 1 ? (t.g[0] ? 'letzter' : '1.') : t.g[1] < 0 ? '1. + letzter' : '1.–' + t.g.length + '.') + ' Stich');
+        case 'z': return w((t.x ? (tip == null ? 'X' : tip === '?' ? '?' : tip) + (t.x > 1 ? ' geheim' : '') : '= ' + t.g)) + w((t.x ? tip === 1 : t.g === 1) ? 'Stich' : 'Stiche');
+        case 'g': return t.l.length === 4 ? w('≥ 1×') + [0, 1, 2, 3].map(f => k('', f)).join('') : t.l.map(x => w((x[2] ? '= ' : '≥ ') + x[1] + '×') + (x[0][0] === 'w' ? k(x[0][1], 5) : k('', +x[0][1]))).join('');
+        case 'f': return t.nie ? '<b class="tsn">nie</b>' + w('2 in Folge') : w((t.x ? '= ' : '') + t.g + ' in Folge');
+        case 'u': return w('nur') + k(t.g, U);
+        case 'a': return w('alle 9 einer Farbe');
+        case 'q': return k('', t.f[0]) + w(t.h ? '&gt;' : '=') + k('', t.f[1]);
+        case 't': return w(t.r === 'meiste' ? 'mehr als jeder' : t.r === 'mehr' ? 'mehr als alle zusammen' : 'weniger als jeder');
+      }
+      return '';
+    }
+    return { A: A, nr: nr, kn: kn, fa: fa, we: we, vonF: vonF, vonW: vonW, schwer: schwer, leer: leer, stich: stich, zahl: zahl, passt: passt, stand: stand, bedarf: bedarf, moeglich: moeglich, uBootPech: uBootPech, text: text, zeichen: zeichen, GROSS: GROSS, KLEIN: KLEIN };
+  })();
+
+
+
+
+
+  const TSB = (function () {
+    const nr = TSA.nr, kn = TSA.kn, fa = TSA.fa, we = TSA.we, A = TSA.A, GELB5 = nr('d5');
+
+    const schlaegt = (a, b) => fa(a) === fa(b) ? a > b : a >= 36;
+
+    function vorn(L) { let w = L.l; if (L.z < 1) return -1; for (let k = 1; k < L.z; k++) { const q = (L.l + k) % L.V.P; if (schlaegt(L.c[q], L.c[w])) w = q; } return w; }
+
+    function erlaubt(L, q) { const h = L.H[q]; if (!L.z) return h; const f = fa(L.c[L.l]), r = h.filter(c => fa(c) === f); return r.length ? r : h; }
+
+    function lage(s, me) {
+      const P = s.order.length, V = TSA.leer(P); (s.tr || []).forEach(t => TSA.stich(V, t.l, t.w, t.c.map(nr)));
+      const idx = p => s.order.indexOf(p), c = new Array(P).fill(-1); s.trick.forEach(t => { c[idx(t.p)] = nr(t.c); });
+      const L = { V: V, H: [], l: s.trick.length ? idx(s.trick[0].p) : s.turn, c: c, z: s.trick.length, kap: idx(s.cmd), x: s.x || '', v: s.xv || 0, Z: new Array(40).fill(-1) };
+      L.A = s.tasks.map(t => ({ i: t.i, p: idx(t.p), tip: A[t.i].x === 2 && t.p !== me ? null : (s.tipp || {})[t.i], st: 0 }));
+      merke(L); return L;
+    }
+
+    function merke(L) { L.Z.fill(-1); L.A.forEach(a => { const t = A[a.i]; if (t.a === 'k' || (t.a === 's' && t.C)) t.C.forEach(c => { L.Z[c] = a.p; }); else if (t.a === 'u') L.Z[35 + t.g] = a.p; }); }
+
+    function lose(s, me, L) {
+      const P = L.V.P, H = s.order.map(() => []), weg = new Uint8Array(40), voll = s.order.map(p => (s.hands[p] || []).length), ich = s.order.indexOf(me);
+      L.V.W.forEach((w, i) => { if (w >= 0) weg[i] = 1; }); L.c.forEach(c => { if (c >= 0) weg[c] = 1; });
+      H[ich] = s.hands[me].map(nr); H[ich].forEach(c => { weg[c] = 1; });
+      const gr = [];
+      s.order.forEach((p, q) => ((s.sig || {})[p] || []).forEach(g => { const c = nr(g.c); if (q !== ich && !weg[c] && !g.used) { H[q].push(c); weg[c] = 1; } const w = we(c), f = fa(c); if (g.how === 'höchste') gr.push([q, f, 0, w]); else if (g.how === 'niedrigste') gr.push([q, f, w, 10]); else if (g.how === 'einzige') gr.push([q, f, w, w]); }));
+      if (!weg[39] && L.kap !== ich) { H[L.kap].push(39); weg[39] = 1; }
+      const frei = []; for (let c = 0; c < 40; c++) if (!weg[c]) frei.push(c);
+
+      const darf = (q, c) => { if (q === ich) return false; const f = fa(c), vo = (s.voids || {})[s.order[q]]; if (vo && vo['abcdr'[f]]) return false; for (const g of gr) if (g[0] === q && g[1] === f && (we(c) < g[2] || we(c) > g[3])) return false; return true; };
+      const wer = frei.map(c => s.order.map((p, q) => q).filter(q => darf(q, c)));
+      for (let versuch = 0; versuch < 12; versuch++) {
+        const h = H.map(x => x.slice()), rest = voll.map((n, q) => n - h[q].length), ord = frei.map((c, k) => [wer[k].length + rnd() * (versuch < 10 ? .9 : 3), k]).sort((a, b) => a[0] - b[0]);
+        let ok = true;
+        for (const o of ord) {
+          let sum = 0; const w = versuch < 11 ? wer[o[1]] : s.order.map((p, q) => q); for (const q of w) sum += rest[q];
+          if (!sum) { ok = false; break; }
+          let r = rnd() * sum; for (const q of w) { r -= rest[q]; if (r < 0 && rest[q] > 0) { h[q].push(frei[o[1]]); rest[q]--; break; } }
+        }
+        if (ok) return h;
+      }
+
+      const h = H.map(x => x.slice()), l = xShuffle(frei); h.forEach((x, q) => { while (x.length < voll[q] && l.length) x.push(l.pop()); }); return h;
+    }
+
+    function will(L, q) {
+      const V = L.V, k = V.n, R = V.N - k, tw = V.TW[q], c = L.c; let s = 0;
+
+      const liegt = f => { for (let i = 0; i < c.length; i++) if (c[i] >= 0 && f(c[i])) return true; return false; };
+      for (let i = 0; i < c.length; i++) if (c[i] >= 0 && L.Z[c[i]] >= 0) s += L.Z[c[i]] === q ? 6 : -6;
+      for (const a of L.A) {
+        if (a.p !== q || a.st) continue; const t = A[a.i];
+        switch (t.a) {
+          case 'n': s += liegt(x => t.C.indexOf(x) >= 0) ? -6 : -.4; break;
+          case 'v': s += t.r > 0 ? (tw <= V.TW[L.kap] ? 1.5 : .5) : t.r < 0 ? -1.5 : tw < V.TW[L.kap] ? 2 : -2; break;
+          case 's': if (t.r !== 'uboot' && t.r !== 'ende') s += .7; else if (t.r === 'ende') s += k === V.N - 1 ? 6 : 0; break;
+          case 'e': s += k < t.g ? -6 : 0; break;
+          case 'w': s += t.g.indexOf(k) >= 0 || (R === 1 && t.g.indexOf(-1) >= 0) ? 6 : t.nur ? -6 : 0; break;
+          case 'z': { const g = t.x ? a.tip : t.g; if (g == null) break; s += tw >= g ? -6 : g - tw >= R ? 6 : rnd() < (g - tw) / R * 1.2 ? 2.5 : -1.5; break; }
+          case 'g': t.L.forEach(x => { const z = TSA.zahl(V, x[0], q); if (z.x >= x[1]) { if (x[2] && liegt(y => x[0].indexOf(y) >= 0)) s -= 6; } else if (liegt(y => x[0].indexOf(y) >= 0)) s += 3; else s += .2; }); break;
+          case 'f': { const auf = k && V.T[k - 1].w === q; if (t.nie) s += auf ? -6 : 0; else if (t.x) s += auf ? (tw < t.g ? 6 : -6) : tw ? -6 : R <= t.g ? 6 : rnd() < .35 ? 2 : -1; else s += auf ? 4 : 1; break; }
+          case 'u': s += liegt(y => y >= 36 && y !== 35 + t.g) ? -6 : 0; break;
+          case 'a': s += 1.5; break;
+          case 'q': { const f0 = liegt(y => fa(y) === t.f[0]), f1 = liegt(y => fa(y) === t.f[1]); if (t.h) s += (f0 ? 2 : 0) - (f1 ? 2 : 0); else { const a0 = TSA.zahl(V, TSA.vonF(t.f[0]), q).x, a1 = TSA.zahl(V, TSA.vonF(t.f[1]), q).x; if (f0 && !f1) s += a0 < a1 ? 3 : a0 ? -2 : 1; if (f1 && !f0) s += a1 < a0 ? 3 : a1 ? -2 : 1; } break; }
+          case 't': s += t.r === 'wenigste' ? -2 : 2; break;
+        }
+      }
+      if (L.x === 'erster' && k) s += V.T[0].w === q ? 3 : -3;
+      if (L.x === 'paar' && liegt(y => y < 36 && we(y) === L.v)) { const n = V.TW.map((x, p) => TSA.zahl(V, TSA.vonW(L.v), p).x); s += n[q] > Math.min.apply(null, n) ? -6 : 2; }
+      return s;
+    }
+
+    function regel(L, q, chaos) {
+      let lg = erlaubt(L, q); if (lg.length === 1) return lg[0];
+      if (L.x === 'gelb5' && lg.indexOf(GELB5) >= 0 && L.V.n < L.V.N - 1) lg = lg.filter(c => c !== GELB5);
+      if (!L.z) {
+        const nie = []; for (const a of L.A) if (a.p === q && A[a.i].a === 'o') nie.push.apply(nie, A[a.i].f); if (L.x === 'open') nie.push(0, 4);
+        if (nie.length) { const f = lg.filter(c => nie.indexOf(fa(c)) < 0); if (f.length) lg = f; }
+      }
+      if (rnd() < chaos) return lg[Math.floor(rnd() * lg.length)];
+      const w = vorn(L), lz = L.z === L.V.P - 1, s = will(L, q), val = c => (c >= 36 ? 20 : 0) + we(c);
+
+      const klein = l => { let b = l[0]; for (const c of l) if (val(c) < val(b)) b = c; return b; }, gross = l => { let b = l[0]; for (const c of l) if (val(c) > val(b)) b = c; return b; };
+      if (w < 0) {
+        const eig = lg.filter(c => L.Z[c] === q && (c % 9 === 8 || c >= 38)); if (eig.length && rnd() < .7) return eig[0];
+        const gut = lg.filter(c => L.Z[c] < 0 || L.Z[c] === q), l = gut.length ? gut : lg;
+        return s > 1 ? gross(rnd() < .5 ? l.filter(c => c < 36).concat(l[0]) : l) : s < -1 ? klein(l) : l[Math.floor(rnd() * l.length)];
+      }
+      const wins = [], los = []; for (const c of lg) (schlaegt(c, L.c[w]) ? wins : los).push(c);
+      const gab = los.filter(c => L.Z[c] === w); if (gab.length && (lz || rnd() < .6)) return gab[0];
+
+      if (wins.length) for (const a of L.A) if (a.p === q && !a.st && A[a.i].a === 'm') { const t = A[a.i], c = wins.find(x => x < 36 && we(x) === t.v); if (c !== undefined && (!t.z || L.c.some(x => x >= 0 && x < 36 && we(x) === t.z)) && s > -3) return c; }
+      const frei = los.filter(c => L.Z[c] < 0), l = frei.length ? frei : los;
+      if (s > 1 || (s > 0 && rnd() < .5)) return wins.length ? (lz ? klein(wins) : gross(wins)) : klein(l);
+      if (s < 0) return l.length ? gross(l) : lz ? gross(wins) : klein(wins);
+      const alle = lg.filter(c => L.Z[c] < 0 || L.Z[c] === q); return (alle.length ? alle : lg)[Math.floor(rnd() * (alle.length || lg.length))];
+    }
+
+    function sonder(L) {
+      const V = L.V, R = V.N - V.n, T = V.T[V.n - 1]; if (!T) return 0;
+      if (L.x === 'paar') { const C = TSA.vonW(L.v), n = V.TW.map((x, p) => TSA.zahl(V, C, p).x); if (Math.max.apply(null, n) - Math.min.apply(null, n) > 1) return -1; return !R || C.every(c => V.W[c] >= 0) ? 1 : 0; }
+      if (L.x === 'open') { if (V.T.some(t => [0, 4].indexOf(fa(t.c[t.l])) >= 0)) return -1; return R ? 0 : 1; }
+      if (L.x === 'erster') { const f = V.T[0].w, a = V.TW.filter((x, q) => q !== f), m = Math.max.apply(null, a); return V.TW[f] <= m ? -1 : V.TW[f] > m + R ? 1 : 0; }
+      if (L.x === 'gelb5') { const w = V.W[GELB5]; if (R) return w >= 0 ? -1 : 0; return T.c[(T.l + V.P - 1) % V.P] === GELB5 ? 1 : -1; }
+      return 0;
+    }
+
+    function lege(L, q, c) {
+      const h = L.H[q]; h.splice(h.indexOf(c), 1); L.c[q] = c; L.z++;
+      if (L.z < L.V.P) return true;
+      const w = vorn(L); TSA.stich(L.V, L.l, w, L.c.slice()); L.l = w; L.z = 0; L.c.fill(-1);
+      for (const a of L.A) if (!a.st) { a.st = TSA.stand(A[a.i], a.p, L.V, L.H[a.p], L.kap, a.tip); if (a.st < 0) return false; }
+      return !L.x || sonder(L) >= 0;
+    }
+
+    const kopie = (L, H) => ({ V: { P: L.V.P, N: L.V.N, n: L.V.n, W: L.V.W.slice(), TW: L.V.TW.slice(), T: L.V.T.slice() }, H: H.map(h => h.slice()), l: L.l, c: L.c.slice(), z: L.z, A: L.A.map(a => ({ i: a.i, p: a.p, tip: a.tip, st: a.st })), Z: L.Z, kap: L.kap, x: L.x, v: L.v });
+
+    function zuEnde(L, chaos) {
+      let ok = true;
+      while (ok && L.V.n < L.V.N && !fertig(L)) { const q = (L.l + L.z) % L.V.P; ok = lege(L, q, regel(L, q, chaos)); }
+      if (ok) return 1;
+      let w = 0; for (const a of L.A) w += a.st > 0 ? 1 : a.st < 0 ? 0 : .4;
+      return (L.A.length ? .2 * w / L.A.length : 0) + .1 * L.V.n / L.V.N;
+    }
+
+    const fertig = L => { for (const a of L.A) if (a.st < 1 && !(a.tip == null && A[a.i].x)) return false; return L.x ? sonder(L) > 0 : true; };
+
+    function karte(s, p, ms, chaos) {
+      const L = lage(s, p), q = s.order.indexOf(p); L.H = lose(s, p, L);
+      L.A.forEach(a => { a.st = TSA.stand(A[a.i], a.p, L.V, a.p === q ? L.H[q] : null, L.kap, a.tip); });
+      const lg = erlaubt(L, q); if (lg.length === 1) return kn(lg[0]);
+      if (!ms) return kn(regel(L, q, chaos || 0));
+      const ab = Date.now(), sum = lg.map(() => 0); let n = 0;
+      do {
+        const H = n ? lose(s, p, L) : L.H;
+        lg.forEach((c, k) => { const X = kopie(L, H); sum[k] += lege(X, q, c) ? zuEnde(X, .12) : zuEnde0(X); }); n++;
+      } while ((n < 8 || Date.now() - ab < ms) && n < 400 && Date.now() - ab < ms * 3);
+      let b = 0; sum.forEach((x, k) => { if (x > sum[b] + 1e-9) b = k; }); return kn(lg[b]);
+    }
+
+    function zuEnde0(L) { let w = 0; for (const a of L.A) w += a.st > 0 ? 1 : a.st < 0 ? 0 : .4; return (L.A.length ? .2 * w / L.A.length : 0) + .1 * L.V.n / L.V.N; }
+
+    function schaetze(s, p, l, ms, zusammen) {
+      const q = s.order.indexOf(p), aus = l.map(() => 0), G = lage(s, p), alt = G.A.slice(); G.l = G.kap; const ab = Date.now(); let n = 0, alle = 0;
+      do {
+        const H = lose(s, p, G), paket = zusammen ? [l] : l.map(i => [i]);
+        paket.forEach((x, k) => {
+          G.A = alt.concat(x.map(i => ({ i: i, p: q, tip: A[i].x ? 2 : null, st: 0 }))); merke(G); const L = kopie(G, H); L.Z = G.Z.slice(); L.x = '';
+          while (L.V.n < L.V.N) { const w = (L.l + L.z) % L.V.P; lege(L, w, regel(L, w, .1)); }
+          let g = 0; x.forEach((i, j) => { if (TSA.stand(A[i], q, L.V, L.H[q], L.kap, 2) > 0) { aus[zusammen ? j : k]++; g++; } }); if (g === x.length) alle++;
+        }); n++;
+      } while (n < 12 || (Date.now() - ab < ms && n < 200));
+      return { je: aus.map(x => x / n), alle: alle / n };
+    }
+
+    function vorhersage(s, p, ms) {
+      const q = s.order.indexOf(p), G = lage(s, p), z = {}; G.l = G.kap; const ab = Date.now(); let n = 0;
+      do { const L = kopie(G, lose(s, p, G)); while (L.V.n < L.V.N) { const w = (L.l + L.z) % L.V.P; lege(L, w, regel(L, w, .1)); } z[L.V.TW[q]] = (z[L.V.TW[q]] || 0) + 1; n++; } while (n < 30 || (Date.now() - ab < ms && n < 300));
+      return +Object.keys(z).sort((a, b) => z[b] - z[a])[0];
+    }
+    return { lage: lage, karte: karte, schaetze: schaetze, vorhersage: vorhersage, sonder: sonder };
+  })();
+
+
+
+
+
+
+  (function () {
+    const K = 'tiefsee', SU = CREW.SU, SN = Object.assign({}, CREW.SN, { r: 'U-Boot' }), su = CREW.su, rv = CREW.rv, colOf = CREW.colOf, DECK = CREW.DECK;
+
+    const cname = c => SN[su(c)] + ' ' + rv(c);
+
+    const ton = X => f => ((X.D.games[K] || {}).cols || [])[f] ? X.D.games[K].cols[f].color : '#888';
+
+    const nam = X => ((X.D.games[K] || {}).cols || []).map((c, i) => i === 4 ? 'U-Boot' : c.name);
+
+    const card = (id, X, o) => id[0] === 'T' ? '<div class="card tsgross"><span class="tsz">' + TSA.zeichen(+id.slice(1), PZ(), ton(X)) + '</span><p>' + TSA.text(+id.slice(1), PZ(), null, nam(X)) + '</p><b class="tsd" title="Schwierigkeit">' + TSA.schwer(+id.slice(1), PZ()) + '</b></div>' : xCard(K, id, colOf(id), String(rv(id)), X, Object.assign({ label: SN[su(id)], title: cname(id) }, o || {}));
+
+    const PZ = () => { const s = S.meta && S.meta.game === K && typeof xState === 'function' ? xState(K) : null; return s && s.order ? Math.max(3, Math.min(5, s.order.length)) : 4; };
+
+
+
+    const M = [null,
+      { d: 1 }, { d: 2 }, { d: 3 }, { d: 4 }, { d: 5 }, { d: 5, wer: 'einer' }, { d: 6 }, { x: 'paar', v: 9 }, { d: 7, um: 'st' }, { d: 4, wer: 'kapt' },
+      { d: 8, um: 'tr' }, { x: 'open' }, { d: 5, wer: 'kapt' }, { d: 6, wer: 'frw', z: 210, oz: 'st' }, { d: 6, wer: 'frw', z: 180, oz: 'tr' }, { d: 6, wer: 'frw', z: 150, oz: 'stumm' }, { d: 9, wer: 'fw' }, { d: 9 }, { d: 9, wer: 'schwer' }, { d: 10, um: 'ut' },
+      { x: 'paar', v: 1, um: 'ut' }, { d: 11, um: 'ut' }, { x: 'erster', um: 'ut', dis: 2 }, { d: 12, um: 'ut' }, { d: 12, um: 'ut', wer: 'ohne' }, { d: 10, um: 'ut', wer: 'frw2', z: 300, oz: 12 }, { x: 'gelb5', um: 'ut' }, { d: 14, wer: 'fw' }, { d: 15, wer: 'fw' }, { d: 16, wer: 'fw' },
+      { d: 17, wer: 'fw' }, { fix: [54, 84, 82, 59] }];
+
+    const LOG = 32, MAXM = 40, mis = l => M[Math.max(1, Math.min(MAXM, l))] || { d: 18 + l - LOG - 1, wer: 'fw', ep: 1 };
+
+    const grad = s => { const m = mis(s.level); return m.z && !s.mitZeit && typeof m.oz === 'number' ? m.oz : m.d || 0; };
+
+    const umstand = s => { const m = mis(s.level); return m.z && !s.mitZeit && typeof m.oz === 'string' ? m.oz : m.um || ''; };
+    const MODN = { st: 'Strömung', tr: 'Tiefenrausch', stumm: 'kein Sonar', n: 'Sonar normal' };
+
+    const mss = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+
+    function mDesc(s) {
+      const m = mis(s.level), a = [], u = umstand(s);
+      if (m.fix) a.push('Feste Aufträge, reihum wählen'); else if (m.d) a.push('Aufträge mit Schwierigkeit ' + grad(s));
+      if (m.x === 'paar') a.push('Niemand darf je zwei ' + m.v + 'er mehr gewonnen haben als jemand anderes');
+      if (m.x === 'open') a.push('Kein Stich darf mit Rosa oder einem U-Boot angespielt werden');
+      if (m.x === 'erster') a.push('Wer den ersten Stich gewinnt, muss immer mehr Stiche haben als jeder andere');
+      if (m.x === 'gelb5') a.push('Gelb 5 muss die allerletzte Karte im letzten Stich sein');
+      const W = { einer: 'eine Person bekommt alle', kapt: 'der Kapitän nimmt alle oder gibt sie ab; gibt er sie ab, geht Sonar nur vor dem ersten Stich', frw: 'wer reihum zuerst Ja sagt, bekommt alle', frw2: 'zwei Personen, die Ja sagen, teilen sich alle', fw: 'freie Absprache, wer was nimmt', schwer: 'der Kapitän nimmt zuerst den schwersten', ohne: 'der Kapitän bekommt keinen Auftrag' };
+      if (m.wer) a.push(W[m.wer]);
+      if (u === 'ut') a.push('Unbekanntes Terrain' + (s.ter ? ': ' + cname(s.ter) + ' → ' + MODN[s.modus] : '')); else if (u) a.push(MODN[u]);
+      if (m.dis) a.push('Sonar erst ab Stich ' + m.dis);
+      if (m.z && s.mitZeit) a.push('Zeitlimit ' + mss(m.z) + ' min');
+      return (m.ep ? 'Weiterfahrt ' : 'Mission ') + s.level + ': ' + a.join(' · ') + '.';
+    }
+
+
+    function ziehe(s, D, moegl) {
+      const P = s.order.length;
+      for (let versuch = 0; versuch < 60; versuch++) {
+        const l = []; let rest = D, weg = [];
+        while (rest > 0) {
+          if (!s.stap.length) s.stap = xShuffle(TSA.A.map(t => t.i).filter(i => l.indexOf(i) < 0 && weg.indexOf(i) < 0));
+          if (!s.stap.length) { s.stap = xShuffle(weg); weg = []; }
+          const i = s.stap.shift(), d = TSA.schwer(i, P);
+          if (d > rest || !moegl(l.concat(i))) { weg.push(i); if (weg.length > 90) break; continue; }
+          l.push(i); rest -= d;
+        }
+        s.stap = s.stap.concat(weg);
+        if (!rest) return l;
+        s.stap = xShuffle(s.stap.concat(l));
+      }
+      return ziehe(s, D, () => true);
+    }
+
+    function darfSein(s) {
+      const P = s.order.length, w = mis(s.level).wer, alle = s.order.map((p, i) => i);
+      return l => {
+        const o = { P: P, kap: 0, leute: alle, max: Math.ceil(l.length / P) };
+        if (w === 'einer' || w === 'kapt' || w === 'frw') { o.leute = [1]; o.max = 99; } else if (w === 'frw2') { o.leute = [1, 2]; o.max = 99; } else if (w === 'fw') o.max = 99;
+        else if (w === 'ohne') { o.leute = alle.slice(1); o.max = Math.ceil(l.length / (P - 1)); }
+        return TSA.moeglich(l, o);
+      };
+    }
+
+    function deal(s, gleich) {
+      const P = s.order.length, m = mis(s.level);
+      s.stap = s.stap && s.stap.length ? s.stap : xShuffle(TSA.A.map(t => t.i));
+      s.auf = gleich && s.auf && s.auf.length ? s.auf : m.fix ? m.fix.slice() : m.d ? ziehe(s, grad(s), darfSein(s)) : [];
+      let ab = 0;
+
+      for (let n = 0; n < 60; n++) {
+        const d = xShuffle(DECK); ab = d.length % P ? Math.floor(rnd() * P) : 0;
+        s.hands = {}; s.order.forEach(p => { s.hands[p] = []; }); d.forEach((c, i) => s.hands[s.order[(i + ab) % P]].push(c));
+        if (!TSA.uBootPech(s.auf, s.order.map(p => s.hands[p]))) break;
+      }
+      CREW.sortHands(s);
+      s.cmd = s.order.find(p => s.hands[p].indexOf('r4') >= 0); s.turn = s.lead = s.order.indexOf(s.cmd);
+      Object.assign(s, { nt: Math.floor(DECK.length / P), open: s.auf.slice(), tasks: [], trick: [], last: null, won: {}, tw: {}, tn: 0, tr: [], sig: {}, voids: {}, over: null, tipp: {}, ask: null, sosD: false, sosP: null, tau: null, fx: null, zeit: null, nurVor: false, x: m.x || '', xv: m.v || 0, dis: m.dis || 0, ter: null, wahl: [], pickT: 0, gepasst: {}, erst: true });
+      s.order.forEach(p => { s.won[p] = []; s.tw[p] = 0; });
+      if (DECK.length % P) xLog(s, pname(s.order[ab]) + ' hat eine Karte mehr. Nach dem letzten Stich bleibt sie übrig.');
+
+      let u = umstand(s) || 'n';
+      if (u === 'ut') { s.ter = SU[Math.floor(rnd() * 4)] + (1 + Math.floor(rnd() * 9)); u = rv(s.ter) < 4 ? 'n' : rv(s.ter) < 7 ? 'st' : 'tr'; xLog(s, xc('Unbekanntes Terrain: ' + cname(s.ter) + ' – ' + MODN[u] + '.', [s.ter])); }
+      s.modus = u; s.mar = u === 'tr' ? P - 2 : 0;
+      const w = m.wer;
+      if (!s.open.length) beginn(s);
+      else if (w === 'einer' || w === 'kapt') { s.phase = 'ask'; s.ask = { a: {} }; }
+      else if (w === 'frw' || w === 'frw2') { s.phase = 'reihe'; s.ask = { a: {}, n: w === 'frw2' ? 2 : 1 }; if (!darfAlle(s, s.cmd)) s.ask.a[s.cmd] = 2; }
+      else if (w === 'fw') s.phase = 'frei';
+      else reihum(s, abKapitaen(s).filter(p => w !== 'ohne' || p !== s.cmd));
+    }
+
+    const abKapitaen = s => { const i = s.order.indexOf(s.cmd); return s.order.slice(i).concat(s.order.slice(0, i)); };
+
+    const darfAlle = (s, p) => p !== s.cmd || !s.open.some(i => TSA.A[i].a === 'v');
+
+    function darfNehmen(s, p, i) {
+      if (p === s.cmd && TSA.A[i].a === 'v') return false;
+      if (mis(s.level).wer !== 'schwer' || p !== s.cmd || s.tasks.length) return true;
+      const P = s.order.length; return TSA.schwer(i, P) === Math.max.apply(null, s.open.filter(j => TSA.A[j].a !== 'v').map(j => TSA.schwer(j, P)));
+    }
+
+    function reihum(s, l) { s.phase = 'tasks'; s.wahl = l; s.pickT = 0; s.gepasst = {}; weiter(s); }
+
+    function weiter(s) { for (let k = 0; k < s.wahl.length && !s.open.some(i => darfNehmen(s, s.wahl[s.pickT], i)); k++) { s.gepasst[s.wahl[s.pickT]] = 1; s.pickT = (s.pickT + 1) % s.wahl.length; } }
+
+    function darfPassen(s, p) {
+      if (s.phase !== 'tasks' || s.wahl[s.pickT] !== p) return false;
+      const eig = s.tasks.filter(t => t.p === p).length;
+      if (mis(s.level).wer === 'frw2') return eig > 0 && s.wahl.every(q => s.tasks.some(t => t.p === q)) && !s.gepasst[s.wahl[(s.pickT + 1) % 2]];
+      return s.auf.length < s.wahl.length && !eig && !s.gepasst[p] && s.open.length <= s.wahl.length - s.pickT - 1;
+    }
+
+    function beginn(s) {
+      s.tasks.sort((a, b) => s.auf.indexOf(a.i) - s.auf.indexOf(b.i));
+      if (s.tasks.some(t => TSA.A[t.i].x && s.tipp[t.i] == null)) { s.phase = 'tipp'; return; }
+      s.phase = 'play'; s.turn = s.order.indexOf(s.cmd);
+      const m = mis(s.level); if (m.z && s.mitZeit && !s.zeit) s.zeit = { d: m.z, at: null };
+    }
+
+    const aufT = (s, i) => '„' + TSA.text(i, s.order.length) + '“';
+
+    function nehmen(s0, p, i) {
+      if (s0.phase !== 'tasks' || s0.wahl[s0.pickT] !== p || s0.open.indexOf(i) < 0 || !darfNehmen(s0, p, i)) return null;
+      const s = xClone(s0); s.open.splice(s.open.indexOf(i), 1); s.tasks.push({ i: i, p: p, done: false }); s.gepasst = mis(s.level).wer === 'frw2' ? {} : s.gepasst;
+      xLog(s, pname(p) + ' übernimmt: ' + aufT(s, i)); s.pickT = (s.pickT + 1) % s.wahl.length;
+      if (!s.open.length) beginn(s); else weiter(s);
+      s.seq++; return s;
+    }
+
+    function passen(s0, p) { if (!darfPassen(s0, p)) return null; const s = xClone(s0); s.gepasst[p] = 1; xLog(s, pname(p) + ' passt.'); s.pickT = (s.pickT + 1) % s.wahl.length; weiter(s); s.seq++; return s; }
+
+    function alleAn(s, p) { s.open.forEach(i => s.tasks.push({ i: i, p: p, done: false })); s.open = []; }
+
+    function antwort(s0, p, ja) {
+      const reihe = s0.phase === 'reihe'; if ((!reihe && s0.phase !== 'ask') || s0.order.indexOf(p) < 0 || s0.ask.a[p] || (reihe ? wartReihe(s0) !== p : p === s0.cmd)) return null;
+      const s = xClone(s0); s.ask.a[p] = ja ? 1 : 2; xLog(s, pname(p) + ' sagt: ' + (ja ? 'ja' : 'nein') + '.');
+      if (!reihe) { if (s.order.every(q => q === s.cmd || s.ask.a[q])) s.phase = 'choose'; }
+      else {
+        const js = abKapitaen(s).filter(q => s.ask.a[q] === 1);
+        if (js.length === s.ask.n) { if (s.ask.n === 1) { alleAn(s, p); beginn(s); } else reihum(s, js); } else if (!wartReihe(s)) s.phase = 'choose';
+      }
+      s.seq++; return s;
+    }
+
+    const wartReihe = s => abKapitaen(s).find(q => !s.ask.a[q]) || null;
+
+    function waehlbar(s) {
+      const w = mis(s.level).wer, a = s.ask.a;
+      let l = s.order.filter(p => w === 'frw2' || darfAlle(s, p));
+      if (w === 'kapt') { const j = l.filter(p => p === s.cmd || a[p] === 1); l = j.length ? j : l; }
+      return w === 'frw2' ? l.filter(p => a[p] !== 1) : l;
+    }
+
+    function waehle(s0, p, q) {
+      if (s0.phase !== 'choose' || p !== s0.cmd || waehlbar(s0).indexOf(q) < 0) return null;
+      const s = xClone(s0), w = mis(s.level).wer; xLog(s, pname(p) + (q === p ? ' übernimmt die Aufträge selbst.' : ' gibt die Aufträge an ' + pname(q) + '.'));
+      if (w === 'frw2') { s.ask.a[q] = 1; const js = abKapitaen(s).filter(r => s.ask.a[r] === 1); if (js.length === 2) reihum(s, js); s.seq++; return s; }
+      if (w === 'kapt' && q !== p) s.nurVor = true;
+      alleAn(s, q); beginn(s); s.seq++; return s;
+    }
+
+    function gib(s0, p, i, q) {
+      if (s0.phase !== 'frei' || s0.order.indexOf(p) < 0 || s0.auf.indexOf(i) < 0 || (q && (s0.order.indexOf(q) < 0 || (q === s0.cmd && TSA.A[i].a === 'v')))) return null;
+      const s = xClone(s0); s.tasks = s.tasks.filter(t => t.i !== i); s.open = s.open.filter(j => j !== i);
+      if (q) s.tasks.push({ i: i, p: q, done: false }); else s.open.push(i);
+      s.seq++; return s;
+    }
+
+    const rechner = p => { const x = ((S.meta && S.meta.players) || {})[p]; return !!(x && (x.bot || x.auto)); };
+
+    const leitet = (s, p) => s.order.indexOf(p) >= 0 && (p === s.cmd || rechner(s.cmd) || !((S.meta && S.meta.players) || {})[s.cmd]);
+
+    function steht(s0, p) { if (s0.phase !== 'frei' || s0.open.length || !leitet(s0, p)) return null; const s = xClone(s0); s.tasks.forEach(t => xLog(s, pname(t.p) + ' übernimmt: ' + aufT(s, t.i))); beginn(s); s.seq++; return s; }
+
+    function sage(s0, p, i, n) {
+      const t = s0.phase === 'tipp' && s0.tasks.find(t => t.i === i && t.p === p); if (!t || !TSA.A[i].x || s0.tipp[i] != null || !(n >= 0 && n <= s0.nt)) return null;
+      const s = xClone(s0); s.tipp[i] = n; xLog(s, pname(p) + (TSA.A[i].x === 2 ? ' hat geheim vorhergesagt.' : ' sagt ' + n + (n === 1 ? ' Stich' : ' Stiche') + ' voraus.')); beginn(s); s.seq++; return s;
+    }
+
+    const wartet = s => !!(s.zeit && !s.zeit.at);
+
+    function uhrAn(s0, p) { if (s0.phase !== 'play' || !wartet(s0) || !leitet(s0, p)) return null; const s = xClone(s0); s.zeit.at = Date.now(); xLog(s, 'Die Zeit läuft: ' + mss(s.zeit.d) + ' Minuten.'); s.seq++; return s; }
+
+    function rest(s) {
+      if (!s.zeit || !s.zeit.at || s.over) return null;
+      const k = S.code + ':' + s.total + ':' + s.zeit.at; if (!UI.tsU || UI.tsU.k !== k) UI.tsU = { k: k, at: s.tn || s.trick.length || (typeof runsGame === 'function' && runsGame()) ? s.zeit.at : Date.now() };
+      return Math.max(0, Math.ceil(s.zeit.d - (Date.now() - UI.tsU.at) / 1000));
+    }
+
+    function uhrTakt() {
+      if (UI.tsI) return;
+      UI.tsI = setInterval(() => {
+        const s = S.meta && S.meta.game === K && S.meta.status === 'playing' ? xState(K) : null, n = s && rest(s);
+        if (n === null || n === undefined) { clearInterval(UI.tsI); UI.tsI = null; return; }
+        const el = document.getElementById('tszeit'); if (el) { el.textContent = '⏱ ' + mss(n); el.classList.toggle('tsknapp', n <= 20); }
+        if (!n && runsGame()) { const z = xClone(s); end(z, false, 'Die Zeit ist abgelaufen.'); xgWrite(K, z); }
+      }, 500);
+    }
+
+    const sonarOk = (s, p) => s.phase === 'play' && !s.over && !wartet(s) && !s.trick.length && s.modus !== 'stumm' && s.order.indexOf(p) >= 0 && (!s.nurVor || !s.tn) && (!s.dis || s.tn + 1 >= s.dis) && (s.modus === 'tr' ? s.mar > 0 : !(s.sig[p] || []).length);
+
+    function aussage(h, c) { if (su(c) === 'r' || h.indexOf(c) < 0) return null; const l = h.filter(x => su(x) === su(c)).map(rv), v = rv(c); return l.length === 1 ? 'einzige' : v === Math.max.apply(null, l) ? 'höchste' : v === Math.min.apply(null, l) ? 'niedrigste' : null; }
+
+    function zeige(s0, p, c) {
+      if (!sonarOk(s0, p) || (s0.sig[p] || []).some(g => g.c === c)) return null;
+      const how = aussage(s0.hands[p] || [], c); if (!how) return null;
+      const s = xClone(s0), st = s.modus === 'st'; (s.sig[p] = s.sig[p] || []).push({ c: c, how: st ? '?' : how }); if (s.modus === 'tr') s.mar--;
+      xLog(s, xc(pname(p) + ' zeigt: ' + cname(c) + (st ? ' (Strömung – ohne Angabe).' : ' ist meine ' + how + ' ' + SN[su(c)] + '.'), [c])); s.seq++; return s;
+    }
+
+    function spiele(s0, p, c) {
+      if (s0.phase !== 'play' || s0.over || wartet(s0) || s0.order[s0.turn] !== p || CREW.legal(s0, p).indexOf(c) < 0) return null;
+      const s = xClone(s0); s.hands[p].splice(s.hands[p].indexOf(c), 1);
+      if (s.trick.length && su(c) !== su(s.trick[0].c)) (s.voids[p] = s.voids[p] || {})[su(s.trick[0].c)] = 1;
+      s.trick.push({ p: p, c: c }); (s.sig[p] || []).forEach(g => { if (g.c === c) g.used = true; });
+      if (s.trick.length < s.order.length) { s.turn = (s.turn + 1) % s.order.length; s.seq++; return s; }
+      const w = CREW.winnerOf(s.trick), wi = s.order.indexOf(w.p);
+      s.tr.push({ l: s.order.indexOf(s.trick[0].p), w: wi, c: s.order.map(q => s.trick.find(x => x.p === q).c) });
+      s.won[w.p] = s.won[w.p].concat(s.trick.map(x => x.c)); s.tw[w.p]++; s.tn++; s.last = { cards: s.trick, win: w.p }; s.trick = []; s.turn = wi;
+      xLog(s, pname(w.p) + ' gewinnt den Stich.'); pruefe(s); s.seq++; return s;
+    }
+
+    function pruefe(s) {
+      const L = TSB.lage(s, null), V = L.V; let fail = null, alle = true;
+      s.tasks.forEach(t => {
+
+        if (t.done) return; const A = TSA.A[t.i], p = s.order.indexOf(t.p), tip = s.tipp[t.i], st = TSA.stand(A, p, V, s.hands[t.p].map(TSA.nr), L.kap, tip), off = TSA.stand(A, p, V, null, L.kap, tip) > 0;
+        if (off) { t.done = true; xLog(s, pname(t.p) + ' hat den Auftrag erfüllt: ' + aufT(s, t.i)); } else if (st < 0 && !fail) fail = pname(t.p) + ' hat den Auftrag nicht erfüllt: „' + TSA.text(t.i, V.P, tip) + '“'; else if (st < 1) alle = false;
+      });
+      const so = s.x ? TSB.sonder(L) : 1;
+      if (!fail && so < 0) fail = { paar: 'Jemand hat zwei ' + s.xv + 'er mehr gewonnen als jemand anderes.', open: 'Ein Stich wurde mit Rosa oder einem U-Boot angespielt.', erster: pname(s.order[s.tr[0].w]) + ' hat nicht mehr die meisten Stiche.', gelb5: 'Gelb 5 war nicht die letzte Karte im letzten Stich.' }[s.x];
+      if (fail) end(s, false, fail); else if (so > 0 && alle) { s.tasks.forEach(t => { t.done = true; }); end(s, true); }
+    }
+
+    function end(s, ok, why) {
+      s.tries = (s.tries || 0) + 1; s.total = (s.total || 0) + 1; s.over = { ok: ok, why: why || '', level: s.level };
+      (s.hist = s.hist || []).push({ n: s.total, lv: s.level, ok: ok });
+      if (ok) { xLog(s, 'Mission ' + s.level + ' geschafft' + (s.tries > 1 ? ' (im ' + s.tries + '. Versuch)' : '') + '!'); s.tries = 0; s.sos = false; if (s.level >= s.goal) { s.winner = s.order[0]; s.winners = s.order.slice(); } else s.level++; }
+      else xLog(s, 'Mission ' + s.level + ' gescheitert: ' + why);
+    }
+
+
+    const zeitFuer = l => l <= 1 ? 0 : l === 2 ? 45 : Math.max(60, Math.min(1500, (globalThis.__mcEnd || 0) - Date.now()));
+
+    function suche(s, p, l, lv) { if (lv <= 1 || l.length < 2) return { i: l[Math.floor(rnd() * l.length)], w: .5 }; const e = TSB.schaetze(s, p, l, zeitFuer(lv) * .6).je; let b = 0; e.forEach((x, k) => { if (x - TSA.schwer(l[k], s.order.length) * -.03 > e[b] + TSA.schwer(l[b], s.order.length) * .03) b = k; }); return { i: l[b], w: e[b] }; }
+
+    function botZeige(s, p) {
+      if (!sonarOk(s, p) || (s.sig[p] || []).length) return null;
+      const h = s.hands[p], braucht = c => s.tasks.some(t => !t.done && t.p !== p && TSA.A[t.i].a === 'k' && TSA.A[t.i].C.indexOf(TSA.nr(c)) >= 0);
+      const c = h.find(c => braucht(c) && aussage(h, c)); return c ? zeige(s, p, c) : null;
+    }
+
+    function computer(s, isB, lvl) {
+      if (s.over || s.winner) return null;
+      const probe = !!UI.probe, nurB = s.order.every(q => isB(q)), jemand = s.order.find(q => isB(q));
+      switch (s.phase) {
+        case 'ask': { const p = s.order.find(q => q !== s.cmd && !s.ask.a[q] && isB(q)); return p ? antwort(s, p, lvl(p) <= 1 ? rnd() < .4 : TSB.schaetze(s, p, s.open, zeitFuer(lvl(p)) * .6, true).alle > .18) : null; }
+        case 'reihe': { const p = wartReihe(s); return p && isB(p) ? antwort(s, p, lvl(p) <= 1 ? rnd() < .4 : TSB.schaetze(s, p, s.open, zeitFuer(lvl(p)) * .6, true).alle > .15) : null; }
+        case 'choose': {
+          if (!isB(s.cmd)) return null; const l = waehlbar(s), ja = l.filter(q => s.ask.a[q] === 1);
+
+          return waehle(s, s.cmd, ja.length ? ja[Math.floor(rnd() * ja.length)] : l.indexOf(s.cmd) >= 0 ? s.cmd : l[0]);
+        }
+        case 'frei': {
+          if (probe) return jemand && (s.open.length || leitet(s, jemand)) ? s : null;
+          if (!s.open.length) return nurB ? steht(s, s.cmd) : null;
+
+          const n = q => s.tasks.filter(t => t.p === q).length, voll = nurB ? 99 : Math.floor(s.auf.length / s.order.length), p = s.order.filter(q => isB(q) && n(q) < voll && s.open.some(i => q !== s.cmd || TSA.A[i].a !== 'v')).sort((a, b) => n(a) - n(b))[0];
+          return p ? gib(s, p, suche(s, p, s.open.filter(i => p !== s.cmd || TSA.A[i].a !== 'v'), lvl(p)).i, p) : null;
+        }
+        case 'tasks': {
+          const p = s.wahl[s.pickT]; if (!isB(p)) return null; if (probe) return s;
+          const w = suche(s, p, s.open.filter(i => darfNehmen(s, p, i)), lvl(p)); return (w.w < .3 && passen(s, p)) || nehmen(s, p, w.i);
+        }
+        case 'tipp': { const t = s.tasks.find(t => TSA.A[t.i].x && s.tipp[t.i] == null && isB(t.p)); return t ? (probe ? s : sage(s, t.p, t.i, lvl(t.p) <= 1 ? 1 + Math.floor(rnd() * 3) : TSB.vorhersage(s, t.p, zeitFuer(lvl(t.p)) * .6))) : null; }
+        case 'sos': { const p = s.order.find(q => !(s.sosP || {})[q] && isB(q)); if (!p) return null; const h = s.hands[p].filter(c => su(c) !== 'r'), f = h.filter(c => !s.tasks.some(t => t.p === p && (TSA.A[t.i].C || []).indexOf(TSA.nr(c)) >= 0)); return CREW.sosGive(s, p, (f.length ? f : h).slice().sort((a, b) => rv(a) - rv(b))[0]); }
+      }
+      if (wartet(s)) return probe ? (jemand && leitet(s, jemand) ? s : null) : nurB ? uhrAn(s, s.cmd) : null;
+      const p = s.order[s.turn];
+      if (!probe && !s.trick.length) for (const q of s.order) if (isB(q) && lvl(q) > 1) { const n = botZeige(s, q); if (n) return n; }
+      if (!isB(p)) return null;
+      return spiele(s, p, probe || lvl(p) <= 1 ? TSB.karte(s, p, 0, .25) : TSB.karte(s, p, zeitFuer(lvl(p))));
+    }
+
+
+    const tipOf = (s, i, p, me) => { const v = (s.tipp || {})[i]; return !TSA.A[i].x || v == null ? null : TSA.A[i].x === 2 && p !== me && !s.over ? '?' : v < 0 ? '?' : v; };
+
+    function tisch(X, s, me) {
+      UI.dz = null;
+      const m = mis(s.level), seated = s.order.indexOf(me) >= 0, cw = cardW(), P = s.order.length, F = ton(X), N = nam(X), play = s.phase === 'play';
+      const cur = s.phase === 'tasks' ? s.wahl[s.pickT] : play ? (wartet(s) ? s.cmd : s.order[s.turn]) : s.phase === 'reihe' ? wartReihe(s) : s.phase === 'choose' ? s.cmd : null;
+
+      const dran = p => !s.over && (cur === p || (s.phase === 'ask' && p !== s.cmd && !s.ask.a[p]) || (s.phase === 'sos' && !(s.sosP || {})[p]) || (s.phase === 'frei' && (s.open.length > 0 || p === s.cmd)) || (s.phase === 'tipp' && s.tasks.some(t => t.p === p && TSA.A[t.i].x && s.tipp[t.i] == null)));
+      const myTurn = seated && dran(me);
+
+      const bw = LW() / appZ(), bh = LH() / appZ(), handy = isPhone() || bw <= 600, hs = handScale() / 100;
+      const hN = seated ? (s.hands[me] || []).length : 0, hBase = cw * 100 / cardScale();
+      const hw = handy || !hN ? hBase : Math.max(hBase, Math.min(hBase * 1.35, (bw - 40) / hN / hs - 6, bh * .2 / 1.56 / hs));
+      const frei = bh - 206 - hw * hs * 1.56, sigW = Math.max(60, Math.min(130, P > 4 ? (frei / 2 - 62) / 1.56 : (frei * (P === 4 ? .42 : .62) - 35) / 1.56));
+      const sigH = Math.max(38, Math.min(68, ((bh - 175 - (hN > 10 ? 190 : 100)) / (P > 4 ? 2 : P === 4 ? 1.3 : 1) - 140) / 1.56));
+
+      const schild = t => {
+        const tip = tipOf(s, t.i, t.p, me), A = TSA.A[t.i], n = A.a === 'g' && A.L.length === 1 && play && !t.done ? s.won[t.p].filter(c => A.L[0][0].indexOf(TSA.nr(c)) >= 0).length : null;
+        return '<span class="mstask tsa' + (t.done ? ' done' : '') + ' wsz" data-zc="T' + t.i + '" data-zg="' + K + '" data-zt="' + (t.done ? 'erfüllt' : tip !== null ? 'Vorhersage: ' + (tip === '?' ? 'geheim' : tip) : 'Auftrag') + '" title="' + esc(TSA.text(t.i, P, tip, N)) + '">' + TSA.zeichen(t.i, P, F, tip) + (n === null ? '' : '<small>' + n + '/' + A.L[0][1] + '</small>') + '</span>';
+      };
+      const tasksOf = p => s.tasks.filter(t => t.p === p).map(schild).join('');
+
+      const HOW = { 'höchste': '▲ höchste', 'niedrigste': '▼ niedrigste', 'einzige': '● einzige', '?': '? Strömung' };
+      const sigOf = (p, gr) => { const l = (s.sig[p] || []).filter(g => !g.used), w = (handy ? sigH : sigW) * (l.length > 1 ? .7 : 1); return l.map(g => '<span class="mssig' + (gr ? ' gr' : '') + ' wsz" data-zc="' + g.c + '" data-zg="' + K + '" data-zt="' + HOW[g.how] + '" style="--ms:' + Math.round(w) + 'px" title="gezeigt' + (g.how === '?' ? ' (Strömung)' : ': ' + g.how + ' ' + SN[su(g.c)]) + '">' + card(g.c, X, gr ? {} : { cls: 'tiny' }) + '<small>' + HOW[g.how] + '</small></span>').join('') || (gr && (s.sig[p] || []).length ? '<span class="mssigw" hidden></span>' : ''); };
+
+      const sigBox = (p, gr) => { const l = (s.sig[p] || []).filter(g => !g.used).length, h = sigOf(p, gr); return l > 1 ? '<span class="mssig tsmehr">' + h + '</span>' : h; };
+
+      const kn = p => (s.hands[p] || []).length + (s.trick.some(t => t.p === p) ? 1 : 0), mehr = P === 3 && !s.over ? s.order.find(p => s.order.every(q => q === p || kn(q) < kn(p))) : null;
+      const plus = p => p !== mehr ? '' : p !== me ? '<span class="tag gold msplus">+1 Karte</span>' : '<span class="tag gold geb" title="Hat eine Karte mehr als die anderen, sie bleibt am Ende übrig"><span class="tgl">+1 Karte</span><span class="tgs">+1</span></span>';
+      const capT = p => p === s.cmd ? '<span class="tag geb mskom" title="Kapitän: hat das U-Boot 4 und fängt an"><span class="tgl">⚓ Kapitän</span><span class="tgs">⚓ Kap.</span></span>' : '';
+      const tags = p => s.ask && s.ask.a[p] && !play && s.phase !== 'tasks' ? '<span class="mstag">' + (s.ask.a[p] === 1 ? 'ja' : 'nein') + '</span>' : '';
+
+      const twBox = p => play ? '<span class="mstw" title="gewonnene Stiche' + (s.x === 'paar' ? ' · gewonnene ' + s.xv + 'er' : '') + '">' + (s.tw[p] || 0) + (s.x === 'paar' ? ' · ' + s.won[p].filter(c => su(c) !== 'r' && rv(c) === s.xv).length + '×' + s.xv : '') + '</span>' : '';
+      const seats = aroundMe(s.order).map(p => xSeat(p, dran(p), capT(p) + plus(p) + tags(p) + '<span class="msts">' + tasksOf(p) + '</span>' + twBox(p), sigBox(p, true))).join('');
+      const desc = '<p class="msdesc">' + esc(mDesc(s)) + '</p>';
+
+      const ta = UI.x.ta === undefined || UI.x.ta === null ? null : +UI.x.ta;
+      const liste = l => '<div class="mstasks tsliste">' + l.map(i => { const t = s.tasks.find(t => t.i === i); return '<button class="mspick tsa tswahl' + (ta === i ? ' sel' : '') + (t ? ' weg' : '') + '" data-act="xg" data-a="ta" data-i="' + i + '" title="' + esc(TSA.text(i, P, null, N)) + '"><span class="tsz">' + TSA.zeichen(i, P, F) + '</span><span class="tst">' + TSA.text(i, P, null, N) + '</span>' + (t ? '<em>' + esc(pname(t.p)) + '</em>' : '<em class="tsd" title="Schwierigkeit">' + TSA.schwer(i, P) + '</em>') + '</button>'; }).join('') + '</div>';
+      let center;
+      if (s.over && !sumWait(s)) {
+        center = xSum(s, s.winner ? 'Alle Missionen geschafft! ⚓' : s.over.ok ? 'Mission ' + s.over.level + ' geschafft!' : 'Mission ' + s.over.level + ' gescheitert', '<p>' + esc(s.over.why || 'Alle Aufträge sind erfüllt.') + '</p>' + (s.winner ? '' : '<p class="fine">' + (s.over.ok ? 'Als Nächstes: Mission ' + s.level + '.' : 'Ihr versucht Mission ' + s.level + ' noch einmal' + (m.d ? ', mit denselben oder mit neuen Aufträgen' : '') + '.') + '</p>'), s.over.ok ? 'Nächste Mission' : m.d ? 'Gleiche Aufträge' : 'Nochmal versuchen');
+        if (!s.over.ok && m.d && canDeal('x' + s.round)) center = center.replace('<div class="sumfoot">', '<div class="sumfoot">' + xBtn('next', 'Neue Aufträge', ' data-v="neu"'));
+      } else if (s.phase === 'ask' || s.phase === 'reihe') {
+        center = desc + liste(s.open) + (myTurn ? xPick('<b>Würdest du alle Aufträge übernehmen?</b>' + (s.phase === 'reihe' && s.ask.n > 1 ? ' Zwei Personen teilen sie sich.' : ''), xBtn('ans', 'Ja', ' data-v="1"', 'primary') + xBtn('ans', 'Nein', ' data-v="0"')) : '');
+      } else if (s.phase === 'choose') {
+        center = desc + liste(s.open) + (me === s.cmd ? xPick('<b>Wer bekommt die Aufträge?</b>' + (m.wer === 'kapt' ? ' Gibst du sie ab, geht Sonar nur vor dem ersten Stich.' : ''), waehlbar(s).map(q => xBtn('pick', q === me ? 'Ich' : esc(pname(q)), ' data-p="' + esc(q) + '"', 'primary')).join('')) : '');
+      } else if (s.phase === 'frei') {
+        const wahl = seated && ta !== null && s.auf.indexOf(ta) >= 0;
+        center = desc + liste(s.auf) + (wahl ? xPick((handy ? '<b>' + TSA.text(ta, P, null, N) + '</b> ' : '') + 'Wer nimmt diesen Auftrag?', s.order.filter(q => q !== s.cmd || TSA.A[ta].a !== 'v').map(q => xBtn('gib', q === me ? 'Ich' : esc(pname(q)), ' data-i="' + ta + '" data-p="' + esc(q) + '"', q === me ? 'primary' : '')).join('') + (s.tasks.some(t => t.i === ta) ? xBtn('gib', 'Zurücklegen', ' data-i="' + ta + '" data-p=""', 'ghost') : ''))
+          : !s.open.length && seated && leitet(s, me) ? xPick('<b>Alle Aufträge sind verteilt.</b>', xBtn('steht', 'So spielen wir', '', 'primary')) : '');
+      } else if (s.phase === 'tasks') {
+        const am = seated && s.wahl[s.pickT] === me, wahl = am && ta !== null && s.open.indexOf(ta) >= 0;
+        center = desc + liste(s.open) + (wahl ? xPick((handy ? '<b>' + TSA.text(ta, P, null, N) + '</b>' : '') + (darfNehmen(s, me, ta) ? '' : TSA.A[ta].a === 'v' ? ' Der Kapitän darf diesen Auftrag nicht nehmen.' : ' Du musst mit dem schwersten beginnen.'), darfNehmen(s, me, ta) ? xBtn('nimm', 'Auftrag nehmen', ' data-i="' + ta + '"', 'primary') : '') : am && darfPassen(s, me) ? '<div class="picks">' + xBtn('passen', 'Passen', '', 'small ghost') + '</div>' : '');
+      } else if (s.phase === 'tipp') {
+        const t = seated && s.tasks.find(t => t.p === me && TSA.A[t.i].x && s.tipp[t.i] == null);
+        center = desc + (t ? xPick('<b>Wie viele Stiche gewinnst du?</b> ' + (TSA.A[t.i].x === 2 ? 'Nur du siehst die Zahl.' : 'Alle sehen die Zahl.'), Array.from({ length: s.nt + 1 }, (x, n) => xBtn('tipp', n, ' data-i="' + t.i + '" data-v="' + n + '"', 'small')).join('')) : '');
+      } else if (s.phase === 'sos') {
+        center = desc + (myTurn ? xPick('<b>Notsignal:</b> Wähle eine Karte (kein U-Boot), die du nach ' + (s.sosDir === 'l' ? 'links' : 'rechts') + ' weitergibst.', UI.x.so ? xBtn('sosok', cname(UI.x.so) + ' weitergeben', ' data-c="' + UI.x.so + '"', 'primary') : '') : '');
+      } else if (wartet(s)) center = desc + (seated && leitet(s, me) ? xPick('<b>Zeitlimit ' + mss(s.zeit.d) + ' Minuten.</b>', xBtn('uhr', 'Uhr starten', '', 'primary')) : '');
+      else {
+
+        center = xTrick(s, c => card(c, X), P); if (!s.trick.length && !s.last) center = center.replace(/<\/div>$/, desc.replace('msdesc', 'msdesc drin') + '</div>');
+      }
+      let mine;
+      if (seated) {
+
+        const T = s.tau, bek = T && T.w[me] && T.w[me] !== '?' && T.g[me] && T.g[me] !== '?', st = bek ? CREW.tauStufe(s) : 2, alt = bek && st < 2;
+        const hand = alt ? CREW.sortK((s.hands[me] || []).filter(c => c !== T.g[me]).concat(T.w[me])) : s.hands[me] || [], neu = bek && !alt && hand.length === T.n[me] ? T.g[me] : null;
+        const am = play && !s.over && !wartet(s) && s.order[s.turn] === me, lg = am ? CREW.legal(s, me) : [], sig = UI.x.sig && sonarOk(s, me);
+
+        const kl = c => alt ? (st === 1 && c === T.w[me] ? 'raus' : '') : (c === neu ? 'got ' : '') + (sig ? (aussage(hand, c) ? 'ok' : 'no') : am ? (lg.indexOf(c) >= 0 ? 'ok' : 'no') : s.phase === 'sos' && myTurn ? (su(c) === 'r' ? 'no' : 'ok') + (UI.x.so === c ? ' sel' : '') : '');
+        const sos = CREW.sosOk(s) && leitet(s, me);
+        mine = xMe(me, myTurn, twBox(me) + tags(me) + '<span class="msts">' + tasksOf(me) + '</span>' + (sonarOk(s, me) ? xBtn('sigm', sig ? 'Zeigen abbrechen' : 'Karte zeigen', '', 'small ghost') : '') + (sos ? (UI.x.sos ? xBtn('sos', 'Alle nach links', ' data-v="l"', 'small primary') + xBtn('sos', 'Alle nach rechts', ' data-v="r"', 'small primary') + xBtn('sosm', 'Abbrechen', '', 'small ghost') : xBtn('sosm', 'Notsignal', ' title="Jeder gibt eine Karte weiter. Kostet je Mission einmal einen Versuch."', 'small ghost')) : ''), capT(me) + plus(me) + sigBox(me)) +
+          xFan(hand.length, hw * cardScale() / 100, k => ({ c: kl(hand[k]), a: 'data-a="' + (alt ? 'warte' : 'c') + '" data-i="' + k + '"' + (st === 1 && hand[k] === T.w[me] ? ' data-z="an ' + esc(pname(T.z[me])) + '"' : hand[k] === neu ? ' data-z="von ' + esc(pname(T.v[me])) + '"' : ''), h: card(hand[k], X) }), 0, handy ? 0 : 1300);
+      } else mine = specBar(s.order);
+      const n = rest(s); if (n !== null) uhrTakt();
+      return xMain(K, { cls: 'gm-mission' + (P > 4 ? ' mseng' : ''), chips: '<span class="chip">Mission ' + s.level + '/' + s.goal + '</span>' + (s.auf.length ? '<span class="chip">' + s.tasks.filter(t => t.done).length + '/' + s.auf.length + ' Aufträge</span>' : '') +
+        (s.modus === 'st' ? '<span class="chip" title="Beim Zeigen keine Angabe, ob höchste, niedrigste oder einzige">Strömung</span>' : s.modus === 'tr' ? '<span class="chip" title="Gemeinsame Sonar-Plättchen für alle">Tiefenrausch: ' + s.mar + ' Sonar</span>' : s.modus === 'stumm' ? '<span class="chip" title="In dieser Mission zeigt niemand eine Karte">kein Sonar</span>' : '') +
+        (s.dis && s.tn + 1 < s.dis ? '<span class="chip">Sonar ab Stich ' + s.dis + '</span>' : '') + (n !== null ? '<span class="chip" id="tszeit">⏱ ' + mss(n) + '</span>' : ''), seats: seats, center: center, status: '', mine: mine });
+    }
+
+    if (typeof VIEWS !== 'undefined') VIEWS[K] = (s, me) => {
+      const v = CREW.sicht(s, me); if (!s) return v; if (Array.isArray(s.stap)) v.stap = s.stap.map(() => -1);
+      if (s.tipp && !s.over) { v.tipp = {}; Object.keys(s.tipp).forEach(i => { const t = (s.tasks || []).find(t => t.i === +i); v.tipp[i] = TSA.A[i].x === 2 && (!t || t.p !== me) ? -1 : s.tipp[i]; }); } return v;
+    };
+
+    const startOf = st => Math.max(1, Math.min(MAXM, +(st && st.mtStart) || 1)), goalOf = st => Math.max(1, Math.min(MAXM, +(st && st.mtGoal) || LOG));
+
+    xgReg(K, {
+      name: '⁅mt⁆', text: 'Kooperatives Stichspiel unter Wasser: 32 Missionen mit 96 verschiedenen Aufträgen.', min: 3, max: 5, rec: '3 bis 5', pre: 'mt',
+      cols: [['Rosa', '#c0567f'], ['Blau', '#3c6fb0'], ['Grün', '#3f8f5a'], ['Gelb', '#c49a24'], ['U-Boot', '#24424e', '⚓']],
+      cards: DECK.slice(), sample: ['a9', 'b3', 'c7', 'r4', 'd1'], colOf: colOf, label: cname, card: card,
+      def: { mtGoal: LOG, mtStart: 1, mtZeit: true }, nums: ['mtGoal', 'mtStart'], togs: ['mtZeit'],
+      delay: s => Math.max(CREW.tauRest(s) + (CREW.tauRest(s) ? 1200 : 0), s.trick && !s.trick.length && s.last ? 2200 : isBot(s.cmd) && CREW.sosOk(s) ? 4000 : s.phase === 'frei' ? 1600 : 900),
+
+      fx: s => CREW.tauStufe(s) === 2 ? s.fx : null,
+      lobby: (st, h) => '<h3>Missionen</h3>' + h.stepper('Start bei Mission', 'mtStart', startOf(st), 1, 1, MAXM) + h.stepper('Bis Mission', 'mtGoal', goalOf(st), 1, 1, MAXM) + '<p class="fine">32 Missionen wie im Logbuch, danach geht es mit steigender Schwierigkeit weiter. Gescheiterte Missionen werden wiederholt. Ihr gewinnt gemeinsam.</p>' +
+        h.toggle('Missionen auf Zeit', st.mtZeit !== false ? 'An: Die Missionen 14, 15, 16 und 26 laufen gegen die Uhr.' : 'Aus: Statt der Uhr gilt dort eine Einschränkung beim Sonar oder eine höhere Schwierigkeit.', 'mtZeit', st.mtZeit !== false),
+
+      create(seats, st) { const a = startOf(st), s = { order: seats.slice(), level: a, goal: Math.max(a, goalOf(st)), mitZeit: !(st && st.mtZeit === false), winner: null, log: [], seq: 0, round: 1, tries: 0, total: 0, hist: [], stap: [] }; deal(s); return s; },
+
+      act(a, d, s, me) {
+
+        if (a === 'next') { if (!canDeal('x' + s.round) || !s.over || s.winner) return; const n = xClone(s); n.round++; deal(n, !s.over.ok && d.v !== 'neu'); n.seq++; return n; }
+
+        if (a === 'ta') { UI.x = UI.x.ta === d.i ? {} : { ta: d.i }; return; }
+        if (a === 'nimm') { UI.x = {}; return nehmen(s, me, +d.i); }
+        if (a === 'passen') { UI.x = {}; return passen(s, me); }
+        if (a === 'gib') { UI.x = {}; return gib(s, me, +d.i, d.p || ''); }
+        if (a === 'steht') { UI.x = {}; return steht(s, me); }
+        if (a === 'ans') return antwort(s, me, d.v === '1');
+        if (a === 'pick') return waehle(s, me, d.p);
+        if (a === 'tipp') return sage(s, me, +d.i, +d.v);
+        if (a === 'uhr') return uhrAn(s, me);
+
+        if (a === 'sosm') { UI.x = UI.x.sos ? {} : { sos: true }; return; }
+        if (a === 'sos') { UI.x = {}; return CREW.sosStart(s, me, d.v); }
+        if (a === 'sosok') { UI.x = {}; return CREW.sosGive(s, me, d.c); }
+        if (a === 'sigm') { UI.x = UI.x.sig ? {} : { sig: true }; return; }
+
+        if (a === 'c') {
+          const c = (s.hands[me] || [])[+d.i]; if (c === undefined) return;
+          if (UI.x.sig) { UI.x = {}; const n = zeige(s, me, c); if (!n) toast('Zeigen geht nur zwischen zwei Stichen und nur mit der höchsten, niedrigsten oder einzigen Karte einer Farbe (kein U-Boot).'); return n; }
+          if (s.phase === 'sos') { if ((s.sosP || {})[me]) return; if (su(c) === 'r') { toast('U-Boote dürfen nicht weitergegeben werden.'); return; } UI.x.so = UI.x.so === c ? null : c; return; }
+          if (s.phase !== 'play') return;
+          if (wartet(s)) { toast('Erst muss die Uhr gestartet werden.'); return; }
+          if (s.order[s.turn] !== me) return;
+          if (CREW.legal(s, me).indexOf(c) < 0) { toast('Du musst die angespielte Farbe bedienen.'); return; }
+          return spiele(s, me, c);
+        }
+      },
+      bot: computer,
+      score: s => '<p class="fine">Mission ' + s.level + ' von ' + s.goal + '. Bisher ' + (s.hist || []).length + ' Versuche, davon ' + (s.hist || []).filter(h => h.ok).length + ' geschafft.</p>',
+      html: tisch,
+      rules: '<h3>Ziel</h3><p>Gemeinsam spielen: 32 Missionen wie im Logbuch, danach geht es mit steigender Schwierigkeit weiter. Eine Mission ist geschafft, wenn alle Aufträge erfüllt sind. Gescheiterte Missionen werden wiederholt, mit denselben oder mit neuen Aufträgen.</p>' +
+        '<h3 data-sz="karten">Die Karten</h3><p>40 Karten, jede nur einmal: vier Farben mit 1 bis 9 und vier U-Boote (1 bis 4). U-Boote sind Trumpf. Wer das U-Boot 4 hat, ist Kapitän und spielt den ersten Stich an.</p><h4 data-sz="dritt">Zu dritt</h4><p>Eine Person hat eine Karte mehr. Sie bleibt nach dem letzten Stich übrig.</p>' +
+        '<h3 data-sz="schwierigkeit">Aufträge ziehen</h3><p>Es gibt 96 Auftragskarten. Jede hat eine Schwierigkeit, die von der Personenzahl abhängt. Gezogen wird, bis die Aufträge zusammen genau die Schwierigkeit der Mission ergeben.</p><h4 data-sz="verteilen">Reihum wählen</h4><p>Der Kapitän nimmt sich zuerst einen Auftrag, dann geht es im Uhrzeigersinn weiter, bis alle verteilt sind.</p><h4 data-sz="passen">Passen</h4><p>Nur wenn es weniger Aufträge als Personen gibt, darfst du einmal passen. Am Ende müssen trotzdem alle Aufträge vergeben sein.</p>' +
+        '<h3>Arten von Aufträgen</h3><p>Tippe einen Auftrag an, dann steht dort der ganze Satz.</p><h4 data-sz="auftraege">Karten gewinnen</h4><p>Du musst die Stiche gewinnen, in denen diese Karten liegen.</p><h4 data-sz="gescheitert">Auftrag verfehlt</h4><p>Bekommt jemand anderes eine dieser Karten, ist die Mission gescheitert.</p><h4 data-sz="meiden">Karten meiden</h4><p>In deinen Stichen darf keine davon liegen.</p><h4 data-sz="genau">Genau und mindestens</h4><p>„=“ heißt am Ende genau so viele, „≥“ heißt so viele oder mehr.</p><h4 data-sz="stiche">Bestimmte Stiche</h4><p>Zum Beispiel den ersten, den letzten, mehrere hintereinander oder keinen.</p><h4 data-sz="summe">Eigenschaft eines Stichs</h4><p>Zum Beispiel nur gerade Zahlen oder eine Summe. Bei Zahlen und Summen darf kein U-Boot im Stich liegen.</p><h4 data-sz="vergleich">Vergleichen</h4><p>Deine Stiche werden mit denen der anderen oder des Kapitäns verglichen. Mit sich selbst kann sich der Kapitän nicht vergleichen, er darf diese Aufträge nicht nehmen.</p><h4 data-sz="vorhersage">Vorhersagen</h4><p>Vor dem ersten Stich legst du fest, wie viele Stiche du gewinnst, je nach Auftrag offen oder geheim.</p>' +
+        '<h3>Andere Verteilung</h3><p>In manchen Missionen wird nicht reihum gewählt.</p><h4 data-sz="freiwillige">Eine Person für alles</h4><p>Alle sagen nur Ja oder Nein. Eine Person bekommt dann alle Aufträge. In Mission 26 teilen sich zwei Personen die Aufträge.</p><h4 data-sz="abgeben">Kapitän nimmt oder gibt ab</h4><p>Nimmt der Kapitän die Aufträge nicht selbst, darf danach nur noch vor dem ersten Stich gezeigt werden.</p><h4 data-sz="absprachefrei">Freie Absprache</h4><p>Ihr dürft reden, wer was nimmt, aber nicht über eure Karten. Jeder kann Aufträge vergeben und zurücklegen. Der Kapitän schließt ab.</p>' +
+        '<h3 data-sz="absprache">Sonar</h3><p>Reden über die Karten ist nicht erlaubt. Einmal pro Mission darfst du vor einem Stich eine Karte zeigen: die höchste, niedrigste oder einzige dieser Farbe, aber kein U-Boot. Das erledigt der Knopf „Karte zeigen“.</p><h4 data-sz="stroemung">Strömung</h4><p>Beim Zeigen wird nicht gesagt, ob es die höchste, niedrigste oder einzige ist.</p><h4 data-sz="rausch">Tiefenrausch</h4><p>Für alle zusammen gibt es zwei Sonar-Plättchen weniger als Personen. Eine Person darf auch mehrere benutzen.</p><h4 data-sz="terrain">Unbekanntes Terrain</h4><p>Eine zufällige Karte entscheidet: 1 bis 3 normal, 4 bis 6 Strömung, 7 bis 9 Tiefenrausch.</p>' +
+        '<h3 data-sz="zeit">Auf Zeit</h3><p>Die Missionen 14, 15, 16 und 26 laufen gegen die Uhr. Der Kapitän startet sie, wenn alle Aufträge verteilt sind. Im Warteraum lässt sich das abschalten, dann gilt stattdessen eine Einschränkung.</p>' +
+        '<h3 data-sz="notsignal">Notsignal</h3><p>Vor dem ersten Stich, bevor jemand eine Karte gezeigt hat, kann der Kapitän das Notsignal senden (ist er ein Computer, jeder am Tisch). Jeder gibt verdeckt eine Karte, aber kein U-Boot, in dieselbe Richtung weiter. Das zählt einmal als zusätzlicher Versuch und gilt dann auch für alle weiteren Versuche dieser Mission.</p>' +
+        '<h3>Der Stich</h3><p>Die angespielte Farbe muss bedient werden; sonst darf man beliebig spielen. Wer gewinnt, spielt den nächsten Stich an.</p><h4 data-sz="farbe">Ohne U-Boot</h4><p>Den Stich gewinnt die höchste Karte der angespielten Farbe.</p><h4 data-sz="stich">Ein U-Boot liegt im Stich</h4><p>U-Boote schlagen alle Farben.</p><h4 data-sz="zweiuboote">Mehrere U-Boote</h4><p>Das höchste gewinnt.</p>' +
+        '<h3>So ist es hier umgesetzt</h3><p>Die Mission endet, sobald alle Aufträge sicher erfüllt sind oder einer nicht mehr zu schaffen ist. Widersprechen sich gezogene Aufträge oder machen die U-Boote einen unmöglich, wird von selbst getauscht oder neu gegeben. Sagt bei Freiwilligen niemand Ja, entscheidet der Kapitän.</p>'
     });
   })();
 ;"__WKXE__";
@@ -27905,6 +29178,123 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
 
+
+
+  const prUeb = R => R && Array.isArray(R.ueb) ? R.ueb : [];
+
+  const uebUhr = t => new Date(t).toLocaleTimeString('de-DE'), uebDat = t => new Date(t).toLocaleString('de-DE');
+
+  function uebTxt(u) {
+    const wer = u.von + ' → ' + u.an + ' · ';
+    if (u.art !== 'bericht') return wer + 'ohne Leistungsbericht (' + (u.gepl ? 'er kam nicht an' : 'übernommen, weil die Spielleitung nicht erreichbar war') + '). Der Bericht bis dahin liegt noch auf dem Gerät von ' + u.von + '.';
+    return wer + 'Leistungsbericht mitgegeben: ' + u.dev + (u.dev === 1 ? ' Gerät, ' : ' Geräte, ') + u.ev + ' Einträge, ' + u.mv + ' Spieländerungen' + (u.kb ? ', ' + u.kb + ' KB' : '') + ' · ' + (u.stat === 'angekommen' && u.t2 ? 'angekommen um ' + uebUhr(u.t2) : 'Ankunft nicht bestätigt');
+  }
+
+  const uebZeilen = R => ['Spielleitung zu Beginn: ' + (R.erst || '?') + ' (Bericht seit ' + uebDat(R.t0) + ')'].concat(prUeb(R).map((u, i) => (i + 1) + '. ' + uebDat(u.t) + ' · ' + uebTxt(u)));
+
+  const uebBericht = () => { const R = prGet(); return prUeb(R).length ? '# Übergaben der Spielleitung\n\n' + uebZeilen(R).join('\n') + '\n\n' : ''; };
+
+  const prBereit = () => prReady ? Promise.resolve() : new Promise(r => prQ.push(r));
+
+  const uebDev = pid => ((S.meta && S.meta.own) || {})[pid] || 'p:' + pid;
+
+  const uebZahl = R => ({ dev: Object.keys(R.dev).length, ev: Object.values(R.dev).reduce((a, d) => a + d.ev.length, 0), mv: Object.keys(R.mv || {}).length });
+
+  let uebLetzt = null;
+
+  async function uebAb(pid) {
+    await prBereit(); uebLetzt = null;
+    if (PR && PR.host) prSend();
+    const R = prGet(); if (!R || !Object.keys(R.dev).length) return '';
+    if (!R.rid) R.rid = genId();
+    const u = uebLetzt = Object.assign({ id: genId(), t: Date.now() + (R.uo || 0), von: pname(S.pid), an: pname(pid), art: 'bericht', stat: 'gesendet' }, uebZahl(R));
+    R.erst = R.erst || pname(S.pid); (R.ueb = prUeb(R)).push(u); prPut();
+
+    const dev = {}; Object.keys(R.dev).forEach(k => { const d = R.dev[k]; dev[k === 'self' ? uebDev(S.pid) : k] = { ss: d.ss, names: d.names, name: d.name, pid: d.pid, t1: d.t1, spec: d.spec, cn: d.cn, cns: d.cns, ev: d.ev }; });
+    return JSON.stringify({ v: 1, rid: R.rid, uo: R.uo || 0, erst: R.erst, t0: R.t0, t1: R.t1, until: R.until, ueb: R.ueb, mv: R.mv || {}, dev });
+  }
+
+  function uebWeg(r, n) {
+    const u = uebLetzt; uebLetzt = null; if (!u) return;
+    u.kb = Math.max(1, Math.round(n / 1024)); if (r && r.ok) { u.stat = 'angekommen'; u.t2 = pfNum(r.t, 4e12); } prPut();
+  }
+
+  function uebVereinen(a, b) {
+    const m = {}; a.concat(b).forEach(u => { const x = m[u.id]; m[u.id] = !x ? u : Object.assign({}, x, u, x.stat === 'angekommen' ? { stat: x.stat, t2: x.t2 } : {}); });
+    return Object.values(m).sort((x, y) => x.t - y.t);
+  }
+
+  function uebSauber(P, ich) {
+    if (!P || typeof P !== 'object' || P.v !== 1 || !P.dev || typeof P.dev !== 'object') return null;
+
+    const s = (v, n) => String(v == null ? '' : v).slice(0, n);
+
+    const l = v => Array.isArray(v) ? v : [];
+    const R = { rid: s(P.rid, 40), uo: +P.uo || 0, erst: s(P.erst, 30), t0: pfNum(P.t0, 4e12), t1: pfNum(P.t1, 4e12), until: pfNum(P.until, 4e12), dev: {}, mv: {} };
+    R.ueb = l(P.ueb).slice(-100).filter(u => u && typeof u === 'object').map(u => ({ id: s(u.id, 40), t: pfNum(u.t, 4e12), von: s(u.von, 30), an: s(u.an, 30), art: u.art === 'bericht' ? 'bericht' : 'ohne', gepl: u.gepl ? 1 : 0, dev: pfNum(u.dev), ev: pfNum(u.ev), mv: pfNum(u.mv), kb: pfNum(u.kb), stat: u.stat === 'angekommen' ? 'angekommen' : 'gesendet', t2: pfNum(u.t2, 4e12) }));
+    Object.keys(P.mv && typeof P.mv === 'object' ? P.mv : {}).slice(-60000).forEach(k => { const m = P.mv[k]; if (/^\d{1,13}$/.test(k) && Array.isArray(m)) R.mv[k] = [pfNum(m[0], 4e12), s(m[1], 120), s(m[2], 20)]; });
+    Object.keys(P.dev).slice(0, 40).forEach(k0 => {
+      const d = P.dev[k0]; if (!d || typeof d !== 'object' || !/^[\w:.+/=-]{1,80}$/.test(k0) || /^(__proto__|constructor|prototype)$/.test(k0)) return; const k = k0 === ich ? 'self' : k0;
+      const x = { ss: {}, names: l(d.names).slice(0, 20).map(n => s(n, 30)), name: s(d.name, 30), pid: s(d.pid, 40), t1: pfNum(d.t1, 4e12), self: k === 'self', ev: pfEvClean(d.ev, 60000), evB: 0, evS: 0 };
+      Object.keys(d.ss && typeof d.ss === 'object' ? d.ss : {}).slice(-20).forEach(q => { const v = pfClean(d.ss[q]); if (v && /^\w{1,40}$/.test(q)) x.ss[q] = v; });
+      if (Array.isArray(d.spec)) x.spec = specClean(d.spec.filter(Array.isArray)); if (d.cn) x.cn = s(d.cn, 40); if (Array.isArray(d.cns)) x.cns = d.cns.slice(0, 10).map(n => s(n, 40));
+      R.dev[k] = x;
+    });
+    return Object.keys(R.dev).length ? R : null;
+  }
+
+  function uebMischen(R, N, ver) {
+    if (ver) { Object.values(R.dev).forEach(d => d.ev.forEach(e => { e[0] += ver; })); Object.values(R.mv || {}).forEach(m => { m[0] += ver; }); prUeb(R).forEach(u => { u.t += ver; if (u.t2) u.t2 += ver; }); }
+    Object.keys(N.dev).forEach(k => {
+      const n = N.dev[k], d = R.dev[k]; if (!d) { R.dev[k] = n; return; }
+
+      Object.keys(n.ss).forEach(q => { if (!d.ss[q] || (n.ss[q].t1 || 0) >= (d.ss[q].t1 || 0)) d.ss[q] = n.ss[q]; });
+
+      const da = new Set(d.ev.map(e => JSON.stringify(e))), neu = n.ev.filter(e => !da.has(JSON.stringify(e))); if (neu.length) d.ev = d.ev.concat(neu).sort((a, b) => a[0] - b[0]).slice(-60000);
+      n.names.forEach(x => { if (d.names.indexOf(x) < 0) d.names.push(x); }); (n.cns || []).forEach(x => { d.cns = d.cns || []; if (d.cns.indexOf(x) < 0 && d.cns.length < 10) d.cns.push(x); });
+      if ((n.t1 || 0) > (d.t1 || 0)) { d.t1 = n.t1; d.name = n.name; d.pid = n.pid; if (n.cn) d.cn = n.cn; } if (n.spec && !d.spec) d.spec = n.spec;
+    });
+    R.mv = Object.assign({}, N.mv, R.mv || {}); R.ueb = uebVereinen(prUeb(R), N.ueb);
+    if (N.t0 && N.t0 <= R.t0 || ver) R.erst = N.erst || R.erst;
+    R.t0 = Math.min(R.t0 || Infinity, N.t0 || Infinity); R.t1 = Math.max(R.t1 || 0, N.t1 || 0); R.rid = N.rid || R.rid; return R;
+  }
+
+  async function uebAn(text, n) {
+    await prBereit(); const id = await identity(), N = uebSauber(JSON.parse(text), (id && id.dev) || 'p:' + S.pid); if (!N) return null;
+
+    const uo = Math.round(N.uo + (PR && PR.offOk ? PR.off : UI.clkOff || 0)); let R = prGet();
+    const u = N.ueb[N.ueb.length - 1], jetzt = Date.now(); if (u) { u.stat = 'angekommen'; u.t2 = jetzt + uo; u.kb = Math.max(1, Math.round(n / 1024)); }
+
+    if (R && Math.abs((R.until || 0) - N.until) > 3600e3) { prDelAll(); R = null; }
+    if (!R) R = Object.assign(N, { uo });
+    else if (R.rid === N.rid) uebMischen(R, N, 0);
+    else { uebMischen(R, N, uo - (R.uo || 0)); R.uo = uo; }
+
+    R.mvC = {}; R.mvD = {}; Object.keys(R.mv).forEach(k => { R.mvC[Math.floor(k / PCH)] = 1; }); Object.values(R.dev).forEach(d => { d.evB = d.evB || 0; d.evS = 0; }); R.dirtyAll = true;
+    prR = R; prPut(); return { ok: 1, t: jetzt + (R.uo || 0) };
+  }
+
+  function uebNeu(ho) {
+    if (!prReady) { prQ.push(() => uebNeu(ho)); return; }
+    let R = prGet(); if (!prUntil() && !(R && Object.keys(R.dev).length)) return;
+    const l = prUeb(R)[prUeb(R).length - 1]; if (ho && l && l.art === 'bericht' && l.stat === 'angekommen' && Date.now() + (R.uo || 0) - l.t2 < 120000) return;
+    if (!R) prR = R = prNeu();
+    (R.ueb = prUeb(R)).push({ id: genId(), t: Date.now() + (R.uo || 0), von: UI.leitAlt || '?', an: pname(S.pid), art: 'ohne', gepl: ho ? 1 : 0 }); prPut();
+  }
+
+  Object.assign(hooks, {
+
+    onBerichtAb: pid => uebAb(pid),
+
+    onBerichtWeg: (r, n) => uebWeg(r, n),
+
+    onBerichtAn: (text, n) => uebAn(text, n)
+  });
+  Object.assign(WKZ, { leitungNeu: uebNeu });
+
+
+
+
   const REC_K = 'wiz.rec', REC_MAX = 80;
 
   const RDB = (() => {
@@ -28004,7 +29394,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   WKZ.menue = () => '<button class="btn" data-act="devTog">Entwicklermodus: ' + (DEV.on ? 'an (ausschalten)' : 'aus (Oberfläche verschieben und anpassen)') + '</button>' + '<button class="btn" data-act="modal" data-m="perf">Leistung messen' + (perfUntil() ? ': läuft (Bericht ansehen)' : ' (für einen Abend)') + '</button>' + '<button class="btn" data-act="recTog">Spielprotokoll: ' + (recSelf() ? 'an (ausschalten)' : recOn() ? 'läuft mit „Leistung messen“ (zusätzlich einzeln einschalten)' : 'aus (einzeln einschalten)') + '</button>' + (S.code && isHost() && S.meta && S.meta.status !== 'playing' ? '<button class="btn" data-act="modal" data-m="testmode">Testmodus (Spiele automatisch durchspielen)</button>' : '');
 
 
-  const BRT = {wiz: ['Stichraten', 'ZHJhemlX'], skb: ['Stapelbau', 'b0ItcGlrUw=='], mau: ['Mau-Mau Bunt', 'b25V'], um: ['Mau-Mau', 'b25V'], uc: ['MAU', 'T05V'], ut: ['Mau', 'b25V'], nm: ['Mau-Mau Gnadenlos', 'eWNyZU0gb04gb25V'], aw: ['Mau-Mau Joker', 'ZGxpVyBsbEEgb25V'], awc: ['Alle Joker', 'ZGxpVyBsbEE='], p10: ['10 Phasen', 'MDEgZXNhaFA='], wit: ['Hexenstiche', 'c2VoY3RpVw=='], dru: ['Druidenstiche', 'c2RpdXJE'], sk: ['Piratenstiche', 'Z25pSyBsbHVrUw=='], skc: ['Piratenkönig', 'Z25pSyBsbHVrUw=='], tausch: ['Tauschkarten', 'b2JhQw=='], cc: ['Schluss', 'b2JhQw=='], dal: ['Der große Herrscher', 'aXR1bWxhRCBlw59vcmcgcmVE'], dl: ['Herrscher', 'aXR1bWxhRA=='], ll: ['Liebesbrief', 'cmV0dGVMIGV2b0w='], tx: ['Farbduell', 'bndvZHdvaFMgc2F4ZVQ='], cn: ['Wortspione', 'c2VtYW5lZG9D'], pn: ['Zahlenreihen', 'IXRoY2luIHRzc2FQ'], ox: ['Hornochsen', 'IXRtbWluIDY='], fw: ['Fünf Würfel', 'bGVmZmluSw=='], sg: ['Schlau gewürfelt', 'cmV2ZWxjIG7DtmhjcyB6bmFH'], qx: ['Kreuzreihen', 'eHhpd1E='], ms: ['Gemeinsame Mission', 'd2VyQyBlaUQ='], pc: ['Daneben!', 'IXRoY2luIHRzc2FQ'], dw: ['', 'ZGxhd3JldHPDvEQgbm92IA==']};
+  const BRT = {wiz: ['Stichraten', 'ZHJhemlX'], skb: ['Stapelbau', 'b0ItcGlrUw=='], mau: ['Mau-Mau Bunt', 'b25V'], um: ['Mau-Mau', 'b25V'], uc: ['MAU', 'T05V'], ut: ['Mau', 'b25V'], nm: ['Mau-Mau Gnadenlos', 'eWNyZU0gb04gb25V'], aw: ['Mau-Mau Joker', 'ZGxpVyBsbEEgb25V'], awc: ['Alle Joker', 'ZGxpVyBsbEE='], p10: ['10 Phasen', 'MDEgZXNhaFA='], wit: ['Hexenstiche', 'c2VoY3RpVw=='], dru: ['Druidenstiche', 'c2RpdXJE'], sk: ['Piratenstiche', 'Z25pSyBsbHVrUw=='], skc: ['Piratenkönig', 'Z25pSyBsbHVrUw=='], tausch: ['Tauschkarten', 'b2JhQw=='], cc: ['Schluss', 'b2JhQw=='], dal: ['Der große Herrscher', 'aXR1bWxhRCBlw59vcmcgcmVE'], dl: ['Herrscher', 'aXR1bWxhRA=='], ll: ['Liebesbrief', 'cmV0dGVMIGV2b0w='], tx: ['Farbduell', 'bndvZHdvaFMgc2F4ZVQ='], cn: ['Wortspione', 'c2VtYW5lZG9D'], pn: ['Zahlenreihen', 'IXRoY2luIHRzc2FQ'], ox: ['Hornochsen', 'IXRtbWluIDY='], fw: ['Fünf Würfel', 'bGVmZmluSw=='], sg: ['Schlau gewürfelt', 'cmV2ZWxjIG7DtmhjcyB6bmFH'], qx: ['Kreuzreihen', 'eHhpd1E='], ms: ['Gemeinsame Mission', 'd2VyQyBlaUQ='], mt: ['Gemeinsame Mission: Tiefsee', 'ZWVzZmVpVCBub2lzc2lNIDp3ZXJDIGVpRA=='], pc: ['Daneben!', 'IXRoY2luIHRzc2FQ'], dw: ['', 'ZGxhd3JldHPDvEQgbm92IA==']};
 
   let brC = null;
 
@@ -28065,4 +29455,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:ELQuIATXFxtsUi97vreNrVIyVMkt/RSR/Ltq+PeEeVUe6caOiqS3aJ5J/MYlZmIf1EwSFM+aaBW8k+rEhVKV7Q== -->
+<!-- unterschrift:XTNs8aLmekzMlqkjtAjTGCDdJpnMvMYzafHGu6FiZqgaapuye1TPxzi7D3vDs4ndWzgq58HAPE1RaB+tl0pGzA== -->
