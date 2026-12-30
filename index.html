@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0496 -->
+<!-- 230Rund3 v.0497 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="9b099558">
+<meta name="rund3-version" content="4cd85a1b">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-b9CR3jePHvE0wW0kGJxtml4owmN+Ax2ncszywHdBzl8=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-/Z5KOAtWKz15aCiLscsZ4usiMeD2oSWqOAOkFD6ToeA=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -590,6 +590,10 @@ h3 .infot:hover, .foldhead:hover .infot { color: var(--brass-2); }
 .tishead.sepb::before { content: ''; position: absolute; inset: -11px 0 -6px; border-top: 1px solid var(--line); }
 .lsep { border-top: 1px solid var(--line); margin: 14px 0 0; }
  
+.opts > .gtrenn { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 8px 0 2px; font-size: var(--s-text); }
+.opts > .gtrenn:first-child { margin-top: 0; }
+.gtrenn::before, .gtrenn::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+ 
 .panel .addbot {
   margin: 4px 0 2px;
   display: block;
@@ -630,7 +634,10 @@ h3 .infot:hover, .foldhead:hover .infot { color: var(--brass-2); }
 }
 .lobfoot .ghost + .ghost{margin-left:0}
  
-.designrow .sample { --cw: calc((100cqw - (var(--n) - 1) * 6px) / var(--n)); }
+
+
+@property --smp { syntax: '<length>'; inherits: true; initial-value: 46px; }
+.designrow .sample { --smp: calc((100cqw - (var(--n) - 1) * 6px) / var(--n)); --cw: var(--smp); }
 .designrow .sample .sdie { width: var(--cw); height: var(--cw); }
  
 .qrcode, .qrkam { display: block; width: min(100%, 52vh); aspect-ratio: 1; margin: 0 auto; border-radius: var(--rund-m); }
@@ -3504,7 +3511,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '9b099558';
+var APP_V = '4cd85a1b';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6569,7 +6576,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0496' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0497' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -8277,7 +8284,20 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const SET_KEYS = { emoCd: 1, emjCd: 1, qmCd: 1, thrCd: 1, thrOp: 1, botMin: 1, botMs: 1, overlap: 1, animMax: 1, animMs: 1, mauHand: 1, mauD2: 1, mauD4: 1, mauS: 1, mauR: 1, mauW: 1, sbHand: 1, witGoal: 1, witPass: 1, seats: 1, p10Hand: 1, tlSec: 1, nameMax: 1, lbP1: 1, lbP2: 1, lbP3: 1, lbP4: 1, lbP5: 1, lbP6: 1 }, TOG_KEYS = { tips: 1, chatOff: 1, throwOff: 1, brand: 1, qmIco: 1, botCharOff: 1, mauPlaces: 1, emoOff: 1, specEmo: 1, wzSp: 1, wzB: 1, wzD: 1, wzF: 1, wzG: 1, wzJ: 1, wzW: 1, wzV: 1, wzA: 1, wzH: 1, wzMax: 1, wzXs: 1, wzXe: 1, sbTeam: 1, mauJump: 1, mauCall: 1, mauChal: 1, mauStay: 1, mauTill: 1, mauDbl: 1, mauAny: 1, p10Free: 1, spec: 1, specEq: 1, outSee: 1, anim: 1, pub: 1, tlOn: 1, backup: 1, lbOwn: 1, lbAbort: 1, tfOn: 1, flipOff: 1, p10HitLate: 1, mauStack: 1, mauSkipEnd: 1, witNoNeg: 1 };
 
-  const GAME_ORDER = ['stich', 'hexstich', 'druiden', 'piraten', 'mission', 'tiefsee', 'mau', 'gnadenlos', 'alljoker', 'passt', 'phasen', 'tausch', 'farbduell', 'ochsen', 'brief', 'stapel', 'herrscher', 'arschloch', 'schocken', 'fuenf', 'kreuz', 'schlau', 'maexchen', 'huckepack', 'poker', 'blackjack', 'werwolf', 'wortspion'];
+
+  const SPIEL_GRUPPEN = [
+    ['Stichspiele', ['stich', 'hexstich', 'druiden', 'piraten', 'farbduell']],
+    ['⁅um⁆', ['mau', 'gnadenlos', 'alljoker']],
+    ['Weitere Kartenspiele', ['passt', 'phasen', 'tausch', 'ochsen', 'brief', 'stapel', 'herrscher']],
+    ['Karten 2 bis Ass', ['arschloch', 'poker', 'blackjack']],
+    ['Würfelspiele', ['schocken', 'fuenf', 'kreuz', 'schlau', 'maexchen']],
+    ['Coop-Spiele', ['mission', 'tiefsee']],
+    ['Brett- und Gruppenspiele', ['huckepack', 'werwolf', 'wortspion']]
+  ];
+
+  const GAME_ORDER = [].concat.apply([], SPIEL_GRUPPEN.map(g => g[1]));
+
+  const gruppenTitel = k => (SPIEL_GRUPPEN.find(g => g[1][0] === k) || [''])[0];
 
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
 
@@ -16018,7 +16038,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const setOn = lobOpen('spiel');
 
     const haupt = hauptSpiel(game), fassung = k => { const v = FASSUNGEN[k] && LS.get('wiz.fassung.' + k); return v && hauptSpiel(v) === k && GAMES[v] ? v : k; };
-    const gameSel = '<div class="opts noinfo' + (gc ? ' compact' : '') + '" role="radiogroup" aria-label="Spiel">' + gameList().filter(k => hauptSpiel(k) === k).map(k => '<button class="opt' + (haupt === k ? ' on' : '') + '" role="radio" aria-checked="' + (haupt === k) + '" data-act="game" data-v="' + (haupt === k ? game : fassung(k)) + '"' + hdis + '><b>' + GAMES[k].name + '</b><span>' + (FASSUNGEN[k] ? FASSUNGEN[k].length + ' Fassungen: ' + FASSUNGEN[k].map(x => x[1]).join(' und ') + '. ' : '') + GAMES[k].text + '</span><span class="rec">Empfohlen: ' + GAMES[k].rec.replace(/^\d+ bis \d+/, '<mark>$&</mark>') + ' Personen</span></button>').join('') + '</div>';
+    const gameSel = '<div class="opts noinfo' + (gc ? ' compact' : '') + '" role="radiogroup" aria-label="Spiel">' + gameList().filter(k => hauptSpiel(k) === k).map(k => (gruppenTitel(k) ? '<h3 class="gtrenn">' + gruppenTitel(k) + '</h3>' : '') + '<button class="opt' + (haupt === k ? ' on' : '') + '" role="radio" aria-checked="' + (haupt === k) + '" data-act="game" data-v="' + (haupt === k ? game : fassung(k)) + '"' + hdis + '><b>' + GAMES[k].name + '</b><span>' + (FASSUNGEN[k] ? FASSUNGEN[k].length + ' Fassungen: ' + FASSUNGEN[k].map(x => x[1]).join(' und ') + '. ' : '') + GAMES[k].text + '</span><span class="rec">Empfohlen: ' + GAMES[k].rec.replace(/^\d+ bis \d+/, '<mark>$&</mark>') + ' Personen</span></button>').join('') + '</div>';
 
     const fassSel = FASSUNGEN[haupt] ? '<h3 class="noinfo">Variante</h3><div class="opts noinfo fass" role="radiogroup" aria-label="Variante">' + FASSUNGEN[haupt].map(x => '<button class="opt' + (game === x[0] ? ' on' : '') + '" role="radio" aria-checked="' + (game === x[0]) + '" data-act="game" data-v="' + x[0] + '"' + hdis + '><b>' + x[1] + '</b><span>' + x[2] + '</span></button>').join('') + '</div>' : '';
 
@@ -30633,4 +30653,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:Y3CUtutNDc12oaFPy7/v53JgIlRu51flXJHAFvsMfknVyg2nHLBnehRC7RQkLUNYRHM1krnYPOdbBqH6hAAZZQ== -->
+<!-- unterschrift:jfThYa2mfN9DhKG0We7FRjVedwqDn9Oxx+IOZ/ouQPbrsm8EFpxRMnRiczHwgfVPzU6P2j8nH05MKCoY/DkkhQ== -->
