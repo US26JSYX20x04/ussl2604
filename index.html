@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0497 -->
+<!-- 230Rund3 v.0499 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="4cd85a1b">
+<meta name="rund3-version" content="5051715f">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-/Z5KOAtWKz15aCiLscsZ4usiMeD2oSWqOAOkFD6ToeA=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-ZjiUVeKidAH7oEdb6zu61++nkXZBC9fyRpCtFYMvqe8=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -539,6 +539,13 @@ main.game section.center > .fwgrid{top:0!important;transform:none!important;marg
 .opts.fass + .err { margin-top: 10px; }
 .opts.compact { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
 .opts.compact .opt { padding: 7px 10px; }
+ 
+@media (min-width: 700px) {
+  .opts.compact { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .opts.compact .opt { padding: 7px 8px; overflow-wrap: anywhere; hyphens: auto; }
+}
+ 
+@media (min-width: 700px) and (max-width: 940px) { .lobgrid { grid-template-columns: minmax(0, 1fr); } }
 .opts.compact .opt span { display: none; }
  
 .tishead .btn {
@@ -3511,7 +3518,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '4cd85a1b';
+var APP_V = '5051715f';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6576,7 +6583,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0497' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0499' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -11389,6 +11396,11 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     return true;
   }
 
+  const PV_ENDE = ['over', 'winner', 'places', 'vote'];
+
+
+  function pvEnde(old, nd) { return PV_ENDE.some(f => JSON.stringify(nd[f] == null ? null : nd[f]) !== JSON.stringify(old[f] == null ? null : old[f])); }
+
   function preview(rec) {
     if (!rec.length || !backend.peek || !backend.local || PV_NO.test((S.meta && S.meta.game) || '')) return [];
     const pre = gamePath() + '/rounds/', docs = new Map();
@@ -11397,7 +11409,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const cur = docs.has(o.p) ? docs.get(o.p) : backend.peek(o.p);
       docs.set(o.p, o.k === 'del' ? null : o.k === 'set' ? clone(o.d) : cur ? N.deepMerge(clone(cur), o.d || {}) : null);
     }
-    for (const [p, d] of docs) { if (!d) return []; const old = backend.peek(p); if (!old || phCount(d, S.pid) > phCount(old, S.pid) || !pvSafe(old, d, S.pid)) return []; }
+    for (const [p, d] of docs) { if (!d) return []; const old = backend.peek(p); if (!old || phCount(d, S.pid) > phCount(old, S.pid) || !pvSafe(old, d, S.pid) || pvEnde(old, d)) return []; }
     const out = [];
     docs.forEach((d, p) => { backend.local(p, d); out.push(p); });
     return out;
@@ -14545,7 +14557,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const run = () => { UI.renderQ = false; if (document.hidden) UI.lastHidRender = Date.now(); render(); };
     
 
-    if (document.hidden && !(typeof runsGame === 'function' && runsGame())) { UI.renderQ = false; return; }
+    if (document.hidden && !(typeof runsGame === 'function' && runsGame())) { UI.renderQ = false; try { wkz('protokoll'); } catch (e) { __kw(e); } return; }
     if (document.hidden) setTimeout(run, Math.max(0, 1000 - (Date.now() - (UI.lastHidRender || 0))));
     else if (UI.bgSave && bgSaveOn()) { UI.bgDirty = true; setTimeout(() => { UI.bgDirty = false; UI.lastBgRender = Date.now(); run(); }, Math.max(0, 1000 - (Date.now() - (UI.lastBgRender || 0)))); }
     else requestAnimationFrame(run);
@@ -22436,7 +22448,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
             (myTurn && U.ask !== undefined && hand[U.ask] !== undefined ? xPick('Du hast ' + esc(name(hand[U.ask], D)) + ' zweimal auf der Hand. Beide zusammen legen?', xBtn('dbl', 'Beide legen', ' data-v="1"', 'primary') + xBtn('dbl', 'Nur eine legen', ' data-v="0"')) : '') +
             (s.swap === me ? xPick('Du hast eine 7 gespielt: Mit wem tauschst du deine Hand?', s.order.filter(q => q !== me && !s.out[q] && !xDoneQ(s, q)).map(q => xBtn('swap', esc(pname(q)) + ' (' + s.hands[q].length + ')', ' data-p="' + esc(q) + '"')).join('')) : '') +
             (s.roul === me ? xPick('Farbroulette: Nenne eine Farbe. Du ziehst, bis du eine Karte dieser Farbe aufdeckst' + (s.rules.stay ? ', und spielst dann weiter.' : ', und setzt dann aus.'), colBtns('roul')) : '');
-          status = !s.swap && !s.roul && gotN && myTurn ? 'Du hast ' + gotN + (gotN === 1 ? ' Karte' : ' Karten') + ' gezogen (markiert).' : '';
+
+          status = !s.swap && !s.roul && gotN && myTurn ? 'Du hast ' + gotN + (gotN === 1 ? ' Karte' : ' Karten') + ' gezogen (markiert).' : '&nbsp;';
         }
         let mine;
         if (seated) {
@@ -22689,7 +22702,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
           center = xVoteBox(s, me, seated) + xMmCatchBtn(s, me, seated) + mauDir(s.dir) + '<div class="sbcenter" style="--cw:' + cw + 'px"><button class="bp' + (myTurn && !s.drawn ? ' ok' : '') + '" data-act="xg" data-a="draw" aria-label="Ziehen">' + backHTML(X, K) + '<span class="who">Ziehen · ' + s.draw.length + '</span></button><div class="bp drawp" data-seq="' + s.pile.length + '">' + card(t, X) + '<span class="who">Ablage</span></div></div>' +
             (myTurn && UI.x.ask !== undefined && (s.hands[me] || [])[UI.x.ask] !== undefined ? xPick('Du hast ' + esc(name(s.hands[me][UI.x.ask])) + ' zweimal auf der Hand. Beide zusammen legen?', xBtn('dbl', 'Beide legen', ' data-v="1"', 'primary') + xBtn('dbl', 'Nur eine legen', ' data-v="0"')) : '') +
             (s.pick && s.pick.p === me ? xPick(s.pick.k === 'X' ? 'Zwangstausch: Mit wem tauschst du deine Hand?' : 'Gezielte +2: Wer zieht 2 Karten?', s.order.filter(q => q !== me && !xDoneQ(s, q)).map(q => xBtn('tg', esc(pname(q)) + ' (' + s.hands[q].length + ')', ' data-p="' + esc(q) + '"')).join('')) : '');
-          status = !s.pick && gotN && myTurn ? 'Du hast ' + gotN + (gotN === 1 ? ' Karte' : ' Karten') + ' gezogen (markiert).' : '';
+
+          status = !s.pick && gotN && myTurn ? 'Du hast ' + gotN + (gotN === 1 ? ' Karte' : ' Karten') + ' gezogen (markiert).' : '&nbsp;';
         }
         let mine;
         if (seated) {
@@ -27982,24 +27996,28 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     const M = [null,
       { t: 1 }, { t: 2 }, { t: 2, k: ['1', '2'] }, { t: 3 }, { x: 'sick' },
-      { t: 3, k: ['>', '>>'], dz: 1 }, { t: 3, k: ['O'] }, { t: 3, k: ['1', '2', '3'] }, { x: 'one1' }, { t: 4 },
-      { t: 4, k: ['1'], mute: 1 }, { t: 4, k: ['O'], steal: 1 }, { x: 'rock' }, { t: 4, k: ['>', '>>', '>>>'], dz: 1 }, { t: 4, k: ['1', '2', '3', '4'] },
+      { t: 3, k: ['›', '››'], dz: 1 }, { t: 3, k: ['O'] }, { t: 3, k: ['1', '2', '3'] }, { x: 'one1' }, { t: 4 },
+      { t: 4, k: ['1'], mute: 1 }, { t: 4, k: ['O'], steal: 1 }, { x: 'rock' }, { t: 4, k: ['›', '››', '›››'], dz: 1 }, { t: 4, k: ['1', '2', '3', '4'] },
       { x: 'no9' }, { t: 2, x: 'no9' }, { t: 5, dis: 2 }, { t: 5, k: ['1'], dis: 3 }, { dec: 2 },
-      { t: 5, k: ['1', '2'], dz: 1 }, { t: 5, k: ['>', '>>', '>>>', '>>>>'] }, { t: 5, k: ['1', '2', '3', '4', '5'], swap: 1 }, { t: 6, dist: 1 }, { t: 6, k: ['>', '>>'], dz: 1, five: 1 },
-      { x: 'two1' }, { dec: 3, five: 1 }, { t: 6, k: ['1', 'O'], dis: 3, five: 1 }, { x: 'even', dz: 1 }, { t: 6, k: ['>', '>>', '>>>'], dis: 2, five: 1 },
-      { t: 6, k: ['1', '2', '3'], five: 1 }, { t: 7, dist: 1, five: 1 }, { x: 'oneT' }, { x: 'evenC' }, { t: 7, k: ['>', '>>', '>>>'], five: 1 },
-      { t: 7, k: ['1', '2'], dist: 1, five: 1 }, { dec: 4, five: 1 }, { t: 8, dis: 3, five: 1 }, { t: 8, k: ['>', '>>', '>>>'], dz: 1, five: 1 }, { t: 8, k: ['1', '2', '3'], move: 1, five: 1 },
-      { x: 'fl' }, { t: 9, five: 1 }, { t: 9, dist: 1, five: 1 }, { x: 'rockO' }, { t: 9, k: ['>', '>>', '>>>'], five: 1 },
-      { x: 'pink' }, { t: 10, five: 1 }, { t: 3, k: ['O'], oL: 1, five: 1 }, { t: 10, k: ['>', '>>', '>>>'], five: 1 }, { x: 'split' }];
+      { t: 5, k: ['1', '2'], dz: 1 }, { t: 5, k: ['›', '››', '›››', '››››'] }, { t: 5, k: ['1', '2', '3', '4', '5'], swap: 1 }, { t: 6, dist: 1 }, { t: 6, k: ['›', '››'], dz: 1, five: 1 },
+      { x: 'two1' }, { dec: 3, five: 1 }, { t: 6, k: ['1', 'O'], dis: 3, five: 1 }, { x: 'even', dz: 1 }, { t: 6, k: ['›', '››', '›››'], dis: 2, five: 1 },
+      { t: 6, k: ['1', '2', '3'], five: 1 }, { t: 7, dist: 1, five: 1 }, { x: 'oneT' }, { x: 'evenC' }, { t: 7, k: ['›', '››', '›››'], five: 1 },
+      { t: 7, k: ['1', '2'], dist: 1, five: 1 }, { dec: 4, five: 1 }, { t: 8, dis: 3, five: 1 }, { t: 8, k: ['›', '››', '›››'], dz: 1, five: 1 }, { t: 8, k: ['1', '2', '3'], move: 1, five: 1 },
+      { x: 'fl' }, { t: 9, five: 1 }, { t: 9, dist: 1, five: 1 }, { x: 'rockO' }, { t: 9, k: ['›', '››', '›››'], five: 1 },
+      { x: 'pink' }, { t: 10, five: 1 }, { t: 3, k: ['O'], oL: 1, five: 1 }, { t: 10, k: ['›', '››', '›››'], five: 1 }, { x: 'split' }];
     const MAXM = 50, mis = s => M[Math.max(1, Math.min(MAXM, s.level))] || M[1];
 
     const nTasks = lvl => { const m = M[Math.max(1, Math.min(MAXM, lvl))] || {}; return m.dec || m.t || 0; };
 
-    const TOKN = { '1': 'Marker 1: als Erstes erfüllen', '2': 'Marker 2: als Zweites erfüllen', '3': 'Marker 3: als Drittes erfüllen', '4': 'Marker 4: als Viertes erfüllen', '5': 'Marker 5: als Fünftes erfüllen', '>': 'Pfeil 1: vor den Aufträgen mit mehr Pfeilen', '>>': 'Pfeil 2: nach Pfeil 1', '>>>': 'Pfeil 3: nach Pfeil 2', '>>>>': 'Pfeil 4: nach Pfeil 3', 'O': 'Ω: als Letztes erfüllen' };
+    const TOKN = { '1': 'Marker 1: als Erstes erfüllen', '2': 'Marker 2: als Zweites erfüllen', '3': 'Marker 3: als Drittes erfüllen', '4': 'Marker 4: als Viertes erfüllen', '5': 'Marker 5: als Fünftes erfüllen', '›': 'Pfeil 1: vor den Aufträgen mit mehr Pfeilen', '››': 'Pfeil 2: nach Pfeil 1', '›››': 'Pfeil 3: nach Pfeil 2', '››››': 'Pfeil 4: nach Pfeil 3', 'O': 'Ω: als Letztes erfüllen' };
 
-    const tokTxt = k => k === 'O' ? 'Ω' : k[0] === '>' ? '›'.repeat(k.length) : k;
+    const pfeil = k => k && /^[›>]/.test(k) ? k.length : 0;
 
-    const tokRank = k => !k ? 50 : k === 'O' ? 99 : k[0] === '>' ? 20 + k.length : +k;
+    const tokTxt = k => k === 'O' ? 'Ω' : pfeil(k) ? '›'.repeat(k.length) : k;
+
+    const tokHilfe = k => TOKN[pfeil(k) ? tokTxt(k) : k];
+
+    const tokRank = k => !k ? 50 : k === 'O' ? 99 : pfeil(k) ? 20 + pfeil(k) : +k;
 
     const rockNeed = () => ['r1', 'r2', 'r3', 'r4'];
 
@@ -28196,8 +28214,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const all = s.tasks;
       for (const t of done) {
         const before = all.filter(u => u.done && u !== t).length;
-        if (t.k && t.k !== 'O' && t.k[0] !== '>' && before !== +t.k - 1) return t;
-        if (t.k && t.k[0] === '>' && all.some(u => u !== t && u.k && u.k[0] === '>' && u.k.length < t.k.length && !u.done)) return t;
+        if (t.k && t.k !== 'O' && !pfeil(t.k) && before !== +t.k - 1) return t;
+        if (pfeil(t.k) && all.some(u => u !== t && pfeil(u.k) && pfeil(u.k) < pfeil(t.k) && !u.done)) return t;
         if (t.k === 'O' && all.some(u => u !== t && !u.done)) return t;
         t.done = true;
       }
@@ -28496,11 +28514,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         const m = mis(s), seated = s.order.indexOf(me) >= 0, cw = cardW(), P = s.order.length;
         const cur = s.phase === 'tasks' ? s.order[s.pickT] : s.phase === 'play' ? s.order[s.turn] : s.phase === 'ask' || s.phase === 'sos' ? null : s.cmd;
         const myTurn = seated && !s.over && (cur === me || (s.phase === 'ask' && me !== s.cmd && !(s.ask && s.ask.a[me])) || (s.phase === 'sos' && !(s.sosP || {})[me]));
-        const tokB = c => s.tok && s.tok[c] ? '<b class="mstok" title="' + TOKN[s.tok[c]] + '">' + tokTxt(s.tok[c]) + '</b>' : '';
+        const tokB = c => s.tok && s.tok[c] ? '<b class="mstok" title="' + tokHilfe(s.tok[c]) + '">' + tokTxt(s.tok[c]) + '</b>' : '';
 
         const bw = LW() / appZ(), bh = LH() / appZ(), handy = isPhone() || bw <= 600, hs = handScale() / 100;
 
-        const hN = seated ? (s.hands[me] || []).length : 0, hBase = cw * 100 / cardScale();
+
+        const hN = seated ? (s.hands[me] || []).length + (s.tn || 0) + (s.trick.some(t => t.p === me) ? 1 : 0) : 0, hBase = cw * 100 / cardScale();
         const hw = handy || !hN ? hBase : Math.max(hBase, Math.min(hBase * 1.35, (bw - 40) / hN / hs - 6, bh * .2 / 1.56 / hs));
 
         const frei = bh - 206 - hw * hs * 1.56, sigW = Math.max(66, Math.min(145, P > 4 ? (frei / 2 - 62) / 1.56 : (frei * (P === 4 ? .42 : .62) - 35) / 1.56));
@@ -28517,7 +28536,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         };
 
         const zg = (c, t) => ' wsz" data-zc="' + c + '" data-zg="' + K + '" data-zt="' + esc(t || '');
-        const tasksOf = p => s.tasks.filter(t => t.p === p).map(t => '<span class="mstask' + (t.done ? ' done' : '') + zg(t.c, (t.done ? 'erfüllt' : 'Auftrag') + (t.k ? ' ' + tokTxt(t.k) : '')) + '" title="Auftrag ' + cname(t.c) + (t.k ? ' – ' + TOKN[t.k] : '') + (t.done ? ' (erfüllt)' : '') + '">' + card(t.c, X, { cls: 'tiny' }) + (t.k ? '<b class="mstok">' + tokTxt(t.k) + '</b>' : '') + '</span>').join('');
+        const tasksOf = p => s.tasks.filter(t => t.p === p).map(t => '<span class="mstask' + (t.done ? ' done' : '') + zg(t.c, (t.done ? 'erfüllt' : 'Auftrag') + (t.k ? ' ' + tokTxt(t.k) : '')) + '" title="Auftrag ' + cname(t.c) + (t.k ? ' – ' + tokHilfe(t.k) : '') + (t.done ? ' (erfüllt)' : '') + '">' + card(t.c, X, { cls: 'tiny' }) + (t.k ? '<b class="mstok">' + tokTxt(t.k) + '</b>' : '') + '</span>').join('');
 
         const HOW = { 'höchste': '▲ höchste', 'niedrigste': '▼ niedrigste', 'einzige': '● einzige', '?': '? Funkloch' };
         const sigOf = (p, gr) => s.sig[p] && !s.sig[p].used ? '<span class="mssig' + (gr ? ' gr' : '') + zg(s.sig[p].c, HOW[s.sig[p].how] || s.sig[p].how) + '"' + px('ms', handy ? sigH : sigW) + ' title="gezeigt' + (s.sig[p].how === '?' ? ' (Funkloch)' : ': ' + s.sig[p].how + ' ' + SN[su(s.sig[p].c)]) + '">' + card(s.sig[p].c, X, gr ? {} : { cls: 'tiny' }) + '<small>' + (HOW[s.sig[p].how] || s.sig[p].how) + '</small></span>' : s.sig[p] && gr ? '<span class="mssigw" hidden></span>' : '';
@@ -29333,7 +29352,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const myTurn = seated && dran(me);
 
       const bw = LW() / appZ(), bh = LH() / appZ(), handy = isPhone() || bw <= 600, hs = handScale() / 100;
-      const hN = seated ? (s.hands[me] || []).length : 0, hBase = cw * 100 / cardScale();
+
+      const hN = seated ? (s.hands[me] || []).length + (s.tn || 0) + (s.trick.some(t => t.p === me) ? 1 : 0) : 0, hBase = cw * 100 / cardScale();
       const hw = handy || !hN ? hBase : Math.max(hBase, Math.min(hBase * 1.35, (bw - 40) / hN / hs - 6, bh * .2 / 1.56 / hs));
       const frei = bh - 206 - hw * hs * 1.56, sigW = Math.max(60, Math.min(130, P > 4 ? (frei / 2 - 62) / 1.56 : (frei * (P === 4 ? .42 : .62) - 35) / 1.56));
       const sigH = Math.max(38, Math.min(68, ((bh - 175 - (hN > 10 ? 190 : 100)) / (P > 4 ? 2 : P === 4 ? 1.3 : 1) - 140) / 1.56));
@@ -30498,6 +30518,13 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const recStrip = (k, v) => k === 'log' ? undefined : v;
 
+
+  function recEnde(m) {
+    const wz = m.game === 'stich', c = wz ? ctx() : m.game === 'hexstich' ? wctx() : null; if (!c || !c.over) return null;
+    const t = wz ? c.table.total : c.tot.total, best = Math[wz ? 'max' : 'min'](...m.order.map(p => t[p])), w = m.order.filter(p => t[p] === best);
+    return { winner: w[0], winners: w, scores: Object.assign({}, t) };
+  }
+
   function recTick() {
     if (!recOn()) { if (REC.cur) recSave(true); return; }
     const m = S.meta;
@@ -30519,6 +30546,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       C.last[r.id] = j; D.steps.push([Date.now() - D.t0, r.id, JSON.parse(j)]); C.sz += j.length; ch = true;
       if ((r.data.winner || r.data.over) && !(D.end && D.end.winner)) D.end = { t: Date.now() - D.t0, winner: r.data.winner || null, winners: r.data.winners || null, scores: r.data.scores || null };
     });
+    if (ch && !(D.end && D.end.winner)) { const e = recEnde(m); if (e) D.end = Object.assign({ t: Date.now() - D.t0 }, e); }
     if (ch && !REC.t) REC.t = setTimeout(() => { REC.t = 0; recSave(false); }, 4000);
   }
 
@@ -30653,4 +30681,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:jfThYa2mfN9DhKG0We7FRjVedwqDn9Oxx+IOZ/ouQPbrsm8EFpxRMnRiczHwgfVPzU6P2j8nH05MKCoY/DkkhQ== -->
+<!-- unterschrift:slv++I1s1vHmqrGpCoY+Tx2bic5RUHMYVtKKAmOXuobhjZqcZW5jjdbfKVbYYfUNFkdkKmQSBfL9ZxAFrW+Wlg== -->
