@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0499 -->
+<!-- 230Rund3 v.0501 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="5051715f">
+<meta name="rund3-version" content="00672c3f">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-ZjiUVeKidAH7oEdb6zu61++nkXZBC9fyRpCtFYMvqe8=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-pVYZ5zL1FOMnluZxxYo5vzVKPD/y3ZH0DOT9v4lrp9c=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -599,6 +599,9 @@ h3 .infot:hover, .foldhead:hover .infot { color: var(--brass-2); }
  
 .opts > .gtrenn { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 8px 0 2px; font-size: var(--s-text); }
 .opts > .gtrenn:first-child { margin-top: 0; }
+.opts > .gtrenn { min-height: 30px; }
+.gtrenn > span { display: inline-flex; align-items: center; }
+.gtrenn b { margin-left: 5px; color: var(--parch); }
 .gtrenn::before, .gtrenn::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
  
 .panel .addbot {
@@ -2707,8 +2710,26 @@ small.pkwould{font-size:.75em;margin-left:4px}
 .bjminus { color: var(--bad); }
  
 body.compact .gm-blackjack .center { padding-bottom: 76px; }
+body.compact .gm-blackjack .center:has(> .bjt) { padding-bottom: 108px; }
+body.compact .bjbar .bbs { gap: 4px; }
+body.compact .bjbar .bbs .btn { padding-left: 6px; padding-right: 6px; }    
+body.compact .bjbar .bjn { min-width: 44px; }
  
 .gm-blackjack:not(.bjtv) .bjt { width: max-content; margin: 0 auto; padding: 12px 22px 16px; border: 5px solid #5c3a20; border-radius: 12px 12px 50% 50% / 12px 12px 46% 46%; background: radial-gradient(90% 90% at 50% 20%, #1f7a4d, #0d4229); }
+ 
+.gm-blackjack.bjflach .bjt { padding: 5px 22px 7px; }
+.gm-blackjack.bjflach .bjb { flex-direction: row; }
+ 
+.gm-blackjack.bjflach .seat { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr 1fr; align-items: center; column-gap: 6px; min-height: 64px; box-sizing: border-box; padding-top: 3px; padding-bottom: 3px; }
+.gm-blackjack.bjflach .seat .st, .gm-blackjack.bjflach .seat .ss { grid-column: 1; }
+.gm-blackjack.bjflach .seat .bjhs { grid-area: 1 / 2 / 3 / 3; margin: 0; min-height: 0; flex-wrap: nowrap; gap: 4px; }
+.gm-blackjack.bjflach .seat .bjh { padding: 0; gap: 1px; }
+.gm-blackjack.bjflach .seat .bju { min-height: 18px; }
+ 
+@media (orientation: landscape) {
+  body.compact .gm-blackjack.bjflach .center:has(> .bjt) { padding-bottom: 0; padding-right: 56%; }
+  body.compact .gm-blackjack.bjflach section.mine > .bidbar { left: 44%; right: 12px; width: auto; margin: 0; }
+}
  
 .gm-blackjack.bjtv section.center { position: relative; padding: 0 !important; justify-content: flex-start !important; }
 .gm-blackjack.bjtv section.center > * { top: 0 !important; }
@@ -3518,7 +3539,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '5051715f';
+var APP_V = '00672c3f';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6583,7 +6604,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0499' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0501' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -8296,15 +8317,17 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     ['Stichspiele', ['stich', 'hexstich', 'druiden', 'piraten', 'farbduell']],
     ['⁅um⁆', ['mau', 'gnadenlos', 'alljoker']],
     ['Weitere Kartenspiele', ['passt', 'phasen', 'tausch', 'ochsen', 'brief', 'stapel', 'herrscher']],
-    ['Karten 2 bis Ass', ['arschloch', 'poker', 'blackjack']],
     ['Würfelspiele', ['schocken', 'fuenf', 'kreuz', 'schlau', 'maexchen']],
-    ['Coop-Spiele', ['mission', 'tiefsee']],
-    ['Brett- und Gruppenspiele', ['huckepack', 'werwolf', 'wortspion']]
+    ['Karten 2/7 bis Ass', ['arschloch', 'poker', 'blackjack']],
+    ['Brett- und Gruppenspiele', ['huckepack', 'werwolf', 'wortspion']],
+    ['Coop-Spiele', ['mission', 'tiefsee']]
   ];
 
   const GAME_ORDER = [].concat.apply([], SPIEL_GRUPPEN.map(g => g[1]));
 
-  const gruppenTitel = k => (SPIEL_GRUPPEN.find(g => g[1][0] === k) || [''])[0];
+  const spielGruppe = k => SPIEL_GRUPPEN.find(g => g[1].indexOf(k) >= 0) || ['Weitere Spiele', []];
+
+  const gruppenZu = () => (LS.get('wiz.spielgrp') || '').split(',').filter(Boolean);
 
   const gameList = () => GAME_ORDER.filter(k => GAMES[k]).concat(Object.keys(GAMES).filter(k => GAME_ORDER.indexOf(k) < 0));
 
@@ -12168,6 +12191,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     tbTog() { LS.set('wiz.tbc', LS.get('wiz.tbc') !== '0' ? '0' : '1'); UI.fixK = UI.lrHK = UI.needK = ''; UI.geoSig = null; render(); },
 
     gCompact() { LS.set('wiz.gcompact', LS.get('wiz.gcompact') !== '0' ? '0' : '1'); render(); },
+
+    grpFold(el) { const k = el.dataset.k, l = gruppenZu(), i = l.indexOf(k); if (i >= 0) l.splice(i, 1); else l.push(k); LS.set('wiz.spielgrp', l.join(',')); render(); },
     midStep(el) { const d = +el.dataset.d, au = UI.pileAuto; if (!d) LS.del('wiz.mrel'); else if (!au) { const r = String(LS.get('wiz.mrel') || ''), x = r[0] === 'd' ? parseFloat(r.slice(2)) || 0 : 0; LS.set('wiz.mrel', 'd:' + Math.max(-130, Math.min(0, x + d))); } else { const v = Math.max(50, Math.min(au, midEff() + d)); midSet(v, au); UI.pileEff = v; } layoutRound(); layoutPile(); layoutRound(); renderModal(true); },
 
     locStep(el) {
@@ -12262,7 +12287,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     tog(el) {
       const k = el.dataset.k; if (!isHost() || !TOG_KEYS[k]) return;
-      const patch = { settings: { [k]: !settings()[k] } }; if (k === 'brand') LS.set('wiz.brand', patch.settings.brand ? '1' : '0');
+      const patch = { settings: { [k]: el.dataset.v ? el.dataset.v === '1' : !settings()[k] } };
+      if (k === 'brand') LS.set('wiz.brand', patch.settings.brand ? '1' : '0');
       if (k === 'pub' && !settings().pub) { const rq = Object.keys(S.meta.req || {}); if (rq.length) { patch.ok = {}; patch.req = {}; rq.forEach(id => { patch.ok[id] = 1; patch.req[id] = null; }); } }
       w(backend.update(gamePath(), patch));
     },
@@ -16050,9 +16076,17 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const setOn = lobOpen('spiel');
 
     const haupt = hauptSpiel(game), fassung = k => { const v = FASSUNGEN[k] && LS.get('wiz.fassung.' + k); return v && hauptSpiel(v) === k && GAMES[v] ? v : k; };
-    const gameSel = '<div class="opts noinfo' + (gc ? ' compact' : '') + '" role="radiogroup" aria-label="Spiel">' + gameList().filter(k => hauptSpiel(k) === k).map(k => (gruppenTitel(k) ? '<h3 class="gtrenn">' + gruppenTitel(k) + '</h3>' : '') + '<button class="opt' + (haupt === k ? ' on' : '') + '" role="radio" aria-checked="' + (haupt === k) + '" data-act="game" data-v="' + (haupt === k ? game : fassung(k)) + '"' + hdis + '><b>' + GAMES[k].name + '</b><span>' + (FASSUNGEN[k] ? FASSUNGEN[k].length + ' Fassungen: ' + FASSUNGEN[k].map(x => x[1]).join(' und ') + '. ' : '') + GAMES[k].text + '</span><span class="rec">Empfohlen: ' + GAMES[k].rec.replace(/^\d+ bis \d+/, '<mark>$&</mark>') + ' Personen</span></button>').join('') + '</div>';
 
-    const fassSel = FASSUNGEN[haupt] ? '<h3 class="noinfo">Variante</h3><div class="opts noinfo fass" role="radiogroup" aria-label="Variante">' + FASSUNGEN[haupt].map(x => '<button class="opt' + (game === x[0] ? ' on' : '') + '" role="radio" aria-checked="' + (game === x[0]) + '" data-act="game" data-v="' + x[0] + '"' + hdis + '><b>' + x[1] + '</b><span>' + x[2] + '</span></button>').join('') + '</div>' : '';
+    const kachel = k => '<button class="opt' + (haupt === k ? ' on' : '') + '" role="radio" aria-checked="' + (haupt === k) + '" data-act="game" data-v="' + (haupt === k ? game : fassung(k)) + '"' + hdis + '><b>' + GAMES[k].name + '</b><span>' + (FASSUNGEN[k] ? FASSUNGEN[k].length + ' Fassungen: ' + FASSUNGEN[k].map(x => x[1]).join(' und ') + '. ' : '') + GAMES[k].text + '</span><span class="rec">Empfohlen: ' + GAMES[k].rec.replace(/^\d+ bis \d+/, '<mark>$&</mark>') + ' Personen</span></button>';
+
+    const zu = gruppenZu(), gruppen = []; gameList().filter(k => hauptSpiel(k) === k).forEach(k => { const g = spielGruppe(k), l = gruppen[gruppen.length - 1]; if (l && l.g[0] === g[0]) l.k.push(k); else gruppen.push({ g: g, k: [k] }); });
+    const gameSel = '<div class="opts noinfo' + (gc ? ' compact' : '') + '" role="radiogroup" aria-label="Spiel">' + gruppen.map(x => { const o = zu.indexOf(x.k[0]) < 0; return '<h3 class="gtrenn foldhead" role="button" tabindex="0" aria-expanded="' + o + '" data-act="grpFold" data-k="' + x.k[0] + '"><span>' + x.g[0] + (!o && x.k.indexOf(haupt) >= 0 ? ': <b>' + GAMES[haupt].name + '</b>' : '') + '<i class="infot">' + ico(o ? 'zu' : 'auf') + '</i></span></h3>' + (o ? x.k.map(kachel).join('') : ''); }).join('') + '</div>';
+
+
+    const varSel = kn => '<h3 class="noinfo">Variante</h3><div class="opts noinfo fass" role="radiogroup" aria-label="Variante">' + kn.map(x => '<button class="opt' + (x[0] ? ' on' : '') + '" role="radio" aria-checked="' + !!x[0] + '" ' + x[1] + hdis + '><b>' + x[2] + '</b><span>' + x[3] + '</span></button>').join('') + '</div>';
+    const xv = XG[game] && XG[game].variante ? XG[game].variante(st, ps.length) : null;
+    const fassSel = (FASSUNGEN[haupt] ? varSel(FASSUNGEN[haupt].map(x => [game === x[0], 'data-act="game" data-v="' + x[0] + '"', x[1], x[2]])) : '') +
+      (xv ? varSel(xv.list.map(x => [xv.cur === x[0], 'data-act="' + (xv.bool ? 'tog' : 'setv') + '" data-k="' + xv.k + '" data-v="' + x[0] + '"', x[1], x[2]])) : '');
 
     const grp = (k, title, body) => { const o = lobOpen(k); return '<h2 class="tishead foldhead sepb" role="button" tabindex="0" aria-expanded="' + o + '" data-act="lobFold" data-k="' + k + '">' + title + '<i class="infot">' + ico(o ? 'zu' : 'auf') + '</i></h2>' + (o ? body : ''); };
 
@@ -20751,6 +20785,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
 
 
+
   function xgReg(k, G) {
     XG[k] = G; XPRE[G.pre] = k; GAMES[k] = { name: G.name, text: G.text, min: G.min, max: G.max, rec: G.rec || G.min + ' bis ' + G.max };
     GAME_KEYS.push(k); BACK_KEY[k] = G.pre + '_back'; RULESET[k] = G.rules;
@@ -21256,7 +21291,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       cards: ['b0', '1', '2', '3', '4', '5', 'b6', '6', '7', '8', '9', '7w', '6m', '5g', '4s', '3b', '2k', '0n', '0a'], sample: ['1', '3', '5', 'b8', 'b9'],
       colOf: colOf, label: id => ['6', '7', '8'].indexOf(id) >= 0 ? NAMES[id] + ' (Basisspiel ' + (val(id) + 1) + ', erweitert ' + val(id) + ')' : nv(id), card: card,
       def: { llExt: false, llSpH: false }, togs: ['llExt', 'llSpH'],
-      lobby: (st, h) => '<h3>Karten</h3>' + h.toggle('Erweiterte Version', '32 Personenkarten mit Bischof, Königswitwe, Marschall, Graf, Schmeichler, Baroness, Kardinal, Hofnarr und Assassine; die Prinzessin ist dort die 8. Ab 7 Personen wird immer so gespielt.', 'llExt', extOn(st, h.ps.length)) + (extOn(st, h.ps.length) ? '' : h.toggle('Spionin zählt auf der Hand', st.llSpH ? 'An: Den Extrastein bekommt, wer am Rundenende als Einziger eine Spionin auf der Hand hat.' : 'Aus (offizielle Regel): Den Extrastein bekommt, wer als Einziger der Übrigen eine Spionin gespielt oder abgelegt hat.', 'llSpH', !!st.llSpH)) + '<p class="fine">' + (extOn(st, h.ps.length) ? 'Gespielt wird um Herzen: zu zweit 7, zu dritt 5, sonst 4.' : 'Basisspiel mit 21 Karten, Spionin und Kanzler für 2 bis 6 Personen. Gunststeine zum Sieg: zu zweit 6, zu dritt 5, zu viert 4, zu fünft oder sechst 3.') + '</p>',
+
+      variante: (st, n) => ({ k: 'llExt', bool: true, cur: extOn(st, n) ? '1' : '0', list: [['0', 'Basisspiel', '21 Karten mit Spionin und Kanzler, für 2 bis 6 Personen.'], ['1', 'Erweitert', '32 Personenkarten mit Bischof, Königswitwe, Marschall, Graf, Schmeichler, Baroness, Kardinal, Hofnarr und Assassine; die Prinzessin ist dort die 8. Ab 7 Personen wird immer so gespielt.']] }),
+      lobby: (st, h) => (extOn(st, h.ps.length) ? '' : '<h3>Karten</h3>' + h.toggle('Spionin zählt auf der Hand', st.llSpH ? 'An: Den Extrastein bekommt, wer am Rundenende als Einziger eine Spionin auf der Hand hat.' : 'Aus (offizielle Regel): Den Extrastein bekommt, wer als Einziger der Übrigen eine Spionin gespielt oder abgelegt hat.', 'llSpH', !!st.llSpH)) + '<p class="fine">' + (extOn(st, h.ps.length) ? 'Gespielt wird um Herzen: zu zweit 7, zu dritt 5, sonst 4.' : 'Basisspiel mit 21 Karten, Spionin und Kanzler für 2 bis 6 Personen. Gunststeine zum Sieg: zu zweit 6, zu dritt 5, zu viert 4, zu fünft oder sechst 3.') + '</p>',
 
       create(seats, st) {
         const ext = extOn(st, seats.length), s = { order: seats.slice(), ext: ext, spH: !!st.llSpH, round: 1, tokens: {}, goal: goalFor(seats.length, ext), winner: null, log: [], seq: 0 };
@@ -22438,6 +22475,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         const seatsP = s.swap === me ? xPickSeats(seats, s.order.filter(q => q !== me && !s.out[q] && !xDoneQ(s, q)), 'swap') : seats;
         const flash = xMmFlash(s, me, K);
         const gotN = s.got && s.got.p === me ? Math.min(s.got.n || 0, hand.length) : 0;
+
+        const gezText = handyKlein() && gotN && myTurn ? ' · <b>' + gotN + '</b> gezogen' : '';
         let center, status = '';
         if (s.winner) center = '<div class="summary"><h2>' + xWin(s, me) + '</h2>' + xNeben(XG[K].score(s), xRest(s, K, c => card(c, X, { cls: 'tiny' }), me)) + meanHTML(s.order, s.stat) + hcChart(K, s) + '<div class="sumfoot">' + lobbyFoot() + '</div></div>';
         else {
@@ -22449,13 +22488,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
             (s.swap === me ? xPick('Du hast eine 7 gespielt: Mit wem tauschst du deine Hand?', s.order.filter(q => q !== me && !s.out[q] && !xDoneQ(s, q)).map(q => xBtn('swap', esc(pname(q)) + ' (' + s.hands[q].length + ')', ' data-p="' + esc(q) + '"')).join('')) : '') +
             (s.roul === me ? xPick('Farbroulette: Nenne eine Farbe. Du ziehst, bis du eine Karte dieser Farbe aufdeckst' + (s.rules.stay ? ', und spielst dann weiter.' : ', und setzt dann aus.'), colBtns('roul')) : '');
 
-          status = !s.swap && !s.roul && gotN && myTurn ? 'Du hast ' + gotN + (gotN === 1 ? ' Karte' : ' Karten') + ' gezogen (markiert).' : '&nbsp;';
+
+          status = handyKlein() ? '' : !s.swap && !s.roul && gotN && myTurn ? 'Du hast ' + gotN + (gotN === 1 ? ' Karte' : ' Karten') + ' gezogen (markiert).' : '&nbsp;';
         }
         let mine;
         if (seated) {
           const hs = hand.map((c, i) => ({ c: c, i: i })), rank = c => isW(c) ? 900 : COL.indexOf(c[0]) * 30 + (isNaN(+kind(c)) ? 12 + 'SRDEAX'.indexOf(kind(c)) : +kind(c));
           handSort(hs, (a, b) => rank(a.c) - rank(b.c), c => isW(c) ? [1, 0, 0] : [0, COL.indexOf(c[0]), isNaN(+kind(c)) ? 12 + 'SRDEAX'.indexOf(kind(c)) : +kind(c)], x => x.c);
-          mine = xMe(me, myTurn, '<span>Karten: <b>' + hand.length + '</b> · Grenze ' + s.rules.mercy + '</span>', (s.out[me] ? '<span class="tag dim">ausgeschieden</span>' : '') + (myTurn && s.drawn && !mustPlay(s, me) ? xBtn('pass', 'Weitergeben', '', 'small') : '') + xMmBtns(s, me, seated)) +
+          mine = xMe(me, myTurn, '<span>Karten: <b>' + hand.length + '</b>' + (gezText || ' · Grenze ' + s.rules.mercy) + '</span>', (s.out[me] ? '<span class="tag dim">ausgeschieden</span>' : '') + (myTurn && s.drawn && !mustPlay(s, me) ? xBtn('pass', 'Weitergeben', '', 'small') : '') + xMmBtns(s, me, seated)) +
             (rausSehe() ? specHands() : xFan(hs.length, cw, k => { const h = hs[k], ok = myTurn && can(s, h.c) && (!s.drawn || h.i === hand.length - 1 || s.rules.any) && !(hand.length === 1 && !s.rules.skipEnd && (kind(h.c) === 'S' || kind(h.c) === 'X')), jmp = !myTurn && jumpOk(s, me, h.i); return { c: (myTurn ? (ok ? 'ok' : 'no') : jmp ? 'ok jmp' : '') + (U.pick === h.i || U.ask === h.i ? ' sel' : '') + (gotN && h.i >= hand.length - gotN ? ' got' : ''), a: 'data-a="c" data-i="' + h.i + '"', h: card(h.c, X) }; }));
         } else mine = specBar(s.order);
         return xMain(K, { chips: '<span class="chip">Gnade ab ' + s.rules.mercy + (s.rules.late ? ', spät' : '') + '</span>' + (s.rules.till ? '<span class="chip">Ziehen, bis es passt</span>' : '') + (s.rules.dbl ? '<span class="chip">Doppeln</span>' : '') + (s.rules.stay ? '<span class="chip">nach dem Ziehen weiterspielen</span>' : ''), flash: flash, seats: seatsP, center: center, status: status, mine: mine });
@@ -22694,6 +22734,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         const seatsP = s.pick && s.pick.p === me ? xPickSeats(seats, s.order.filter(q => q !== me && !xDoneQ(s, q)), 'tg') : seats;
         const flash = xMmFlash(s, me, K);
         const gotN = s.got && s.got.p === me ? Math.min(s.got.n || 0, hand.length) : 0;
+
+        const gezText = handyKlein() && gotN && myTurn ? ' · <b>' + gotN + '</b> neu' : '';
         let center, status = '';
         if (s.winner && !s.rules.pts) center = '<div class="summary"><h2>' + xWin(s, me) + '</h2>' + xNeben(XG[K].score(s), xRest(s, K, c => card(c, X, { cls: 'tiny' }), me)) + meanHTML(s.order, s.stat) + hcChart(K, s) + '<div class="sumfoot">' + lobbyFoot() + '</div></div>';
         else if (s.over && !sumWait(s)) center = xSum(s, s.winner ? xWin(s, me) : 'Runde ' + s.round + ': ' + xNm(s.over.win) + (s.over.win === me ? ' gewinnst' : ' gewinnt') + ' ' + s.over.got + ' Punkte', xNeben(XG[K].score(s), xRest(s, K, c => card(c, X, { cls: 'tiny' }), me)));
@@ -22703,13 +22745,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
             (myTurn && UI.x.ask !== undefined && (s.hands[me] || [])[UI.x.ask] !== undefined ? xPick('Du hast ' + esc(name(s.hands[me][UI.x.ask])) + ' zweimal auf der Hand. Beide zusammen legen?', xBtn('dbl', 'Beide legen', ' data-v="1"', 'primary') + xBtn('dbl', 'Nur eine legen', ' data-v="0"')) : '') +
             (s.pick && s.pick.p === me ? xPick(s.pick.k === 'X' ? 'Zwangstausch: Mit wem tauschst du deine Hand?' : 'Gezielte +2: Wer zieht 2 Karten?', s.order.filter(q => q !== me && !xDoneQ(s, q)).map(q => xBtn('tg', esc(pname(q)) + ' (' + s.hands[q].length + ')', ' data-p="' + esc(q) + '"')).join('')) : '');
 
-          status = !s.pick && gotN && myTurn ? 'Du hast ' + gotN + (gotN === 1 ? ' Karte' : ' Karten') + ' gezogen (markiert).' : '&nbsp;';
+
+          status = handyKlein() ? '' : !s.pick && gotN && myTurn ? 'Du hast ' + gotN + (gotN === 1 ? ' Karte' : ' Karten') + ' gezogen (markiert).' : '&nbsp;';
         }
         let mine;
         if (seated) {
           const hs = hand.map((c, i) => ({ c: c, i: i })), rank = c => KINDS.indexOf(c);
           handSort(hs, (a, b) => rank(a.c) - rank(b.c), c => [0, 0, rank(c)], x => x.c);
-          mine = xMe(me, myTurn, '<span>Karten: <b>' + hand.length + '</b>' + (s.rules.pts ? ' · Gesamt: <b>' + s.scores[me] + ' P</b>' : '') + '</span>', (myTurn && s.drawn ? xBtn('pass', 'Weitergeben', '', 'small') : '') + xMmBtns(s, me, seated)) +
+          mine = xMe(me, myTurn, '<span>' + (gezText ? '' : 'Karten: ') + '<b>' + hand.length + '</b>' + (gezText || (s.rules.pts ? ' · Gesamt: <b>' + s.scores[me] + ' P</b>' : '')) + '</span>', (myTurn && s.drawn ? xBtn('pass', 'Weitergeben', '', 'small') : '') + xMmBtns(s, me, seated)) +
             (rausSehe() ? specHands() : xFan(hs.length, cw, k => { const h = hs[k], ok = myTurn && (!s.drawn || h.i === hand.length - 1 || s.rules.any) && !(hand.length === 1 && !s.rules.skipEnd && (h.c === 'S' || h.c === 'S2')), jmp = !myTurn && awJumpOk(s, me, h.i); return { c: (myTurn ? (ok ? 'ok' : 'no') : jmp ? 'ok jmp' : '') + (gotN && h.i >= hand.length - gotN ? ' got' : ''), a: 'data-a="c" data-i="' + h.i + '"', h: card(h.c, X) }; }));
         } else mine = specBar(s.order);
         return xMain(K, { chips: (s.rules.pts ? '<span class="chip">Runde ' + s.round + ' · bis ' + s.rules.goal + ' Punkte</span>' : '<span class="chip">Wer zuerst fertig ist, gewinnt</span>'), flash: flash, seats: seatsP, center: center, status: status, mine: mine });
@@ -23353,7 +23396,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       cols: [['Heilkunst', '#2f8f5b', ''], ['Wahrsagung', '#e0b21e', ''], ['Gestaltwandel', '#c8402f', ''], ['Sternkunde', '#2f6fc4', ''], ['Schöne Künste', '#7b4bb3', ''], ['Gaia', '#6b5a3a', ''], ['Goldene Sichel', '#b8902a', ''], ['Mistelzweig', '#5f7f4f', '']],
       cards: [].concat.apply([], DO.map(d => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(v => d + v))).concat(['G', 'S1', 'S2', 'M1', 'M2']), sample: ['a3', 'b12', 'c7', 'G', 'S1', 'M1'], colOf: colOf, label: label, card: card,
       def: { drRounds: 5, drSun: false }, nums: ['drRounds'], togs: ['drSun'], delay: xTrickDelay,
-      lobby: (st, h) => '<h3>Runden</h3>' + h.stepper('Anzahl der Runden', 'drRounds', Math.max(1, Math.min(15, st.drRounds || 5)), 1, 1, 15) + '<h3>Variante</h3>' + h.toggle('Mond und Sonne', 'Wer Gaia ausspielt, bestimmt für die Runde: Mond (die niedrigste Karte einer Farbe liegt oben) oder Sonne (die höchste). Aus: immer die niedrigste.', 'drSun', st.drSun),
+
+      variante: st => ({ k: 'drSun', bool: true, cur: st.drSun ? '1' : '0', list: [['0', 'Grundspiel', 'Oben liegt immer die niedrigste Karte einer Farbe.'], ['1', 'Mond und Sonne', 'Wer Gaia ausspielt, bestimmt für die Runde: Mond (die niedrigste Karte einer Farbe liegt oben) oder Sonne (die höchste).']] }),
+      lobby: (st, h) => '<h3>Runden</h3>' + h.stepper('Anzahl der Runden', 'drRounds', Math.max(1, Math.min(15, st.drRounds || 5)), 1, 1, 15),
 
       create(seats, st) { const s = { order: seats.slice(), round: 1, rounds: Math.max(1, Math.min(15, st.drRounds || 5)), cult: !!st.drSun, sun: false, scores: {}, hist: [], winner: null, seq: 0 }; seats.forEach(p => { s.scores[p] = 0; }); deal(s); return s; },
 
@@ -24574,8 +24619,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       cards: ALL, sample: ['a14', 'b13', 'c12', 'd11', 'a10'], colOf: colOf, label: (id, D) => ((D && D.games && D.games[K] && D.games[K].cols[colOf(id)] || {}).name || '') + ' ' + RS[rk(id)], card: card,
       def: { pkVar: 'holdem', pkStruct: 'nl', pkChips: 1000, pkLvl: 10, pkFelt: true, pkOdds: false }, nums: ['pkChips', 'pkLvl'], togs: ['pkFelt', 'pkOdds'], vals: { pkVar: Object.keys(VARS), pkStruct: Object.keys(STRUCT) },
       delay: s => s.phase === 'over' ? 0 : 1000,
-      lobby: (st, h) => '<h3>Variante</h3>' + h.choice('pkVar', st.pkVar || 'holdem', [['holdem', "Texas Hold'em", '2 eigene Karten, 5 in der Mitte'], ['omaha', 'Omaha', '4 eigene Karten, genau 2 davon + 3 aus der Mitte'], ['draw', 'Five Card Draw', '5 eigene Karten, einmal tauschen'], ['stud', 'Seven Card Stud', '7 eigene Karten, 4 davon offen; bis 7 Personen']]) +
-        '<h3>Einsätze</h3>' + h.choice('pkStruct', st.pkStruct || 'nl', [['nl', 'No-Limit', 'Erhöhen bis All-in'], ['pl', 'Pot-Limit', 'Erhöhen höchstens um den Pot'], ['fl', 'Limit', 'Feste Stufen, höchstens 4 Einsätze je Runde']]) +
+
+      variante: st => ({ k: 'pkVar', cur: st.pkVar || 'holdem', list: [['holdem', "Texas Hold'em", '2 eigene Karten, 5 in der Mitte'], ['omaha', 'Omaha', '4 eigene Karten, genau 2 davon + 3 aus der Mitte'], ['draw', 'Five Card Draw', '5 eigene Karten, einmal tauschen'], ['stud', 'Seven Card Stud', '7 eigene Karten, 4 davon offen; bis 7 Personen']] }),
+      lobby: (st, h) => '<h3>Einsätze</h3>' + h.choice('pkStruct', st.pkStruct || 'nl', [['nl', 'No-Limit', 'Erhöhen bis All-in'], ['pl', 'Pot-Limit', 'Erhöhen höchstens um den Pot'], ['fl', 'Limit', 'Feste Stufen, höchstens 4 Einsätze je Runde']]) +
         '<h3>Turnier</h3>' + h.stepper('Startchips', 'pkChips', Math.max(200, Math.min(10000, st.pkChips || 1000)), 100, 200, 10000) + h.stepper('Blinds steigen alle … Hände', 'pkLvl', Math.max(3, Math.min(40, st.pkLvl || 10)), 1, 3, 40) +
         '<p class="fine">Start mit Blinds 10/20, danach ungefähr ×1,5 je Stufe. Wer keine Chips mehr hat, ist raus; wer am Ende alle hat, gewinnt.</p>' +
         '<h3>Tisch</h3>' + h.toggle('Pokertisch', 'Grüner Filz mit Holzrand in der Tischmitte.', 'pkFelt', st.pkFelt !== false) + h.toggle('Gewinnchance anzeigen', 'Jeder sieht neben seiner Hand seine Gewinnchance in Prozent – berechnet nur mit den Karten, die er selbst kennt. Unabhängig vom Übungsmodus (Tipps).', 'pkOdds', st.pkOdds === true),
@@ -25203,9 +25249,11 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       html(X, s, me) {
         if (s.bets[me] !== undefined) UI.bjLetzt = { g: s.g, p: me, n: s.bets[me] };
         const seated = s.order.indexOf(me) >= 0, klein = handyKlein(), cw = cardW(), B = s.bank, os = Math.max(26, Math.min(klein ? 30 : 46, Math.round(cw * .55)));
+
+        const flach = klein && !gross() && (LW() > LH() || LH() / appZ() < (s.order.length > 4 ? 900 : 700));
         const an = p => !s.winner && (setzt(s, p) || fragt(s, p) || dran(s, p)), bank = p => B.p === p ? '<span class="tag gold">Bank</span>' : '';
         const info = p => '<span class="pts">Chips: <b>' + s.chips[p] + '</b></span>' + bank(p) + (s.outAt[p] ? '<span class="tag">raus</span>' : s.phase === 'bet' && s.bets[p] !== undefined ? stapel(s.bets[p]) : '');
-        const tv = gross(), fenster = aroundMe(s.order).map(p => xSeat(p, an(p), info(p), !tv && (s.box[p] || []).length ? haende(s, p, X, os, dran(s, p) ? jetzt(s, p) : null) : ''));
+        const tv = gross(), fenster = aroundMe(s.order).map(p => xSeat(p, an(p), info(p), !tv && (s.box[p] || []).length ? haende(s, p, X, flach ? 22 : os, dran(s, p) ? jetzt(s, p) : null) : ''));
 
         const auf = B.auf || s.phase === 'over', bankTisch = '<span class="bjs" data-mk="bjs">' + back(X) + '</span><div class="bjb"><span class="bjk">' + (B.c.length ? B.c.map((c, i) => '<span class="tc" data-mk="bjb:' + i + '">' + (i !== 1 || auf ? card(c, X) : back(X)) + '</span>').join('') : '<span class="tc"><span class="card slot"></span></span>') + '</span><span class="bju"><span class="tag">Bank' + (B.p ? ': ' + xNm(B.p) : '') + '</span>' + (B.c.length ? wertSchild(auf ? B.c : B.c.slice(0, 1), 'bjb:' + (auf ? B.c.length - 1 : 0)) : '') + '</span></div>';
         let center;
@@ -25217,12 +25265,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
           if (!s.winner && s.regel.ende === 'offen' && xLeitet(me)) center = center.replace('<div class="sumfoot">', '<div class="sumfoot">' + xBtn('ende', 'Partie auswerten', '', ''));
         } else {
-          const bw = Math.max(44, Math.min(klein ? 62 : 110, cw * 1.15));
+          const bw = flach ? 44 : Math.max(44, Math.min(klein ? 62 : 110, cw * 1.15));
           center = tv ? '' : '<div class="bjt" style="--cw:' + Math.round(bw) + 'px">' + bankTisch + '</div>';
         }
         if (tv) center = tisch(s, me, X, cw, fenster, bankTisch) + center;
         const mine = seated && tv ? xMe(me, an(me), info(me)) + '<div class="bjunten">' + (s.over ? '' : leiste(s, me)) + '</div>' : seated ? (s.over ? '' : leiste(s, me)) + xMe(me, an(me), info(me)) + '<div class="bjmein" style="min-height:' + Math.round(cw * 1.5625 + 34) + 'px">' + haende(s, me, X, (s.box[me] || []).length > 2 && klein ? Math.round(cw * .7) : cw, dran(s, me) ? jetzt(s, me) : null) + '</div>' : specBar(s.order);
-        return xMain(K, { cls: tv ? 'bjtv' : '', chips: '<span class="chip">Runde ' + s.round + (s.regel.ende === 'runden' ? ' von ' + s.regel.runden : '') + '</span><span class="chip">Einsatz ab ' + s.min + '</span>', seats: tv ? '' : fenster.join(''), center: center, mine: mine });
+        return xMain(K, { cls: tv ? 'bjtv' : flach ? 'bjflach' : '', chips: '<span class="chip">Runde ' + s.round + (s.regel.ende === 'runden' ? ' von ' + s.regel.runden : '') + '</span><span class="chip">Einsatz ab ' + s.min + '</span>', seats: tv ? '' : fenster.join(''), center: center, mine: mine });
       },
 
       rules() {
@@ -27151,7 +27199,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       cards: [].concat.apply([], WF.map(c => [1, 2, 3, 4, 5, 6, 7, 8].map(v => c + v))), sample: ['w5', 'r3', 'y2', 'g6', 'b4'], colOf: id => Math.max(0, WF.indexOf(id[0])), label: id => ['Weiß', 'Rot', 'Gelb', 'Grün', 'Blau'][WF.indexOf(id[0])] + ' ' + id.slice(1) + (id[1] > 6 ? ' (nur Longo)' : ''), card: id => die(+id.slice(1), id[0]),
       def: { qxVar: 'base' }, nums: [], togs: [], vals: { qxVar: Object.keys(VAR) },
       delay: s => s.ph === 'w' ? 650 : 900,
-      lobby: (st, h) => '<h3>Variante</h3>' + h.choice('qxVar', VAR[st.qxVar] ? st.qxVar : 'base', [
+
+      variante: st => ({ k: 'qxVar', cur: VAR[st.qxVar] ? st.qxVar : 'base', list: [
         ['base', 'Grundspiel', 'Rot/Gelb 2→12, Grün/Blau 12→2'],
         ['zahl', 'Zahlen gemischt', 'Zahlen jeder Reihe durcheinander; abgeschlossen wird mit der Zahl ganz rechts'],
         ['farbe', 'Farben gemischt', 'Jede Reihe hat vier Farbbereiche; farbige Würfel nur auf Felder ihrer Farbe'],
@@ -27160,8 +27209,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         ['lang', 'Lang (Achtseiter)', 'Würfel 1–8, Reihen 2–16, Abschluss mit den letzten zwei Zahlen ab 6 Kreuzen; jeder hat zwei Glückszahlen'],
         ['bonA', 'Bonusleiste', 'Umrandete Felder: nächstes Feld der Bonusleiste abhaken und sofort ein Kreuz in dieser Farbe'],
         ['bonB', 'Bonus-Symbole', 'Je zwei Felder mit gleichem Symbol: beide angekreuzt → Bonus (Extrakreuze, doppelte Reihe, +13, keine Fehlwurf-Strafe)'],
-        ['kette', 'Kette', 'Verbundene Felder: kreuzt du eins an, wird das Partnerfeld der Nachbarreihe automatisch mit angekreuzt']]) +
-        '<p class="fine">Das Spiel endet, sobald zwei Reihen geschlossen sind oder jemand den vierten Fehlwurf hat.</p>',
+        ['kette', 'Kette', 'Verbundene Felder: kreuzt du eins an, wird das Partnerfeld der Nachbarreihe automatisch mit angekreuzt']] }),
+      lobby: () => '<p class="fine">Das Spiel endet, sobald zwei Reihen geschlossen sind oder jemand den vierten Fehlwurf hat.</p>',
 
       create(seats, st) {
         st = st || {}; const v = VAR[st.qxVar] ? st.qxVar : 'base', sh = makeSheet(v), st0 = Math.floor(rnd() * seats.length);
@@ -27859,7 +27908,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       cards: [].concat.apply([], WF.map(c => [1, 2, 3, 4, 5, 6].map(v => c + v))), sample: ['w6', 'y2', 'b5', 'g3', 'o4', 'p1'], colOf: id => Math.max(0, WF.indexOf(id[0])), label: id => CNM[id[0]] + ' ' + id.slice(1), card: id => die(+id.slice(1), id[0]),
       def: { sgEd: 'gsc' }, nums: [], togs: [], vals: { sgEd: Object.keys(EDS) },
       delay: s => s.ph === 'roll' ? 700 : 900,
-      lobby: (st, h) => '<h3>Blatt</h3>' + h.choice('sgEd', EDS[st.sgEd] ? st.sgEd : 'gsc', EOPT) + '<p class="fine">4 Personen: 4 Runden · 3 Personen: 5 Runden · 1–2 Personen: 6 Runden. Allein spielst du abwechselnd aktiv und passiv.</p>',
+
+      variante: st => ({ k: 'sgEd', cur: EDS[st.sgEd] ? st.sgEd : 'gsc', list: EOPT }),
+      lobby: () => '<p class="fine">4 Personen: 4 Runden · 3 Personen: 5 Runden · 1–2 Personen: 6 Runden. Allein spielst du abwechselnd aktiv und passiv.</p>',
 
       create(seats, st) {
         st = st || {}; const ed = EDS[st.sgEd] ? st.sgEd : 'gsc';
@@ -30681,4 +30732,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:slv++I1s1vHmqrGpCoY+Tx2bic5RUHMYVtKKAmOXuobhjZqcZW5jjdbfKVbYYfUNFkdkKmQSBfL9ZxAFrW+Wlg== -->
+<!-- unterschrift:y8BaWT03zj9gsVGnRqZUD2TsuuhFAZXyhdAFqCwvEUEV0TqEzhIc3y0vaQoCeBCM2LBmUCjv3nuayTJ8GdbeSQ== -->
