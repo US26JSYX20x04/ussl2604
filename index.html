@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0511 -->
+<!-- 230Rund3 v.0512 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="0eba6fb9">
+<meta name="rund3-version" content="95c3e7d5">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-jgHCwJRvb8YKeS11WrOBN+YKEt2IwVj9iUZEV2oVjyc=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-JNRzq93vu29JQvnIWzmerEjgmvl57yuZrD2ad3xjTUA=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -1950,6 +1950,7 @@ body.lite #bg { display: none !important; }
 .edpart { min-height: 42px; padding: 8px 4px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--mist); font: inherit; font-weight: 700; cursor: pointer; }
 .edpart.on { color: var(--brass-2); border-bottom-color: var(--brass); }
 @media (max-width: 700px) { .edtop .field { flex: 1 1 40%; min-width: 0; } .edtop select { width: 100%; } .edparts ~ .edbody { min-height: 82vh; } }
+.edvorrat{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;margin:.6rem 0}
  
 #crop-cv { display: block; width: auto; height: auto; max-width: 100%; max-height: min(74vh, 900px); border-radius: var(--rund-m); cursor: grab; touch-action: none; }
 #crop-cv:active { cursor: grabbing; }
@@ -3541,7 +3542,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '0eba6fb9';
+var APP_V = '95c3e7d5';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6702,7 +6703,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0511' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0512' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -9278,27 +9279,56 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  async function ordnerVorrat(id) {
-    const o = ordnerVon(id), kenn = vorratKenn(id), da = () => S.code && S.meta && S.meta.designId === id, darf = () => imWlan() || vorratAntwort(id) === 'ja';
+
+  async function ordnerVorrat(id, hand) {
+    const o = ordnerVon(id), kenn = vorratKenn(id), H = () => vorratHand === kenn, da = () => H() || (S.code && S.meta && S.meta.designId === id), darf = () => H() || imWlan() || vorratAntwort(id) === 'ja';
+    if (hand) { vorratHand = kenn; vorratAb = 0; }
     if (vorratAn || vorratFertig === kenn || Date.now() < vorratAb || !o || !spDa() || inHuelle() || navigator.onLine === false) return;
     if (!darf() && (vorratAntwort(id) || (UI.vorratFrage || {}).k === kenn)) return;
     vorratAn = true;
     try {
-      const fehlt = [];
-      for (const g of ordnerSpiele(id)) { const url = new URL(ordnerAdr(o, g), location.href).href; if (!await caches.match(url)) fehlt.push(url); }
+      const fehlt = await vorratFehlt(id);
       if (fehlt.length && !darf()) { UI.vorratFrage = { id, k: kenn, n: fehlt.length }; requestRender(); }
       else {
         UI.vorratFrage = null;
         while (fehlt.length) {
-          await new Promise(f => setTimeout(f, 1500));
+          await new Promise(f => setTimeout(f, H() ? 200 : 1500));
           if (!da() || !darf()) break;
           const r = await fetch(fehlt[0]); if (!r.ok) throw new Error('HTTP ' + r.status);
-          await r.blob(); fehlt.shift();
+          await r.blob(); fehlt.shift(); vorratLage[kenn].n = fehlt.length; vorratZeigen(id);
         }
-        if (!fehlt.length && ordnerSpiele(id).length) { vorratFertig = kenn; if (UI.vorratSag) { UI.vorratSag = false; toast('Alle Karten sind jetzt auf diesem Gerät gespeichert.'); } }
+        if (!fehlt.length && ordnerSpiele(id).length) { vorratFertig = kenn; if (UI.vorratSag || H()) { UI.vorratSag = false; toast('Alle Karten sind jetzt auf diesem Gerät gespeichert.'); } }
       }
-    } catch (e) { vorratAb = Date.now() + 60000; console.warn('[Kartenrunde] Vorrat an Kartenbildern unterbrochen:', e && e.message); }
-    vorratAn = false;
+    } catch (e) { vorratAb = Date.now() + 60000; console.warn('[Kartenrunde] Vorrat an Kartenbildern unterbrochen:', e && e.message); if (H()) toast('Das Laden der Karten wurde unterbrochen. Bitte noch einmal versuchen.'); }
+    vorratAn = false; if (H()) vorratHand = ''; vorratZeigen(id);
+
+    const w = vorratHand && FEST_SETS.find(x => ordnerVon(x[0]) && vorratKenn(x[0]) === vorratHand); if (w) ordnerVorrat(w[0], true);
+  }
+
+  let vorratHand = ''; const vorratLage = {};
+
+  async function vorratFehlt(id) {
+    const o = ordnerVon(id), sp = ordnerSpiele(id), fehlt = [];
+    for (const g of sp) { const url = new URL(ordnerAdr(o, g), location.href).href; if (!await caches.match(url)) fehlt.push(url); }
+    vorratLage[vorratKenn(id)] = { n: fehlt.length, alle: sp.length }; return fehlt;
+  }
+
+  function vorratFeld(id) {
+    const q = vorratLage[vorratKenn(id)];
+    if (q && !q.p && !q.alle) return '<span class="fine">Ob alle Karten gespeichert sind, lässt sich gerade nicht feststellen. Bitte mit Internet noch einmal öffnen.</span>';
+    if (!q || !q.alle) return '<span class="fine">Es wird nachgesehen, welche Karten schon auf diesem Gerät sind …</span>';
+    if (!q.n) return '<span class="chip on">Alle Karten sind auf diesem Gerät gespeichert</span>';
+    if (vorratHand === vorratKenn(id)) return '<span class="fine" role="status">Karten werden geladen: ' + (q.alle - q.n) + ' von ' + q.alle + ' Spielen fertig …</span>';
+    return '<button class="btn small primary" data-act="vorratAlle" data-v="' + id + '">Alle laden</button><span class="fine">Karten für ' + (q.n === 1 ? 'ein Spiel fehlen' : q.n + ' Spiele fehlen') + ' auf diesem Gerät, etwa ' + Math.max(1, Math.round(q.n * .8)) + ' MB. Danach gehen sie auch ohne Internet.</span>';
+  }
+
+  function vorratZeigen(id) { const e = S.modal === 'editor' && ED.id === id && document.getElementById('ed-vorrat'); if (e) e.innerHTML = vorratFeld(id); }
+
+  function vorratBox(id) {
+    if (!ordnerVon(id) || inHuelle() || !spDa()) return '';
+    const k = vorratKenn(id), q = vorratLage[k];
+    if (!vorratAn && !(q && (q.p || !q.n && q.alle))) { vorratLage[k] = Object.assign({ n: 0, alle: 0 }, q, { p: true }); ordnerInfo(id).then(da => da ? vorratFehlt(id) : null).catch(e => { __kw(e); }).then(() => { if (vorratLage[k]) vorratLage[k].p = false; vorratZeigen(id); }); }
+    return '<div id="ed-vorrat" class="edvorrat">' + vorratFeld(id) + '</div>';
   }
 
   function vorratHTML() {
@@ -12482,6 +12512,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       LS.set('wiz.vorrat', JSON.stringify({ k: q.k, a: el.dataset.v === 'ja' ? 'ja' : 'nein', t: Date.now() }));
       if (el.dataset.v === 'ja') { UI.vorratSag = true; ordnerVorrat(q.id); }
       requestRender();
+    },
+
+    vorratAlle(el) {
+      const id = el.dataset.v; if (navigator.onLine === false) { toast('Dafür braucht dieses Gerät kurz Internet.'); return; }
+      if ((UI.vorratFrage || {}).id === id) { UI.vorratFrage = null; requestRender(); }
+      LS.set('wiz.vorrat', JSON.stringify({ k: vorratKenn(id), a: 'ja', t: Date.now() })); ordnerVorrat(id, true); vorratZeigen(id);
     },
 
 
@@ -18922,7 +18958,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       (active ? '<span class="chip on">Liegt auf dem Tisch</span>' : isHost() ? '<button class="btn small primary" data-act="edUse">Am Tisch verwenden</button>' : '<span class="fine">Die Spielleitung wählt das Kartenset für den Tisch.</span>') +
       (ro ? hoch : bt('edNew', '+ Neues Set') + (custom ? bt('edMore', '⋯ Mehr', ' aria-expanded="' + !!ED.more + '"') : bt('edNew', 'Kopie anlegen', ' data-v="kopie"') + hoch)) + '</div>' +
       (custom && !ro ? ED.more ? '<div class="edpbox edmore"><div class="edinfo"><div class="field text ednm"><label for="ed-name">Name des Kartensets</label><input id="ed-name" type="text" data-ed="name" value="' + esc(D.name) + '" maxlength="24"></div>' + edSizeChip(X) + '</div>' +
-        '<div class="edacts">' + bt('edNew', 'Kopie anlegen', ' data-v="kopie"') + bt('edExport', 'Kartenset herunterladen') + hoch + bt('edDelete', 'Kartenset löschen') + '</div>' + edSizeHTML(X) + '</div>' : '' : '<div class="edpbox">' + prev + '</div>');
+        '<div class="edacts">' + bt('edNew', 'Kopie anlegen', ' data-v="kopie"') + bt('edExport', 'Kartenset herunterladen') + hoch + bt('edDelete', 'Kartenset löschen') + '</div>' + edSizeHTML(X) + '</div>' : '' : '<div class="edpbox">' + prev + '</div>') + vorratBox(X.id);
     const ansehen = '<section class="wide"><h3>' + (WUERFELSPIEL[tab] ? 'Würfel von ' : 'Karten von ') + GN + '</h3>' + edGrid(tab, (k, z) => '<span class="gc' + (X.imgs[k] ? ' has' : '') + '" aria-label="' + esc(slotLabel(k, D)) + '">' + slotCard(z || k, X, '') + '</span>') + '</section>';
     if (ro) return h + '<p class="fine">Nur ansehen: Ändern kann die Spielleitung. Mit „Kartenset hochladen“ bietest du ihr ein eigenes Set an – sobald sie annimmt, wird es übertragen.</p>' + ansehen;
     if (!custom) return h + '<p class="ednote">Dieses Kartenset gehört zum Spiel und bleibt unverändert. Mit „Kopie anlegen“ bekommst du ein eigenes Set mit demselben Aussehen, das du ändern kannst.</p>' + ansehen;
@@ -31062,4 +31098,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:5OzM8vGHnrtBvRyRKBgnAxedKeAVCfVy3Xgh7SeUREJX0ObpYWlPAEZrMAo/vmknFAeA0xALVRw0XL4z6/Sd1A== -->
+<!-- unterschrift:5dZR7BUnwyH8E5iLV2TiiE/qSUtbXFsW3u+aMrixGIsTFMYwDnIRT8y7VzTjJXVf9zB59Nmi7+7cuzqNae31ZA== -->
