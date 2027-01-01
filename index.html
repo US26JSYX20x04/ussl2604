@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0510 -->
+<!-- 230Rund3 v.0511 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="5b287d34">
+<meta name="rund3-version" content="0eba6fb9">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-bG1Zm9D2kOFpGe9DaPS6AzTaqdZFVFA+ot2n3B8Tp9c=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-jgHCwJRvb8YKeS11WrOBN+YKEt2IwVj9iUZEV2oVjyc=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -3541,7 +3541,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '5b287d34';
+var APP_V = '0eba6fb9';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5820,6 +5820,68 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
+(function (root) {
+  'use strict';
+
+  const K = 'wiz.eig', HALTBAR = 2 * 864e5, MAX = 3, V4 = /^(?!0\.|127\.|169\.254\.)\d{1,3}(\.\d{1,3}){3}$/;
+
+  function lesen() {
+    try { const l = JSON.parse(root.localStorage.getItem(K) || '[]'), t = Date.now(); return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && V4.test(x[0]) && t - x[1] < HALTBAR).slice(0, MAX); } catch (e) { return []; }
+  }
+
+  const teile = z => { const p = String(z || '').trim().split(' '); return p.length > 7 && /^udp$/i.test(p[2]) && p[7] === 'host' ? p : null; };
+
+  function merken(z) {
+    const p = teile(z); if (!p || !V4.test(p[4])) return;
+    const alt = lesen(), t = Date.now(); if (alt[0] && alt[0][0] === p[4] && t - alt[0][1] < 60000) return;
+    try { root.localStorage.setItem(K, JSON.stringify([[p[4], t]].concat(alt.filter(x => x[0] !== p[4])).slice(0, MAX))); } catch (e) { }
+  }
+
+  const H = 'wiz.hot', PRIV = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/, hotGut = a => V4.test(a) && PRIV.test(a);
+
+  function hot() { try { const l = JSON.parse(root.localStorage.getItem(H) || '[]'), t = Date.now(); return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && hotGut(x[0]) && t - x[1] < 864e5).slice(0, 2); } catch (e) { return []; } }
+
+  function lernen(pc) {
+    if (!pc || !pc.getStats) return Promise.resolve(false); let neu = false;
+    return Promise.race([pc.getStats().then(st => st.forEach(x => {
+      const a = x.address || x.ip; if (x.type !== 'local-candidate' || x.candidateType !== 'prflx' || !hotGut(a)) return;
+      if (!hot().some(y => y[0] === a)) neu = true;
+      root.localStorage.setItem(H, JSON.stringify([[a, Date.now()]].concat(hot().filter(y => y[0] !== a)).slice(0, 2)));
+    })), new Promise(f => setTimeout(f, 1000))]).then(() => neu, () => neu);
+  }
+
+  function dazu(z) {
+    const p = teile(z); if (!p) return []; const name = /\.local$/i.test(p[4]); if (!name && !V4.test(p[4])) return [];
+    return hot().concat(name ? lesen() : []).filter((x, i, l) => x[0] !== p[4] && l.findIndex(y => y[0] === x[0]) === i).map((x, i) => { const q = p.slice(); q[0] = q[0].replace(/:.*/, ':' + (7000 + i)); q[3] = String(Math.max(1, +q[3] - 1 - i)); q[4] = x[0]; return q.join(' '); });
+  }
+
+  const sdpDazu = sdp => String(sdp).replace(/^a=(candidate:.*?)\r?$/gm, (zeile, z) => { merken(z); return [zeile.trim()].concat(dazu(z).map(x => 'a=' + x)).join('\r\n') + '\r'; });
+
+  function anPeer(peer) {
+    const s = peer && peer.socket; if (!s || typeof s.send !== 'function' || s.__eig) return peer;
+    s.__eig = true; const senden = s.send.bind(s);
+    s.send = m => {
+      senden(m); const c = m && m.type === 'CANDIDATE' && m.payload && m.payload.candidate; if (!c) return;
+      merken(c.candidate); dazu(c.candidate).forEach(x => senden(Object.assign({}, m, { payload: Object.assign({}, m.payload, { candidate: { candidate: x, sdpMid: c.sdpMid, sdpMLineIndex: c.sdpMLineIndex, usernameFragment: c.usernameFragment } }) })));
+    };
+    return peer;
+  }
+
+  function nachsehen() {
+    let pc; try { pc = new root.RTCPeerConnection(); } catch (e) { return; }
+    pc.onicecandidate = e => { if (e.candidate) merken(e.candidate.candidate); };
+    pc.createDataChannel('x'); pc.createOffer().then(o => pc.setLocalDescription(o)).catch(() => {}); setTimeout(() => { try { pc.close(); } catch (e) { } }, 3000);
+  }
+  root.WizEig = { da: () => lesen().length > 0, merken, dazu, sdpDazu, anPeer, nachsehen, lernen };
+})(typeof window !== 'undefined' ? window : globalThis);
+;
+
+
+
+
+
+
+
 
 (function (root) {
   'use strict';
@@ -5877,8 +5939,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       await pc.setLocalDescription(await pc.createOffer());
 
       await new Promise(r => { const f = () => { if (pc.iceGatheringState === 'complete') r(); }; pc.addEventListener('icegatheringstatechange', f); setTimeout(r, 2000); f(); });
+      if (await root.WizEig.lernen(c.peerConnection) && h.neueAdresse) h.neueAdresse(c);
       if (h.wk.eigene) h.wk.eigene(pc);
-      if (vorrat.get(id) === liste && pc.localDescription) h.senden(c, { t: 'rv', k: e.k, o: pc.localDescription.sdp });
+      if (vorrat.get(id) === liste && pc.localDescription) h.senden(c, { t: 'rv', k: e.k, o: root.WizEig.sdpDazu(pc.localDescription.sdp) });
     }
 
     function gastFragt(c) {
@@ -6028,7 +6091,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const pc = new root.RTCPeerConnection(), nr = Math.random().toString(36).slice(2, 6).padEnd(4, '0'); let steht = false, zu = false, antwort = false, warum = ''; merke(pc);
     rohLeitung(pc, pc.createDataChannel('qr'), l => { steht = true; da(l); });
     await pc.setLocalDescription(await pc.createOffer()); await gesammelt(pc);
-    const text0 = packen('A', code, nr, pc.localDescription.sdp), eigen = auspacken(text0).wege; dg('Angebot erstellt · eigene Adressen: ' + adrText(eigen));
+    const text0 = packen('A', code, nr, root.WizEig.sdpDazu(pc.localDescription.sdp)), eigen = auspacken(text0).wege; dg('Angebot erstellt · eigene Adressen: ' + adrText(eigen));
     return {
       text: text0, warum: () => warum,
 
@@ -6057,7 +6120,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     try { await pc.setRemoteDescription({ type: 'offer', sdp: bauSdp(o) }); await pc.setLocalDescription(await pc.createAnswer()); await gesammelt(pc); }
     catch (e) { try { pc.close(); } catch (x) { } return { fehler: 'Der Code ließ sich nicht verwenden. Bitte die Spielleitung um einen neuen.' }; }
     klopfen(pc, o, () => steht || zu);
-    const text1 = packen('B', o.code, o.nr, pc.localDescription.sdp), eigen = auspacken(text1).wege, warum = grund(eigen, o.wege);
+    const text1 = packen('B', o.code, o.nr, root.WizEig.sdpDazu(pc.localDescription.sdp)), eigen = auspacken(text1).wege, warum = grund(eigen, o.wege);
     dg('Code der Spielleitung gelesen · ihre Adressen: ' + adrText(o.wege) + ' · eigene: ' + adrText(eigen));
     return { code: o.code, text: text1, warum: () => warum, zu() { zu = true; if (!steht) try { pc.close(); } catch (e) { } } };
   }
@@ -6147,7 +6210,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       try {
         rohLeitung(pc, pc.createDataChannel('wk'), l => h.gefunden(l));
         await pc.setLocalDescription(await pc.createOffer()); await gesammelt(pc);
-        const s = pc.localDescription.sdp; await pc.setRemoteDescription({ type: 'answer', sdp: bauSdp({ art: 'B', ufrag: m.u, pwd: m.p, fp: m.f }) });
+        const s = root.WizEig.sdpDazu(pc.localDescription.sdp); await pc.setRemoteDescription({ type: 'answer', sdp: bauSdp({ art: 'B', ufrag: m.u, pwd: m.p, fp: m.f }) });
         h.adr('Dieses Gerät', wegeAus(s));
         h.senden(c, { t: 'wb', k: m.k, u: feld(s, 'ice-ufrag'), p: feld(s, 'ice-pwd'), f: feld(s, 'fingerprint').split(' ')[1], w: wegeAus(s) });
       } catch (e) { warten = warten.filter(x => x !== pc); try { pc.close(); } catch (x) { } }
@@ -6183,7 +6246,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (!alt && halte.size >= 8) return; const pc = new root.RTCPeerConnection(); halte.set(m.g, pc);
       try {
         rohLeitung(pc, pc.createDataChannel('verm'), l => { halte.delete(m.g); vermitteln(l); });
-        await pc.setLocalDescription(await pc.createOffer()); await gesammelt(pc); const s = pc.localDescription.sdp;
+        await pc.setLocalDescription(await pc.createOffer()); await gesammelt(pc); const s = root.WizEig.sdpDazu(pc.localDescription.sdp);
         await pc.setRemoteDescription({ type: 'answer', sdp: bauSdp({ art: 'B', ufrag: m.u, pwd: m.p, fp: m.f }) });
         h.senden(c, { t: 'vb', g: m.g, u: feld(s, 'ice-ufrag'), p: feld(s, 'ice-pwd'), f: feld(s, 'fingerprint').split(' ')[1], w: wegeAus(s) });
       } catch (e) { halte.delete(m.g); try { pc.close(); } catch (x) { } }
@@ -6639,7 +6702,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0510' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0511' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -6703,6 +6766,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const ERS = root.WizErsatz.makeErsatz({ senden: (c, m) => sendTo(c, m), dg, wk: WK,
 
       neuerGast: c => { if (role !== 'host' || closed) { c.close(); return; } dg('Gast kommt über eine Ersatzverbindung zurück'); hostWire(c); },
+
+      neueAdresse: von => { if (role !== 'host' || closed) return; dg('Eigene Hotspot-Adresse gelernt, geht an alle Mitspieler'); conns.forEach(c => { if (c !== von && c.open) sendTo(c, { t: 'rn' }); }); },
       gefunden: c => ersatzDa(c) });
     let qrVor = null;
 
@@ -7629,7 +7694,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     function openHostPeer(roomCode) {
       return loadPeerLib().then(() => new Promise((res, rej) => {
         let opened = false;
-        peer = new root.Peer(PEER_PREFIX + roomCode, peerOpts());
+        peer = root.WizEig.anPeer(new root.Peer(PEER_PREFIX + roomCode, peerOpts()));
         const to = setTimeout(() => { if (!opened) { try { peer.destroy(); } catch (e) { __kw(e); } rej(new Error('Der Vermittlungsdienst antwortet nicht. Bitte später erneut versuchen.')); } }, 15000);
         peer.on('open', () => { opened = true; clearTimeout(to); linkUp = true; hooks.onLink(true); hooks.onPresence(presenceList()); res(); });
         peer.on('connection', hostWire);
@@ -7653,7 +7718,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       if (closed) return;
       const first = { pending: false };
       dienstAt = Date.now();
-      ruhe = false; peer = new root.Peer(gastId(), peerOpts());
+      ruhe = false; peer = root.WizEig.anPeer(new root.Peer(gastId(), peerOpts()));
       peer.on('open', () => dienstOffen(first));
       peer.on('disconnected', dienstWeg);
       peer.on('error', e => { const z = cand || conn; if (e.type === 'peer-unavailable' && z && !z._ersatz && z._fail) z._fail(new Error('Raum nicht erreichbar.')); });
@@ -7667,7 +7732,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       try { if (peer) peer.destroy(); } catch (e) { __kw(e); }
       conn = null; clearTimeout(retryT);
 
-      const p2 = new root.Peer(PEER_PREFIX + code, peerOpts());
+      const p2 = root.WizEig.anPeer(new root.Peer(PEER_PREFIX + code, peerOpts()));
       let ok = false;
       let aus = false;
       const giveUp = () => { if (ok || aus) return; aus = true; takeAb = null; clearTimeout(to); taking = false; try { p2.destroy(); } catch (e) { __kw(e); } clientReopen(); };
@@ -7917,7 +7982,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         const first = normal = { pending: true, res, rej };
         let opened = false;
         dg('Melde mich beim Vermittlungsdienst an …');
-        ruhe = false; peer = new root.Peer(gastId(), peerOpts());
+        ruhe = false; peer = root.WizEig.anPeer(new root.Peer(gastId(), peerOpts()));
         const to = setTimeout(() => { if (!opened && first.pending) { first.pending = false; dg('Vermittlungsdienst antwortet nicht'); rej(new Error('Der Vermittlungsdienst antwortet nicht. Bitte später erneut versuchen.')); } }, 15000);
 
         const all = setTimeout(() => {
@@ -8184,7 +8249,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!md || !md.getUserMedia) return Promise.resolve(false);
 
 
-    const go = () => md.getUserMedia({ audio: true }).then(st => { st.getTracks().forEach(t => t.stop()); LS.set('wiz.lan', '1'); UI.lanOn = true; window.__lanOn = true; return true; });
+    const go = () => md.getUserMedia({ audio: true }).then(st => { st.getTracks().forEach(t => t.stop()); LS.set('wiz.lan', '1'); UI.lanOn = true; window.__lanOn = true; window.WizEig.nachsehen(); return true; });
     if (ask) return go().catch(() => false);
     if (LS.get('wiz.lan') !== '1' || !navigator.permissions || !navigator.permissions.query) return Promise.resolve(false);
     return navigator.permissions.query({ name: 'microphone' }).then(r => r.state === 'granted' && !UI.lanOn && !UI.lanGefragt ? go() : false).catch(() => false);
@@ -8193,10 +8258,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   async function lanVor() {
     if (UI.lanOn || UI.lanGefragt || LS.get('wiz.lan') !== '1' || document.hidden || !navigator.mediaDevices) return;
-    UI.lanGefragt = true; let st = '';
-    try { st = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (e) { st = ''; }
-    if (st === 'denied' || UI.lanOn) return;
-    if (st !== 'granted') toast('WLAN-Hilfe: Bitte das Mikrofon kurz erlauben. Es wird nichts aufgenommen.');
+    let st = ''; try { st = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (e) { st = ''; }
+    if (st === 'denied' || UI.lanOn || UI.lanGefragt) return;
+    if (st !== 'granted' && !UI.lanSpaet && window.WizEig.da()) {
+      UI.lanSpaet = true; DIAG.dg('WLAN-Hilfe: gemerkte Adresse wird mitgeschickt, ohne neue Freigabe');
+      setTimeout(() => { if (S.code || !S.zurueck || UI.lanOn || document.hidden) return; lanVor().then(() => { if (UI.lanOn && S.zurueck && !S.code) { if (S.busy) { UI.zurNeu = true; backend.nichtWarten(); } else joinRoom(S.zurueck, false, true); } }); }, 15000);
+      return;
+    }
+    UI.lanGefragt = true; if (st !== 'granted') toast('WLAN-Hilfe: Bitte das Mikrofon kurz erlauben. Es wird nichts aufgenommen.');
     const ok = await Promise.race([lanUnlock(true), new Promise(w => setTimeout(w, 15000, null))]);
     DIAG.dg('WLAN-Hilfe nach dem Laden: ' + (ok ? 'wieder an' : ok === null ? 'keine Antwort, weiter ohne' : 'nicht erlaubt'));
   }
@@ -10322,7 +10391,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const isIPad = () => /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-  const fsAutoOn = () => { const v = LS.get('wiz.fsauto'); return fsOk() && !isApp() && (v ? v === '1' : isIPad()); };
+  const fsAutoOn = () => { const v = LS.get('wiz.fsauto'); return fsOk() && !isApp() && (v ? v === '1' : isIPad() || /Android|iPhone/.test(navigator.userAgent)); };
 
   function fsRaum(an) {
     FSA.n = 0; FSA.will = an && fsAutoOn() && !fsEl();
@@ -15218,7 +15287,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const lanBox = more => '<div class="connbtns">' + (UI.lanOn ? '<span class="tag gold">WLAN-Hilfe an</span>' : '<button class="btn small" data-act="lanHelp">' + ico('funk') + 'WLAN-Hilfe einschalten</button>') + (more || '') + '</div>' +
     '<p class="fine">Klappt es im selben WLAN nicht? Wenn die WLAN-Hilfe eingeschaltet wird, fragt der Browser einmal nach dem Mikrofon. Das Mikrofon wird dabei nur kurz geöffnet und sofort wieder geschlossen – nichts wird aufgenommen. Durch die Freigabe nutzt der Browser beim Verbinden die echte WLAN-Adresse statt eines Decknamens, sodass sich Geräte im selben WLAN direkt finden.</p>' +
-    (isIOS() ? '<p class="fine">iPhone und iPad vergessen die Freigabe bei jedem Neuladen. Das Spiel fragt dann beim Verbinden von selbst noch einmal. Ganz ohne Nachfrage geht es in Safari: in der Adressleiste auf das Seitenmenü tippen → „Website-Einstellungen“ → Mikrofon → „Erlauben“.</p>' : '');
+    (isIOS() ? '<p class="fine">iPhone und iPad vergessen die Freigabe bei jedem Neuladen. Das Spiel merkt sich deshalb die WLAN-Adresse und fragt nur noch einmal, wenn es damit nicht klappt. Dauerhaft erlauben in Safari: in der Adressleiste auf das Seitenmenü tippen → „Website-Einstellungen“ → Mikrofon → „Erlauben“.</p>' : '');
 
 
   const HW = { z: [['–', 'wird gelesen …']], at: 0, an: false };
@@ -30993,4 +31062,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:TL6Qt00yyYEoSnZ5h1V0RgfiMJhcKodse+zQlXq9/zzM6EaS5a3cXWRo6HzAo5cdlBk3VpgQz6JSabd/ljULNQ== -->
+<!-- unterschrift:5OzM8vGHnrtBvRyRKBgnAxedKeAVCfVy3Xgh7SeUREJX0ObpYWlPAEZrMAo/vmknFAeA0xALVRw0XL4z6/Sd1A== -->
