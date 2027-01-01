@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0509 -->
+<!-- 230Rund3 v.0510 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="fd8c58ba">
+<meta name="rund3-version" content="5b287d34">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-xMZM0lcQpNdf/oM8V+bI/NPmZIfu6CNjz4xiTgPtsfc=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-bG1Zm9D2kOFpGe9DaPS6AzTaqdZFVFA+ot2n3B8Tp9c=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -3541,7 +3541,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = 'fd8c58ba';
+var APP_V = '5b287d34';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6639,7 +6639,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0509' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0510' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -8187,7 +8187,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const go = () => md.getUserMedia({ audio: true }).then(st => { st.getTracks().forEach(t => t.stop()); LS.set('wiz.lan', '1'); UI.lanOn = true; window.__lanOn = true; return true; });
     if (ask) return go().catch(() => false);
     if (LS.get('wiz.lan') !== '1' || !navigator.permissions || !navigator.permissions.query) return Promise.resolve(false);
-    return navigator.permissions.query({ name: 'microphone' }).then(r => r.state === 'granted' ? go() : false).catch(() => false);
+    return navigator.permissions.query({ name: 'microphone' }).then(r => r.state === 'granted' && !UI.lanOn && !UI.lanGefragt ? go() : false).catch(() => false);
+  }
+
+
+  async function lanVor() {
+    if (UI.lanOn || UI.lanGefragt || LS.get('wiz.lan') !== '1' || document.hidden || !navigator.mediaDevices) return;
+    UI.lanGefragt = true; let st = '';
+    try { st = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (e) { st = ''; }
+    if (st === 'denied' || UI.lanOn) return;
+    if (st !== 'granted') toast('WLAN-Hilfe: Bitte das Mikrofon kurz erlauben. Es wird nichts aufgenommen.');
+    const ok = await Promise.race([lanUnlock(true), new Promise(w => setTimeout(w, 15000, null))]);
+    DIAG.dg('WLAN-Hilfe nach dem Laden: ' + (ok ? 'wieder an' : ok === null ? 'keine Antwort, weiter ohne' : 'nicht erlaubt'));
   }
   setTimeout(() => { lanUnlock(false).then(ok => { if (ok && typeof requestRender === 'function') requestRender(); }); }, 0);
 
@@ -9914,7 +9925,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (S.busy || needName()) return;
     S.busy = true; S.err = ''; render();
     try {
-      let code;
+      let code; if (S.mode === 'peer') await lanVor();
       const feld = String(S.joinCode || '').trim().toUpperCase(), want = feld === S.zurueck ? '' : feld;
       if (/^[A-Z0-9]{6}$/.test(want)) {
 
@@ -9950,12 +9961,13 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!/^[A-Z0-9]{6}$/.test(code)) { S.err = ERR_CODE; render(); return; }
 
     if (resumeHost && S.mode === 'peer' && backend.warGast) {
-      S.busy = true; render(); const g = await backend.warGast(code).catch(() => false); S.busy = false;
+      S.busy = true; render(); await lanVor(); const g = await backend.warGast(code).catch(() => false); S.busy = false;
       if (g) { const alt = LS.get('wiz.last'); await joinRoom(code, false, false); if (S.code) return; if (alt) LS.set('wiz.last', alt); }
     }
     S.busy = true; S.err = ''; S.zurueck = zurueck && !resumeHost ? code : null; UI.zurNeu = UI.zurAus = false; if (S.zurueck && !UI.zurT) UI.zurT = Date.now(); render();
     try {
       if (S.mode === 'peer') {
+        await lanVor();
         if (resumeHost) {
           const bisT = Date.now() + 90000;
           for (let i = 0; ; i++) {
@@ -15205,7 +15217,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
 
   const lanBox = more => '<div class="connbtns">' + (UI.lanOn ? '<span class="tag gold">WLAN-Hilfe an</span>' : '<button class="btn small" data-act="lanHelp">' + ico('funk') + 'WLAN-Hilfe einschalten</button>') + (more || '') + '</div>' +
-    '<p class="fine">Klappt es im selben WLAN nicht? Wenn die WLAN-Hilfe eingeschaltet wird, fragt der Browser einmal nach dem Mikrofon. Das Mikrofon wird dabei nur kurz geöffnet und sofort wieder geschlossen – nichts wird aufgenommen. Durch die Freigabe nutzt der Browser beim Verbinden die echte WLAN-Adresse statt eines Decknamens, sodass sich Geräte im selben WLAN direkt finden.</p>';
+    '<p class="fine">Klappt es im selben WLAN nicht? Wenn die WLAN-Hilfe eingeschaltet wird, fragt der Browser einmal nach dem Mikrofon. Das Mikrofon wird dabei nur kurz geöffnet und sofort wieder geschlossen – nichts wird aufgenommen. Durch die Freigabe nutzt der Browser beim Verbinden die echte WLAN-Adresse statt eines Decknamens, sodass sich Geräte im selben WLAN direkt finden.</p>' +
+    (isIOS() ? '<p class="fine">iPhone und iPad vergessen die Freigabe bei jedem Neuladen. Das Spiel fragt dann beim Verbinden von selbst noch einmal. Ganz ohne Nachfrage geht es in Safari: in der Adressleiste auf das Seitenmenü tippen → „Website-Einstellungen“ → Mikrofon → „Erlauben“.</p>' : '');
 
 
   const HW = { z: [['–', 'wird gelesen …']], at: 0, an: false };
@@ -20899,7 +20912,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     if (S.busy && backend && backend.nichtWarten) backend.nichtWarten();
     for (let i = 0; S.busy && i < 140; i++) await new Promise(r => setTimeout(r, 500));
-    qrEnde(); S.modal = null; renderModal(true); backend.qrVor(l); S.joinCode = code; joinRoom(code);
+    qrEnde(); S.modal = null; renderModal(true); backend.qrVor(l); S.joinCode = code; UI.lanGefragt = true; joinRoom(code);
   }
 
   function qrHTML() {
@@ -30980,4 +30993,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:c75fB/zNWSfiW52P/IavsCVIS7i8OQOaikoWDhQROrW4V4xa4uj5ulr2gk+1L8kxbix40jhf+OT45LZbW8yf/g== -->
+<!-- unterschrift:TL6Qt00yyYEoSnZ5h1V0RgfiMJhcKodse+zQlXq9/zzM6EaS5a3cXWRo6HzAo5cdlBk3VpgQz6JSabd/ljULNQ== -->
