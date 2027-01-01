@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0501 -->
+<!-- 230Rund3 v.0505 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="00672c3f">
+<meta name="rund3-version" content="8e8e08f4">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-pVYZ5zL1FOMnluZxxYo5vzVKPD/y3ZH0DOT9v4lrp9c=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-phkiFn/oSqTVpBGia5lYYL1GuEhXiuQ72i5cVorbO8E=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -66,7 +66,7 @@ if (window.top === window) {
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-html { touch-action: manipulation; }    
+html { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }    
 body { background-color: var(--night); color: var(--parch); font: 400 17px/1.45 var(--body); -webkit-text-size-adjust: 100%; font-variant-numeric: lining-nums; text-rendering: optimizeLegibility; }
 #app { min-height: 100%; display: flex; flex-direction: column; }
  
@@ -1361,6 +1361,7 @@ body.htisch main.game.round .seats > .seat > .st > .minis.zahl { position: stati
 .hc.arriving, .cbc.arriving { visibility: hidden; }
 .mebar .trm { margin: 0 auto; display: inline-flex; align-items: center; gap: 5px; font-size: var(--s-fein); color: var(--parch); white-space: nowrap; }
 .mebar .trm .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.mebar .trm.leer { visibility: hidden; }    
 .mebar .trm + .ss { margin-left: 0; }
  
 .mebar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 12px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--rund-m); background: color-mix(in srgb, var(--night) 50%, transparent); position: relative; width: calc(100% - 24px); max-width: 680px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
@@ -3539,7 +3540,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '00672c3f';
+var APP_V = '8e8e08f4';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6604,7 +6605,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0501' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0505' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -9082,34 +9083,80 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   }
 
 
+  function vorschauBilder(id, g, m) {
+    const q = ordnerStand[id].spiele[g], alt = q.imgs, v = {};
+    try { q.imgs = m; (vorschauKarten(g, ordnerX(id)).join('').match(/\bk-\w+/g) || []).forEach(x => { const k = x.slice(2); if (m[k]) v[k] = m[k]; }); } finally { q.imgs = alt; }
+    return v;
+  }
+
+  const ordnerVoll = () => !UI.lite || ordnerKopie || S.modal === 'editor' || !!(S.meta && S.meta.status === 'playing');
+
+
+
   function ordnerLaden(id, g) {
     return ordnerInfo(id).then(da => {
       if (!da) return false;
       const st = ordnerStand[id].spiele;
       if (ordnerSpiele(id).indexOf(g) < 0) return true;
       const q = st[g] || (st[g] = {});
-      if (q.imgs) return true;
       if (q.p) return q.p;
+      if (q.alle ? !ordnerVoll() : q.imgs) return true;
       if (q.zeit && Date.now() - q.zeit < 30000) return false;
-      return q.p = ordnerDatei(ordnerVon(id), g).then(o => {
+      return q.p = (q.alle ? Promise.resolve(q.alle) : ordnerDatei(ordnerVon(id), g)).then(async o => {
+        let m = q.alle;
+        if (!m) {
 
-        const m = {}; Object.keys(o || {}).forEach(k => { if (IMG_KEY.test(k) && keyGame(k) === g && typeof o[k] === 'string' && DATA_RE.test(o[k])) m[k] = o[k]; });
-        if (!Object.keys(m).length) throw new Error('keine Bilder');
-        q.imgs = m; q.p = null; delete festDaten[id];
-        refreshDyn(); requestRender(); if (S.modal === 'editor') renderModal();
+          m = {}; Object.keys(o || {}).forEach(k => { if (IMG_KEY.test(k) && keyGame(k) === g && typeof o[k] === 'string' && DATA_RE.test(o[k])) m[k] = o[k]; });
+          if (!Object.keys(m).length) throw new Error('keine Bilder');
+          q.alle = m;
+        }
+
+        const zeig = bilder => { q.imgs = bilder; delete festDaten[id]; refreshDyn(); requestRender(); if (S.modal === 'editor') renderModal(); };
+
+        if (!q.imgs && !(S.meta && S.meta.status === 'playing')) { const v = vorschauBilder(id, g, m); await blobVorab(Object.values(v)); if (Object.keys(v).length) zeig(v); }
+        if (ordnerVoll()) { await blobVorab(Object.values(m)); q.alle = null; zeig(m); }
+        q.p = null;
         return true;
       }).catch(e => { q.p = null; q.zeit = Date.now(); ordnerFehlt(id, g, e); return false; });
     });
   }
 
+
+  async function ordnerVorStart() {
+    const id = S.meta && S.meta.designId, g = imgGame();
+    if (!UI.lite || !ordnerVon(id)) return;
+
+    const rest = async () => { await ordnerLaden(id, g); const q = ((ordnerStand[id] || {}).spiele || {})[g]; if (q && q.alle) await blobVorab(Object.values(q.alle)); };
+    await Promise.race([rest(), new Promise(f => setTimeout(f, 1500))]);
+  }
+
+  let ordnerZuletzt = [], ordnerKopie = false;
+
+
+  function ordnerSparen(id, g) {
+    const k = id + '/' + g;
+    if (ordnerZuletzt[0] !== k) ordnerZuletzt = [k].concat(ordnerZuletzt.filter(x => x !== k)).slice(0, 2);
+    if (!UI.lite || ordnerKopie || S.modal === 'editor') return;
+    const da = S.meta && S.meta.status === 'playing' ? [k] : ordnerZuletzt;
+    Object.keys(ordnerStand).forEach(s => { const st = ordnerStand[s].spiele; Object.keys(st).forEach(x => {
+      if (da.indexOf(s + '/' + x) >= 0 || st[x].p || !(st[x].imgs || st[x].alle)) return;
+      blobWeg(Object.values(st[x].alle || st[x].imgs)); delete st[x]; delete festDaten[s];
+    }); });
+  }
+
   function ordnerNoetig(id) {
     ordnerListe();
     if (!ordnerVon(id)) return;
-    if (S.meta && S.meta.designId === id) ordnerLaden(id, imgGame());
+    if (S.meta && S.meta.designId === id) { ordnerSparen(id, imgGame()); ordnerLaden(id, imgGame()); }
     if (S.modal === 'editor' && ED.id === id) ordnerLaden(id, edTab());
   }
 
-  async function ordnerAlle(id) { if (!await ordnerInfo(id)) return false; let ok = true; for (const g of ordnerSpiele(id)) if (!await ordnerLaden(id, g)) ok = false; return ok; }
+  async function ordnerAlle(id) {
+    if (!await ordnerInfo(id)) return false;
+    let ok = true; ordnerKopie = true;
+    try { for (const g of ordnerSpiele(id)) if (!await ordnerLaden(id, g)) ok = false; } finally { ordnerKopie = false; }
+    return ok;
+  }
 
   function designX(id) {
     const doc = istFest(id) ? null : S.designs.find(d => d.id === id);
@@ -9599,13 +9646,32 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const i = d.indexOf(','), mime = d.slice(5, d.indexOf(';')), bin = atob(d.slice(i + 1)), a = new Uint8Array(bin.length);
       for (let j = 0; j < bin.length; j++) a[j] = bin.charCodeAt(j);
       u = URL.createObjectURL(new Blob([a], { type: mime }));
-      const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {});
+      const im = new Image(); im.src = u; if (im.decode && !UI.lite) im.decode().catch(() => {});
     } catch (e) { u = d; }
     BLOBS.set(d, u); return u;
   }
 
+
+  async function blobVorab(liste) {
+    let ab = performance.now();
+    for (const d of liste) {
+      if (performance.now() - ab > 6) { await new Promise(f => setTimeout(f, 0)); ab = performance.now(); }
+      blobUrl(d);
+    }
+  }
+
+
+
+  const blobMax = () => UI.lite ? 5e6 : 24e6;
+
+  function blobWeg(liste) {
+    liste.forEach(d => { const u = BLOBS.get(d); if (!u) return; if (u.indexOf('blob:') === 0) try { URL.revokeObjectURL(u); } catch (e) { __kw(e); } BLOBS.delete(d); });
+    Object.keys(dynMemo).forEach(k => { delete dynMemo[k]; });
+  }
+
   function blobPrune() {
-    if (BLOBS.size < 40) return;
+    let sum = 0; BLOBS.forEach((u, d) => { sum += d.length; });
+    if (sum < blobMax()) return;
     const live = new Set(); [tableDynX().imgs, S.modal === 'editor' ? edDynX().imgs : null].forEach(m => Object.values(m || {}).forEach(d => live.add(d)));
     BLOBS.forEach((u, d) => { if (!live.has(d)) { if (u.indexOf('blob:') === 0) try { URL.revokeObjectURL(u); } catch (e) { __kw(e); } BLOBS.delete(d); Object.keys(dynMemo).forEach(k => { delete dynMemo[k]; }); } });
   }
@@ -10426,8 +10492,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       thrPinNew(before, box || (onTable ? (anc || b) : b));
       thrGroup([...thrLayer().children].filter(n => !before.has(n) && n !== sp));
       if (onTable) { sp.classList.add('miss'); setTimeout(() => sp.remove(), 1400); return; }
-      if (zap) { b.classList.add('zapped'); setTimeout(() => b.classList.remove('zapped'), 500); }
-      try { b.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '-2px 0' }, { translate: '0 0' }], { duration: 500, easing: 'ease-in-out' }); } catch (x) { }
+
+      if (zap && !UI.lite) { b.classList.add('zapped'); setTimeout(() => b.classList.remove('zapped'), 500); }
+      if (!UI.lite) try { b.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '-2px 0' }, { translate: '0 0' }], { duration: 500, easing: 'ease-in-out' }); } catch (x) { }
       const life = /stay/.test(sp.className) ? 3000 : 1400; setTimeout(() => { sp.remove(); }, life);
     };
     an.onfinish = done; setTimeout(() => { if (f.isConnected) done(); }, ms + 300);
@@ -10765,12 +10832,21 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     onState();
   }
 
+
+  function nachBild(f) { if (document.hidden) setTimeout(f, 0); else requestAnimationFrame(() => setTimeout(f, 0)); }
+
+  function spielUmstellen() {
+    const k = UI.spielWahl; UI.spielWahl = null;
+    if (k && GAMES[k] && backend && S.meta && S.meta.status !== 'playing' && isHost()) w(backend.update(gamePath(), { settings: { game: k } }));
+  }
+
   function onState() {
     ensureImgs(S.meta && S.meta.designId);
     refreshDyn();
     requestRender();
     botTick();
     hostSched();
+    wkRuhe();
     syncWake();
     tlSync();
     try { offerTick(); } catch (e) { __kw(e); }
@@ -11692,6 +11768,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   const wizSpecs = st => st.wzSp && !st.mono && !st.wzMax ? WSPEC.filter(x => st[x[1]] !== false).map(x => x[0]) : [];
 
   async function startGame() {
+    if (UI.startWart) return;
+    UI.startWart = true;
+    try { await ordnerVorStart(); } catch (e) { __kw(e); } finally { UI.startWart = false; }
+    if (!S.meta || !S.code) return;
     try { await startGame0(); } catch (e) { S.busy = false; __kw(e); toast('Das Spiel konnte nicht gestartet werden. Bitte die Einstellungen prüfen.'); render(); }
   }
 
@@ -11773,6 +11853,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     } catch (e) { wkFail(e && e.message); }
     return WK;
   }
+
+  function wkRuhe() { if (!WK || !UI.lite || Object.keys(wkJobs).length || (S.meta && S.meta.status === 'playing')) return; try { WK.terminate(); } catch (e) { __kw(e); } WK = null; }
 
   function wkRun(job) {
     return new Promise((ok, no) => {
@@ -12230,7 +12312,15 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       w(backend.update(gamePath(), { settings: { start: Math.max(1, Math.min(full, cur + (+el.dataset.d))) } }));
     },
 
-    game(el) { const k = el.dataset.v; if (!isHost() || !GAMES[k]) return; if (hauptSpiel(k) !== k || FASSUNGEN[k]) LS.set('wiz.fassung.' + hauptSpiel(k), k); w(backend.update(gamePath(), { settings: { game: k } })); },
+
+    game(el) {
+      const k = el.dataset.v, offen = UI.spielWahl; if (!isHost() || !GAMES[k]) return;
+      if (hauptSpiel(k) !== k || FASSUNGEN[k]) LS.set('wiz.fassung.' + hauptSpiel(k), k);
+      const gr = el.closest('[role=radiogroup]');
+      if (gr) gr.querySelectorAll('[data-act=game]').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-checked', b === el); });
+      UI.spielWahl = k;
+      if (!offen) nachBild(spielUmstellen);
+    },
 
     num(el) {
       if (!isHost()) return;
@@ -12531,6 +12621,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     },
 
     start() {
+      spielUmstellen();
       const da = players().filter(p => !isBot(p.id) && p.id !== S.pid && !isLocal(p.id)), st = backend.stumm ? backend.stumm() : [];
       const weg = da.filter(p => st.indexOf(p.id) >= 0 || (S.online && !S.online.has(p.id)));
       if (!isHost() || !weg.length) return startGame();
@@ -16044,6 +16135,12 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const lobOpen = k => UI.lobF && UI.lobF.c === S.code && k in UI.lobF ? UI.lobF[k] : k === 'platz';
 
+  const vorschauKarten = (game, X) => XG[game] ? XG[game].sample.map(id => XG[game].card(id, X)).concat(backHTML(X, game)) : game === 'stapel' ? [2, 6, 11, 0].map(v => sbCardHTML(v, X)).concat(sbBackHTML(X))
+      : game === 'mau' ? ['a7', 'bS', 'cD', 'W', 'F'].map(c => mauCardHTML(c, X))
+      : game === 'phasen' ? ['a3', 'b9', 'd12', 'W', 'S'].map(c => p10CardHTML(c, X))
+      : game === 'hexstich' ? ['a9', 'a11', 'd13', 'c11', 'Z1'].map(c => witCardHTML(c, X))
+      : ['a12', 'b5', 'Z1', 'N1', null].map(c => cardHTML(c, X));
+
   function lobbyHTML(X) {
     const m = S.meta, ps = players(), host = isHost(), st = settings();
     const pl = plan(ps.length, st), rounds = pl.total;
@@ -16064,11 +16161,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const vars = Object.keys(VARIANTS).map(k => '<button class="opt' + (st.variant === k ? ' on' : '') + '" role="radio" aria-checked="' + (st.variant === k) + '" data-act="variant" data-v="' + k + '"' + (host ? '' : ' disabled') + '><b>' + VARIANTS[k].name + '</b><span>' + VARIANTS[k].text + '</span></button>').join('');
     const game = GAMES[st.game] ? st.game : 'stich', sb = game !== 'stich', GI = GAMES[game], P2 = Math.max(2, ps.length), sbStock = sbStockFor(P2, st);
     const hdis = host ? '' : ' disabled';
-    const sample = XG[game] ? XG[game].sample.map(id => XG[game].card(id, X)).concat(backHTML(X, game)) : game === 'stapel' ? [2, 6, 11, 0].map(v => sbCardHTML(v, X)).concat(sbBackHTML(X))
-      : game === 'mau' ? ['a7', 'bS', 'cD', 'W', 'F'].map(c => mauCardHTML(c, X))
-      : game === 'phasen' ? ['a3', 'b9', 'd12', 'W', 'S'].map(c => p10CardHTML(c, X))
-      : game === 'hexstich' ? ['a9', 'a11', 'd13', 'c11', 'Z1'].map(c => witCardHTML(c, X))
-      : ['a12', 'b5', 'Z1', 'N1', null].map(c => cardHTML(c, X));
+    const sample = vorschauKarten(game, X);
     const canStart = ps.length >= GI.min && ps.length <= GI.max && ps.length <= cap0() && (sb || pl.ok);
     const countErr = ps.length > cap0() ? '<p class="err">Mehr Personen am Tisch (' + ps.length + ') als Plätze (' + cap0() + '). Starten geht erst, wenn ' + (ps.length - cap0()) + ' zu Zuschauern ' + (ps.length - cap0() === 1 ? 'wird' : 'werden') + '.</p>' : ps.length > GI.max ? '<p class="err">Zu viele Personen am Tisch: ' + GI.name + ' geht mit höchstens ' + GI.max + '. Am Tisch sind ' + ps.length + '.</p>' : ps.length < GI.min ? '<p class="err">' + GI.name + ' braucht mindestens ' + GI.min + ' Personen. Am Tisch sind ' + ps.length + '.</p>' : '';
     const gc = LS.get('wiz.gcompact') !== '0';
@@ -16324,8 +16417,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (c.seated) {
       const bv = bidView(c, me);
       mine = '<div class="mebar' + ((d.phase === 'play' && d.turn === me && !lt) || canBid ? ' turn' : '') + '">' + ordNum(me) + avatar(me) + suitDot(d, me) + '<span class="nm">' + esc(pname(me)) + '</span>' + dealTags(d, me) +
-        (d.trump && d.trump !== 'none' && SUITS.indexOf(d.trump) >= 0 ? '<span class="trm"><i class="dot" style="background:var(--s' + d.trump + ')"></i>Trumpf ' + esc(X.D.suits[SUITS.indexOf(d.trump)].name) + '</span>' : '') +
-        '<span class="ss">' + (d.phase === 'play' || d.phase === 'done' ? '<span>Stiche: <b>' + wonShow(c, me) + '</b></span>' : '') + '<span>Angesagt: <b>' + bv.text + '</b></span>' + '<span class="pts">Gesamt: <b>' + (c.table.total[me] || 0) + ' P</b></span></span>' +
+        (d.trump && d.trump !== 'none' && SUITS.indexOf(d.trump) >= 0 ? '<span class="trm"><i class="dot" style="background:var(--s' + d.trump + ')"></i>Trumpf ' + esc(X.D.suits[SUITS.indexOf(d.trump)].name) + '</span>' : '<span class="trm leer" aria-hidden="true"><i class="dot"></i>Trumpf ' + esc(X.D.suits[0].name) + '</span>') +
+        '<span class="ss">' + (d.phase === 'play' || d.phase === 'done' ? '<span>Stiche: <b>' + wonShow(c, me) + '</b></span>' : handyKlein() ? '<span>Stiche: <b>–</b></span>' : '') + '<span>Angesagt: <b>' + bv.text + '</b></span>' + '<span class="pts">Gesamt: <b>' + (c.table.total[me] || 0) + ' P</b></span></span>' +
         autoNote(me) + '</div>';
     } else {
       mine = specBar();
@@ -18238,7 +18331,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const pv = !myTurn && d.phase === 'play' && d.cur && pvTrick(d.cur.cards, me), legal = myTurn || pv ? HX.legal(cards, d.cur.cards.map(x => x.c)) : [], sel = S.witSel || [];
 
       const given = d.phase === 'pass' && !needPass ? (((c.rd || {}).pass || {})[me] || []) : [];
-      mine = '<div class="mebar' + (myTurn || needPass ? ' turn' : '') + '">' + ordNum(me) + avatar(me) + '<span class="nm">' + esc(pname(me)) + '</span>' + witSpecial(d, me, X) + dealTags(d, me) + '<span class="ss">' + (d.phase === 'pass' ? '' : '<span>Stiche: <b>' + d.won[me] + '</b></span>' + live(me)) + '<span class="pts">Gesamt: <b>' + c.tot.total[me] + ' P</b></span></span>' + (recv.length ? '<small class="blindnote">Die markierten Karten hast du <span class="gotnote">von ' + esc(pname(giver)) + ' bekommen</span>.</small>' : '') + autoNote(me) + '</div>' +
+      mine = '<div class="mebar' + (myTurn || needPass ? ' turn' : '') + '">' + ordNum(me) + avatar(me) + '<span class="nm">' + esc(pname(me)) + '</span>' + witSpecial(d, me, X) + dealTags(d, me) + '<span class="ss">' + (d.phase === 'pass' ? (handyKlein() ? '<span>Stiche: <b>–</b></span><span class="fire">Feuer: <b>–</b></span>' : '') : '<span>Stiche: <b>' + d.won[me] + '</b></span>' + live(me)) + '<span class="pts">Gesamt: <b>' + c.tot.total[me] + ' P</b></span></span>' + (recv.length ? '<small class="blindnote">Die markierten Karten hast du <span class="gotnote">von ' + esc(pname(giver)) + ' bekommen</span>.</small>' : d.phase === 'pass' ? '<small class="blindnote" style="visibility:hidden" aria-hidden="true">Die markierten Karten hast du <span class="gotnote">von ' + esc(pname(giver)) + ' bekommen</span>.</small>' : '') + autoNote(me) + '</div>' +
         (cards.length ? fanHTML(cards.length, cardW(), (k, ml) => {
           const card = cards[k];
           if (d.phase === 'pass') return '<button class="hc' + (needPass ? ' ok' : '') + (needPass && sel.indexOf(card) >= 0 ? ' sel passsel' : '') + (!needPass && given.indexOf(card) >= 0 ? ' no passgone' : '') + '" style="margin-left:' + ml + 'px" data-act="witToggle" data-c="' + card + '"' + (needPass ? '' : ' tabindex="-1"') + '>' + witCardHTML(card, X) + '</button>';
@@ -30732,4 +30825,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:y8BaWT03zj9gsVGnRqZUD2TsuuhFAZXyhdAFqCwvEUEV0TqEzhIc3y0vaQoCeBCM2LBmUCjv3nuayTJ8GdbeSQ== -->
+<!-- unterschrift:c2iS0TiFF4RJzf8LvwH9lArSYqun40Pt7WXjZ8uPTYDq5o9x5MV6tIea17F7T3yMI3rz2bgolIAQB9qZYGsXsw== -->
