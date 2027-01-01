@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0505 -->
+<!-- 230Rund3 v.0507 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="8e8e08f4">
+<meta name="rund3-version" content="3e7fc562">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-phkiFn/oSqTVpBGia5lYYL1GuEhXiuQ72i5cVorbO8E=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-rMspE2GT50Vm75t3OHdq0waj3NVZ9SI7bus9qK2heoM=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -1521,6 +1521,7 @@ body.dealing.deckon main.game .center > :not(.dealdeck), body.dealing.deckon mai
 .mauflash span { font-weight: 700; font-size: var(--s-text); }
 @keyframes mauin { from { transform: translate(-50%, -50%) scale(.5); opacity: 0; } }
 .banner.reqs{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;background:#2a2f45;border:1px solid var(--brass)}
+.banner.frage{background:#2a2f45;border-color:var(--brass)}
 .banner.reqs .rq{display:inline-flex;align-items:center;gap:.4rem}
 .banner.reqs .rq .av{width:28px;height:28px;font-size:var(--s-klein)}
  
@@ -3540,7 +3541,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '8e8e08f4';
+var APP_V = '3e7fc562';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6605,7 +6606,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0505' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0507' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -9050,7 +9051,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return ordnerListeP = Promise.race([netz, new Promise(f => setTimeout(f, 4000))]);
   }
 
-  const ordnerDatei = (o, datei) => fetch('kartensets/' + o + '/' + datei + '.json?' + (ordnerNr[o] || 1)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  const ordnerAdr = (o, datei) => 'kartensets/' + o + '/' + datei + '.json?' + (ordnerNr[o] || 1);
+
+  const ordnerDatei = (o, datei) => fetch(ordnerAdr(o, datei)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
 
   const ordnerSpiele = id => { const q = ordnerStand[id]; return q && q.info ? Object.keys(q.info.spiele || {}).filter(g => GAMES[g]) : []; };
 
@@ -9144,10 +9147,58 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }); });
   }
 
+
+  function imWlan() {
+    const c = navigator.connection || {};
+    if (c.saveData || navigator.onLine === false) return false;
+    return c.type ? c.type === 'wifi' || c.type === 'ethernet' : !navigator.maxTouchPoints && !/Android|iPhone|iPad/i.test(navigator.userAgent);
+  }
+
+  let vorratAn = false, vorratFertig = '', vorratAb = 0;
+
+  const vorratKenn = id => ordnerVon(id) + '?' + (ordnerNr[ordnerVon(id)] || 1);
+
+  function vorratAntwort(id) {
+    try { const a = JSON.parse(LS.get('wiz.vorrat') || 'null'); if (a && a.k === vorratKenn(id) && (a.a === 'ja' || Date.now() - a.t < 7 * 864e5)) return a.a; } catch (e) { __kw(e); }
+    return '';
+  }
+
+
+
+  async function ordnerVorrat(id) {
+    const o = ordnerVon(id), kenn = vorratKenn(id), da = () => S.code && S.meta && S.meta.designId === id, darf = () => imWlan() || vorratAntwort(id) === 'ja';
+    if (vorratAn || vorratFertig === kenn || Date.now() < vorratAb || !o || !spDa() || inHuelle() || navigator.onLine === false) return;
+    if (!darf() && (vorratAntwort(id) || (UI.vorratFrage || {}).k === kenn)) return;
+    vorratAn = true;
+    try {
+      const fehlt = [];
+      for (const g of ordnerSpiele(id)) { const url = new URL(ordnerAdr(o, g), location.href).href; if (!await caches.match(url)) fehlt.push(url); }
+      if (fehlt.length && !darf()) { UI.vorratFrage = { id, k: kenn, n: fehlt.length }; requestRender(); }
+      else {
+        UI.vorratFrage = null;
+        while (fehlt.length) {
+          await new Promise(f => setTimeout(f, 1500));
+          if (!da() || !darf()) break;
+          const r = await fetch(fehlt[0]); if (!r.ok) throw new Error('HTTP ' + r.status);
+          await r.blob(); fehlt.shift();
+        }
+        if (!fehlt.length && ordnerSpiele(id).length) { vorratFertig = kenn; if (UI.vorratSag) { UI.vorratSag = false; toast('Alle Karten sind jetzt auf diesem Gerät gespeichert.'); } }
+      }
+    } catch (e) { vorratAb = Date.now() + 60000; console.warn('[Kartenrunde] Vorrat an Kartenbildern unterbrochen:', e && e.message); }
+    vorratAn = false;
+  }
+
+  function vorratHTML() {
+    const q = UI.vorratFrage; if (!q || !S.meta || S.meta.designId !== q.id || S.meta.status === 'playing' || imWlan()) return '';
+    const typ = (navigator.connection || {}).type;
+    return '<div class="banner frage"><b>Karten für alle Spiele laden?</b> Etwa ' + Math.max(1, Math.round(q.n * .8)) + ' MB im Hintergrund' + (typ === 'cellular' ? ' über mobile Daten' : ', am besten im WLAN') + '. Danach muss unterwegs nichts mehr geladen werden. ' +
+      '<button class="btn small primary" data-act="vorrat" data-v="ja">Alle laden</button> <button class="btn small" data-act="vorrat" data-v="nein">Nicht jetzt</button></div>';
+  }
+
   function ordnerNoetig(id) {
     ordnerListe();
     if (!ordnerVon(id)) return;
-    if (S.meta && S.meta.designId === id) { ordnerSparen(id, imgGame()); ordnerLaden(id, imgGame()); }
+    if (S.meta && S.meta.designId === id) { ordnerSparen(id, imgGame()); ordnerLaden(id, imgGame()).then(() => ordnerVorrat(id)); }
     if (S.modal === 'editor' && ED.id === id) ordnerLaden(id, edTab());
   }
 
@@ -12312,6 +12363,13 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       w(backend.update(gamePath(), { settings: { start: Math.max(1, Math.min(full, cur + (+el.dataset.d))) } }));
     },
 
+    vorrat(el) {
+      const q = UI.vorratFrage; UI.vorratFrage = null; if (!q) return;
+      LS.set('wiz.vorrat', JSON.stringify({ k: q.k, a: el.dataset.v === 'ja' ? 'ja' : 'nein', t: Date.now() }));
+      if (el.dataset.v === 'ja') { UI.vorratSag = true; ordnerVorrat(q.id); }
+      requestRender();
+    },
+
 
     game(el) {
       const k = el.dataset.v, offen = UI.spielWahl; if (!isHost() || !GAMES[k]) return;
@@ -15042,6 +15100,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (UI.neuFrage) b += '<div class="banner"><b>' + esc(S.meta ? pname(S.meta.host) : 'Die Spielleitung') + '</b> schickt dir eine neue Version des Spiels. <b>Code geprüft:</b> Er ist echt und unverändert. Platz und Karten bleiben. <button class="btn small primary" data-act="neuJa">Übernehmen</button> <button class="btn small" data-act="neuNein">Nicht jetzt</button></div>';
 
     if (!NETZ.aus && !(S.meta && S.meta.status === 'playing')) b += huelleHinweis();
+    if (lobby) b += vorratHTML();
 
 
     if (UI.neuDa && !UI.neuFrage && !(S.meta && S.meta.status === 'playing') && UI.neuAus !== ((UI.neuInfo || {}).c || '?')) b += '<div class="banner">Es gibt eine neue Version. ' + (UI.neuFertig && UI.neuOhne && S.code ? 'Sie ist schon geladen. Ohne Internet musst du dich nach dem Neuladen eventuell per QR-Code neu verbinden. ' : '') + '<button class="btn small" data-act="hardReload">Neu laden</button> <button class="btn small" data-act="neuAus">Ausblenden</button></div>';
@@ -30649,10 +30708,11 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const RDB = (() => {
     const { tx } = kvStore('wiz-rec');
-    return { put: (k, v) => tx('readwrite', s => s.put(v, k)), keys: () => tx('readonly', s => s.getAllKeys()), all: () => tx('readonly', s => s.getAll()), del: ks => tx('readwrite', s => { ks.forEach(k => s.delete(k)); return null; }), clear: () => tx('readwrite', s => s.clear()) };
+    return { put: (k, v) => tx('readwrite', s => s.put(v, k)), keys: () => tx('readonly', s => s.getAllKeys()), get: k => tx('readonly', s => s.get(k)), all: () => tx('readonly', s => s.getAll()), del: ks => tx('readwrite', s => { ks.forEach(k => s.delete(k)); return null; }), clear: () => tx('readwrite', s => s.clear()) };
   })();
 
-  const REC = { cur: null, t: 0, stat: null };
+
+  const REC = { cur: null, t: 0, stat: null, gr: {} };
 
   const recSelf = () => LS.get(REC_K) === '1';
 
@@ -30691,7 +30751,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       if ((r.data.winner || r.data.over) && !(D.end && D.end.winner)) D.end = { t: Date.now() - D.t0, winner: r.data.winner || null, winners: r.data.winners || null, scores: r.data.scores || null };
     });
     if (ch && !(D.end && D.end.winner)) { const e = recEnde(m); if (e) D.end = Object.assign({ t: Date.now() - D.t0 }, e); }
-    if (ch && !REC.t) REC.t = setTimeout(() => { REC.t = 0; recSave(false); }, 4000);
+
+    if (ch && !REC.t) REC.t = setTimeout(() => { REC.t = 0; recSave(false); }, Math.max(4000, Math.min(30000, C.sz / 50)));
   }
 
   function recSave(close) {
@@ -30700,15 +30761,28 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (!C.d.steps.length) return;
     clearTimeout(REC.t); REC.t = 0;
     C.d.t1 = Date.now(); C.d.sz = C.sz;
-    RDB.put(C.id, C.d).then(() => recTrim()).catch(e => { __kw(e); });
+    const neu = !REC.gr[C.id]; REC.gr[C.id] = [C.sz, C.d.steps.length];
+
+    RDB.put(C.id, C.d).then(() => neu ? recTrim() : S.modal === 'perf' ? recStat() : null).catch(e => { __kw(e); });
   }
 
-  function recTrim() {
-    return RDB.keys().then(ks => { ks = (ks || []).slice().sort(); const old = ks.length > REC_MAX ? ks.slice(0, ks.length - REC_MAX) : []; return (old.length ? RDB.del(old) : Promise.resolve()).then(() => recStat()); }).catch(() => { });
+  async function recTrim() {
+    try {
+      const ks = ((await RDB.keys()) || []).slice().sort(), old = ks.slice(0, Math.max(0, ks.length - REC_MAX));
+      if (old.length) { await RDB.del(old); old.forEach(k => { delete REC.gr[k]; }); }
+      if (S.modal === 'perf') await recStat(); else REC.stat = null;
+    } catch (e) { __kw(e); }
   }
 
-  function recStat() {
-    return RDB.all().then(a => { REC.stat = { n: (a || []).length, sz: (a || []).reduce((x, g) => x + (g.sz || 0), 0), st: (a || []).reduce((x, g) => x + (g.steps || []).length, 0) }; if (S.modal === 'perf') renderModal(true); }).catch(() => { REC.stat = { n: 0, sz: 0, st: 0 }; });
+  async function recStat() {
+    if (REC.zaehlt) return; REC.zaehlt = true;
+    try {
+      const ks = (await RDB.keys()) || [];
+      for (const k of ks) if (!REC.gr[k]) { const g = (await RDB.get(k)) || {}; if (!REC.gr[k]) REC.gr[k] = [g.sz || 0, (g.steps || []).length]; }
+      REC.stat = ks.reduce((a, k) => { const g = REC.gr[k] || [0, 0]; a.n++; a.sz += g[0]; a.st += g[1]; return a; }, { n: 0, sz: 0, st: 0 });
+    } catch (e) { REC.stat = { n: 0, sz: 0, st: 0 }; }
+    REC.zaehlt = false;
+    if (S.modal === 'perf') renderModal(true);
   }
 
   async function recExport() {
@@ -30732,7 +30806,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     requestRender(); if (S.modal) renderModal(true);
   }
 
-  function recDel() { REC.cur = null; RDB.clear().then(() => recStat()).catch(() => { }); toast('Spielprotokoll gelöscht.'); }
+  function recDel() { REC.cur = null; REC.gr = {}; RDB.clear().then(() => recStat()).catch(() => { }); toast('Spielprotokoll gelöscht.'); }
 
   function recHTML() {
     if (!REC.stat) recStat();
@@ -30825,4 +30899,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:c2iS0TiFF4RJzf8LvwH9lArSYqun40Pt7WXjZ8uPTYDq5o9x5MV6tIea17F7T3yMI3rz2bgolIAQB9qZYGsXsw== -->
+<!-- unterschrift:vxoUDi7zHiwVZBM7wPpLRLfO7XuwVDixcEDK7sZBCq/29GE77XYSN0YjpyOoHJCh5/bO1iuo5OWc66wZX+V2mg== -->
