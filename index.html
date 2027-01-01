@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0507 -->
+<!-- 230Rund3 v.0509 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="3e7fc562">
+<meta name="rund3-version" content="fd8c58ba">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-rMspE2GT50Vm75t3OHdq0waj3NVZ9SI7bus9qK2heoM=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-xMZM0lcQpNdf/oM8V+bI/NPmZIfu6CNjz4xiTgPtsfc=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -3541,7 +3541,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '3e7fc562';
+var APP_V = 'fd8c58ba';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6007,13 +6007,30 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const gesammelt = pc => new Promise(r => { const f = () => { if (pc.iceGatheringState === 'complete') r(); }; pc.addEventListener('icegatheringstatechange', f); setTimeout(r, 2500); f(); });
 
 
+  const dg = t => { const d = root.WIZ_DIAG; if (d && d.dg) d.dg('QR-Code: ' + t); };
+
+  const adrText = w => w.length ? w.map(x => root.WIZ_DIAG && root.WIZ_DIAG.adrKurz ? root.WIZ_DIAG.adrKurz(x[0]) : '?').join(', ') : 'KEINE';
+
+  const merke = pc => pc.addEventListener('iceconnectionstatechange', () => dg({ checking: 'Weg wird gesucht …', connected: 'Weg gefunden', failed: 'KEIN Weg gefunden', disconnected: 'Weg unterbrochen' }[pc.iceConnectionState] || pc.iceConnectionState));
+
+
+  function grund(eigen, fremd) {
+    if (!eigen.length) return 'eigen'; if (!fremd.length) return 'fremd';
+
+    const v4 = w => w.map(x => /^(\d+\.\d+\.\d+)\.\d+$/.exec(x[0])).filter(Boolean).map(m => m[1]), a = v4(eigen), b = v4(fremd);
+
+    return a.length === eigen.length && b.length === fremd.length && !a.some(x => b.indexOf(x) >= 0) ? 'netz' : '';
+  }
+
+
 
   async function neu(code, da) {
-    const pc = new root.RTCPeerConnection(), nr = Math.random().toString(36).slice(2, 6).padEnd(4, '0'); let steht = false, zu = false, antwort = false;
+    const pc = new root.RTCPeerConnection(), nr = Math.random().toString(36).slice(2, 6).padEnd(4, '0'); let steht = false, zu = false, antwort = false, warum = ''; merke(pc);
     rohLeitung(pc, pc.createDataChannel('qr'), l => { steht = true; da(l); });
     await pc.setLocalDescription(await pc.createOffer()); await gesammelt(pc);
+    const text0 = packen('A', code, nr, pc.localDescription.sdp), eigen = auspacken(text0).wege; dg('Angebot erstellt · eigene Adressen: ' + adrText(eigen));
     return {
-      text: packen('A', code, nr, pc.localDescription.sdp),
+      text: text0, warum: () => warum,
 
       async lesen(text) {
         const o = auspacken(text);
@@ -6022,6 +6039,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (o.code !== code || o.nr !== nr) return 'Dieser Antwort-Code gehört zu einem anderen Code. Bitte beide noch einmal von vorn.';
         if (antwort) return ''; antwort = true;
         try { await pc.setRemoteDescription({ type: 'answer', sdp: bauSdp(o) }); } catch (e) { antwort = false; return 'Der Antwort-Code ließ sich nicht verwenden. Bitte noch einmal von vorn.'; }
+        warum = grund(eigen, o.wege); dg('Antwort gelesen · Adressen des Mitspielers: ' + adrText(o.wege));
         klopfen(pc, o, () => steht || zu); return '';
       },
 
@@ -6034,12 +6052,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const o = auspacken(text);
     if (!o) return { fehler: 'Das ist kein Code aus diesem Spiel.' };
     if (o.art !== 'A') return { fehler: 'Das ist ein Antwort-Code. Scanne den Code der Spielleitung.' };
-    const pc = new root.RTCPeerConnection(); let steht = false, zu = false;
+    const pc = new root.RTCPeerConnection(); let steht = false, zu = false; merke(pc);
     pc.ondatachannel = e => { rohLeitung(pc, e.channel, l => { steht = true; da(l); }); };
     try { await pc.setRemoteDescription({ type: 'offer', sdp: bauSdp(o) }); await pc.setLocalDescription(await pc.createAnswer()); await gesammelt(pc); }
     catch (e) { try { pc.close(); } catch (x) { } return { fehler: 'Der Code ließ sich nicht verwenden. Bitte die Spielleitung um einen neuen.' }; }
     klopfen(pc, o, () => steht || zu);
-    return { code: o.code, text: packen('B', o.code, o.nr, pc.localDescription.sdp), zu() { zu = true; if (!steht) try { pc.close(); } catch (e) { } } };
+    const text1 = packen('B', o.code, o.nr, pc.localDescription.sdp), eigen = auspacken(text1).wege, warum = grund(eigen, o.wege);
+    dg('Code der Spielleitung gelesen · ihre Adressen: ' + adrText(o.wege) + ' · eigene: ' + adrText(eigen));
+    return { code: o.code, text: text1, warum: () => warum, zu() { zu = true; if (!steht) try { pc.close(); } catch (e) { } } };
   }
   root.WizQRV = { neu, annehmen, bauSdp, feld, gesammelt };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -6465,7 +6485,20 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const DIAG = { log: [], st: '', t0: 0, ice: '', loc: {}, rem: {}, sel: '', cb: null };
   if (typeof window !== 'undefined') window.WIZ_DIAG = DIAG;
 
-  function dgStart() { if (DIAG.log.length) DIAG.log.push('------------------'); DIAG.t0 = Date.now(); DIAG.st = ''; DIAG.ice = ''; DIAG.loc = {}; DIAG.rem = {}; DIAG.sel = ''; DIAG.log.push('0.0 s  ' + dgHead()); }
+
+  const VLOG_K = 'wiz.vlog'; let vlogL = null, vlogT = 0;
+
+  function vlogLesen() {
+    if (!vlogL) { try { vlogL = JSON.parse(localStorage.getItem(VLOG_K) || '[]'); } catch (e) { vlogL = []; } if (!Array.isArray(vlogL)) vlogL = []; const alt = Date.now() - 864e5; vlogL = vlogL.filter(e => Array.isArray(e) && e[0] > alt); }
+    return vlogL;
+  }
+
+  function vlogWeg() { clearTimeout(vlogT); vlogT = 0; if (vlogL) try { localStorage.setItem(VLOG_K, JSON.stringify(vlogL)); } catch (e) { } }
+
+  function vlog(text) { const l = vlogLesen(); l.push([Date.now(), String(text).slice(0, 300)]); while (l.length > 400) l.shift(); if (!vlogT) vlogT = setTimeout(vlogWeg, 2000); }
+  DIAG.vlogLesen = vlogLesen;
+
+  function dgStart() { if (DIAG.log.length) DIAG.log.push('------------------'); DIAG.t0 = Date.now(); DIAG.st = ''; DIAG.ice = ''; DIAG.loc = {}; DIAG.rem = {}; DIAG.sel = ''; DIAG.log.push('0.0 s  ' + dgHead()); vlog(dgHead()); }
 
   function dgHead() {
     const ua = navigator.userAgent || '', br = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
@@ -6475,7 +6508,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     return 'Version ' + APP_V + ' · WLAN-Hilfe: ' + lan + ' · ' + br + ' auf ' + os + net;
   }
 
-  function dg(st) { if (!DIAG.t0) DIAG.t0 = Date.now(); if (!DIAG.log.length && st.indexOf('Version ') !== 0) DIAG.log.push('0.0 s  ' + dgHead()); DIAG.st = st; DIAG.log.push(((Date.now() - DIAG.t0) / 1000).toFixed(1) + ' s  ' + st); while (DIAG.log.length > 300) DIAG.log.shift(); try { console.info('[Verbindung] ' + st); } catch (e) { } if (typeof DIAG.cb === 'function') DIAG.cb(); const a = BUCH_ART.find(x => x[0].test(st)); if (a) buch(a[1], st); }
+  function dg(st) { if (!DIAG.t0) DIAG.t0 = Date.now(); if (!DIAG.log.length && st.indexOf('Version ') !== 0) { DIAG.log.push('0.0 s  ' + dgHead()); vlog(dgHead()); } DIAG.st = st; vlog(st); DIAG.log.push(((Date.now() - DIAG.t0) / 1000).toFixed(1) + ' s  ' + st); while (DIAG.log.length > 300) DIAG.log.shift(); try { console.info('[Verbindung] ' + st); } catch (e) { } if (typeof DIAG.cb === 'function') DIAG.cb(); const a = BUCH_ART.find(x => x[0].test(st)); if (a) buch(a[1], st); }
   DIAG.dg = dg;
 
 
@@ -6517,11 +6550,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const tot = document.wasDiscarded || (v && v[1] === 'weg');
       buch(tot ? 'start-tot' : nav === 'reload' ? 'start-neu' : 'start-auf', tot ? 'Seite neu gestartet: Das Gerät hatte sie im Hintergrund beendet' + (v && v[1] === 'weg' ? ' (' + dauer(Date.now() - v[0]) + ' nach dem Verlassen)' : '') : nav === 'reload' ? 'Seite von Hand oder vom Spiel neu geladen' : 'Seite geöffnet'); }
     let zu = false, wegAt = 0;
-    addEventListener('pagehide', () => { if (!zu) { zu = true; buch('zu', 'Seite geschlossen oder neu geladen' + lage()); } });
+    addEventListener('pagehide', () => { if (vlogT) vlogWeg(); if (!zu) { zu = true; buch('zu', 'Seite geschlossen oder neu geladen' + lage()); } });
     addEventListener('pageshow', e => { if (e.persisted) buch('da', 'Seite wieder da (nicht neu geladen)'); zu = false; });
     document.addEventListener('visibilitychange', () => {
       if (zu) return;
-      if (document.hidden) { wegAt = Date.now(); buch('weg', 'App verlassen oder Bildschirm aus' + lage()); }
+      if (document.hidden) { if (vlogT) vlogWeg(); wegAt = Date.now(); buch('weg', 'App verlassen oder Bildschirm aus' + lage()); }
       else if (wegAt) { buch('da', 'Zurück nach ' + dauer(Date.now() - wegAt)); wegAt = 0; }
     });
     addEventListener('offline', () => buch('netz-', 'Gerät meldet: kein Netz')); addEventListener('online', () => buch('netz+', 'Gerät meldet: Netz wieder da'));
@@ -6606,7 +6639,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0507' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0509' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -15680,17 +15713,22 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     if (!PR.spec && (!PR.host || prUntil())) m.spec = errReport().filter(g => g[0] === 'Seite' || g[0] === 'Gerät und Browser' || g[0] === 'Darstellung');
 
     const roh = PR.offOk || weg ? PR.ev.splice(0, 600) : []; m.ev = roh.map(e => [e[0] + PR.off, e[1], e[2], e[3]]);
-    if (PR.host) { if (prUntil()) PR.spec = onPerf(S.pid, m, 'self') !== true; return; }
-    if (backend && typeof backend.perf === 'function' && backend.perf(m)) PR.spec = true;
+
+    const vl = PR.offOk && DIAG.vlogLesen ? DIAG.vlogLesen().filter(z => z[0] >= (PR.vlT || Date.now() - 12 * 3600e3)).slice(0, 200) : [];
+    if (vl.length) { m.vl = vl; m.vo = Math.round(PR.off); }
+
+    const vlDa = () => { if (vl.length) PR.vlT = vl[vl.length - 1][0]; };
+    if (PR.host) { if (prUntil()) { PR.spec = onPerf(S.pid, m, 'self') !== true; vlDa(); } return; }
+    if (backend && typeof backend.perf === 'function' && backend.perf(m)) { PR.spec = true; vlDa(); }
     else PR.ev = roh.concat(PR.ev).slice(0, 5000);
   }
 
-  function prVerbunden() { if (!PR || PR.host) return; PR.offOk = false; PR.rttBest = 1e9; setTimeout(() => { if (PR && !PR.host) prSend(); }, 300); }
+  function prVerbunden() { if (!PR || PR.host) return; PR.offOk = false; PR.rttBest = 1e9; if (PR.vlT) PR.vlT -= 120000; setTimeout(() => { if (PR && !PR.host) prSend(); }, 300); }
 
   function onPerfPong(c0, ts, ns) {
     if (!PR || PR.host || typeof c0 !== 'number' || typeof ts !== 'number') return;
 
-    if (ns) PR.spec = false;
+    if (ns) { PR.spec = false; PR.vlT = 0; }
     const now = Date.now(), rtt = now - c0; if (rtt < 0 || rtt > 60000) return;
     const r = PR.d.rtt; r.n++; r.ms += rtt; if (rtt > r.max) r.max = rtt;
     if (rtt <= PR.rttBest * 1.5 || !PR.offOk) { PR.off = ts + rtt / 2 - now; PR.offOk = true; PR.rttBest = Math.min(PR.rttBest, rtt); }
@@ -15715,6 +15753,13 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const pfEvClean = (l, max) => (Array.isArray(l) ? l : []).slice(0, max || 5000).filter(e => Array.isArray(e) && typeof e[0] === 'number' && /^[znesblhvygkxu]$/.test(e[1])).map(e => [pfNum(e[0], 4e12), e[1], typeof e[2] === 'number' ? e[2] : e[2] == null ? null : String(e[2]).slice(0, /[gkxu]/.test(e[1]) ? 200 : 40), typeof e[3] === 'number' ? e[3] : e[3] == null ? null : String(e[3]).slice(0, e[1] === 'g' ? 40 : 24)]);
 
+  const vlClean = l => (Array.isArray(l) ? l : []).slice(-1500).filter(z => Array.isArray(z) && typeof z[0] === 'number').map(z => [pfNum(z[0], 4e12), String(z[1] == null ? '' : z[1]).slice(0, 300)]);
+
+  function vlDazu(d, nl) {
+    const alt = d.vl || [], da = new Set(alt.map(z => z[0] + z[1])), neu = nl.filter(z => !da.has(z[0] + z[1])); if (!neu.length) return;
+    d.vl = alt.concat(neu).sort((a, b) => a[0] - b[0]).slice(-1500); d.vlN = d.vl.length; d.vlD = true;
+  }
+
 
   const PCH = 2000;
 
@@ -15732,17 +15777,17 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const prOk = d => d && d.dev ? d : null;
 
-  const pkE = (dk, c) => 'pr:e:' + dk + ':' + c, pkM = c => 'pr:m:' + c;
+  const pkE = (dk, c) => 'pr:e:' + dk + ':' + c, pkM = c => 'pr:m:' + c, pkV = dk => 'pr:v:' + dk;
 
-  function prHead(R) { const h = Object.assign({}, R, { mv: null, dev: {} }); Object.keys(R.dev).forEach(k => { const d = R.dev[k]; h.dev[k] = Object.assign({}, d, { ev: null, evN: d.ev.length }); }); h.mvC = Object.keys(R.mvC || {}).map(Number); delete h.mvD; delete h.gone; delete h.dirtyAll; delete h.old; return h; }
+  function prHead(R) { const h = Object.assign({}, R, { mv: null, dev: {} }); Object.keys(R.dev).forEach(k => { const d = R.dev[k]; h.dev[k] = Object.assign({}, d, { ev: null, evN: d.ev.length, vl: null, vlD: false }); }); h.mvC = Object.keys(R.mvC || {}).map(Number); delete h.mvD; delete h.gone; delete h.dirtyAll; delete h.old; return h; }
 
   function prJoin(h) {
     const ks = [];
-    Object.keys(h.dev).forEach(k => { const d = h.dev[k], b = d.evB || 0, n = Math.ceil((d.evN || 0) / PCH); for (let c = 0; c < n; c++) ks.push(pkE(k, b + c)); });
+    Object.keys(h.dev).forEach(k => { const d = h.dev[k], b = d.evB || 0, n = Math.ceil((d.evN || 0) / PCH); for (let c = 0; c < n; c++) ks.push(pkE(k, b + c)); if (d.vlN) ks.push(pkV(k)); });
     (h.mvC || []).forEach(c => ks.push(pkM(c)));
     return PDB.getMany(ks).then(o => {
       const R = Object.assign({}, h, { mv: {}, mvC: {} });
-      Object.keys(h.dev).forEach(k => { const d = h.dev[k], b = d.evB || 0, n = Math.ceil((d.evN || 0) / PCH); let ev = []; for (let c = 0; c < n; c++) ev = ev.concat(o[pkE(k, b + c)] || []); R.dev[k] = Object.assign({}, d, { ev, evS: ev.length }); delete R.dev[k].evN; });
+      Object.keys(h.dev).forEach(k => { const d = h.dev[k], b = d.evB || 0, n = Math.ceil((d.evN || 0) / PCH); let ev = []; for (let c = 0; c < n; c++) ev = ev.concat(o[pkE(k, b + c)] || []); R.dev[k] = Object.assign({}, d, { ev, evS: ev.length, vl: o[pkV(k)] || [] }); delete R.dev[k].evN; });
       (h.mvC || []).forEach(c => { R.mvC[c] = 1; Object.assign(R.mv, o[pkM(c)] || {}); });
       return R;
     });
@@ -15776,6 +15821,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const d = R.dev[k], b = d.evB || 0, from = R.dirtyAll ? 0 : Math.floor((d.evS || 0) / PCH), to = Math.ceil(d.ev.length / PCH);
       for (let c = from; c < to; c++) kv[pkE(k, b + c)] = d.ev.slice(c * PCH, (c + 1) * PCH);
       d.evS = d.ev.length;
+      if (d.vl && d.vl.length && (d.vlD || R.dirtyAll)) { kv[pkV(k)] = d.vl; d.vlD = false; }
     });
     const dm = R.dirtyAll ? Object.keys(R.mvC || {}) : Object.keys(R.mvD || {});
     dm.forEach(c => { c = +c; const o = {}; for (let hs = c * PCH; hs < (c + 1) * PCH; hs++) if (R.mv[hs]) o[hs] = R.mv[hs]; kv[pkM(c)] = o; });
@@ -15836,6 +15882,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     dv.ss[m.sid] = d;
     { const ks = Object.keys(dv.ss); if (ks.length > 20) delete dv.ss[ks[0]]; }
     if (typeof m.cn === 'string' && m.cn) { dv.cn = m.cn.slice(0, 40); dv.cns = dv.cns || []; if (dv.cns.indexOf(dv.cn) < 0 && dv.cns.length < 10) dv.cns.push(dv.cn); }
+    if (m.vl) { dv.vo = (Math.abs(+m.vo) < 1e12 ? +m.vo : 0) + (R.uo || 0); vlDazu(dv, vlClean(m.vl)); }
     const ev = pfEvClean(m.ev); if (R.uo) ev.forEach(e => { e[0] += R.uo; }); dv.ev = dv.ev.concat(ev);
 
     while (dv.ev.length > 60000) { (R.gone = R.gone || []).push(pkE(key, dv.evB || 0)); dv.evB = (dv.evB || 0) + 1; dv.ev = dv.ev.slice(PCH); dv.evS = Math.max(0, (dv.evS || 0) - PCH); }
@@ -15954,7 +16001,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     return (max ? L.slice(-max) : L).map(x => x[1]);
   }
 
-  function prText() { const r = prReport(); if (!r) return ''; const tl = prTimeline(0); return '# Leistungsbericht aller Geräte\n\n' + (r.some(x => / \(Spielleitung/.test(x.name)) ? '' : '**Hinweis: Daten der Spielleitung fehlen.** ' + (isHost() ? 'Dieses Gerät ist zwar Spielleitung, hat aber keine eigene Messung gespeichert.' : 'Den Bericht am besten auf dem Gerät der Spielleitung erstellen.') + '\n\n') + uebBericht() + r.map(x => '# Gerät: ' + x.name + '\n\n' + pfTxt(x.groups)).join('\n\n') + (tl.length ? '\n\n# Zeitachse (Uhrzeit ' + (prUeb(prGet()).length ? 'von ' + (prGet().erst || '?') + ', der ersten Spielleitung' : 'der Spielleitung') + ', ' + tl.length + ' Einträge)\n' + tl.join('\n') : '') + '\n\n# Momentaufnahme der Lage (dieses Gerät, beim Erstellen des Berichts)\n' + geoSnapTxt(); }
+  function vlText() {
+    const R = prGet(), l = R ? Object.values(R.dev).filter(d => d.vl && d.vl.length).sort((a, b) => (b.self ? 1 : 0) - (a.self ? 1 : 0) || String(a.name).localeCompare(String(b.name))) : [];
+    return l.length ? '\n\n# Verbindungsprotokolle (Uhrzeit wie in der Zeitachse)\n\n' + l.map(d => '## ' + devName(d) + '\n' + vlZeilen(d.vl, d.vo)).join('\n\n') : '';
+  }
+
+  const vlZeilen = (l, ab) => l.map((z, i) => (i && /^Version /.test(z[1]) ? '\n' : '') + new Date(z[0] + (ab || 0)).toLocaleTimeString('de-DE') + '  ' + z[1]).join('\n');
+
+  function prText() { const r = prReport(); if (!r) return ''; const tl = prTimeline(0); return '# Leistungsbericht aller Geräte\n\n' + (r.some(x => / \(Spielleitung/.test(x.name)) ? '' : '**Hinweis: Daten der Spielleitung fehlen.** ' + (isHost() ? 'Dieses Gerät ist zwar Spielleitung, hat aber keine eigene Messung gespeichert.' : 'Den Bericht am besten auf dem Gerät der Spielleitung erstellen.') + '\n\n') + uebBericht() + r.map(x => '# Gerät: ' + x.name + '\n\n' + pfTxt(x.groups)).join('\n\n') + vlText() + (tl.length ? '\n\n# Zeitachse (Uhrzeit ' + (prUeb(prGet()).length ? 'von ' + (prGet().erst || '?') + ', der ersten Spielleitung' : 'der Spielleitung') + ', ' + tl.length + ' Einträge)\n' + tl.join('\n') : '') + '\n\n# Momentaufnahme der Lage (dieses Gerät, beim Erstellen des Berichts)\n' + geoSnapTxt(); }
 
   const pfTxt = gs => gs.map(g => '## ' + g[0] + '\n' + g[1].map(x => x[0] + ': ' + x[1]).join('\n')).join('\n\n');
 
@@ -15970,7 +16024,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     let h = '<p class="fine">Misst, wie flüssig das Spiel läuft: Dauer des Neuzeichnens, Ruckler, Hänger, wie oft die Seite im Hintergrund war. Jede Messung endet von selbst um 6 Uhr morgens; die Berichte werden 48 Stunden nach der letzten Messung von selbst gelöscht.</p>';
     if (hm) {
       const tl = pr ? prTimeline(25) : [];
-      h += '<h4 class="msub">Bei allen messen</h4><p class="fine">Alle Geräte – auch deins – messen und schicken ihre Werte laufend an dich (Gerätedaten einmal, danach Zähler und Ereignisse). Dazu kommen Zeitpunkte: wann ein Zug auf welchem Gerät zu sehen war, wann jemand eine Nachricht oder einen Wurf geschickt hat (nur Art und Emoji, nie Text). Gespeichert wird nur auf diesem Gerät, je Gerät – ein neuer Name wird nur vermerkt. Die anderen bekommen keinen Hinweis (vorübergehend, nur für eigene Geräte gedacht).</p>' +
+      h += '<h4 class="msub">Bei allen messen</h4><p class="fine">Alle Geräte – auch deins – messen und schicken ihre Werte laufend an dich (Gerätedaten einmal, danach Zähler und Ereignisse). Dazu kommen Zeitpunkte: wann ein Zug auf welchem Gerät zu sehen war, wann jemand eine Nachricht oder einen Wurf geschickt hat (nur Art und Emoji, nie Text), und das Verbindungsprotokoll jedes Geräts (Adressen gekürzt), auch von Versuchen vor dem Beitritt. Gespeichert wird nur auf diesem Gerät, je Gerät – ein neuer Name wird nur vermerkt. Die anderen bekommen keinen Hinweis (vorübergehend, nur für eigene Geräte gedacht).</p>' +
         '<p><button class="btn' + (pu ? '' : ' primary') + '" data-act="prTog">' + (pu ? '⏹ Bei allen beenden (läuft bis ' + hhmm(pu) + ' Uhr)' : '▶ Bei allen starten') + '</button>' +
         (pr ? ' <button class="btn primary" data-act="prCopy">Bericht aller Geräte kopieren</button> <button class="btn" data-act="prFile">als Datei speichern</button> <button class="btn" data-act="prDel">löschen</button>' : '') + '</p>' +
         (UI.prTxt ? '<textarea class="errtxt" readonly rows="8">' + esc(UI.prTxt) + '</textarea><p class="fine">Kopieren war nicht möglich – markiere den Text oben und kopiere ihn selbst.</p>' : '') +
@@ -16033,7 +16087,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     perfDel() { LS.del(PERF_D); PF = PF_ON ? pfNew(perfUntil()) : null; UI.perfTxt = ''; if (S.modal) renderModal(true); },
 
-    perfCopy() { const r = perfReport(); if (!r) return; const t = '# Leistungsbericht (dieses Gerät)\n\n' + pfTxt(r); copyTxt(t, 'Leistungsbericht kopiert – füge ihn in deine Nachricht ein.', () => { UI.perfTxt = t; renderModal(true); }); },
+    perfCopy() { const r = perfReport(); if (!r) return; const vl = DIAG.vlogLesen ? DIAG.vlogLesen() : [], t = '# Leistungsbericht (dieses Gerät)\n\n' + pfTxt(r) + (vl.length ? '\n\n# Verbindungsprotokoll\n' + vlZeilen(vl, 0) : ''); copyTxt(t, 'Leistungsbericht kopiert – füge ihn in deine Nachricht ein.', () => { UI.perfTxt = t; renderModal(true); }); },
 
     prTog() { prTog(); },
 
@@ -20742,7 +20796,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
 
 
-  const QF = { st: '', leitung: false, text: '', msg: '', v: null, strom: null, lauf: 0, t: 0 };
+  const QF = { st: '', leitung: false, text: '', msg: '', v: null, strom: null, lauf: 0, t: 0, netz: '', lang: false };
 
   const qrMal = () => { if (S.modal === 'qr') { renderModal(true); qrBild(); } };
 
@@ -20750,7 +20804,31 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   function qrKamAus() { if (QF.strom) QF.strom.getTracks().forEach(t => t.stop()); QF.strom = null; }
 
-  function qrEnde() { QF.lauf++; clearTimeout(QF.t); qrKamAus(); if (QF.v) QF.v.zu(); QF.v = null; QF.st = ''; }
+  const netzArt = () => (navigator.connection || {}).type || '';
+
+  let androidV = 0;
+  try { const u = navigator.userAgentData; if (u && u.platform === 'Android') u.getHighEntropyValues(['platformVersion']).then(v => { androidV = parseInt(v.platformVersion, 10) || 0; }).catch(() => {}); } catch (e) { __kw(e); }
+
+  const NAH = 'Einstellungen → Apps → Chrome → Berechtigungen → „Geräte in der Nähe“ → Zulassen. Danach Chrome ganz schließen und neu öffnen.';
+
+  function qrWarum() {
+    if (!QF.leitung && androidV >= 17) return 'Android ' + androidV + ' sperrt den Browser vom Hotspot aus, bis du es erlaubst: ' + NAH;
+    const w = QF.v && QF.v.warum ? QF.v.warum() : '', wer = (w === 'eigen') === QF.leitung ? 'Das Handy der Spielleitung' : 'Das Handy des Mitspielers';
+    if (w === 'eigen' || w === 'fremd') return wer + ' nennt keine Adresse im Hotspot oder WLAN. So ist es oft, wenn es selbst der Hotspot ist. iPhones kommen dann trotzdem rein, Android-Handys nicht immer. Abhilfe: dort die mobilen Daten einschalten oder den Hotspot von einem anderen Handy machen lassen.';
+    if (w === 'netz') return 'Die Handys sind in verschiedenen Netzen. Verbindet beide mit demselben Hotspot oder WLAN. Macht das Handy der Spielleitung selbst den Hotspot, hilft es, ihn von einem anderen Handy machen zu lassen.';
+    return 'Sind beide im selben Hotspot oder WLAN? Hat der Hotspot kein Internet, muss auf einem Android-Handy, das nur verbunden ist, das mobile Internet aus sein. Manche Hotspots und Gast-WLANs sperren Verbindungen zwischen den Geräten.';
+  }
+
+
+  const netzHTML = () => !QF.leitung && netzArt() === 'cellular' ? '<p class="err" role="alert"><b>Dein Handy nutzt gerade mobile Daten statt des Hotspots.</b> Hat der Hotspot kein Internet, schalte die mobilen Daten aus und bleib im WLAN des Hotspots. Fragt Android, ob du ohne Internet verbunden bleiben willst: Ja.</p>' : '';
+
+  if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', () => {
+    const n = netzArt(); if (S.modal !== 'qr' || QF.leitung || n === QF.netz) return; QF.netz = n;
+    if (QF.st === 'antwort') qrStart().then(() => { if (QF.st === 'lesen') qrSt('lesen', 'Dein Handy hat das Netz gewechselt. Bitte den Code der Spielleitung noch einmal scannen, sie tippt dafür auf „Neuer Code“.'); });
+    else qrMal();
+  });
+
+  function qrEnde() { QF.lauf++; clearTimeout(QF.t); qrKamAus(); if (QF.v) QF.v.zu(); QF.v = null; QF.st = ''; QF.lang = false; }
 
   async function qrKamera() {
     if (QF.strom) return true;
@@ -20784,7 +20862,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
 
   async function qrStart() {
-    qrEnde(); const lauf = QF.lauf; QF.leitung = !!(S.code && backend && backend.isHost && backend.isHost());
+    qrEnde(); const lauf = QF.lauf; QF.netz = netzArt(); QF.leitung = !!(S.code && backend && backend.isHost && backend.isHost());
     if (!QF.leitung && !S.code && needName()) { S.modal = null; renderModal(true); return; }
     qrSt('kamera');
     const ok = await qrKamera(); if (lauf !== QF.lauf) { return; }
@@ -20803,14 +20881,15 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const lauf = QF.lauf; QF.st = 'warten'; let err = '';
     if (QF.leitung) { err = await QF.v.lesen(text); if (lauf !== QF.lauf) return; }
     else {
+      if (androidV) DIAG.dg('QR-Code: Gerät mit Android ' + androidV);
       const v = await window.WizQRV.annehmen(text, l => qrGastDa(l, v.code, lauf)); if (lauf !== QF.lauf) { if (v.zu) v.zu(); return; }
       err = v.fehler || (S.code && v.code !== S.code ? 'Dieser Code gehört zu einem anderen Raum (' + v.code + ').' : ''); if (v.zu && err) v.zu();
       if (!err) { QF.v = v; QF.text = v.text; }
     }
 
     if (err) { const s = QF.strom; qrSt('lesen', err); const k = $('#qr-kam'); if (k) k.srcObject = null; QF.strom = s; setTimeout(() => { if (lauf === QF.lauf) qrBild(); }, 900); return; }
-    if (QF.leitung) { qrKamAus(); qrSt('warten'); QF.t = setTimeout(() => { if (lauf === QF.lauf && QF.st === 'warten') qrSt('fehler', 'Die Handys finden sich nicht. Sind beide im selben Hotspot oder WLAN? Manche Hotspots und Gast-WLANs sperren Verbindungen zwischen den Geräten.'); }, 25000); }
-    else { qrKamAus(); qrSt('antwort'); }
+    if (QF.leitung) { qrKamAus(); qrSt('warten'); QF.t = setTimeout(() => { if (lauf === QF.lauf && QF.st === 'warten') qrSt('fehler', 'Die Handys finden sich nicht. ' + qrWarum() + ' Hat der Mitspieler Android 17 oder neuer, muss er es erst erlauben: ' + NAH); }, 25000); }
+    else { qrKamAus(); qrSt('antwort'); QF.t = setTimeout(() => { if (lauf === QF.lauf && QF.st === 'antwort') { QF.lang = true; qrMal(); } }, 40000); }
   }
 
   async function qrGastDa(l, code, lauf) {
@@ -20825,9 +20904,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   function qrHTML() {
     const L = QF.leitung, k = (a, t, p) => '<button class="btn' + (p ? ' primary' : '') + '" data-act="' + a + '">' + t + '</button>', fuss = b => '<div class="qrfuss">' + b + '</div>', hin = QF.msg ? '<p class="err" role="alert">' + esc(QF.msg) + '</p>' : '';
-    if (QF.st === 'zeigen') return '<p><b>1.</b> Der Mitspieler öffnet hier im Spiel „Per QR-Code verbinden“ und scannt diesen Code.</p>' + qrSvg(QF.text) + '<p><b>2.</b> Danach zeigt sein Handy einen Antwort-Code. Den scannst du.</p>' + fuss(k('qrWeiter', 'Antwort-Code scannen', 1));
-    if (QF.st === 'antwort') return '<p>Zeig diesen Code der Spielleitung. Sie tippt auf „Antwort-Code scannen“ und scannt ihn.</p>' + qrSvg(QF.text) + '<p class="fine">Danach geht es von selbst weiter. Lass das Fenster so lange offen.</p>';
-    if (QF.st === 'lesen') return '<p>' + (L ? 'Halte die Kamera auf den Antwort-Code des Mitspielers.' : 'Halte die Kamera auf den Code der Spielleitung.') + '</p><video id="qr-kam" class="qrkam" playsinline muted autoplay></video>' + hin;
+    if (QF.st === 'zeigen') return '<p><b>1.</b> Der Mitspieler öffnet hier im Spiel „Per QR-Code verbinden“ und scannt diesen Code.</p>' + qrSvg(QF.text) + '<p><b>2.</b> Danach zeigt sein Handy einen Antwort-Code. Den scannst du.</p>' + fuss(k('qrNeu', 'Neuer Code') + k('qrWeiter', 'Antwort-Code scannen', 1));
+    if (QF.st === 'antwort') return netzHTML() + '<p>Zeig diesen Code der Spielleitung. Sie tippt auf „Antwort-Code scannen“ und scannt ihn.</p>' + qrSvg(QF.text) + '<p class="fine">Danach geht es von selbst weiter. Lass das Fenster so lange offen.</p>' + (QF.lang ? '<p class="err" role="alert">Die Spielleitung hat gescannt und es geht trotzdem nicht weiter? ' + esc(qrWarum()) + ' Dann beide noch einmal von vorn.</p>' + fuss(k('qrNeu', 'Von vorn', 1)) : '');
+    if (QF.st === 'lesen') return netzHTML() + '<p>' + (L ? 'Halte die Kamera auf den Antwort-Code des Mitspielers.' : 'Halte die Kamera auf den Code der Spielleitung.') + '</p><video id="qr-kam" class="qrkam" playsinline muted autoplay></video>' + hin;
     if (QF.st === 'fertig') return '<p>Der Mitspieler ist verbunden.</p>' + fuss(k('qrNeu', 'Nächsten verbinden') + k('closeModal', 'Fertig', 1));
     if (QF.st === 'fehler') return hin + fuss(k('qrNeu', 'Noch einmal', 1));
     return '<p>' + (QF.st === 'warten' ? 'Verbinde …' : 'Die Kamera wird geöffnet. Bitte erlauben, falls das Handy fragt.') + '</p>';
@@ -30619,7 +30698,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const u = uebLetzt = Object.assign({ id: genId(), t: Date.now() + (R.uo || 0), von: pname(S.pid), an: pname(pid), art: 'bericht', stat: 'gesendet' }, uebZahl(R));
     R.erst = R.erst || pname(S.pid); (R.ueb = prUeb(R)).push(u); prPut();
 
-    const dev = {}; Object.keys(R.dev).forEach(k => { const d = R.dev[k]; dev[k === 'self' ? uebDev(S.pid) : k] = { ss: d.ss, names: d.names, name: d.name, pid: d.pid, t1: d.t1, spec: d.spec, cn: d.cn, cns: d.cns, ev: d.ev }; });
+    const dev = {}; Object.keys(R.dev).forEach(k => { const d = R.dev[k]; dev[k === 'self' ? uebDev(S.pid) : k] = { ss: d.ss, names: d.names, name: d.name, pid: d.pid, t1: d.t1, spec: d.spec, cn: d.cn, cns: d.cns, ev: d.ev, vl: d.vl, vo: d.vo }; });
     return JSON.stringify({ v: 1, rid: R.rid, uo: R.uo || 0, erst: R.erst, t0: R.t0, t1: R.t1, until: R.until, ueb: R.ueb, mv: R.mv || {}, dev });
   }
 
@@ -30647,13 +30726,14 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       const x = { ss: {}, names: l(d.names).slice(0, 20).map(n => s(n, 30)), name: s(d.name, 30), pid: s(d.pid, 40), t1: pfNum(d.t1, 4e12), self: k === 'self', ev: pfEvClean(d.ev, 60000), evB: 0, evS: 0 };
       Object.keys(d.ss && typeof d.ss === 'object' ? d.ss : {}).slice(-20).forEach(q => { const v = pfClean(d.ss[q]); if (v && /^\w{1,40}$/.test(q)) x.ss[q] = v; });
       if (Array.isArray(d.spec)) x.spec = specClean(d.spec.filter(Array.isArray)); if (d.cn) x.cn = s(d.cn, 40); if (Array.isArray(d.cns)) x.cns = d.cns.slice(0, 10).map(n => s(n, 40));
+      const vl = vlClean(d.vl); if (vl.length) { x.vo = Math.abs(+d.vo) < 1e12 ? +d.vo : 0; vlDazu(x, vl); }
       R.dev[k] = x;
     });
     return Object.keys(R.dev).length ? R : null;
   }
 
   function uebMischen(R, N, ver) {
-    if (ver) { Object.values(R.dev).forEach(d => d.ev.forEach(e => { e[0] += ver; })); Object.values(R.mv || {}).forEach(m => { m[0] += ver; }); prUeb(R).forEach(u => { u.t += ver; if (u.t2) u.t2 += ver; }); }
+    if (ver) { Object.values(R.dev).forEach(d => { d.ev.forEach(e => { e[0] += ver; }); if (d.vl) d.vo = (d.vo || 0) + ver; }); Object.values(R.mv || {}).forEach(m => { m[0] += ver; }); prUeb(R).forEach(u => { u.t += ver; if (u.t2) u.t2 += ver; }); }
     Object.keys(N.dev).forEach(k => {
       const n = N.dev[k], d = R.dev[k]; if (!d) { R.dev[k] = n; return; }
 
@@ -30661,6 +30741,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
       const da = new Set(d.ev.map(e => JSON.stringify(e))), neu = n.ev.filter(e => !da.has(JSON.stringify(e))); if (neu.length) d.ev = d.ev.concat(neu).sort((a, b) => a[0] - b[0]).slice(-60000);
       n.names.forEach(x => { if (d.names.indexOf(x) < 0) d.names.push(x); }); (n.cns || []).forEach(x => { d.cns = d.cns || []; if (d.cns.indexOf(x) < 0 && d.cns.length < 10) d.cns.push(x); });
+      if (n.vl && n.vl.length) { if (!d.vl || !d.vl.length) d.vo = n.vo; vlDazu(d, n.vl); }
       if ((n.t1 || 0) > (d.t1 || 0)) { d.t1 = n.t1; d.name = n.name; d.pid = n.pid; if (n.cn) d.cn = n.cn; } if (n.spec && !d.spec) d.spec = n.spec;
     });
     R.mv = Object.assign({}, N.mv, R.mv || {}); R.ueb = uebVereinen(prUeb(R), N.ueb);
@@ -30899,4 +30980,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:vxoUDi7zHiwVZBM7wPpLRLfO7XuwVDixcEDK7sZBCq/29GE77XYSN0YjpyOoHJCh5/bO1iuo5OWc66wZX+V2mg== -->
+<!-- unterschrift:c75fB/zNWSfiW52P/IavsCVIS7i8OQOaikoWDhQROrW4V4xa4uj5ulr2gk+1L8kxbix40jhf+OT45LZbW8yf/g== -->
