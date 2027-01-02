@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0515 -->
+<!-- 230Rund3 v.0516 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="5bbb6316">
+<meta name="rund3-version" content="c27af59a">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-uVPP6nHkz8XRYqrV0tJKhlhlhrcgGW/0kRgpJ/Fbgi0=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-eBpk3p8OD3Z5M9kCcl343nXEl1pfMrk5dIIo6JnmR5g=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -3542,7 +3542,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '5bbb6316';
+var APP_V = 'c27af59a';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -5873,7 +5873,35 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     pc.onicecandidate = e => { if (e.candidate) merken(e.candidate.candidate); };
     pc.createDataChannel('x'); pc.createOffer().then(o => pc.setLocalDescription(o)).catch(() => {}); setTimeout(() => { try { pc.close(); } catch (e) { } }, 3000);
   }
-  root.WizEig = { da: () => lesen().length > 0, merken, dazu, sdpDazu, anPeer, nachsehen, lernen };
+
+
+
+
+
+  async function gastAdresse(pc, bekannt) {
+
+    const weg = async () => { const st = await pc.getStats(); let p = null; st.forEach(x => { if (x.type === 'transport' && x.selectedCandidatePairId) p = st.get(x.selectedCandidatePairId); }); return p ? [st.get(p.localCandidateId), st.get(p.remoteCandidateId)] : null; };
+    try {
+      const w = await weg(); if (!w || !w[0] || !w[1] || !/^udp$/i.test(w[1].protocol || '') || !/^(host|prflx)$/.test(w[1].candidateType)) return '';
+      const ich = w[0].address || w[0].ip || '', er = w[1].address || w[1].ip || ''; if (hotGut(er)) return er;
+      if (!hotGut(ich) || /^10\./.test(ich) && !hot().some(x => x[0] === ich)) return '';
+      const netz = ich.replace(/\d+$/, ''), port = w[1].port, l = (bekannt || []).filter(a => a.indexOf(netz) === 0);
+      for (let i = 2; i < 255; i++) if (netz + i !== ich && l.indexOf(netz + i) < 0) l.push(netz + i);
+      for (let i = 0; i < l.length;) {
+        const n = i ? i + 32 : Math.max(1, (bekannt || []).length), teil = l.slice(i, n); i = n;
+        await Promise.all(teil.map((a, j) => pc.addIceCandidate({ candidate: 'candidate:' + (6000 + i + j) + ' 1 udp ' + (1000 + j) + ' ' + a + ' ' + port + ' typ host', sdpMid: '0', sdpMLineIndex: 0 }).catch(() => {})));
+        const x = await weg(), a = x && x[1] && (x[1].address || x[1].ip) || ''; if (hotGut(a)) return a; if (pc.connectionState === 'closed') return '';
+      }
+    } catch (e) { }
+    return '';
+  }
+
+  function genannt(a) {
+    if (typeof a !== 'string' || !hotGut(a)) return false; const alt = lesen(), neu = !alt.some(x => x[0] === a);
+    try { root.localStorage.setItem(K, JSON.stringify([[a, Date.now()]].concat(alt.filter(x => x[0] !== a)).slice(0, MAX))); } catch (e) { return false; }
+    return neu;
+  }
+  root.WizEig = { gastAdresse, genannt, da: () => lesen().length > 0, merken, dazu, sdpDazu, anPeer, nachsehen, lernen };
 })(typeof window !== 'undefined' ? window : globalThis);
 ;
 
@@ -5960,18 +5988,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
 
 
-    let karten = [], alt = true, sucht = false, t0 = 0, uhr = null, frageAt = 0;
+    let karten = [], alt = true, tausch = false, sucht = false, t0 = 0, uhr = null, frageAt = 0;
 
     const wegwerfen = behalte => { karten.forEach(k => { if (k.pc !== behalte) try { k.pc.close(); } catch (e) { } }); karten = []; };
 
     function auffuellen(c) {
       if (!an() || sucht || (!alt && karten.length >= JE_GAST) || Date.now() - frageAt < 10000) return;
-      frageAt = Date.now(); alt = false; wegwerfen(c.peerConnection);
+      frageAt = Date.now(); alt = false; tausch = true;
       h.wk.neuMerken().then(() => { h.senden(c, { t: 'rq' }); h.wk.bitten(c); h.wk.vermBitten(c); });
     }
 
     async function angebot(c, msg) {
-      if (!an() || typeof msg.o !== 'string' || karten.length >= JE_GAST) return;
+      if (!an() || typeof msg.o !== 'string') return; if (tausch) { tausch = false; wegwerfen(c.peerConnection); } if (karten.length >= JE_GAST) return;
       const pc = new root.RTCPeerConnection(h.wk.zert()), k = { pc, wege: msg.o.match(/^a=candidate:.* udp .*$/gmi) || [], ans: null, aktiv: false, n: 0 };
       pc.ondatachannel = e => { rohLeitung(pc, e.channel, l => h.gefunden(l)); };
       karten.push(k);
@@ -6145,7 +6173,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   const { rohLeitung } = root.WizErsatz, { bauSdp, feld, gesammelt, neu, annehmen } = root.WizQRV;
 
 
-  const KARTEN = 2, HALTBAR = 12 * 3600e3, SUCHE_A = 15 * 60e3, VERM = 2, WARTE_V = 10 * 60e3, DB_L = 'wk.leitung', DB_G = 'wk.gast';
+  const KARTEN = 2, HALTBAR = 24 * 3600e3, SUCHE_A = 3 * 3600e3, VERM = 2, WARTE_V = 10 * 60e3, DB_L = 'wk.leitung', DB_G = 'wk.gast';
 
   const verdeckt = () => !!(root.document && root.document.hidden);
 
@@ -6168,13 +6196,18 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
   const wegeAus = sdp => (String(sdp).match(/^a=candidate:.*$/gm) || []).filter(x => / udp /i.test(x)).slice(0, 6).map(x => { const p = x.trim().split(' '); return [p[4], +p[5]]; });
 
-  const wegeGut = w => (Array.isArray(w) ? w : []).slice(0, 6).filter(x => Array.isArray(x) && /^[0-9A-Za-z.:-]{3,60}$/.test(x[0]) && x[1] > 0 && x[1] < 65536);
+  const wegeGut = w => (Array.isArray(w) ? w : []).slice(0, 8).filter(x => Array.isArray(x) && /^[0-9A-Za-z.:-]{3,60}$/.test(x[0]) && x[1] > 0 && x[1] < 65536);
 
+
+
+  const mitAdr = (w, adr) => { const po = [...new Set(w.map(x => x[1]))].slice(0, 2), dazu = []; (adr || []).slice(0, 2).forEach(a => po.forEach(p => { if (!w.some(x => x[0] === a && x[1] === p)) dazu.push([a, p]); })); return dazu.concat(w).slice(0, 8); };
 
   function makeWiederkehr(h) {
 
     const kann = () => !root.__ohneErsatz && typeof root.RTCPeerConnection === 'function' && !!root.RTCPeerConnection.generateCertificate && h.db.ok();
     let L = null, G = null, warten = [], lauf = 0;
+    const sitzung = zufall(3);
+    let tausch = false;
     let schluss = null;
     const halte = new Map(), offen = new Map(), stat = { art: '', t: 0, alter: 0, gaeste: {} };
 
@@ -6192,7 +6225,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-    function bitten(c) { if (!kann()) return; zu(c.peerConnection); h.senden(c, { t: 'wq' }); }
+    function bitten(c) { if (!kann()) return; tausch = true; h.senden(c, { t: 'wq' }); }
 
     function zu(behalte) { warten.forEach(pc => { if (pc !== behalte) try { pc.close(); } catch (e) { } }); warten = []; }
 
@@ -6206,7 +6239,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     }
 
     async function karte(c, m) {
-      if (!kann() || !gut(m) || warten.length >= KARTEN) return;
+      if (!kann() || !gut(m)) return; if (tausch) { tausch = false; zu(c.peerConnection); } if (warten.length >= KARTEN) return;
       const pc = new root.RTCPeerConnection(); warten.push(pc);
       try {
         rohLeitung(pc, pc.createDataChannel('wk'), l => h.gefunden(l));
@@ -6219,8 +6252,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
     function karteDa(c, m) {
       const k = L && (L.l[c._dev || c._pid] || []).find(x => x.k === m.k); if (!k || !gut(m) || !Array.isArray(m.w)) return;
-      k.g = { u: m.u, p: m.p, f: m.f, w: wegeGut(m.w) }; h.adr(h.name(c._pid) || 'Gast', k.g.w); speichern(DB_L, L);
+      k.g = { u: m.u, p: m.p, f: m.f, w: mitAdr(wegeGut(m.w), h.gastAdr(c._dev || c._pid)) }; h.adr(h.name(c._pid) || 'Gast', k.g.w); speichern(DB_L, L);
     }
+
+
+    function adresse(id) { const l = L && L.l[id]; if (!l) return; let neu = false; l.forEach(k => { if (!k.g) return; const w = mitAdr(k.g.w, h.gastAdr(id)); if (w.length !== k.g.w.length) { k.g.w = w; neu = true; } }); if (neu) speichern(DB_L, L); }
 
 
 
@@ -6238,13 +6274,14 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       l.forEach(c => c._vq.m.forEach((m, i) => {
         if (c._vt[i] && l.indexOf(c._vt[i]) >= 0) return;
         const t = l.filter(x => x !== c && x._pid !== c._pid && c._vt.indexOf(x) < 0).sort((a, b) => last(a) - last(b))[0]; if (!t) return;
-        c._vt[i] = t; h.senden(t, { t: 'va', g: c._dn + '.' + i, u: m.u, p: m.p, f: c._vq.f });
+        c._vt[i] = t; h.senden(t, { t: 'va', g: c._dn + '.' + i + '.' + sitzung, u: m.u, p: m.p, f: c._vq.f });
       }));
     }
 
     async function vermHalten(c, m) {
-      if (!kann() || !gut(m) || typeof m.g !== 'string' || m.g.length > 12) return; const alt = halte.get(m.g); if (alt) try { alt.close(); } catch (e) { }
-      if (!alt && halte.size >= 8) return; const pc = new root.RTCPeerConnection(); halte.set(m.g, pc);
+      if (!kann() || !gut(m) || typeof m.g !== 'string' || m.g.length > 14) return; const alt = halte.get(m.g); if (alt) try { alt.close(); } catch (e) { }
+      if (!alt && halte.size >= 12) { const [g, a] = halte.entries().next().value; halte.delete(g); try { a.close(); } catch (e) { } }
+      const pc = new root.RTCPeerConnection(); halte.set(m.g, pc);
       try {
         rohLeitung(pc, pc.createDataChannel('verm'), l => { halte.delete(m.g); vermitteln(l); });
         await pc.setLocalDescription(await pc.createOffer()); await gesammelt(pc); const s = root.WizEig.sdpDazu(pc.localDescription.sdp);
@@ -6253,7 +6290,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       } catch (e) { halte.delete(m.g); try { pc.close(); } catch (x) { } }
     }
 
-    function vermDa(c, m) { const [dn, i] = String(m.g || '').split('.'), z = h.conns().find(x => String(x._dn) === dn); if (!z || !z._vt || z._vt[+i] !== c || !gut(m)) return; h.senden(z, { t: 'vc', i: +i, u: m.u, p: m.p, f: m.f, w: wegeGut(m.w) }); }
+    function vermDa(c, m) { const [dn, i] = String(m.g || '').split('.'), z = h.conns().find(x => String(x._dn) === dn); if (!z || !z._vt || z._vt[+i] !== c || !gut(m)) return; h.senden(z, { t: 'vc', i: +i, u: m.u, p: m.p, f: m.f, w: mitAdr(wegeGut(m.w), h.gastAdr(c._dev || c._pid)) }); }
 
     function vermMerken(m) { const x = G && G.v && G.v[m.i]; if (!x || !gut(m)) return; x.t = { u: m.u, p: m.p, f: m.f, w: wegeGut(m.w) }; speichern(DB_G, G); }
 
@@ -6298,7 +6335,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         if (x !== pc || fertig) return; if (!noch()) { try { x.close(); } catch (e) { } return; }
         if (verdeckt()) { wennSichtbar(() => klopfen(x)); return; }
         wege.forEach((w, i) => x.addIceCandidate({ candidate: 'candidate:' + (1000 + n * 10 + i) + ' 1 udp ' + Math.max(1, 2122260223 - n - i * 256) + ' ' + w[0] + ' ' + w[1] + ' typ host', sdpMid: '0', sdpMLineIndex: 0 }).catch(() => {}));
-        n++; if (zaehl) zaehl(); setTimeout(() => klopfen(x), Date.now() - t0 < 60000 ? 2000 : 5000);
+        n++; if (zaehl) zaehl(); const s = Date.now() - t0; setTimeout(() => klopfen(x), s < 60000 ? 2000 : s < 600000 ? 5000 : 12000);
       };
 
       const los = async () => {
@@ -6366,7 +6403,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     const abbruch = () => { if (schluss) schluss(); };
 
     const bericht = () => ({ stat, da: h.conns().filter(c => c.open).map(c => h.name(c._pid)), leitung: L ? Object.keys(L.l).map(id => [(L.n || {})[id] || h.name(id) || 'Gast', L.l[id].filter(k => k.g).length]) : [], gast: G ? { leitung: G.l.length, verm: (G.v || []).filter(x => x.t).length } : null, haelt: halte.size });
-    return { bitten, ausgeben, karte, karteDa, rufen, neuMerken, zert, merken, melden, leeren, vermBitten, vermFrage, verteilen, vermHalten, vermDa, vermMerken, vermZurueck, vermLeitung, bericht, gastWeg, warGast, abbruch, eigene: eigeneAdr };
+    return { adresse, bitten, ausgeben, karte, karteDa, rufen, neuMerken, zert, merken, melden, leeren, vermBitten, vermFrage, verteilen, vermHalten, vermDa, vermMerken, vermZurueck, vermLeitung, bericht, gastWeg, warGast, abbruch, eigene: eigeneAdr };
   }
   root.WizWK = { makeWiederkehr };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -6703,7 +6740,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0515' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0516' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -6762,7 +6799,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       neuerGast: (c, wie) => { if (role !== 'host' || closed) { c.close(); return; } dg('Gast ist nach dem Neuladen ' + wie + ' zurück (ohne Vermittlungsdienst)'); hostWire(c); },
       conns: () => role === 'host' ? [...conns] : [], ohneNetz: () => ohneInternet(), leitung: () => role === 'client' && conn && linkUp ? conn : null, adr: adrBuch,
       name: id => { const m = metaDoc() || {}, c = [...conns].find(x => x._dev === id), p = c ? c._pid : id, e = (m.players || {})[p] || (m.watchers || {})[p]; return e && e.name ? String(e.name).slice(0, 16) : ''; },
-      gefunden: c => ersatzDa(c), istDa: id => role !== 'host' || closed || [...conns].some(c => c.open && (c._dev === id || c._pid === id)) });
+      gastAdr: id => GAST_ADR.get(id) || [], gefunden: c => ersatzDa(c), istDa: id => role !== 'host' || closed || [...conns].some(c => c.open && (c._dev === id || c._pid === id)) });
     DIAG.wk = () => WK.bericht();
     const ERS = root.WizErsatz.makeErsatz({ senden: (c, m) => sendTo(c, m), dg, wk: WK,
 
@@ -6780,6 +6817,16 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       c._daAb = Date.now(); dg('Ersatzverbindung steht (ohne Vermittlungsdienst)');
       if (cand) { const z = cand; cand = null; try { z.close(); } catch (e) { __kw(e); } }
       clientConnect(FERTIG, !!(conn && linkUp), c);
+    }
+
+
+    const GAST_ADR = new Map();
+
+    async function gastSuchen(c) {
+      if (role !== 'host' || !c.open || !c._pid || !c.peerConnection || c._suche) return; c._suche = true;
+      const id = c._dev || c._pid, alt = GAST_ADR.get(id) || [], a = await root.WizEig.gastAdresse(c.peerConnection, alt); c._suche = false;
+      if (!a || c._ea === a || !c.open || role !== 'host') return;
+      c._ea = a; GAST_ADR.set(id, [a].concat(alt.filter(x => x !== a)).slice(0, 3)); WK.adresse(id); sendTo(c, { t: 'ea', a });
     }
 
 
@@ -6835,7 +6882,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
       const netzNeu = () => { if (role === 'host') broadcast({ t: 'rn' }); };
       ['pageshow', 'online'].forEach(ev => addEventListener(ev, () => { pruefJetzt(); netzNeu(); }));
-      try { if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', () => { pruefJetzt(); netzNeu(); }); } catch (e) { __kw(e); }
+
+      try { if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', () => { pruefJetzt(); netzNeu(); if (role === 'client') ERS.veraltet(); }); } catch (e) { __kw(e); }
     }
 
     
@@ -7496,7 +7544,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     async function neustartOk() {
       if (!role || closed || await netzPruef()) return true;
       if (role === 'host') return ![...conns].some(c => c.open);
-      const s = await IDB.get('wk.gast').catch(() => null); return !!(s && s.code === code && Array.isArray(s.l) && s.l.length && Date.now() - s.at < 12 * 3600e3);
+      const s = await IDB.get('wk.gast').catch(() => null); return !!(s && s.code === code && Array.isArray(s.l) && s.l.length && Date.now() - s.at < 24 * 3600e3);
     }
 
     function hostWire(c) {
@@ -7569,7 +7617,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         }
         else if (!c._last) return;
         else if (msg.t === 'bkr') { if (RS.wait && !c._gated && (c._bk = (c._bk || 0) + 1) <= 3 && msg.kid === RS.kid && typeof msg.s === 'string' && RS.got) RS.got(msg.s); }
-        else if (msg.t === 'rq') { if (c._pid && !c._gated) ERS.gastFragt(c); }
+        else if (msg.t === 'rq') { if (c._pid && !c._gated) { ERS.gastFragt(c); setTimeout(() => gastSuchen(c), 1000); } }
         else if (msg.t === 'hg') { if (!c._gated) hgGast(c._pid, msg.h); }
         else if (msg.t === 'rva') { if (c._pid && !c._gated) ERS.gastAntwort(c, msg); }
         else if (msg.t === 'wq') { if (c._pid && !c._gated) WK.ausgeben(c); }
@@ -7580,7 +7628,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (msg.t === 'svq') { if (c._gated) c._svSpaeter = msg; else if (c._pid) svFrage(c, msg); }
         else if (msg.t === 'need' && typeof msg.p === 'string') sendDocTo(c, msg.p, mem.get(msg.p), true);
         else if (msg.t === 'alles') { if (now - (c._alT || 0) > 5000) { c._alT = now; for (const [p] of mem.docs) if (p.indexOf('games/') === 0) sendDocTo(c, p, mem.get(p), true); } }
-        else if (msg.t === 'pf' && c._pid && !c._gated && msg.m && typeof msg.m === 'object') { let ns = false; if (typeof hooks.onPerf === 'function') { try { ns = hooks.onPerf(c._pid, msg.m, c._dev || '') === true; } catch (e) { __kw(e); } } if (typeof msg.m.c0 === 'number') sendTo(c, ns ? { t: 'pfq', c0: msg.m.c0, ts: Date.now(), ns: 1 } : { t: 'pfq', c0: msg.m.c0, ts: Date.now() }); }
+        else if (msg.t === 'pf' && c._pid && !c._gated && msg.m && typeof msg.m === 'object') { let ns = false; if (typeof hooks.onPerf === 'function') { try { ns = hooks.onPerf(c._pid, msg.m, c._dev || '') === true; } catch (e) { __kw(e); } } if (typeof msg.m.c0 === 'number') sendTo(c, Object.assign({ t: 'pfq', c0: msg.m.c0, ts: Date.now() }, ns ? { ns: 1 } : {}, typeof hooks.perfSparen === 'function' && hooks.perfSparen() ? { sp: 1 } : {})); }
 
         else if (msg.t === 'desq' && typeof msg.id === 'string' && Array.isArray(msg.ks) && ((metaDoc() || {}).sok || {})[c._pid] === msg.id) {
           const id = msg.id; loadSet(id).then(() => sendTo(c, { t: 'desr', id, miss: msg.ks.slice(0, 2000).filter(k => typeof k === 'string' && k.length < 60 && !mem.docs.has('designs/' + id + '/' + k)) }));
@@ -7920,6 +7968,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (msg.t === 'sv' || msg.t === 'sv0' || msg.t === 'svn') svPaket(c, msg);
         else if (msg.t === 'rv') ERS.angebot(c, msg);
         else if (msg.t === 'rn') ERS.veraltet();
+        else if (msg.t === 'ea') { if (root.WizEig.genannt(msg.a)) ERS.veraltet(); }
         else if (msg.t === 'va') WK.vermHalten(c, msg);
         else if (msg.t === 'vc') WK.vermMerken(msg);
         else if (msg.t === 'vma') WK.vermZurueck(msg);
@@ -7932,7 +7981,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (msg.t === 'hatq' && typeof msg.id === 'string') hatSenden(c, msg.id, () => true, true);
         else if (msg.t === 'lb0' || msg.t === 'lb') berichtPaket(c, msg);
         else if (msg.t === 'desr') { const f = desP; desP = null; if (f && Array.isArray(msg.miss)) f(msg.miss); }
-        else if (msg.t === 'pfq') { if (typeof hooks.onPerfPong === 'function') hooks.onPerfPong(msg.c0, msg.ts, msg.ns === 1); }
+        else if (msg.t === 'pfq') { if (typeof hooks.onPerfPong === 'function') hooks.onPerfPong(msg.c0, msg.ts, msg.ns === 1, msg.sp === 1); }
         else if (msg.t === 'bks' && msg.kid && Array.isArray(msg.s)) { bkMine = { kid: msg.kid, s: msg.s.slice(0, 2).map(String), h: !!msg.h }; bkBlob = null; }
         else if (msg.t === 'bk' && msg.kid && typeof msg.iv === 'string' && typeof msg.ct === 'string') { if (bkMine && !bkMine.h && bkMine.kid === msg.kid) bkBlob = { kid: msg.kid, iv: msg.iv, ct: msg.ct }; }
         else if (msg.t === 'bkx') { bkMine = null; bkBlob = null; }
@@ -15985,7 +16034,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
   setInterval(() => { try { prSync(); } catch (e) { } }, 5000);
 
-  function prLoop() { clearTimeout(prSendT); if (!PR) return; prSync(); if (!PR) return; prSend(); prSendT = setTimeout(prLoop, 10000); }
+
+  const prTakt = () => PR.offOk && PR.spec && (UI.lite || PR.sparen) ? 270000 + Math.random() * 60000 : 10000;
+
+  function prLoop() { clearTimeout(prSendT); if (!PR) return; prSync(); if (!PR) return; prSend(); prSendT = setTimeout(prLoop, S.connected && PR.offOk && (PR.ev.length > 100 || PR.vlRest) ? 3000 : prTakt()); }
 
   function prSend(weg) {
     if (!PR) return;
@@ -15996,6 +16048,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const roh = PR.offOk || weg ? PR.ev.splice(0, 600) : []; m.ev = roh.map(e => [e[0] + PR.off, e[1], e[2], e[3]]);
 
     const vl = PR.offOk && DIAG.vlogLesen ? DIAG.vlogLesen().filter(z => z[0] >= (PR.vlT || Date.now() - 12 * 3600e3)).slice(0, 200) : [];
+    PR.vlRest = vl.length >= 200;
     if (vl.length) { m.vl = vl; m.vo = Math.round(PR.off); }
 
     const vlDa = () => { if (vl.length) PR.vlT = vl[vl.length - 1][0]; };
@@ -16006,9 +16059,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   function prVerbunden() { if (!PR || PR.host) return; PR.offOk = false; PR.rttBest = 1e9; if (PR.vlT) PR.vlT -= 120000; setTimeout(() => { if (PR && !PR.host) prSend(); }, 300); }
 
-  function onPerfPong(c0, ts, ns) {
+  function onPerfPong(c0, ts, ns, sp) {
     if (!PR || PR.host || typeof c0 !== 'number' || typeof ts !== 'number') return;
 
+    PR.sparen = !!sp;
     if (ns) { PR.spec = false; PR.vlT = 0; }
     const now = Date.now(), rtt = now - c0; if (rtt < 0 || rtt > 60000) return;
     const r = PR.d.rtt; r.n++; r.ms += rtt; if (rtt > r.max) r.max = rtt;
@@ -16034,11 +16088,11 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
   const pfEvClean = (l, max) => (Array.isArray(l) ? l : []).slice(0, max || 5000).filter(e => Array.isArray(e) && typeof e[0] === 'number' && /^[znesblhvygkxu]$/.test(e[1])).map(e => [pfNum(e[0], 4e12), e[1], typeof e[2] === 'number' ? e[2] : e[2] == null ? null : String(e[2]).slice(0, /[gkxu]/.test(e[1]) ? 200 : 40), typeof e[3] === 'number' ? e[3] : e[3] == null ? null : String(e[3]).slice(0, e[1] === 'g' ? 40 : 24)]);
 
-  const vlClean = l => (Array.isArray(l) ? l : []).slice(-1500).filter(z => Array.isArray(z) && typeof z[0] === 'number').map(z => [pfNum(z[0], 4e12), String(z[1] == null ? '' : z[1]).slice(0, 300)]);
+  const vlClean = l => (Array.isArray(l) ? l : []).slice(-4000).filter(z => Array.isArray(z) && typeof z[0] === 'number').map(z => [pfNum(z[0], 4e12), String(z[1] == null ? '' : z[1]).slice(0, 300)]);
 
   function vlDazu(d, nl) {
     const alt = d.vl || [], da = new Set(alt.map(z => z[0] + z[1])), neu = nl.filter(z => !da.has(z[0] + z[1])); if (!neu.length) return;
-    d.vl = alt.concat(neu).sort((a, b) => a[0] - b[0]).slice(-1500); d.vlN = d.vl.length; d.vlD = true;
+    d.vl = alt.concat(neu).sort((a, b) => a[0] - b[0]).slice(-4000); d.vlN = d.vl.length; d.vlD = true;
   }
 
 
@@ -16352,7 +16406,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     onPerf: (pid, m, dev) => onPerf(pid, m, dev),
 
-    onPerfPong: (c0, ts, ns) => onPerfPong(c0, ts, ns),
+    onPerfPong: (c0, ts, ns, sp) => onPerfPong(c0, ts, ns, sp),
+
+    perfSparen: () => !!UI.lite,
 
     onPerfRecv: (hs, ht) => { if (PR && !PR.host) { PR.pend = [hs, ht, Date.now(), document.hidden]; const q = PR.pt = [prNow(), performance.now(), null, null]; queueMicrotask(() => { q[3] = performance.now(); }); } },
 
@@ -31278,4 +31334,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:aSHJu4pBC18Zie8zspf6JB3h0XdDRAs7S/FKv6iBIvjGMTK9kRic7YIK0iyV7VCEWzB7woIrWoFcoxcpsnRPAA== -->
+<!-- unterschrift:JKI0cHJXVOliFHo/utUOBRg9MJxHNEfpKEq+iG1TyA4Zz5PzXypCG9TVDFJc6o0YNU6szG+ypxZtj+AAWF+EKQ== -->
