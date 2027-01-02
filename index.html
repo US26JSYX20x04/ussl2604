@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 230Rund3 v.0514 -->
+<!-- 230Rund3 v.0515 -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="rund3-version" content="8a984839">
+<meta name="rund3-version" content="5bbb6316">
 <script id="schutz">
 if (window.top === window) {
   var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'none'; script-src 'self' 'sha256-+R1Hwv2m+BKc9F9P/0yl3PAMMfw+UbqV29wcMpkP6R8=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  m.content = "default-src 'none'; script-src 'self' 'sha256-uVPP6nHkz8XRYqrV0tJKhlhlhrcgGW/0kRgpJ/Fbgi0=' https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://de.wiktionary.org https://www.openthesaurus.de; manifest-src 'self'; base-uri 'none'; form-action 'none'";
   document.head.appendChild(m);
 }
 </script>
@@ -3542,7 +3542,7 @@ button.sgdie.sel{outline:3px solid #2ecc40;transform:translateY(-3px)}
 <input id="ed-import" type="file" accept=".json,application/json" hidden>
 <input id="th-import" type="file" accept=".json,application/json" hidden>
 <script>
-var APP_V = '8a984839';
+var APP_V = '5bbb6316';
 
 var __errs = [];
 try { window.addEventListener('error', function (e) { __errs.push(new Date().toLocaleTimeString() + ' ' + String(e.message || e.error || 'Fehler') + (e.filename ? ' @' + String(e.lineno || '') : '')); if (__errs.length > 20) __errs.shift(); }); window.addEventListener('unhandledrejection', function (e) { __errs.push(new Date().toLocaleTimeString() + ' (Promise) ' + String((e.reason && e.reason.message) || e.reason || '')); if (__errs.length > 20) __errs.shift(); }); } catch (x) { }
@@ -6703,7 +6703,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
 
-  const APP_NR = +'0514' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
+  const APP_NR = +'0515' || 0, SEITEN_KEY = 'BMvFsDFE+HUUe5FKyH9QCiqK6hT4s6i84DPTrSjqtMjLOgnWGbclQ48Fejyb3TOT83tZEJK3qYSyfaq344dAGLw=';
 
   const SV_STUECK = 24000, SV_MAX = 12e6, SV_TEXT = 8e6;
 
@@ -7021,7 +7021,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const step = () => {
         if (!c.open || !conns.has(c)) { c._pump = false; return; }
         const dc = c.dataChannel;
-        if (dc && dc.bufferedAmount > 1 << 20) { setTimeout(step, 150); return; }
+        if (dc && dc.bufferedAmount > 1 << 18) { setTimeout(step, 50); return; }
         if (c._q.length) { const p = c._q.shift(), d = mem.get(p); if (d != null && !(c._gated && p !== metaPath())) sendTo(c, { t: 'd', p, d }); setTimeout(step, 0); return; }
         c._pump = false;
         if (c._r2) { c._r2 = false; sendTo(c, { t: 'ready2' }); }
@@ -7178,6 +7178,28 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       const o = await hoechstens(habe(id, f, frage), frage ? 8000 : 2000, {}), ks = Object.keys(o); if (c !== conn || !c.open) return;
       for (let i = 0; i < ks.length || (frage && !i); i += 1000) { const h = {}; ks.slice(i, i + 1000).forEach(k => { h[k] = o[k]; }); sendTo(c, Object.assign({ t: 'hat', id, h }, frage ? { q: 1, e: i + 1000 >= ks.length ? 1 : 0 } : {})); }
     }
+
+
+    async function setListe(c, id) {
+      await loadSet(id); const pre = 'designs/' + id + '/img/', ks = []; let sz = 0;
+      for (const [p, d] of mem.docs) if (p.startsWith(pre) && d && typeof d.d === 'string') { ks.push(p.slice(pre.length)); sz += d.d.length; }
+      if (c.open) sendTo(c, { t: 'dla', id, ks, sz }); hotSets().forEach(coldLater);
+    }
+
+    let setF = null; const setL = new Map();
+
+    async function setStand(id, neu) {
+      if (role === 'host') return { alle: 1, fehlt: 0, weg: [], sz: 0, eigen: true };
+      if (neu || !setL.has(id)) {
+        if (!linkUp || !conn || !conn.open) return null;
+        const o = await new Promise(r => { const t = setTimeout(() => { setF = null; r(null); }, 8000); setF = { id, da: x => { clearTimeout(t); r(x); } }; sendTo(conn, { t: 'dlq', id }); });
+        if (!o) return null; setL.set(id, o);
+      }
+      const o = setL.get(id), b = await BILD.bekannt(id), pre = 'designs/' + id + '/img/';
+      const weg = o.ks.filter(k => !mem.docs.has(pre + k) && !(k in b)); return { alle: o.ks.length, fehlt: weg.length, weg, sz: o.sz };
+    }
+
+    async function setSichern(id) { await BILD.schreiben(); const b = await BILD.bekannt(id), o = setL.get(id); return !!o && o.ks.every(k => k in b); }
 
     async function wantSenden(c) {
       const l = lastWant; if (c._lv === APP_V && lazyImg()) for (const [id, g] of l) await hatSenden(c, id, k => hooks.imgFor(k, g));
@@ -7578,6 +7600,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         }
 
         else if ((msg.t === 'lba' || msg.t === 'lbok') && c._lbF) c._lbF(msg);
+        else if (msg.t === 'dlq' && typeof msg.id === 'string') { if (!c._gated && c._pid && lazyImg() && Date.now() - (c._vqT || 0) > 400) { c._vqT = Date.now(); setListe(c, msg.id); } }
         else if (msg.t === 'want' && Array.isArray(msg.l) && lazyImg()) {
           c._want = msg.l.filter(x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string').slice(0, 4).map(x => [x[0], x[1]]);
           if (!c._gated) wantFill(c);
@@ -7904,6 +7927,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
         else if (msg.t === 'who') { c._nonce = typeof msg.n === 'string' ? msg.n : ''; dg('Spielleitung fragt nach Anmeldung'); sendTo(c, { t: 'pi' }); sayHello(c); }
         else if (msg.t === 'deny') { if (typeof hooks.onDeny === 'function') hooks.onDeny(msg.pid); }
         else if (msg.t === 'ban') { if (typeof hooks.onBan === 'function') hooks.onBan(); }
+        else if (msg.t === 'dla') { const f = setF; setF = null; if (f && f.id === msg.id && Array.isArray(msg.ks)) f.da({ ks: msg.ks.filter(k => typeof k === 'string'), sz: +msg.sz || 0 }); else setF = f; }
         else if (msg.t === 'bh') bildBestaetigt(c, msg);
         else if (msg.t === 'hatq' && typeof msg.id === 'string') hatSenden(c, msg.id, () => true, true);
         else if (msg.t === 'lb0' || msg.t === 'lb') berichtPaket(c, msg);
@@ -8091,6 +8115,8 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       perf(m) { if (role === 'client' && linkUp && conn && conn.open) { sendTo(conn, { t: 'pf', m }); return true; } return false; },
 
       desMiss(id, ks) { return new Promise(res => { if (role !== 'client' || !linkUp || !conn || !conn.open) { res(null); return; } const t = setTimeout(() => { desP = null; res(null); }, 6000); desP = l => { clearTimeout(t); res(l); }; sendTo(conn, { t: 'desq', id, ks }); }); },
+
+      setStand, setSichern,
 
       want(list) { lastWant = list; if (role === 'client' && linkUp && conn && conn.open) wantSenden(conn); },
       bkRestore,
@@ -9328,10 +9354,78 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
   function vorratZeigen(id) { const e = S.modal === 'editor' && ED.id === id && document.getElementById('ed-vorrat'); if (e) e.innerHTML = vorratFeld(id); }
 
   function vorratBox(id) {
+    if (!istFest(id)) return eigenBox(id);
     if (!ordnerVon(id) || !spDa()) return '';
     const k = vorratKenn(id), q = vorratLage[k];
     if (!vorratAn && !(q && (q.p || !q.n && q.alle))) { vorratLage[k] = Object.assign({ n: 0, alle: 0 }, q, { p: true }); ordnerInfo(id).then(da => da ? vorratFehlt(id) : null).catch(e => { __kw(e); }).then(() => { if (vorratLage[k]) vorratLage[k].p = false; vorratZeigen(id); }); }
     return '<div id="ed-vorrat" class="edvorrat">' + vorratFeld(id) + '</div>';
+  }
+
+
+  const eigenLage = {};
+
+  function eigenFeld(id) {
+    const l = eigenLage[id], q = l && l.q;
+    if (!l || l.p && !q) return '<span class="fine">Es wird nachgesehen, welche Karten schon auf diesem Gerät sind …</span>';
+    if (!q) return '<span class="fine">Ob alle Karten hier gespeichert sind, lässt sich gerade nicht feststellen. Die Spielleitung antwortet nicht.</span>';
+    if (q.eigen) return '<span class="chip on">Alle Karten sind auf diesem Gerät gespeichert</span><span class="fine">Mitspieler können sie an derselben Stelle mit „Alle laden“ von dir holen.</span>';
+    if (!q.alle) return '';
+    if (UI.eigenAlle === id) return '<span class="fine" role="status">Karten werden geladen: ' + (q.alle - q.fehlt) + ' von ' + q.alle + ' …</span>';
+    if (!q.fehlt) return l.ok === false ? '<span class="chip on">Alle Karten sind geladen</span><span class="fine">Dieses Gerät kann sie nicht dauerhaft speichern. Nach dem Neuladen kommen sie wieder von der Spielleitung.</span>' : '<span class="chip on">Alle Karten sind auf diesem Gerät gespeichert</span>';
+    if (UI.eigenTeil && UI.eigenTeil[0] === id) return '<span class="fine" role="status">Karten werden im Hintergrund geladen: ' + (q.alle - q.fehlt) + ' von ' + q.alle + ' …</span>';
+    const mb = q.sz * .75 * q.fehlt / q.alle / 1e6;
+    return '<button class="btn small primary" data-act="vorratAlle" data-v="' + esc(id) + '">Alle laden</button><span class="fine">' + (q.fehlt === 1 ? 'Eine Karte fehlt' : q.fehlt + ' Karten fehlen') + ' auf diesem Gerät, ' + (mb < 1 ? 'unter 1' : 'etwa ' + Math.round(mb)) + ' MB. Sie kommen direkt von der Spielleitung, im selben WLAN oder Hotspot auch ohne Internet.</span>';
+  }
+
+  function eigenZeigen(id) { const e = S.modal === 'editor' && ED.id === id && document.getElementById('ed-vorrat'); if (e) { const h = eigenFeld(id); if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; } } }
+
+  async function eigenSehen(id, neu) {
+    const l = eigenLage[id] || (eigenLage[id] = {}); if (l.p) return l.q;
+    l.p = true; try { l.q = await backend.setStand(id, neu); } catch (e) { l.q = null; __kw(e); } l.p = false; l.t = Date.now(); eigenZeigen(id); return l.q;
+  }
+
+  function eigenBox(id) {
+    if (!S.code || !backend || typeof backend.setStand !== 'function') return '';
+    syncImgNeed(); const l = eigenLage[id];
+    if (UI.eigenAlle !== id && !(l && (l.p || Date.now() - l.t < 5000))) eigenSehen(id, true).then(() => setTimeout(() => { if (backend && S.code && UI.eigenAlle !== id && document.getElementById('ed-vorrat')) eigenSehen(id, false); }, 1500));
+    return '<div id="ed-vorrat" class="edvorrat">' + eigenFeld(id) + '</div>';
+  }
+
+
+  async function eigenLaden(id) {
+    if (UI.eigenAlle) return;
+    const raum = S.code; UI.eigenTeil = null; UI.eigenAlle = id; eigenZeigen(id); syncImgNeed();
+    let q = (eigenLage[id] || {}).q, seit = Date.now(), fehlt = q ? q.fehlt : -1;
+    while (S.code === raum && backend) {
+      await new Promise(f => setTimeout(f, 700)); if (S.code !== raum || !backend) break;
+      q = await eigenSehen(id, false); if (q && !q.fehlt) break;
+      if (q && q.fehlt !== fehlt) { fehlt = q.fehlt; seit = Date.now(); }
+      if (Date.now() - seit > 60000) { toast('Das Laden der Karten wurde unterbrochen. Bitte noch einmal versuchen.'); break; }
+    }
+    if (q && !q.fehlt && backend) { const l = eigenLage[id]; l.ok = q.eigen || await backend.setSichern(id); toast(l.ok ? 'Alle Karten sind jetzt auf diesem Gerät gespeichert.' : 'Alle Karten sind geladen.'); }
+    UI.eigenAlle = null; syncImgNeed(); eigenZeigen(id);
+  }
+
+
+
+  const VORE = { an: false, ab: 0, id: '' };
+
+  async function eigenVorrat(id) {
+    const c = navigator.connection || {}, darf = () => !!(S.code && S.meta && S.meta.designId === id && backend && typeof backend.setStand === 'function' && !(backend.isHost && backend.isHost()));
+    if (VORE.an || istFest(id) || !darf() || !S.connected || !S.joined && !S.watch || UI.eigenAlle || Date.now() < (VORE.id === id ? VORE.ab : 0) || c.saveData) return;
+    VORE.an = true; VORE.id = id; VORE.ab = Date.now() + 60000; const raum = S.code, weiter = () => S.code === raum && darf() && !UI.eigenAlle, pause = ms => new Promise(f => setTimeout(f, ms));
+    try {
+      await pause(4000); let q = weiter() ? await eigenSehen(id, true) : null;
+      while (q && q.fehlt && weiter()) {
+        const g = keyGame(q.weg[0]), rest = l => l.filter(k => keyGame(k) === g).length; let n = rest(q.weg), seit = Date.now();
+        UI.eigenTeil = [id, g]; syncImgNeed(); eigenZeigen(id);
+        while (n && weiter() && Date.now() - seit < 30000) { await pause(700); if (!weiter()) break; q = await eigenSehen(id, false); const m = q ? rest(q.weg) : n; if (m !== n) { n = m; seit = Date.now(); } }
+        if (n) break;
+        await pause(S.meta && S.meta.status === 'playing' ? 3000 : 1000);
+      }
+      if (q && !q.fehlt && weiter()) { eigenLage[id].ok = await backend.setSichern(id); VORE.ab = Date.now() + 300000; }
+    } catch (e) { __kw(e); }
+    VORE.an = false; UI.eigenTeil = null; if (S.code && backend) syncImgNeed(); eigenZeigen(id);
   }
 
   function vorratHTML() {
@@ -9341,10 +9435,22 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       '<button class="btn small primary" data-act="vorrat" data-v="ja">Alle laden</button> <button class="btn small" data-act="vorrat" data-v="nein">Nicht jetzt</button></div>';
   }
 
+  const TISCH = { id: '', t: 0, uhr: 0 };
+
+
+  function tischVorrat(id) {
+    if (!S.code || !S.meta || S.meta.designId !== id) return;
+    if (TISCH.id !== S.code + id) { TISCH.id = S.code + id; TISCH.t = Date.now(); }
+    const rest = 30000 - (Date.now() - TISCH.t);
+    if (S.meta.status === 'playing' || rest <= 0) { ordnerVorrat(id); return; }
+    clearTimeout(TISCH.uhr); TISCH.uhr = setTimeout(() => tischVorrat(id), rest + 50);
+  }
+
   function ordnerNoetig(id) {
+    if (S.meta && S.meta.designId === id && TISCH.id && TISCH.id !== S.code + id) TISCH.id = '';
     ordnerListe();
     if (!ordnerVon(id)) return;
-    if (S.meta && S.meta.designId === id) { ordnerSparen(id, imgGame()); ordnerLaden(id, imgGame()).then(() => ordnerVorrat(id)); }
+    if (S.meta && S.meta.designId === id) { ordnerSparen(id, imgGame()); ordnerLaden(id, imgGame()).then(() => tischVorrat(id)); }
     if (S.modal === 'editor' && ED.id === id) ordnerLaden(id, edTab());
   }
 
@@ -9383,7 +9489,9 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
     if (!backend || typeof backend.want !== 'function') return;
     const l = [], tid = S.code && S.meta ? tableX().id : 'default';
     if (!istFest(tid)) l.push([tid, imgGame()]);
-    if (S.modal === 'editor' && !istFest(ED.id)) l.push([ED.id, '*']);
+    if (S.modal === 'editor' && !istFest(ED.id)) l.push([ED.id, edTab()]);
+    if (S.code && UI.eigenAlle && !istFest(UI.eigenAlle)) l.push([UI.eigenAlle, '*']);
+    if (S.code && UI.eigenTeil && !istFest(UI.eigenTeil[0])) l.push(UI.eigenTeil);
     const sig = JSON.stringify(l);
     if (sig !== UI.needSig) { UI.needSig = sig; backend.want(l); }
   }
@@ -9810,7 +9918,7 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
 
 
   function ensureImgs(id) {
-    ordnerNoetig(id);
+    ordnerNoetig(id); eigenVorrat(id);
     if (istFest(id) || imgWatch[id] || !backend) return;
     const kenn = imgKenn[id] = { nr: 0 };
     imgWatch[id] = backend.watchCol('designs/' + id + '/img', async list => {
@@ -9818,7 +9926,11 @@ var __kw = (function () { var seen = {}, n = 0; return function (e) { try { var 
       list.forEach(x => { if (x.data && typeof x.data.d === 'string' && x.data.d.slice(0, 11) === 'data:image/') { m[x.id] = x.data.d; if (+x.data.m > 0) mm[x.id] = Math.min(0.3, +x.data.m); if (x.data.f && typeof x.data.f === 'object') ff[x.id] = x.data.f; } });
       const nr = ++kenn.nr, neu = Object.values(imgsFor(m, S.modal === 'editor' && ED.id === id ? edTab() : imgGame())).filter(d => !BLOBS.has(d));
       if (neu.length > 4) { await blobVorab(neu); if (kenn.nr !== nr || imgKenn[id] !== kenn) return; }
+
+      const alt = [S.imgs[id], (S.imgm || {})[id], (S.imgf || {})[id]], g = S.modal === 'editor' && ED.id === id ? [imgGame(), edTab()] : [imgGame()];
+      const gleich = alt[0] && !Object.keys(Object.assign({}, alt[0], m)).some(k => g.some(x => imgFor(k, x)) && (alt[0][k] !== m[k] || alt[1][k] !== mm[k] || JSON.stringify(alt[2][k]) !== JSON.stringify(ff[k])));
       S.imgs[id] = m; S.imgm = S.imgm || {}; S.imgm[id] = mm; S.imgf = S.imgf || {}; S.imgf[id] = ff;
+      if (gleich) return;
       refreshDyn(); requestRender();
     });
   }
@@ -12553,7 +12665,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     },
 
     vorratAlle(el) {
-      const id = el.dataset.v; if (navigator.onLine === false) { toast('Dafür braucht dieses Gerät kurz Internet.'); return; }
+      const id = el.dataset.v; if (!istFest(id)) { eigenLaden(id); return; }
+      if (navigator.onLine === false) { toast('Dafür braucht dieses Gerät kurz Internet.'); return; }
       if ((UI.vorratFrage || {}).id === id) { UI.vorratFrage = null; requestRender(); }
       LS.set('wiz.vorrat', JSON.stringify({ k: vorratKenn(id), a: 'ja', t: Date.now() })); ordnerVorrat(id, true); vorratZeigen(id);
     },
@@ -13364,7 +13477,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     edBulk() { const f = $('#ed-bulk'); if (f) { f.value = ''; f.click(); } },
 
-    edRemove() { if (ED.pick && !istFest(ED.id)) { w(backend.del('designs/' + ED.id + '/img/' + ED.pick)); w(backend.del('designs/' + ED.id + '/src/' + ED.pick)); } }
+    async edRemove() { if (ED.pick && !istFest(ED.id)) { await edTrennen(ED.id, ED.pick); w(backend.del('designs/' + ED.id + '/img/' + ED.pick)); w(backend.del('designs/' + ED.id + '/src/' + ED.pick)); } }
   };
 
 
@@ -14521,6 +14634,18 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     return null;
   }
 
+
+  async function edTrennen(id, key) {
+    const X = designX(id), q = X.imgs[key]; if (istFest(id) || !q) return;
+    for (const k of Object.keys(ERSATZ_KEY)) {
+      if (ERSATZ_KEY[k] !== key || X.imgs[k]) continue;
+      await backend.set('designs/' + id + '/img/' + k, Object.assign({ d: q }, (X.imgm || {})[key] ? { m: X.imgm[key] } : {}, (X.imgf || {})[key] ? { f: X.imgf[key] } : {}));
+      const s = await Promise.resolve(backend.get('designs/' + id + '/src/' + key)).catch(() => null); if (s && s.d) await backend.set('designs/' + id + '/src/' + k, s);
+      const u = {}; if (X.D.per[key] && !X.D.per[k]) u.per = { [k]: X.D.per[key] }; if (X.D.txt[key] !== undefined && X.D.txt[k] === undefined) u.txt = { [k]: X.D.txt[key] };
+      if (u.per || u.txt) await backend.update('designs/' + id, u);
+    }
+  }
+
   async function edFiles(files, bulk) {
     const id = ED.id; if (istFest(id) || !files || !files.length) return;
     const D = designX(id).D; let ok = 0, skipped = 0;
@@ -14532,7 +14657,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
         
         const d = bulk ? await fileToCard(f, slot) : await cropFile(f, slotDim(slot)[0], slotDim(slot)[1], slotFill(slot, D), false);
         if (!d) return;
-        await backend.set('designs/' + id + '/img/' + slot, typeof d === 'string' ? { d } : d); ok++;
+        await edTrennen(id, slot); await backend.set('designs/' + id + '/img/' + slot, typeof d === 'string' ? { d } : d); ok++;
         w(backend.del('designs/' + id + '/src/' + slot));
         
         if (CARD_KEY.test(slot)) w(backend.update('designs/' + id, { per: { [slot]: { mid: false, ov: false, chips: false, rim: false } } }));
@@ -16704,24 +16829,31 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   
   
 
+
+  const ERSATZ_KEY = { ll_b7: 'll_6', ll_b8: 'll_7', ll_b9: 'll_8' };
+
+  const bildKey = (key, X) => X.imgs[key] ? key : X.imgs[ERSATZ_KEY[key]] ? ERSATZ_KEY[key] : '';
+
+  const keyTxt = (key, D) => D.txt[key] !== undefined ? D.txt[key] : D.txt[ERSATZ_KEY[key]];
+
   function flagsByKey(key, X) {
-    const D = X.D, G = D.games[GAME_OF_KEY(key)], per = D.per[key];
-    if (per) return { mid: per.mid, ov: per.ov, chips: per.chips, rim: per.rim, own: true };
-    return X.imgs[key] ? { mid: G.mid, ov: G.overlay, chips: G.chips, rim: G.rim, own: false } : { mid: true, ov: true, chips: false, rim: G.rim, own: false };
+    const D = X.D, G = D.games[GAME_OF_KEY(key)], per = D.per[key] || D.per[ERSATZ_KEY[key]];
+    if (per) return { mid: per.mid, ov: per.ov, chips: per.chips, rim: per.rim, own: !!D.per[key] };
+    return bildKey(key, X) ? { mid: G.mid, ov: G.overlay, chips: G.chips, rim: G.rim, own: false } : { mid: true, ov: true, chips: false, rim: G.rim, own: false };
   }
 
   function plainCard(colKey, txt, X, o) {
     o = o || {};
-    const cls = ['card' + stilCls(X.D, o.game), 's-' + colKey], key = o.key || null;
-    if (key && X.imgs[key]) cls.push('img', 'k-' + key);
+    const cls = ['card' + stilCls(X.D, o.game), 's-' + colKey], key = o.key || null, bild = key ? bildKey(key, X) : '';
+    if (bild) cls.push('img', 'k-' + bild);
     const fl = key ? flagsByKey(key, X) : { mid: true, ov: true, chips: false, rim: (X.D.games[o.game] || X.D).rim };
     cls.push(fl.mid ? 'm1' : 'm0', fl.ov ? 'o1' : 'o0');
     if (fl.chips) cls.push('h1');
     if (fl.rim) cls.push('r1');
     if (o.cls) cls.push(o.cls);
     const cs = o.symHTML ? '<i class="sv">' + o.symHTML + '</i>' : o.sym ? '<i>' + sym(o.sym) + '</i>' : '';
-    if (key && X.D.txt[key] !== undefined) o = Object.assign({}, o, { label: X.D.txt[key] });
-    return '<span class="' + cls.join(' ') + '"' + (o.title ? ' title="' + esc(o.title) + '"' : '') + '><span class="ci tl"><b>' + txt + '</b>' + cs + '</span>' + (o.art && !(key && X.imgs[key]) ? '<span class="cm art">' + o.art + '</span><span class="cm msym sm1">' + (o.symHTML ? '<i class="sv">' + o.symHTML + '</i>' : sym(o.sym)) + '</span>' : '<span class="cm' + (o.label ? ' lb' : '') + (o.midSym && o.sym ? ' msym' : '') + '">' + (o.midSym && o.sym ? (o.symHTML ? '<i class="sv">' + o.symHTML + '</i>' : sym(o.sym)) : txt) + '</span>') + (o.label ? '<span class="cn' + (o.label.length > 8 ? ' lg' : '') + (key && X.D.txt[key] ? ' own' : '') + '">' + esc(o.label) + '</span>' : '') + (o.vier && !(key && X.imgs[key]) ? '<span class="ci tr"><b>' + txt + '</b></span><span class="ci ul"><b>' + txt + '</b></span>' : '') + '<span class="ci br"><b>' + txt + '</b>' + cs + '</span></span>';
+    if (key && keyTxt(key, X.D) !== undefined) o = Object.assign({}, o, { label: keyTxt(key, X.D) });
+    return '<span class="' + cls.join(' ') + '"' + (o.title ? ' title="' + esc(o.title) + '"' : '') + '><span class="ci tl"><b>' + txt + '</b>' + cs + '</span>' + (o.art && !bild ? '<span class="cm art">' + o.art + '</span><span class="cm msym sm1">' + (o.symHTML ? '<i class="sv">' + o.symHTML + '</i>' : sym(o.sym)) + '</span>' : '<span class="cm' + (o.label ? ' lb' : '') + (o.midSym && o.sym ? ' msym' : '') + '">' + (o.midSym && o.sym ? (o.symHTML ? '<i class="sv">' + o.symHTML + '</i>' : sym(o.sym)) : txt) + '</span>') + (o.label ? '<span class="cn' + (o.label.length > 8 ? ' lg' : '') + (key && keyTxt(key, X.D) ? ' own' : '') + '">' + esc(o.label) + '</span>' : '') + (o.vier && !bild ? '<span class="ci tr"><b>' + txt + '</b></span><span class="ci ul"><b>' + txt + '</b></span>' : '') + '<span class="ci br"><b>' + txt + '</b>' + cs + '</span></span>';
   }
 
   const mauName = (c, D) => c === 'W' ? 'Farbwahl' : c === 'F' ? 'Farbwahl plus vier' : (D.games.mau.suits[SUITS.indexOf(c[0])] || { name: '?' }).name + ' ' + ({ S: 'Aussetzen', R: 'Richtungswechsel', D: 'plus zwei' }[c.slice(1)] || c.slice(1));
@@ -18961,10 +19093,10 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
   }
   
 
-  const ED_BRIEF = [['Grundspiel (Werte 0 bis 9)', ['b0', '1', '2', '3', '4', '5', 'b6', ['6', 'b7'], ['7', 'b8'], ['8', 'b9']]], ['Erweiterte Version', ['0a', '0n', '1', '2', '2k', '3', '3b', '4', '4s', '5', '5g', '6', '6m', '7', '7w', '8', '9']]];
+  const ED_BRIEF = [['Grundspiel (Werte 0 bis 9)', ['b0', '1', '2', '3', '4', '5', 'b6', 'b7', 'b8', 'b9']], ['Erweiterte Version', ['0a', '0n', '1', '2', '2k', '3', '3b', '4', '4s', '5', '5g', '6', '6m', '7', '7w', '8', '9']]];
 
   function edGrid(tab, cell) {
-    if (tab === 'brief') return ED_BRIEF.map(([t, l]) => '<p class="fine edsp">' + t + '</p><div class="grid60 gm-brief rowsN edbrief">' + l.map(x => Array.isArray(x) ? cell('ll_' + x[0], 'll_' + x[1]) : cell('ll_' + x)).join('') + '</div>').join('');
+    if (tab === 'brief') return ED_BRIEF.map(([t, l]) => '<p class="fine edsp">' + t + '</p><div class="grid60 gm-brief rowsN edbrief">' + l.map(x => cell('ll_' + x)).join('') + '</div>').join('');
     const rows = edRows(tab), base = 'grid60 gm-' + tab;
 
     if (!rows && tab === 'stich') { const all = edCards(tab), sp = all.filter(k => /^c_(X|Z[5-8])/.test(k)); return '<div class="' + base + ' rows15">' + all.filter(k => !/^c_(X|Z[5-8])/.test(k)).map(k => cell(k)).join('') + '</div><p class="fine edsp">Sonderkarten und Weihnachtszauberer (wahlweise im Spiel)</p><div class="' + base + ' rows15">' + sp.map(k => cell(k)).join('') + '</div>'; }
@@ -18999,7 +19131,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
       (ro ? hoch : bt('edNew', '+ Neues Set') + (custom ? bt('edMore', '⋯ Mehr', ' aria-expanded="' + !!ED.more + '"') : bt('edNew', 'Kopie anlegen', ' data-v="kopie"') + hoch)) + '</div>' +
       (custom && !ro ? ED.more ? '<div class="edpbox edmore"><div class="edinfo"><div class="field text ednm"><label for="ed-name">Name des Kartensets</label><input id="ed-name" type="text" data-ed="name" value="' + esc(D.name) + '" maxlength="24"></div>' + edSizeChip(X) + '</div>' +
         '<div class="edacts">' + bt('edNew', 'Kopie anlegen', ' data-v="kopie"') + bt('edExport', 'Kartenset herunterladen') + hoch + bt('edDelete', 'Kartenset löschen') + '</div>' + edSizeHTML(X) + '</div>' : '' : '<div class="edpbox">' + prev + '</div>') + vorratBox(X.id);
-    const ansehen = '<section class="wide"><h3>' + (WUERFELSPIEL[tab] ? 'Würfel von ' : 'Karten von ') + GN + '</h3>' + edGrid(tab, (k, z) => '<span class="gc' + (X.imgs[k] ? ' has' : '') + '" aria-label="' + esc(slotLabel(k, D)) + '">' + slotCard(z || k, X, '') + '</span>') + '</section>';
+    const ansehen = '<section class="wide"><h3>' + (WUERFELSPIEL[tab] ? 'Würfel von ' : 'Karten von ') + GN + '</h3>' + edGrid(tab, k => '<span class="gc' + (X.imgs[k] ? ' has' : '') + '" aria-label="' + esc(slotLabel(k, D)) + '">' + slotCard(k, X, '') + '</span>') + '</section>';
     if (ro) return h + '<p class="fine">Nur ansehen: Ändern kann die Spielleitung. Mit „Kartenset hochladen“ bietest du ihr ein eigenes Set an – sobald sie annimmt, wird es übertragen.</p>' + ansehen;
     if (!custom) return h + '<p class="ednote">Dieses Kartenset gehört zum Spiel und bleibt unverändert. Mit „Kopie anlegen“ bekommst du ein eigenes Set mit demselben Aussehen, das du ändern kannst.</p>' + ansehen;
 
@@ -19057,9 +19189,9 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 
     if (part !== 'karten') return h;
     h += '<div class="edbody"><section class="wide"><h3>' + (wf ? 'Würfel von ' : 'Karten von ') + GN + '</h3><p class="fine">' + (wf ? 'Tippe einen Würfel an, um ihm ein eigenes, quadratisches Bild zu geben. Ohne Bild bleibt der gezeichnete Würfel.' : 'Tippe eine Karte an, um ihr ein eigenes Bild zu geben, ihren Text zu ändern oder die Anzeige des Werts nur für sie einzustellen.') + '</p>' +
-      edGrid(tab, (k, z) => '<button class="gc' + (has(k) ? ' has' : '') + (ED.pick === k ? ' on' : '') + '" data-act="edPick" data-k="' + k + '" aria-label="' + esc(slotLabel(k, D)) + '">' + slotCard(z || k, X, '') + '</button>') +
+      edGrid(tab, k => '<button class="gc' + (has(k) ? ' has' : '') + (ED.pick === k ? ' on' : '') + '" data-act="edPick" data-k="' + k + '" aria-label="' + esc(slotLabel(k, D)) + '">' + slotCard(k, X, '') + '</button>') +
       (tab === 'stich' || tab === 'stapel' ? '<div class="bulk"><button class="btn small" data-act="edBulk">Mehrere Bilder auf einmal zuordnen</button><span class="fine">Diese Bilder werden mittig zugeschnitten. Die Zuordnung läuft über den Dateinamen, zum Beispiel <code>rot-7.png</code>, <code>blau_13.jpg</code>, <code>zauberer-1.png</code>, <code>narr-2.png</code>, <code>stapel-7.png</code>, <code>stapel-joker.png</code>, <code>rueckseite.png</code>.</span></div>' : '') + '</section></div>';
-    if (ED.pick) h += '<div class="pickpanel"><span class="pp-card">' + slotCard(ED.pick, X, '') + '</span><div class="pp-txt"><b>' + esc(slotLabel(ED.pick, D)) + '</b><span class="fine">' + (has(ED.pick) ? 'Eigenes Bild vorhanden.' : 'Noch kein eigenes Bild.') + '</span></div>' + (CARD_KEY.test(ED.pick) && !wf ? '<div class="pp-flags"><div class="field"><label for="ed-txt">Text auf der Karte</label><input id="ed-txt" type="text" maxlength="24" data-txt="1" value="' + esc(D.txt[ED.pick] !== undefined ? D.txt[ED.pick] : defText(ED.pick, X)) + '" placeholder="kein Text"></div><span class="fine">' + (D.txt[ED.pick] !== undefined ? 'Eigener Text. Leer lassen = kein Text.' : 'Standardtext. Ändern oder leeren, wie du magst.') + '</span>' + (D.txt[ED.pick] !== undefined ? '<button class="btn small ghost" data-act="edTxtReset">Standardtext</button>' : '') + '</div>' : '') + perHTML(X) + '<button class="btn small primary" data-act="edUpload">' + (has(ED.pick) ? 'Bild ersetzen' : 'Bild hochladen') + '</button>' + (has(ED.pick) ? '<button class="btn small" data-act="edEditKey">Bearbeiten</button><button class="btn small" data-act="edRemove">Bild entfernen</button>' : '') + '<button class="btn small ghost" data-act="edPickClose">Fertig</button></div>';
+    if (ED.pick) h += '<div class="pickpanel"><span class="pp-card">' + slotCard(ED.pick, X, '') + '</span><div class="pp-txt"><b>' + esc(slotLabel(ED.pick, D)) + '</b><span class="fine">' + (has(ED.pick) ? 'Eigenes Bild vorhanden.' : bildKey(ED.pick, X) ? 'Zeigt noch das Bild aus der erweiterten Version. Steht dort eine andere Zahl, lade hier das passende Bild hoch.' : 'Noch kein eigenes Bild.') + '</span></div>' + (CARD_KEY.test(ED.pick) && !wf ? '<div class="pp-flags"><div class="field"><label for="ed-txt">Text auf der Karte</label><input id="ed-txt" type="text" maxlength="24" data-txt="1" value="' + esc(keyTxt(ED.pick, D) !== undefined ? keyTxt(ED.pick, D) : defText(ED.pick, X)) + '" placeholder="kein Text"></div><span class="fine">' + (D.txt[ED.pick] !== undefined ? 'Eigener Text. Leer lassen = kein Text.' : 'Standardtext. Ändern oder leeren, wie du magst.') + '</span>' + (D.txt[ED.pick] !== undefined ? '<button class="btn small ghost" data-act="edTxtReset">Standardtext</button>' : '') + '</div>' : '') + perHTML(X) + '<button class="btn small primary" data-act="edUpload">' + (has(ED.pick) ? 'Bild ersetzen' : 'Bild hochladen') + '</button>' + (has(ED.pick) ? '<button class="btn small" data-act="edEditKey">Bearbeiten</button><button class="btn small" data-act="edRemove">Bild entfernen</button>' : '') + '<button class="btn small ghost" data-act="edPickClose">Fertig</button></div>';
     return h;
   }
 
@@ -21474,7 +21606,7 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     const mustCountess = (hand, i) => kind(hand[i]) !== '7' && hand.some(c => kind(c) === '7') && (kind(hand[i]) === '5' || kind(hand[i]) === '6');
     
 
-    const card = (id, X, o) => xCard(K, kind(id), colOf(id), String(val(id)), X, Object.assign({ label: NAMES[id], title: NAMES[id] + ' (' + val(id) + ')' }, o || {}));
+    const card = (id, X, o) => xCard(K, id, colOf(id), String(val(id)), X, Object.assign({ label: NAMES[id], title: NAMES[id] + ' (' + val(id) + ')' }, o || {}));
 
     const goalFor = (n, ext) => ext ? (n === 2 ? 7 : n === 3 ? 5 : 4) : (n === 2 ? 6 : n === 3 ? 5 : n === 4 ? 4 : 3);
 
@@ -21686,8 +21818,8 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
     xgReg(K, {
       name: '⁅ll⁆', text: 'Mit nur einer Handkarte die Prinzessin erreichen: bluffen, raten, rauswerfen.', min: 2, max: 8, rec: '2 bis 6, erweitert bis 8', pre: 'll',
       cols: [['Diener (0 bis 2)', '#7d4b63'], ['Adel (3 bis 4)', '#3f6f8f'], ['Krone (5 bis 6)', '#b07a2a'], ['Hof (7 bis 9)', '#a23b4a']],
-      cards: ['b0', '1', '2', '3', '4', '5', 'b6', '6', '7', '8', '9', '7w', '6m', '5g', '4s', '3b', '2k', '0n', '0a'], sample: ['1', '3', '5', 'b8', 'b9'],
-      colOf: colOf, label: id => ['6', '7', '8'].indexOf(id) >= 0 ? NAMES[id] + ' (Basisspiel ' + (val(id) + 1) + ', erweitert ' + val(id) + ')' : nv(id), card: card,
+      cards: ['b0', '1', '2', '3', '4', '5', 'b6', 'b7', 'b8', 'b9', '6', '7', '8', '9', '7w', '6m', '5g', '4s', '3b', '2k', '0n', '0a'], sample: ['1', '3', '5', 'b8', 'b9'],
+      colOf: colOf, label: id => ['6', '7', '8'].indexOf(id) >= 0 ? nv(id) + ', erweiterte Version' : KIND[id] ? nv(id) + ', Grundspiel' : nv(id), card: card,
       def: { llExt: false, llSpH: false }, togs: ['llExt', 'llSpH'],
 
       variante: (st, n) => ({ k: 'llExt', bool: true, cur: extOn(st, n) ? '1' : '0', list: [['0', 'Basisspiel', '21 Karten mit Spionin und Kanzler, für 2 bis 6 Personen.'], ['1', 'Erweitert', '32 Personenkarten mit Bischof, Königswitwe, Marschall, Graf, Schmeichler, Baroness, Kardinal, Hofnarr und Assassine; die Prinzessin ist dort die 8. Ab 7 Personen wird immer so gespielt.']] }),
@@ -31146,4 +31278,4 @@ const relIn = (r, ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) 
 </body>
 </html>
 
-<!-- unterschrift:A+ahwqOKJDjy/W0M6rAFRar9vOFywa/+sOblO040sw+eMgZgVgLjxkEfvQlbwweCCGBKEGu1SrKDI0eAJWBiuw== -->
+<!-- unterschrift:aSHJu4pBC18Zie8zspf6JB3h0XdDRAs7S/FKv6iBIvjGMTK9kRic7YIK0iyV7VCEWzB7woIrWoFcoxcpsnRPAA== -->
